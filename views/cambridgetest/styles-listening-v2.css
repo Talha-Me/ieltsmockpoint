@@ -923,103 +923,143 @@ body {
 
 /* BOTTOM FIXED NAVIGATION BAR (WIDE & ALIGNED WITH CONTENT) */
 /* ==============================================================
-   AUTHENTIC CD-IELTS EXAM BOTTOM BAR (Pixel-Perfect Official Test UI)
+   AUTHENTIC CD-IELTS INSPERA ASSESSMENT BOTTOM BAR & NAV
    ============================================================== */
+
+/* Stimulus Banner Bar below top navigation */
+.test-stimulus-bar {
+  background: #f2f2f2;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 8px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  user-select: none;
+  font-family: Arial, Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  flex-shrink: 0;
+}
+.test-stimulus-bar .stimulus-part {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #111827;
+  line-height: 1.2;
+}
+.test-stimulus-bar .stimulus-instruction {
+  font-size: 12.5px;
+  color: #4b5563;
+  line-height: 1.2;
+}
+
+/* Bottom Bar Fixed Container */
 .cl-bottom-bar {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 50px;
-  min-height: 50px;
+  height: 44px;
+  min-height: 44px;
   background: #ffffff;
-  border-top: 1px solid #d1d5db;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
-  z-index: 999;
+  border-top: 1px solid #dcdcdc;
+  box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.05);
+  z-index: 990;
   display: flex;
-  align-items: center;
-  padding: 0 16px 0 24px;
+  align-items: stretch;
+  padding: 0;
   font-family: Arial, Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   box-sizing: border-box;
+  user-select: none;
 }
 
 .cl-bottom-nav-container {
   width: 100%;
   max-width: 100%;
   margin: 0;
+  padding: 0;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
-  gap: 16px;
   position: relative;
+  overflow: hidden;
 }
 
 .cl-part-cards-row {
   display: flex !important;
   flex-direction: row !important;
-  gap: 24px !important;
-  align-items: center !important;
+  align-items: stretch !important;
   flex: 1 !important;
+  min-width: 0 !important;
   width: auto !important;
   overflow-x: auto !important;
   scrollbar-width: none !important;
   -webkit-overflow-scrolling: touch !important;
-  padding: 0 !important;
+  padding: 0 0 0 16px !important;
+  margin: 0 !important;
   white-space: nowrap !important;
 }
 .cl-part-cards-row::-webkit-scrollbar {
   display: none !important;
 }
 
+/* Part Card (Active vs Inactive) */
 .cl-part-card {
   display: inline-flex !important;
   flex-direction: row !important;
   align-items: center !important;
-  gap: 8px !important;
   background: transparent !important;
   border: none !important;
   border-radius: 0 !important;
   padding: 0 !important;
   margin: 0 !important;
   box-shadow: none !important;
-  flex-shrink: 0 !important;
-  min-width: 0 !important;
-  width: auto !important;
+  box-sizing: border-box !important;
 }
 
+/* Active Part: pinned to content width with questions */
 .cl-part-card.active {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
+  flex: 0 0 auto !important;
+  padding-right: 18px !important;
 }
 
+/* Inactive Part: centers across remaining space like Inspera */
+.cl-part-card:not(.active) {
+  flex: 1 !important;
+  justify-content: center !important;
+  padding: 0 12px !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease !important;
+}
+.cl-part-card:not(.active):hover {
+  background: #f8fafc !important;
+}
+
+/* Part Titles */
 .cl-part-card-title {
   font-family: inherit !important;
-  font-weight: 700 !important;
-  font-size: 13.5px !important;
-  color: #000000 !important;
+  font-size: 13px !important;
+  color: #111827 !important;
   margin: 0 !important;
   padding: 0 !important;
   cursor: pointer !important;
   user-select: none !important;
   white-space: nowrap !important;
-  letter-spacing: -0.2px !important;
-  display: inline-block !important;
   line-height: 1 !important;
 }
-
 .cl-part-card.active .cl-part-card-title {
-  color: #000000 !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
+  margin-right: 14px !important;
+}
+.cl-part-card:not(.active) .cl-part-card-title {
+  font-weight: 600 !important;
+  margin-right: 8px !important;
 }
 
 /* CD-IELTS Inactive Part Summary (e.g. "0 of 10") */
 .cl-part-card-summary {
   display: inline-block !important;
   font-family: inherit !important;
-  font-size: 13px !important;
-  color: #64748b !important;
-  font-weight: 500 !important;
+  font-size: 12.5px !important;
+  color: #535353 !important;
+  font-weight: 400 !important;
   cursor: pointer !important;
   white-space: nowrap !important;
   user-select: none !important;
@@ -1043,11 +1083,12 @@ body {
 .cl-part-card-nums {
   display: inline-flex !important;
   flex-direction: row !important;
-  gap: 5px !important;
+  gap: 2px !important;
   align-items: center !important;
   flex-wrap: nowrap !important;
   margin: 0 !important;
   padding: 0 !important;
+  height: 100% !important;
 }
 
 /* Individual Question Item Container (Indicator on top, Number below) */
@@ -1056,9 +1097,9 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: transparent;
-  border: none;
-  padding: 0;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 1px;
   margin: 0;
   cursor: pointer;
   user-select: none;
@@ -1066,18 +1107,19 @@ body {
   outline: none;
 }
 
-/* Gray Dash above each Question (Turns black when answered) */
+/* Gray Dash above each Question (Turns Inspera blue #2a6c96 when answered) */
 .cl-q-dash {
   display: block;
-  width: 14px;
-  height: 2.5px;
-  background: #cbd5e1;
-  border-radius: 1px;
-  transition: background 0.12s ease;
+  width: 100%;
+  min-width: 18px;
+  height: 3px;
+  background: #c1c1c1;
+  border-radius: 0;
+  transition: background 0.15s ease;
 }
 
 .cl-q-btn.answered .cl-q-dash {
-  background: #000000;
+  background: #2a6c96 !important;
 }
 
 /* Question Number Label */
@@ -1085,28 +1127,32 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
+  min-width: 22px;
   height: 22px;
+  padding: 0 3px;
   font-size: 13px;
   font-weight: 500;
   color: #111827;
-  border: 1.5px solid transparent;
-  border-radius: 1px;
+  border: 2px solid transparent;
+  border-radius: 2px;
+  background: transparent;
   transition: all 0.12s ease;
   font-family: inherit;
   line-height: 1;
+  box-sizing: border-box;
 }
 
 .cl-q-btn:hover .cl-q-label {
-  border-color: #94a3b8;
+  background: #f0f4f8;
 }
 
-/* Active / Current Question Box (Iconic Blue Box) */
-.cl-q-btn.current-focus .cl-q-label {
-  border: 2px solid #0070ba;
-  color: #0070ba;
-  font-weight: 700;
-  background: #ffffff;
+/* Active / Current Question Box (Official Inspera Blue Box) */
+.cl-q-btn.current-focus .cl-q-label,
+.cl-q-btn.active .cl-q-label {
+  border: 2px solid #2a6c96 !important;
+  color: #0070ba !important;
+  font-weight: 700 !important;
+  background: #ffffff !important;
 }
 
 /* Review Mode States */
@@ -1128,99 +1174,93 @@ body {
   background: #dc2626 !important;
 }
 
-/* Navigation Arrow Buttons on the Far Right */
-.cl-nav-arrow-group {
+/* Official Inspera Deliver / Finish Checkmark Button at Far Right */
+.cl-deliver-btn {
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  width: 52px;
+  min-width: 52px;
+  height: 100%;
+  background: #efefef;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  color: #535353;
+  margin-left: auto;
   flex-shrink: 0;
-  margin-left: 16px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.cl-deliver-btn:hover {
+  background: #c3d8ec;
+  color: #111111;
+}
+.cl-deliver-btn:active {
+  background: #a8a8a8;
 }
 
-.cl-arrow-btn {
-  width: 36px;
-  height: 36px;
+/* Floating Navigation Arrows (Official Inspera Style: right: 24px; bottom: 58px) */
+.footer-nav-floating-group {
+  position: fixed;
+  right: 24px;
+  bottom: 58px;
+  z-index: 995;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  user-select: none;
+}
+.footer-nav-floating-group .cl-arrow-btn {
+  width: 38px;
+  height: 34px;
   border: none;
-  border-radius: 2px;
+  border-radius: 3px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: background 0.15s ease;
   padding: 0;
+  background: #262626;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
-
-.cl-arrow-btn svg {
+.footer-nav-floating-group .cl-arrow-btn svg {
   display: block;
 }
-
-.cl-arrow-btn.disabled,
-.cl-arrow-btn:disabled {
-  background: #e2e8f0 !important;
+.footer-nav-floating-group .cl-arrow-btn:hover:not(:disabled):not(.disabled) {
+  background: #404040;
+}
+.footer-nav-floating-group .cl-arrow-btn.disabled,
+.footer-nav-floating-group .cl-arrow-btn:disabled {
+  background: #d6d6d6 !important;
   color: #ffffff !important;
-  cursor: default !important;
+  cursor: not-allowed !important;
   pointer-events: none;
+  box-shadow: none;
 }
 
-.cl-arrow-btn.active,
-.cl-arrow-btn:not(:disabled):not(.disabled) {
-  background: #000000 !important;
-  color: #ffffff !important;
-  cursor: pointer;
-}
-
-.cl-arrow-btn:not(:disabled):not(.disabled):hover {
-  background: #1f2937 !important;
-}
-
-.cl-q-btn.correct {
-  background: #dcfce7 !important;
-  border-color: #16a34a !important;
-  color: #15803d !important;
-  font-weight: 700;
-}
-
-.cl-q-btn.wrong {
-  background: #fee2e2 !important;
-  border-color: #dc2626 !important;
-  color: #b91c1c !important;
-  font-weight: 700;
-}
-
-/* RED NAVIGATION ARROWS SAFELY DOCKED INSIDE THE BAR */
-.cl-nav-arrows {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  flex-shrink: 0;
-  position: static;
-  margin-left: 6px;
-}
-
-.cl-arrow-nav-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: #dc2626;
-  color: #ffffff;
-  border: none;
-  font-size: 16px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 3px 8px rgba(220, 38, 38, 0.35);
-  transition: all 0.15s ease;
-}
-
-.cl-arrow-nav-btn:hover {
-  background: #b91c1c;
-  transform: translateY(-1px);
-}
-
-.cl-arrow-nav-btn:active {
-  transform: scale(0.93);
+/* Mobile Responsive Overrides */
+@media (max-width: 768px) {
+  .cl-bottom-bar {
+    height: 42px;
+    min-height: 42px;
+  }
+  .cl-part-cards-row {
+    padding-left: 10px !important;
+    gap: 12px !important;
+  }
+  .cl-part-card:not(.active) {
+    flex: 0 0 auto !important;
+  }
+  .footer-nav-floating-group {
+    right: 12px;
+    bottom: 50px;
+  }
+  .footer-nav-floating-group .cl-arrow-btn {
+    width: 32px;
+    height: 30px;
+  }
 }
 
 /* Question scroll pulse */

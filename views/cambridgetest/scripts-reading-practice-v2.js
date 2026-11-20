@@ -2156,7 +2156,7 @@
       if (!numsContainer || !card) continue;
 
       const titleEl = card.querySelector('.cl-part-card-title');
-      if (titleEl) titleEl.textContent = isGTTest ? `Section ${p}` : `Passage ${p}`;
+      if (titleEl) titleEl.textContent = isGTTest ? `Section ${p}` : `Part ${p}`;
 
       // Handle Practice by Part / Section visibility
       if (practiceMode === "passage") {
@@ -2307,6 +2307,27 @@
       updateAllPassageSummaries();
     }
 
+    // Dynamic startQ and endQ from question groups for this passage
+    const isGTTest = isGT || (testData && (testData.testType === "GT" || testData.isGeneralTraining));
+    const passageGroups = (testData && testData.questionGroups ? testData.questionGroups : []).filter(g => (Number(g.part) || Number(g.passage) || 1) === passageNum);
+    const pQIds = [];
+    passageGroups.forEach(g => {
+      const gIds = getGroupQuestionIds(g);
+      if (Array.isArray(gIds)) pQIds.push(...gIds);
+    });
+    let startQ = (passageNum === 1) ? 1 : (passageNum === 2 ? 14 : 27);
+    let endQ = (passageNum === 1) ? 13 : (passageNum === 2 ? 26 : 40);
+    if (pQIds.length > 0) {
+      startQ = Math.min(...pQIds);
+      endQ = Math.max(...pQIds);
+    }
+
+    // Update Inspera Stimulus Header Banner
+    const stimPart = document.getElementById("crStimulusPart");
+    const stimInst = document.getElementById("crStimulusInstruction");
+    if (stimPart) stimPart.textContent = isGTTest ? `Section ${passageNum}` : `Part ${passageNum}`;
+    if (stimInst) stimInst.textContent = `Read the text and answer questions ${startQ}–${endQ}.`;
+
     // Render Left Passage & Right Questions for this passage
     renderPassage(passageNum);
     renderQuestionsForPassage(passageNum);
@@ -2319,14 +2340,6 @@
       const grp = (testData.questionGroups || []).find(g => getGroupQuestionIds(g).includes(currentFocusedQ));
       if (grp && (grp.part || grp.passage)) currP = Number(grp.part || grp.passage);
       if (currP !== passageNum) {
-        const passageGroups = (testData.questionGroups || []).filter(g => (Number(g.part) || Number(g.passage) || 1) === passageNum);
-        const pQIds = [];
-        passageGroups.forEach(g => {
-          const gIds = getGroupQuestionIds(g);
-          if (Array.isArray(gIds)) pQIds.push(...gIds);
-        });
-        let startQ = (passageNum === 1) ? 1 : (passageNum === 2 ? 14 : 27);
-        if (pQIds.length > 0) startQ = Math.min(...pQIds);
         goToQuestion(startQ);
       }
     }
@@ -2617,14 +2630,21 @@
   // -------------------------------------------------------------
   let lastReadingEvaluation = null;
 
+  function triggerFinishFlow() {
+    if (isSubmitted && lastReadingEvaluation) {
+      showScorecard(lastReadingEvaluation.correctCount, lastReadingEvaluation.totalCount, lastReadingEvaluation.bandScore);
+      return;
+    }
+    if (submitModal) submitModal.style.display = "flex";
+  }
+
   if (finishBtn) {
-    finishBtn.addEventListener("click", () => {
-      if (isSubmitted && lastReadingEvaluation) {
-        showScorecard(lastReadingEvaluation.correctCount, lastReadingEvaluation.totalCount, lastReadingEvaluation.bandScore);
-        return;
-      }
-      if (submitModal) submitModal.style.display = "flex";
-    });
+    finishBtn.addEventListener("click", triggerFinishFlow);
+  }
+
+  const crDeliverBtn = document.getElementById("crDeliverBtn");
+  if (crDeliverBtn) {
+    crDeliverBtn.addEventListener("click", triggerFinishFlow);
   }
 
   if (cancelSubmitBtn) {
@@ -3620,6 +3640,7 @@
     handleHeadingDropzoneClick,
     navigatePrev,
     navigateNext,
+    finishTest: triggerFinishFlow,
     showOneHourModal,
     continueAfterOneHour,
     submitFromOneHour,

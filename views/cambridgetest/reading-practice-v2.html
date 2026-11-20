@@ -174,6 +174,12 @@
     </button>
   </div>
 
+  <!-- Inspera Stimulus Banner Bar (Authentic CD-IELTS Header) -->
+  <div class="test-stimulus-bar cr-stimulus-bar" id="crStimulusBar">
+    <span class="stimulus-part" id="crStimulusPart">Part 1</span>
+    <span class="stimulus-instruction" id="crStimulusInstruction">Read the text and answer questions 1–13.</span>
+  </div>
+
   <!-- Main Split-Screen Workspace -->
   <main class="cr-main-wrap mobile-view-split">
     <!-- Left Column: Reading Passage Text -->
@@ -197,42 +203,47 @@
     </div>
   </main>
 
-  <!-- Bottom Part Navigation Bar (Cambridge IELTS Exam Style - Matching Listening Exactly) -->
+  <!-- Floating Navigation Arrows (Official CD-IELTS Inspera Style) -->
+  <div class="footer-nav-floating-group" id="crFloatingNavGroup">
+    <button type="button" class="cl-arrow-btn disabled" id="crBottomPrevBtn" onclick="window.crV2.navigatePrev()" title="Previous Question" aria-label="Previous Question">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+    </button>
+    <button type="button" class="cl-arrow-btn active" id="crBottomNextBtn" onclick="window.crV2.navigateNext()" title="Next Question" aria-label="Next Question">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+    </button>
+  </div>
+
+  <!-- Bottom Part Navigation Bar (Cambridge IELTS Exam Style - Authentic Inspera CD-IELTS) -->
   <footer class="cl-bottom-bar cr-bottom-bar">
     <div class="cl-bottom-nav-container">
       <!-- 3 Passage Cards Container -->
       <div class="cl-part-cards-row" id="crBottomCardsRow">
-        <!-- Passage 1 Card -->
+        <!-- Part 1 Card -->
         <div class="cl-part-card active" id="bottomPassageCard-1" onclick="window.crV2.switchPassage(1)">
-          <div class="cl-part-card-title">Passage 1</div>
+          <div class="cl-part-card-title">Part 1</div>
           <div class="cl-part-card-summary" id="passageSummary-1">0 of 13</div>
           <div class="cl-part-card-nums" id="passageNums-1"></div>
         </div>
 
-        <!-- Passage 2 Card -->
+        <!-- Part 2 Card -->
         <div class="cl-part-card" id="bottomPassageCard-2" onclick="window.crV2.switchPassage(2)">
-          <div class="cl-part-card-title">Passage 2</div>
+          <div class="cl-part-card-title">Part 2</div>
           <div class="cl-part-card-summary" id="passageSummary-2">0 of 13</div>
           <div class="cl-part-card-nums" id="passageNums-2"></div>
         </div>
 
-        <!-- Passage 3 Card -->
+        <!-- Part 3 Card -->
         <div class="cl-part-card" id="bottomPassageCard-3" onclick="window.crV2.switchPassage(3)">
-          <div class="cl-part-card-title">Passage 3</div>
+          <div class="cl-part-card-title">Part 3</div>
           <div class="cl-part-card-summary" id="passageSummary-3">0 of 14</div>
           <div class="cl-part-card-nums" id="passageNums-3"></div>
         </div>
       </div>
 
-      <!-- CD-IELTS Arrow Navigation -->
-      <div class="cl-nav-arrow-group">
-        <button type="button" class="cl-arrow-btn disabled" id="crBottomPrevBtn" onclick="window.crV2.navigatePrev()" title="Previous Question" aria-label="Previous Question">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-        </button>
-        <button type="button" class="cl-arrow-btn active" id="crBottomNextBtn" onclick="window.crV2.navigateNext()" title="Next Question" aria-label="Next Question">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-        </button>
-      </div>
+      <!-- Inspera Deliver / Finish Checkmark Button on Far Right -->
+      <button type="button" class="cl-deliver-btn" id="crDeliverBtn" onclick="window.crV2 && window.crV2.finishTest ? window.crV2.finishTest() : (document.getElementById('finishBtn') && document.getElementById('finishBtn').click())" title="Review and submit test" aria-label="Deliver test">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
     </div>
   </footer>
 

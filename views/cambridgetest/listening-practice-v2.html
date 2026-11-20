@@ -167,6 +167,12 @@
     </div>
   </header>
 
+  <!-- Inspera Stimulus Banner Bar (Authentic CD-IELTS Header) -->
+  <div class="test-stimulus-bar" id="clStimulusBar">
+    <span class="stimulus-part" id="clStimulusPart">Part 1</span>
+    <span class="stimulus-instruction" id="clStimulusInstruction">Listen and answer questions 1–10.</span>
+  </div>
+
   <!-- Main Question & Content Area -->
   <main class="cl-main-wrap">
     <div id="partsContainer">
@@ -177,7 +183,17 @@
     </div>
   </main>
 
-  <!-- Bottom Part Navigation Bar (Cambridge IELTS Exam Style) -->
+  <!-- Floating Navigation Arrows (Official CD-IELTS Inspera Style) -->
+  <div class="footer-nav-floating-group" id="clFloatingNavGroup">
+    <button type="button" class="cl-arrow-btn disabled" id="clBottomPrevBtn" onclick="window.clV2.navigatePrev()" title="Previous Question" aria-label="Previous Question">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+    </button>
+    <button type="button" class="cl-arrow-btn active" id="clBottomNextBtn" onclick="window.clV2.navigateNext()" title="Next Question" aria-label="Next Question">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+    </button>
+  </div>
+
+  <!-- Bottom Part Navigation Bar (Cambridge IELTS Exam Style - Authentic Inspera CD-IELTS) -->
   <footer class="cl-bottom-bar">
     <div class="cl-bottom-nav-container">
       <!-- 4 Part Cards Container -->
@@ -211,15 +227,10 @@
         </div>
       </div>
 
-      <!-- CD-IELTS Arrow Navigation -->
-      <div class="cl-nav-arrow-group">
-        <button type="button" class="cl-arrow-btn disabled" id="clBottomPrevBtn" onclick="window.clV2.navigatePrev()" title="Previous Question" aria-label="Previous Question">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-        </button>
-        <button type="button" class="cl-arrow-btn active" id="clBottomNextBtn" onclick="window.clV2.navigateNext()" title="Next Question" aria-label="Next Question">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-        </button>
-      </div>
+      <!-- Inspera Deliver / Finish Checkmark Button on Far Right -->
+      <button type="button" class="cl-deliver-btn" id="clDeliverBtn" onclick="window.clV2 && window.clV2.finishTest ? window.clV2.finishTest() : (document.getElementById('finishBtn') && document.getElementById('finishBtn').click())" title="Review and submit test" aria-label="Deliver test">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
     </div>
   </footer>
 

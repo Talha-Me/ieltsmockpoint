@@ -2087,6 +2087,14 @@
     }
     updateAllPartSummaries();
 
+    // Update Inspera Stimulus Header Banner
+    const stimPart = document.getElementById("clStimulusPart");
+    const stimInst = document.getElementById("clStimulusInstruction");
+    if (stimPart) stimPart.textContent = `Part ${partNum}`;
+    const sQ = (partNum - 1) * 10 + 1;
+    const eQ = partNum * 10;
+    if (stimInst) stimInst.textContent = `Listen and answer questions ${sQ}–${eQ}.`;
+
     if (practiceMode === "full") {
       const currentQPart = Math.ceil(activeQuestion / 10);
       if (currentQPart !== partNum) {
@@ -2118,12 +2126,21 @@
     }
   }
 
+  function triggerFinishFlow() {
+    if (isSubmitted && lastEvaluationResult) {
+      showResultScorecard(lastEvaluationResult.correctCount, lastEvaluationResult.totalPossible, lastEvaluationResult.bandScore);
+      return;
+    }
+    if (submitModal) submitModal.style.display = "flex";
+  }
+
   // Expose methods to window
   window.clV2 = window.clV2 || {};
   window.clV2.switchPart = switchPart;
   window.clV2.goToQuestion = goToQuestion;
   window.clV2.navigatePrev = navigatePrev;
   window.clV2.navigateNext = navigateNext;
+  window.clV2.finishTest = triggerFinishFlow;
 
   // -------------------------------------------------------------
   // 7. Test Submission & Evaluation Logic
@@ -2131,13 +2148,12 @@
   let lastEvaluationResult = null;
 
   if (finishBtn) {
-    finishBtn.addEventListener("click", () => {
-      if (isSubmitted && lastEvaluationResult) {
-        showResultScorecard(lastEvaluationResult.correctCount, lastEvaluationResult.totalPossible, lastEvaluationResult.bandScore);
-        return;
-      }
-      if (submitModal) submitModal.style.display = "flex";
-    });
+    finishBtn.addEventListener("click", triggerFinishFlow);
+  }
+
+  const clDeliverBtn = document.getElementById("clDeliverBtn");
+  if (clDeliverBtn) {
+    clDeliverBtn.addEventListener("click", triggerFinishFlow);
   }
 
   if (cancelSubmitBtn) {
