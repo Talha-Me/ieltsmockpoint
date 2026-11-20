@@ -1013,6 +1013,33 @@ body {
   font-weight: 800 !important;
 }
 
+/* CD-IELTS Inactive Part Summary (e.g. "0 of 10") */
+.cl-part-card-summary {
+  display: inline-block !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  color: #64748b !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  user-select: none !important;
+  line-height: 1 !important;
+}
+
+/* Toggle: when inactive, hide nums & show summary. When active, show nums & hide summary */
+.cl-part-card:not(.active) .cl-part-card-nums {
+  display: none !important;
+}
+.cl-part-card:not(.active) .cl-part-card-summary {
+  display: inline-block !important;
+}
+.cl-part-card.active .cl-part-card-summary {
+  display: none !important;
+}
+.cl-part-card.active .cl-part-card-nums {
+  display: inline-flex !important;
+}
+
 .cl-part-card-nums {
   display: inline-flex !important;
   flex-direction: row !important;

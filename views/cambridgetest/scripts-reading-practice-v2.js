@@ -2204,7 +2204,38 @@
     }
 
     updateAllButtons();
+    updateAllPassageSummaries();
     updateNavArrows();
+  }
+
+  function updatePassageSummary(p) {
+    const summaryEl = document.getElementById(`passageSummary-${p}`);
+    if (!summaryEl) return;
+    const passageGroups = (testData.questionGroups || []).filter(g => (Number(g.part) || Number(g.passage) || 1) === p);
+    const pQIds = [];
+    passageGroups.forEach(g => {
+      const gIds = getGroupQuestionIds(g);
+      if (Array.isArray(gIds)) pQIds.push(...gIds);
+    });
+    let startQ = (p === 1) ? 1 : (p === 2 ? 14 : 27);
+    let endQ = (p === 1) ? 13 : (p === 2 ? 26 : 40);
+    if (pQIds.length > 0) {
+      startQ = Math.min(...pQIds);
+      endQ = Math.max(...pQIds);
+    }
+    const totalQ = endQ - startQ + 1;
+    let answered = 0;
+    for (let q = startQ; q <= endQ; q++) {
+      const val = userAnswers[q];
+      if (val != null && String(val).trim() !== "") answered++;
+    }
+    summaryEl.textContent = `${answered} of ${totalQ}`;
+  }
+
+  function updateAllPassageSummaries() {
+    for (let p = 1; p <= 3; p++) {
+      updatePassageSummary(p);
+    }
   }
 
   function updateNavArrows() {
@@ -2241,6 +2272,13 @@
       btn.classList.toggle("correct", isCorrect);
       btn.classList.toggle("wrong", !isCorrect);
     }
+
+    let p = (qId <= 13) ? 1 : (qId <= 26 ? 2 : 3);
+    const grp = (testData.questionGroups || []).find(g => getGroupQuestionIds(g).includes(qId));
+    if (grp && (grp.part || grp.passage)) {
+      p = Number(grp.part || grp.passage);
+    }
+    updatePassageSummary(p);
   }
 
   function setFocusedQuestion(qId) {
@@ -2266,6 +2304,7 @@
         const card = document.getElementById(`bottomPassageCard-${p}`);
         if (card) card.classList.toggle("active", p === passageNum);
       }
+      updateAllPassageSummaries();
     }
 
     // Render Left Passage & Right Questions for this passage
@@ -2273,6 +2312,24 @@
     renderQuestionsForPassage(passageNum);
     initHeadingDragAndDrop();
     updateAllButtons();
+
+    // If current focused question is outside this passage, move to first question
+    if (practiceMode === "full") {
+      let currP = (currentFocusedQ <= 13) ? 1 : (currentFocusedQ <= 26 ? 2 : 3);
+      const grp = (testData.questionGroups || []).find(g => getGroupQuestionIds(g).includes(currentFocusedQ));
+      if (grp && (grp.part || grp.passage)) currP = Number(grp.part || grp.passage);
+      if (currP !== passageNum) {
+        const passageGroups = (testData.questionGroups || []).filter(g => (Number(g.part) || Number(g.passage) || 1) === passageNum);
+        const pQIds = [];
+        passageGroups.forEach(g => {
+          const gIds = getGroupQuestionIds(g);
+          if (Array.isArray(gIds)) pQIds.push(...gIds);
+        });
+        let startQ = (passageNum === 1) ? 1 : (passageNum === 2 ? 14 : 27);
+        if (pQIds.length > 0) startQ = Math.min(...pQIds);
+        goToQuestion(startQ);
+      }
+    }
   }
 
   function goToQuestion(qId) {
@@ -2307,8 +2364,6 @@
     const idx = targetQIds.indexOf(currentFocusedQ);
     if (idx > 0) {
       goToQuestion(targetQIds[idx - 1]);
-    } else {
-      goToQuestion(targetQIds[targetQIds.length - 1]);
     }
   }
 
@@ -2316,8 +2371,6 @@
     const idx = targetQIds.indexOf(currentFocusedQ);
     if (idx !== -1 && idx < targetQIds.length - 1) {
       goToQuestion(targetQIds[idx + 1]);
-    } else {
-      goToQuestion(targetQIds[0]);
     }
   }
 

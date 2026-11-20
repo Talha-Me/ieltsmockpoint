@@ -846,6 +846,38 @@ body {
   font-weight: 800 !important;
 }
 
+/* CD-IELTS Inactive Passage Summary (e.g. "0 of 13") */
+.cl-part-card-summary,
+.cr-passage-card-summary {
+  display: inline-block !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  color: #64748b !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  user-select: none !important;
+  line-height: 1 !important;
+}
+
+/* Toggle: when inactive, hide nums & show summary. When active, show nums & hide summary */
+.cl-part-card:not(.active) .cl-part-card-nums,
+.cr-passage-card:not(.active) .cr-passage-card-nums {
+  display: none !important;
+}
+.cl-part-card:not(.active) .cl-part-card-summary,
+.cr-passage-card:not(.active) .cr-passage-card-summary {
+  display: inline-block !important;
+}
+.cl-part-card.active .cl-part-card-summary,
+.cr-passage-card.active .cr-passage-card-summary {
+  display: none !important;
+}
+.cl-part-card.active .cl-part-card-nums,
+.cr-passage-card.active .cr-passage-card-nums {
+  display: inline-flex !important;
+}
+
 .cl-part-card-nums,
 .cr-passage-card-nums {
   display: inline-flex !important;
@@ -855,8 +887,6 @@ body {
   flex-wrap: nowrap !important;
   margin: 0 !important;
   padding: 0 !important;
-}
-  flex-wrap: nowrap;
 }
 
 /* Individual Question Item Container (Indicator on top, Number below) */
@@ -1558,23 +1588,7 @@ body {
   }
 
   .cl-bottom-nav-container {
-    padding: 4px 8px;
-  }
-  .cl-part-cards-row {
-    gap: 8px;
-    overflow-x: auto;
-    padding: 4px 6px !important;
-    scroll-padding: 8px !important;
-    -webkit-overflow-scrolling: touch;
-  }
-  .cl-part-card {
-    min-width: 160px;
-    padding: 5px 8px;
-    border-radius: 8px;
-  }
-  .cl-q-btn {
-    height: 24px;
-    font-size: 10px;
+    padding: 0;
   }
 }
 
@@ -1594,9 +1608,6 @@ body {
   .cr-icon-btn {
     width: 32px;
     height: 32px;
-  }
-  .cl-part-card {
-    min-width: 140px;
   }
 }
 

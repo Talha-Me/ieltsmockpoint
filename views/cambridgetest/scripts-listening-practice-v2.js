@@ -1982,7 +1982,27 @@
         }
       }
     }
+    updateAllPartSummaries();
     updateNavArrows();
+  }
+
+  function updatePartSummary(p) {
+    const summaryEl = document.getElementById(`partSummary-${p}`);
+    if (!summaryEl) return;
+    const startQ = (p - 1) * 10 + 1;
+    const endQ = p * 10;
+    let answered = 0;
+    for (let q = startQ; q <= endQ; q++) {
+      const b = document.getElementById(`q-dot-${q}`);
+      if (b && b.classList.contains("answered")) answered++;
+    }
+    summaryEl.textContent = `${answered} of 10`;
+  }
+
+  function updateAllPartSummaries() {
+    for (let p = 1; p <= 4; p++) {
+      updatePartSummary(p);
+    }
   }
 
   function updateNavArrows() {
@@ -2000,6 +2020,8 @@
   function updateDotStatus(qid, isAnswered) {
     const btn = document.getElementById(`q-dot-${qid}`);
     if (btn) btn.classList.toggle("answered", isAnswered);
+    const p = Math.ceil(qid / 10);
+    if (p >= 1 && p <= 4) updatePartSummary(p);
   }
 
   function goToQuestion(qid) {
@@ -2062,6 +2084,14 @@
       if (panel) panel.classList.toggle("active", p === partNum);
       const card = document.getElementById(`bottomPartCard-${p}`);
       if (card && practiceMode === "full") card.classList.toggle("active", p === partNum);
+    }
+    updateAllPartSummaries();
+
+    if (practiceMode === "full") {
+      const currentQPart = Math.ceil(activeQuestion / 10);
+      if (currentQPart !== partNum) {
+        goToQuestion((partNum - 1) * 10 + 1);
+      }
     }
 
     // Switch or init audio for this part

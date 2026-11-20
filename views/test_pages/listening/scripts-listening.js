@@ -341,6 +341,24 @@ function showPart(part) {
     }
   }
   currentPart = part;
+  updateNavButtons();
+  updatePartSummaries();
+}
+
+function updatePartSummaries() {
+  for (let p = 1; p <= (typeof totalParts !== 'undefined' ? totalParts : 4); p++) {
+    const sumEl = document.getElementById(`part-summary-${p}`);
+    if (!sumEl) continue;
+    const container = document.querySelector(`.question-button-container[data-part="${p}"]`);
+    if (!container) continue;
+    const btns = container.querySelectorAll(".qnav-btn");
+    const total = btns.length || 10;
+    let answered = 0;
+    btns.forEach(b => {
+      if (b.classList.contains("attempted") || b.classList.contains("answered")) answered++;
+    });
+    sumEl.textContent = `${answered} of ${total}`;
+  }
 }
 
 function showNext(event) {
@@ -1008,6 +1026,7 @@ function updateQNavState(qid) {
   if (!btn) return;
   if (isQuestionAnswered(qid)) btn.classList.add("attempted");
   else btn.classList.remove("attempted");
+  updatePartSummaries();
 }
 
 function createPartQuestionNavButtons() {
@@ -1054,6 +1073,7 @@ function createPartQuestionNavButtons() {
       container.appendChild(b);
     });
   }
+  updatePartSummaries();
 }
 
 function attachAnswerListeners() {

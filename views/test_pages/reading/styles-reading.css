@@ -1024,15 +1024,6 @@ body.listening-popup-active {
   cursor: pointer;
 }
 
-.nav-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start; /* label then nav */
-  gap: 12px;
-  padding: 10px 14px;
-  min-width: 160px;
-}
-
 .nav-button .sectionNr {
   font-family: Arial, Helvetica, sans-serif !important;
   font-size: 13.5px !important;
@@ -1040,6 +1031,40 @@ body.listening-popup-active {
   color: #000000 !important;
   white-space: nowrap !important;
   margin: 0 !important;
+  line-height: 1 !important;
+}
+
+/* CD-IELTS Inactive Part Summary (e.g. "0 of 13") */
+.nav-button .part-summary {
+  display: inline-block !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 13px !important;
+  color: #64748b !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+  user-select: none !important;
+}
+
+/* Toggle: when inactive, hide question buttons & show summary */
+.nav-button:not(.active) .question-button-container {
+  display: none !important;
+}
+.nav-button:not(.active) .part-summary {
+  display: inline-block !important;
+}
+
+/* When active: show question buttons & hide summary */
+.nav-button.active .part-summary {
+  display: none !important;
+}
+.nav-button.active .question-button-container {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 /* Container for question buttons inside a part */
@@ -1580,14 +1605,6 @@ body.listening-popup-active {
     flex-direction: row !important;
     align-items: center !important;
     gap: 4px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-    justify-content: flex-start !important;
-    align-items: center !important;
-    gap: 3px !important;
-    width: auto !important;
-    max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
   }

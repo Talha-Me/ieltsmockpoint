@@ -785,11 +785,33 @@ startTimer();
 //part logic
 function showPart(part){
   for (let i=1; i <= totalParts; i++){
-    document.getElementById(`part-${i}`).style.display = i === part ?
-    "block" : "none";
+    const partEl = document.getElementById(`part-${i}`);
+    const partBtn = document.getElementById(`part-${i}-button`);
+    if (partEl) partEl.style.display = i === part ? "block" : "none";
+    if (partBtn) {
+      if (i === part) partBtn.classList.add('active');
+      else partBtn.classList.remove('active');
+    }
   }
   currentPart = part;
-  
+  if (typeof update === 'function') update();
+  updatePartSummaries();
+}
+
+function updatePartSummaries() {
+  for (let p = 1; p <= (typeof totalParts !== 'undefined' ? totalParts : 3); p++) {
+    const sumEl = document.getElementById(`part-summary-${p}`);
+    if (!sumEl) continue;
+    const container = document.querySelector(`.question-button-container[data-part="${p}"]`);
+    if (!container) continue;
+    const btns = container.querySelectorAll(".qnav-btn");
+    const total = btns.length || (p === 3 ? 14 : 13);
+    let answered = 0;
+    btns.forEach(b => {
+      if (b.classList.contains("attempted") || b.classList.contains("answered")) answered++;
+    });
+    sumEl.textContent = `${answered} of ${total}`;
+  }
 }
 
 
@@ -2343,9 +2365,9 @@ function updateQNavState(qid) {
   } else {
     btn.classList.remove("attempted");
   }
+  updatePartSummaries();
 }
 
-// Build part -> question small buttons once DOM is ready
 // Build part -> question small buttons once DOM is ready
 function createPartQuestionNavButtons() {
   for (let part = 1; part <= 4; part++) {
@@ -2414,6 +2436,7 @@ function createPartQuestionNavButtons() {
       setTimeout(() => updateQNavState(qid), 10);
     });
   }
+  updatePartSummaries();
 }
 
 // Add listeners for inputs (text, radio, selects) so qnav state updates live
