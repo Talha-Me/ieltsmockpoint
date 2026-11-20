@@ -1593,59 +1593,254 @@ body.cl-is-resizing * {
   color: #991b1b !important;
 }
 
-/* USER TEXT HIGHLIGHTING (IELTS ON COMPUTER EXPERIENCE) */
-.cl-user-highlight {
-  background-color: #fef08a !important;
-  color: #0f172a !important;
-  border-radius: 3px;
-  padding: 1px 3px;
+/* USER TEXT HIGHLIGHTING & ANNOTATIONS (OFFICIAL INSPERA / CD-IELTS STYLE) */
+.cl-user-highlight,
+.cr-user-hl,
+.cr-user-highlight {
+  background-color: #7d4a5a !important;
+  color: #ffffff !important;
+  border-radius: 2px;
+  padding: 1px 2px;
   cursor: pointer;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  border-bottom: 2px solid #eab308;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease;
+  user-select: text;
 }
 
-.cl-user-highlight:hover {
-  background-color: #fde047 !important;
-  box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.4);
+.cl-user-highlight:hover,
+.cr-user-hl:hover,
+.cr-user-highlight:hover {
+  background-color: #744454 !important;
 }
 
-.cl-hl-tooltip {
+/* User Note Highlight */
+.cl-user-note-hl,
+.cr-user-note-hl {
+  background-color: #7d4a5a !important;
+  color: #ffffff !important;
+  border-radius: 2px;
+  padding: 1px 2px;
+  cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-bottom: 2px solid #38bdf8 !important;
+  position: relative;
+}
+
+.cl-user-note-hl::after,
+.cr-user-note-hl::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #38bdf8;
+  border-radius: 50%;
+  margin-left: 3px;
+  vertical-align: super;
+}
+
+/* Official Inspera Annotator Adder Tooltip */
+.annotator-adder {
   position: fixed;
   z-index: 10005;
-  background: #0b2b52;
-  color: #ffffff;
-  padding: 4px 6px;
-  border-radius: 6px;
-  box-shadow: 0 6px 18px rgba(11, 43, 82, 0.35);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-family: 'Sora', sans-serif;
-  font-size: 12px;
-  font-weight: 700;
+  background: #ffffff;
+  border: 1px solid #737373;
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
   user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  animation: adderFadeIn 0.1s ease-out;
 }
 
-.cl-hl-tooltip-btn {
+@keyframes adderFadeIn {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Tooltip Arrow */
+.annotator-adder--arrow-up::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(225deg);
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  border-right: 1px solid #737373;
+  border-bottom: 1px solid #737373;
+}
+
+.annotator-adder--arrow-down::before {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  border-right: 1px solid #737373;
+  border-bottom: 1px solid #737373;
+}
+
+.annotator-adder-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.annotator-adder-btn {
   background: transparent;
   border: none;
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 5px 10px;
-  border-radius: 4px;
   cursor: pointer;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  transition: background 0.12s ease;
+  justify-content: center;
+  gap: 3px;
+  color: #737373;
+  padding: 8px 12px 6px;
+  font-family: inherit;
+  transition: color 80ms ease, background-color 80ms ease;
+  border-radius: 3px;
 }
 
-.cl-hl-tooltip-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
+.annotator-adder-btn:hover {
+  color: #202020;
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.annotator-icon {
+  display: block;
+}
+
+.annotator-label {
+  font-size: 11px;
+  line-height: 1.15;
+  font-weight: 500;
+  text-align: center;
+}
+
+.annotator-separator {
+  width: 1px;
+  margin: 6px 0;
+  background-color: #a6a6a6;
+}
+
+/* Delete Highlight Button (Screenshot 2) */
+.annotator-delete-btn {
+  padding: 6px 14px 6px;
+  min-width: 68px;
+}
+.annotator-delete-btn .annotator-label {
+  font-size: 11px;
+  line-height: 1.15;
+}
+
+/* Floating Note Card Modal */
+.annotator-note-card {
+  position: fixed;
+  z-index: 10010;
+  background: #ffffff;
+  border: 1px solid #737373;
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  box-sizing: border-box;
+  animation: adderFadeIn 0.1s ease-out;
+}
+
+.annotator-note-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.annotator-note-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.annotator-note-close {
+  background: none;
+  border: none;
+  font-size: 16px;
+  line-height: 1;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.annotator-note-close:hover {
+  color: #111827;
+}
+
+.annotator-note-textarea {
+  width: 100%;
+  height: 75px;
+  border: 1px solid #d1d5db;
+  border-radius: 3px;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  font-family: inherit;
+  resize: vertical;
+  outline: none;
+  box-sizing: border-box;
+  line-height: 1.4;
+}
+.annotator-note-textarea:focus {
+  border-color: #2a6c96;
+}
+
+.annotator-note-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.annotator-note-del-btn {
+  background: transparent;
+  color: #b91c1c;
+  border: none;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 2px;
+}
+.annotator-note-del-btn:hover {
+  background: #fee2e2;
+}
+
+.annotator-note-save-btn {
+  background: #2a6c96;
+  color: #ffffff;
+  border: none;
+  border-radius: 3px;
+  padding: 4px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.annotator-note-save-btn:hover {
+  background: #1e5274;
+}
+
+/* Legacy fallback classes */
+.cl-hl-tooltip {
+  display: none !important;
 }
 
 /* MODAL OVERLAYS */

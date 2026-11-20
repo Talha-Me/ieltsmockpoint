@@ -375,14 +375,48 @@
     </div>
   </div>
 
-  <!-- Floating Text Highlight / Remove Tooltip -->
-  <div id="crHighlightTooltip" class="cr-hl-tooltip" style="display:none;">
-    <button type="button" id="crDoHighlightBtn" class="cr-hl-tooltip-btn">
-      <i class="bi bi-pen-fill" style="color:#facc15;"></i> Highlight
-    </button>
-    <button type="button" id="crDoUnhighlightBtn" class="cr-hl-tooltip-btn" style="display:none;">
-      <i class="bi bi-eraser-fill" style="color:#f87171;"></i> Remove Highlight
-    </button>
+  <!-- Official Inspera / CD-IELTS Text Selection Adder Tooltip -->
+  <div id="crHighlightTooltip" class="annotator-adder annotator-adder--arrow-up" style="display:none;">
+    <div class="annotator-adder-actions" id="crAdderActionsSelect">
+      <button type="button" class="annotator-adder-btn" id="crDoNoteBtn" title="Add Note">
+        <svg class="annotator-icon" width="18" height="18" viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="2" width="16" height="16" rx="3" fill="currentColor"/>
+          <path d="M6 7.5h2.8v3l-1.3 2.5H6.2l1.3-2.5H6V7.5zm5 0h2.8v3l-1.3 2.5h-1.3l1.3-2.5H11V7.5z" fill="#ffffff"/>
+        </svg>
+        <span class="annotator-label">Note</span>
+      </button>
+      <div class="annotator-separator"></div>
+      <button type="button" class="annotator-adder-btn" id="crDoHighlightBtn" title="Highlight text">
+        <svg class="annotator-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15.5 3.5l5 5L7 22H2v-5L15.5 3.5z"/>
+          <line x1="12" y1="7" x2="17" y2="12"/>
+        </svg>
+        <span class="annotator-label">Highlight</span>
+      </button>
+    </div>
+
+    <div class="annotator-adder-actions" id="crAdderActionsDelete" style="display:none;">
+      <button type="button" class="annotator-adder-btn annotator-delete-btn" id="crDoUnhighlightBtn" title="Delete highlight">
+        <svg class="annotator-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+        <span class="annotator-label">Delete<br>Highlight</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Inspera Floating Note Box -->
+  <div id="crNoteModal" class="annotator-note-card" style="display:none;">
+    <div class="annotator-note-header">
+      <span class="annotator-note-title">Note</span>
+      <button type="button" class="annotator-note-close" id="crNoteCloseBtn">&times;</button>
+    </div>
+    <textarea id="crNoteTextarea" class="annotator-note-textarea" placeholder="Type a note here..."></textarea>
+    <div class="annotator-note-footer">
+      <button type="button" class="annotator-note-del-btn" id="crNoteDeleteBtn">Delete</button>
+      <button type="button" class="annotator-note-save-btn" id="crNoteSaveBtn">OK</button>
+    </div>
   </div>
 
   <script>
