@@ -451,35 +451,39 @@ body {
   border-top: 1.5px solid var(--line);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   padding: 0 18px;
   z-index: 990;
   user-select: none;
   box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
 }
 
-.cl-bottom-nav-container {
+.cl-bottom-nav-container,
+.cw-bottom-nav-center {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex: 1;
   overflow-x: auto;
   scrollbar-width: none;
 }
-.cl-bottom-nav-container::-webkit-scrollbar {
+.cl-bottom-nav-container::-webkit-scrollbar,
+.cw-bottom-nav-center::-webkit-scrollbar {
   display: none;
 }
 
 .cl-part-cards-row {
   display: flex;
   align-items: center;
-  gap: 16px;
+  justify-content: center;
+  gap: 20px;
 }
 
 .cl-part-card {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 8px 18px;
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -515,27 +519,6 @@ body {
 .cl-part-card.active .cl-part-card-summary {
   color: #3b82f6;
   font-weight: 600;
-}
-
-.cw-bottom-finish-btn {
-  width: 44px;
-  height: 42px;
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px;
-  color: #1e293b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
-.cw-bottom-finish-btn:hover {
-  background: #e2e8f0;
-  color: #0f172a;
 }
 
 /* ==========================================================================

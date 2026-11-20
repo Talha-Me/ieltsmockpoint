@@ -650,22 +650,13 @@
       </div>
     </div>
 
-    <!-- Right: Timer, Icons, Fullscreen, Settings, Notes & Finish Test -->
+    <!-- Right: Timer, Fullscreen, Notes & Finish Test -->
     <div class="cr-nav-right">
       <div class="cr-timer-pill">
         <i class="bi bi-clock"></i> <span id="minutes">00</span>:<span id="seconds">00</span>
       </div>
-      <button type="button" class="cr-icon-btn" id="wifiBtn" title="Connection Stable" style="cursor:default;">
-        <i class="bi bi-wifi"></i>
-      </button>
-      <button type="button" class="cr-icon-btn" id="bellBtn" title="Notifications" style="cursor:default;">
-        <i class="bi bi-bell"></i>
-      </button>
       <button type="button" class="cr-icon-btn" id="fullscreenToggleBtn" title="Toggle Fullscreen">
         <i class="bi bi-arrows-fullscreen"></i>
-      </button>
-      <button type="button" class="cr-icon-btn" id="settingsBtn" title="Font Size / Settings" onclick="settingsMenu()">
-        <i class="bi bi-list" style="font-size:1.25rem;"></i>
       </button>
       <button type="button" class="cr-icon-btn" id="notesBtn" title="Notes (Toggle Sidebar)" onclick="toggleNotesSidebar()" style="position:relative;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -790,7 +781,7 @@
 
   <!-- Bottom Part Navigation Bar (Cambridge IELTS Exam Style - Authentic Inspera CD-IELTS) -->
   <footer class="cl-bottom-bar cw-bottom-bar" id="bottom-navbar">
-    <div class="cl-bottom-nav-container">
+    <div class="cl-bottom-nav-container cw-bottom-nav-center">
       <div class="cl-part-cards-row" id="cwBottomCardsRow">
         <div class="cl-part-card active" id="nav-tab-1" onclick="showPart(1)">
           <div class="cl-part-card-title">Part 1</div>
@@ -802,11 +793,6 @@
         </div>
       </div>
     </div>
-    <button type="button" class="cw-bottom-finish-btn" id="cwBottomFinishBtn" title="Review and Finish Test" aria-label="Review and Finish Test">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="20 6 9 17 4 12"></polyline>
-      </svg>
-    </button>
   </footer>
 
   <!-- Official Inspera / CD-IELTS Text Selection Adder Tooltip -->

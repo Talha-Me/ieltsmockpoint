@@ -858,19 +858,12 @@ window.toggleNotes = toggleNotesSidebar;
 
 // 8. Submit Modal Handlers
 const submitBtn = document.getElementById("finishBtn");
-const bottomFinishBtn = document.getElementById("cwBottomFinishBtn");
 const submitModal = document.getElementById("submit-warning-modal");
 const submitOkButton = document.getElementById("submit-ok-btn");
 const submitStayButton = document.getElementById("submit-stay-btn");
 
 if (submitBtn) {
   submitBtn.addEventListener("click", (e) => {
-    e.preventDefault();
-    if (submitModal) submitModal.style.display = "flex";
-  });
-}
-if (bottomFinishBtn) {
-  bottomFinishBtn.addEventListener("click", (e) => {
     e.preventDefault();
     if (submitModal) submitModal.style.display = "flex";
   });
