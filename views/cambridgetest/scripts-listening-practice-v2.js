@@ -1898,7 +1898,7 @@
       for (let p = 1; p <= 4; p++) {
         const card = document.getElementById(`bottomPartCard-${p}`);
         if (card) {
-          card.style.display = "block";
+          card.style.display = "inline-flex";
           card.style.maxWidth = "";
           card.style.margin = "";
           const titleEl = card.querySelector(".cl-part-card-title");
@@ -1925,7 +1925,7 @@
         const card = document.getElementById(`bottomPartCard-${p}`);
         if (!card) continue;
         if (p === targetPart) {
-          card.style.display = "block";
+          card.style.display = "inline-flex";
           card.style.maxWidth = "760px";
           card.style.margin = "0 auto";
           card.classList.add("active");
@@ -1956,7 +1956,7 @@
         const card = document.getElementById(`bottomPartCard-${p}`);
         if (!card) continue;
         if (p === targetPart) {
-          card.style.display = "block";
+          card.style.display = "inline-flex";
           card.style.maxWidth = "760px";
           card.style.margin = "0 auto";
           card.classList.add("active");

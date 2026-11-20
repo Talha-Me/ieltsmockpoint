@@ -955,62 +955,72 @@ body {
 }
 
 .cl-part-cards-row {
-  display: flex;
-  gap: 32px;
-  align-items: center;
-  flex: 1;
-  width: auto;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  padding: 2px 0;
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 24px !important;
+  align-items: center !important;
+  flex: 1 !important;
+  width: auto !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding: 0 !important;
+  white-space: nowrap !important;
 }
 .cl-part-cards-row::-webkit-scrollbar {
-  display: none;
+  display: none !important;
 }
 
 .cl-part-card {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  padding: 0;
-  box-shadow: none;
-  flex-shrink: 0;
-  min-width: 0;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  flex-shrink: 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
 }
 
 .cl-part-card.active {
-  background: transparent;
-  border: none;
-  box-shadow: none;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 .cl-part-card-title {
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 13.5px;
-  color: #000000;
-  margin: 0;
-  cursor: pointer;
-  user-select: none;
-  white-space: nowrap;
-  letter-spacing: -0.2px;
+  font-family: inherit !important;
+  font-weight: 700 !important;
+  font-size: 13.5px !important;
+  color: #000000 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  white-space: nowrap !important;
+  letter-spacing: -0.2px !important;
+  display: inline-block !important;
+  line-height: 1 !important;
 }
 
 .cl-part-card.active .cl-part-card-title {
-  color: #000000;
-  font-weight: 800;
+  color: #000000 !important;
+  font-weight: 800 !important;
 }
 
 .cl-part-card-nums {
-  display: inline-flex;
-  gap: 5px;
-  align-items: center;
-  flex-wrap: nowrap;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  gap: 5px !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 /* Individual Question Item Container (Indicator on top, Number below) */
@@ -1773,21 +1783,32 @@ body.cl-is-resizing * {
     -webkit-overflow-scrolling: touch;
   }
   .cl-part-card {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
     flex: 0 0 auto !important;
     width: auto !important;
     min-width: max-content !important;
-    padding: 5px 8px !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
   .cl-part-card-title {
-    font-size: 11px !important;
-    margin-bottom: 4px !important;
+    font-size: 12px !important;
+    margin: 0 !important;
+    padding: 0 !important;
     text-align: left !important;
     white-space: nowrap !important;
   }
   .cl-part-card-nums {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
     gap: 3px !important;
     justify-content: flex-start !important;
     flex-wrap: nowrap !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   .cl-q-btn {
     flex: 0 0 auto !important;
