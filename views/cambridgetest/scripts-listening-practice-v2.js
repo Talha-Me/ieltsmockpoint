@@ -1914,8 +1914,8 @@
           btn.type = "button";
           btn.className = "cl-q-btn";
           btn.id = `q-dot-${i}`;
-          btn.textContent = i;
           btn.title = `Question ${i}`;
+          btn.innerHTML = `<span class="cl-q-dash"></span><span class="cl-q-label">${i}</span>`;
           btn.addEventListener("click", () => goToQuestion(i));
           container.appendChild(btn);
         }
@@ -1941,8 +1941,8 @@
               btn.type = "button";
               btn.className = "cl-q-btn";
               btn.id = `q-dot-${i}`;
-              btn.textContent = i;
               btn.title = `Question ${i}`;
+              btn.innerHTML = `<span class="cl-q-dash"></span><span class="cl-q-label">${i}</span>`;
               btn.addEventListener("click", () => goToQuestion(i));
               container.appendChild(btn);
             }
@@ -1971,8 +1971,8 @@
               btn.type = "button";
               btn.className = "cl-q-btn";
               btn.id = `q-dot-${i}`;
-              btn.textContent = i;
               btn.title = `Question ${i}`;
+              btn.innerHTML = `<span class="cl-q-dash"></span><span class="cl-q-label">${i}</span>`;
               btn.addEventListener("click", () => goToQuestion(i));
               container.appendChild(btn);
             });
@@ -1982,6 +1982,19 @@
         }
       }
     }
+    updateNavArrows();
+  }
+
+  function updateNavArrows() {
+    const prevBtn = document.getElementById("clBottomPrevBtn");
+    const nextBtn = document.getElementById("clBottomNextBtn");
+    if (!prevBtn || !nextBtn) return;
+    const isFirst = (practiceMode === "full") ? (activeQuestion <= 1) : (targetQIds.indexOf(activeQuestion) <= 0);
+    const isLast = (practiceMode === "full") ? (activeQuestion >= 40) : (targetQIds.indexOf(activeQuestion) >= targetQIds.length - 1);
+    prevBtn.classList.toggle("disabled", isFirst);
+    prevBtn.classList.toggle("active", !isFirst);
+    nextBtn.classList.toggle("disabled", isLast);
+    nextBtn.classList.toggle("active", !isLast);
   }
 
   function updateDotStatus(qid, isAnswered) {
@@ -2008,6 +2021,7 @@
       const b = document.getElementById(`q-dot-${i}`);
       if (b) b.classList.toggle("current-focus", i === qid);
     });
+    updateNavArrows();
 
     setTimeout(() => {
       const el = document.getElementById(`badge-${qid}`) || 

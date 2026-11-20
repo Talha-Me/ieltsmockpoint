@@ -1036,7 +1036,7 @@ function createPartQuestionNavButtons() {
       b.className = "qnav-btn";
       b.type = "button";
       b.setAttribute("data-qid", qid);
-      b.textContent = qid;
+      b.innerHTML = `<span class="cl-q-dash"></span><span class="cl-q-label">${qid}</span>`;
       b.addEventListener("click", (ev) => {
         ev.stopPropagation();
         const targetEl = document.querySelector(`[data-question-id="${qid}"], [id="${qid}"], [placeholder="${qid}"]`);

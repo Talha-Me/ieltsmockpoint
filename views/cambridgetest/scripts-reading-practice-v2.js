@@ -2198,12 +2198,25 @@
       for (let q = startQ; q <= endQ; q++) {
         // If section practice, show only relevant section questions
         if (practiceMode === "section" && !targetQIds.includes(q)) continue;
-        btnsHtml += `<button type="button" class="cl-q-btn" id="qBtn-${q}" onclick="window.crV2.goToQuestion(${q})">${q}</button>`;
+        btnsHtml += `<button type="button" class="cl-q-btn" id="qBtn-${q}" onclick="window.crV2.goToQuestion(${q})" title="Question ${q}"><span class="cl-q-dash"></span><span class="cl-q-label">${q}</span></button>`;
       }
       numsContainer.innerHTML = btnsHtml;
     }
 
     updateAllButtons();
+    updateNavArrows();
+  }
+
+  function updateNavArrows() {
+    const prevBtn = document.getElementById("crBottomPrevBtn");
+    const nextBtn = document.getElementById("crBottomNextBtn");
+    if (!prevBtn || !nextBtn) return;
+    const isFirst = (practiceMode === "full") ? (currentFocusedQ <= 1) : (targetQIds.indexOf(currentFocusedQ) <= 0);
+    const isLast = (practiceMode === "full") ? (currentFocusedQ >= 40) : (targetQIds.indexOf(currentFocusedQ) >= targetQIds.length - 1);
+    prevBtn.classList.toggle("disabled", isFirst);
+    prevBtn.classList.toggle("active", !isFirst);
+    nextBtn.classList.toggle("disabled", isLast);
+    nextBtn.classList.toggle("active", !isLast);
   }
 
   function updateAllButtons() {
@@ -2235,6 +2248,7 @@
     document.querySelectorAll(".cl-q-btn").forEach(b => b.classList.remove("current-focus"));
     const btn = document.getElementById(`qBtn-${qId}`);
     if (btn) btn.classList.add("current-focus");
+    updateNavArrows();
   }
 
   // -------------------------------------------------------------

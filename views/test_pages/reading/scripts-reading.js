@@ -2388,7 +2388,7 @@ function createPartQuestionNavButtons() {
       b.className = "qnav-btn";
       b.type = "button";
       b.setAttribute("data-qid", qid);
-      b.textContent = qid;
+      b.innerHTML = `<span class="cl-q-dash"></span><span class="cl-q-label">${qid}</span>`;
 
       // click -> scroll to the question element
       b.addEventListener("click", (ev) => {
