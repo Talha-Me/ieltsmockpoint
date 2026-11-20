@@ -353,54 +353,134 @@
     <span class="timer-blunt" style="display:none;"></span>
     <span class="timer-specific" style="display:none;"></span>
 
-    <!-- Left: Brand Logo & Test Title Identity -->
+    <!-- Left: Brand Logo & Test Taker ID -->
     <div class="cr-nav-left">
-      <a href="/" class="cr-brand-link" title="IELTS Mockpoint Hub">
-        <div class="cr-brand-badge">
-          <img src="/Brandlogo.png" alt="IELTS Mockpoint" class="cr-brand-img" width="114" height="38">
-        </div>
+      <a href="/" class="cr-brand-link" title="IELTS Mockpoint">
+        <span class="cl-ielts-brand-text">IELTS<span class="cl-ielts-tm">&trade;</span></span>
       </a>
-      <div class="cr-nav-divider"></div>
-      <div class="cr-test-identity">
-        <span class="cr-test-book-pill" id="testBookBadge">Full Mock</span>
-        <span class="cr-test-title-text" id="testTitleBadge">Academic Reading Test</span>
-      </div>
+      <span class="cl-test-taker-id-text">Test taker ID</span>
     </div>
 
-    <!-- Center: Mode Badge -->
+    <!-- Center: Timer Pill -->
     <div class="cr-nav-center">
-      <div class="cr-reading-badge" id="readingModeBadge">
-        <i class="bi bi-book"></i> <span id="readingModeText">Full Reading Mock Test (60 Mins)</span>
-      </div>
-    </div>
-
-    <!-- Right: Timer, Fullscreen, Settings, Notes & Finish Test -->
-    <div class="cr-nav-right">
       <div class="cr-timer-pill" id="readingTimerPill">
         <i class="bi bi-clock"></i> <span id="minutes">60</span>:<span id="seconds">00</span>
       </div>
-      <button type="button" class="cr-icon-btn" id="fullscreenToggleBtn" title="Toggle Fullscreen" onclick="toggleFullScreen()">
-        <i class="bi bi-arrows-fullscreen"></i>
+    </div>
+
+    <!-- Right: Wi-Fi, Bell, Menu, Notes & Finish Test -->
+    <div class="cr-nav-right">
+      <!-- Non-functional Display Icons (Wi-Fi & Notification Bell) -->
+      <span class="cl-top-icon cl-top-wifi" title="Connected" aria-label="Wi-Fi Connected">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+      </span>
+
+      <span class="cl-top-icon cl-top-bell" title="Notifications" aria-label="Notifications">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+      </span>
+
+      <!-- Functional Menu Button -->
+      <button type="button" class="cl-top-icon-btn cl-top-menu" id="topMenuBtn" title="Menu" onclick="toggleTopMenu()" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
       </button>
-      <button type="button" class="cr-icon-btn" title="Font Size / Settings" onclick="settingsMenu()">
-        <i class="bi bi-sliders"></i>
+
+      <!-- Functional Notes Button -->
+      <button type="button" class="cl-top-icon-btn cl-top-notes" id="topNotesBtn" title="Candidate Notes" onclick="toggleNotesSidebar()" aria-label="Candidate Notes">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </svg>
+        <span id="crNotesBadge" class="cl-notes-badge"></span>
       </button>
-      <button type="button" class="cr-icon-btn" title="Scratchpad / Notes" onclick="openNotes()">
-        <i class="bi bi-journal-text"></i>
-      </button>
+
       <button id="finishBtn" name="submit-button" form="quiz-form" class="cr-btn-finish">Finish Test</button>
     </div>
   </header>
 
-  <!-- Floating Text Highlight / Remove Tooltip (V2 Design) -->
-  <div id="crHighlightTooltip" class="cr-hl-tooltip" style="display:none;">
-    <button type="button" id="crDoHighlightBtn" class="cr-hl-tooltip-btn">
-      <i class="bi bi-pen-fill" style="color:#facc15;"></i> Highlight
-    </button>
-    <button type="button" id="crDoUnhighlightBtn" class="cr-hl-tooltip-btn" style="display:none;">
-      <i class="bi bi-eraser-fill" style="color:#f87171;"></i> Remove Highlight
-    </button>
+  <!-- Official Inspera / CD-IELTS Text Selection Adder Tooltip -->
+  <div id="crHighlightTooltip" class="annotator-adder annotator-adder--arrow-up" style="display:none;">
+    <div class="annotator-adder-actions" id="crAdderActionsSelect">
+      <button type="button" class="annotator-adder-btn" id="crDoNoteBtn" title="Create a note from selection">
+        <span class="annotator-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/>
+          </svg>
+        </span>
+        <span class="annotator-label">Note</span>
+      </button>
+      <div class="annotator-separator"></div>
+      <button type="button" class="annotator-adder-btn" id="crDoHighlightBtn" title="Highlight selection">
+        <span class="annotator-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 11-6 6v3h3l6-6"/>
+            <path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>
+          </svg>
+        </span>
+        <span class="annotator-label">Highlight</span>
+      </button>
+    </div>
+    <div class="annotator-adder-actions" id="crAdderActionsDelete" style="display:none;">
+      <button type="button" class="annotator-adder-btn annotator-delete-btn" id="crDoUnhighlightBtn" title="Delete highlight">
+        <span class="annotator-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+        </span>
+        <span class="annotator-label">Delete<br>Highlight</span>
+      </button>
+    </div>
   </div>
+
+  <!-- Official Inspera Notes Sidebar (Slide-in from Right) -->
+  <aside id="crNotesSidebar" class="cl-notes-sidebar" aria-label="Candidate Notes">
+    <div class="cl-notes-sidebar-header">
+      <span class="cl-notes-sidebar-title">Notes</span>
+      <button type="button" class="cl-notes-sidebar-close" id="crNotesSidebarCloseBtn" onclick="closeNotesSidebar()" title="Close Notes" aria-label="Close Notes">&times;</button>
+    </div>
+    <div class="cl-notes-sidebar-body" id="crNotesList">
+      <div class="cl-notes-empty" id="crNotesEmpty">
+        <p>No notes added yet.</p>
+        <span>Select any text in the passage and click <strong>Note</strong> to create a note here.</span>
+      </div>
+    </div>
+  </aside>
+  <div id="crNotesBackdrop" class="cl-notes-backdrop" style="display:none;" onclick="closeNotesSidebar()"></div>
+
+  <!-- Menu Drawer (for Hamburger Button) -->
+  <aside id="crMenuDrawer" class="cl-menu-drawer" aria-label="Test Menu">
+    <div class="cl-menu-drawer-header">
+      <span class="cl-menu-drawer-title">Test Menu</span>
+      <button type="button" class="cl-notes-sidebar-close" onclick="toggleTopMenu()" title="Close Menu">&times;</button>
+    </div>
+    <div class="cl-menu-drawer-body">
+      <div class="cl-menu-item" onclick="toggleFullScreen(); toggleTopMenu();">
+        <i class="bi bi-arrows-fullscreen"></i>
+        <span>Toggle Fullscreen</span>
+      </div>
+      <div class="cl-menu-item" onclick="settingsMenu(); toggleTopMenu();">
+        <i class="bi bi-sliders"></i>
+        <span>Text Size &amp; Settings</span>
+      </div>
+      <div class="cl-menu-item" onclick="toggleNotesSidebar(); toggleTopMenu();">
+        <i class="bi bi-journal-text"></i>
+        <span>Candidate Notes</span>
+      </div>
+    </div>
+  </aside>
+  <div id="crMenuBackdrop" class="cl-notes-backdrop" style="display:none;" onclick="toggleTopMenu()"></div>
 
   <!--popup menu for changin font-size-->
   <div class="popup-settings menu-hidden" id="popup-settings">

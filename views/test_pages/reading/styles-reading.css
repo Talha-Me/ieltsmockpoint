@@ -1717,3 +1717,435 @@ body.listening-popup-active {
     padding: 6px 10px !important;
   }
 }
+
+/* ==========================================================================
+   OFFICIAL INSPERA / CAMBRIDGE V2 TOP BAR BRANDING & ICONS
+   ========================================================================== */
+.cl-ielts-brand-text {
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 26px !important;
+  font-weight: 800 !important;
+  color: #e0202d !important;
+  letter-spacing: -0.5px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: flex-start !important;
+  text-decoration: none !important;
+}
+.cl-ielts-tm {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  margin-top: -2px;
+  margin-left: 1px;
+}
+.cl-test-taker-id-text {
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: #111827 !important;
+  letter-spacing: -0.1px !important;
+  white-space: nowrap !important;
+  margin-left: 18px !important;
+}
+
+/* Top bar icons and buttons */
+.cl-top-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: #222222;
+  user-select: none;
+  cursor: default;
+}
+.cl-top-icon svg {
+  display: block;
+}
+
+.cl-top-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: #222222;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  padding: 0;
+}
+.cl-top-icon-btn:hover {
+  background-color: #f1f5f9;
+  color: #000000;
+}
+.cl-top-icon-btn:active {
+  background-color: #e2e8f0;
+}
+.cl-top-icon-btn svg {
+  display: block;
+}
+
+.cr-nav-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+/* ==========================================================================
+   OFFICIAL INSPERA / CAMBRIDGE V2 TEXT HIGHLIGHTING & NOTES
+   ========================================================================== */
+/* User Text Highlighting (Plum/Wine #7d4a5a with White Text) */
+.cr-user-hl,
+.cr-user-highlight {
+  background-color: #7d4a5a !important;
+  color: #ffffff !important;
+  border-radius: 2px;
+  padding: 1px 2px;
+  cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color 0.15s ease;
+  user-select: text;
+}
+.cr-user-hl:hover,
+.cr-user-highlight:hover {
+  background-color: #6d3e4e !important;
+}
+
+/* User Note Highlight in Text (Cobalt Blue #1e46bf with White Text) */
+.cr-user-note-hl {
+  background-color: #1e46bf !important;
+  color: #ffffff !important;
+  border-radius: 2px;
+  padding: 1px 2px;
+  cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color 0.15s ease, outline 0.15s ease;
+  user-select: text;
+}
+.cr-user-note-hl:hover {
+  background-color: #193aa0 !important;
+}
+.cr-user-note-hl.active-focus {
+  outline: 2.5px solid #60a5fa !important;
+}
+
+/* Official Inspera Annotator Tooltip */
+.annotator-adder {
+  position: fixed;
+  z-index: 10005;
+  background: #ffffff;
+  border: 1px solid #737373;
+  border-radius: 4px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+  user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  animation: adderFadeIn 0.1s ease-out;
+}
+@keyframes adderFadeIn {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.annotator-adder--arrow-up::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(225deg);
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  border-right: 1px solid #737373;
+  border-bottom: 1px solid #737373;
+}
+.annotator-adder--arrow-down::before {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 8px;
+  height: 8px;
+  background: #ffffff;
+  border-right: 1px solid #737373;
+  border-bottom: 1px solid #737373;
+}
+.annotator-adder-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+}
+.annotator-adder-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: #737373;
+  padding: 8px 12px 6px;
+  font-family: inherit;
+  transition: color 80ms ease, background-color 80ms ease;
+  border-radius: 3px;
+}
+.annotator-adder-btn:hover {
+  color: #202020;
+  background-color: rgba(0, 0, 0, 0.05);
+}
+.annotator-icon {
+  display: block;
+}
+.annotator-label {
+  font-size: 11px;
+  line-height: 1.15;
+  font-weight: 500;
+  text-align: center;
+}
+.annotator-separator {
+  width: 1px;
+  margin: 6px 0;
+  background-color: #a6a6a6;
+}
+.annotator-delete-btn {
+  padding: 6px 14px 6px;
+  min-width: 68px;
+}
+.annotator-delete-btn .annotator-label {
+  font-size: 11px;
+  line-height: 1.15;
+}
+
+/* Official Inspera Notes Sidebar (Slide-in from Right) */
+.cl-notes-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 320px;
+  max-width: 90vw;
+  height: 100vh;
+  background: #ffffff;
+  border-left: 1.5px solid #d4d8de;
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.12);
+  z-index: 10020;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.cl-notes-sidebar.open {
+  transform: translateX(0);
+}
+.cl-notes-sidebar-header {
+  height: 54px;
+  min-height: 54px;
+  background: #ffffff;
+  border-bottom: 1px solid #d4d8de;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+.cl-notes-sidebar-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+.cl-notes-sidebar-close {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  color: #64748b;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+}
+.cl-notes-sidebar-close:hover {
+  color: #0f172a;
+  background-color: #f1f5f9;
+}
+.cl-notes-sidebar-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+.cl-notes-empty {
+  text-align: center;
+  color: #64748b;
+  padding: 48px 16px;
+  user-select: none;
+}
+.cl-notes-empty p {
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 6px;
+}
+.cl-notes-empty span {
+  font-size: 12px;
+  line-height: 1.4;
+  display: block;
+}
+
+/* Note Card in Sidebar */
+.cl-note-card {
+  background: #1e46bf;
+  border-radius: 4px;
+  padding: 12px 14px 10px;
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: adderFadeIn 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.cl-note-card.highlighted {
+  box-shadow: 0 0 0 3px #60a5fa, 0 4px 12px rgba(30, 70, 191, 0.35);
+  transform: scale(1.02);
+}
+.cl-note-card-header {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.1px;
+}
+.cl-note-card-input {
+  width: 100%;
+  min-height: 58px;
+  background: #ffffff;
+  color: #111827;
+  border: none;
+  border-radius: 3px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  outline: none;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.cl-note-card-input::placeholder {
+  color: #94a3b8;
+}
+.cl-note-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.cl-note-card-del-btn {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  opacity: 0.9;
+  transition: opacity 0.15s ease;
+}
+.cl-note-card-del-btn:hover {
+  opacity: 1;
+}
+
+/* Notes Badge on Top Bar Notes Button */
+.cl-notes-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  background: #1e46bf;
+  border: 1.5px solid #ffffff;
+  border-radius: 50%;
+  display: none;
+}
+.cl-notes-badge.has-notes {
+  display: block;
+}
+.cl-notes-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 10015;
+}
+
+/* Menu Drawer (for Hamburger Button) */
+.cl-menu-drawer {
+  position: fixed;
+  top: 60px;
+  right: 60px;
+  width: 250px;
+  background: #ffffff;
+  border: 1px solid #d4d8de;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  z-index: 10020;
+  display: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  animation: adderFadeIn 0.15s ease;
+  overflow: hidden;
+}
+.cl-menu-drawer.open {
+  display: flex;
+}
+.cl-menu-drawer-header {
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cl-menu-drawer-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+.cl-menu-drawer-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cl-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #334155;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all 0.12s ease;
+}
+.cl-menu-item:hover {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+.cl-menu-item i {
+  font-size: 15px;
+  color: #64748b;
+}
