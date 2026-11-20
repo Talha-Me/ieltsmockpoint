@@ -380,11 +380,13 @@ body {
 
 .cw-word-counter {
   text-align: right;
-  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-top: 0;
   font-size: 13.5px;
   font-weight: 600;
   color: #4b5563;
   user-select: none;
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
