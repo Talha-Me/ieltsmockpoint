@@ -248,46 +248,100 @@ body {
     /* top nav */ 
 
 
+/* Official Cambridge Inspera Bottom Navigation Bar */
+.cl-bottom-bar,
+.cr-bottom-bar,
 .bottom-navbar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 50px;
-  min-height: 50px;
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 54px !important;
+  min-height: 54px !important;
   background: #ffffff !important;
-  border-top: 1px solid #d1d5db !important;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04) !important;
+  border-top: 1.5px solid #d4d8de !important;
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.06) !important;
+  z-index: 990 !important;
   display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 28px !important;
-  padding: 0 16px 0 24px !important;
+  align-items: stretch !important;
+  padding: 0 !important;
+  font-family: Arial, Helvetica, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
   box-sizing: border-box !important;
-  z-index: 9999 !important;
+  user-select: none !important;
+}
+
+.cl-bottom-nav-container,
+.cr-bottom-nav-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.cl-part-cards-row,
+.cr-passage-cards-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  width: auto !important;
   overflow-x: auto !important;
   scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding: 0 0 0 20px !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
 }
+.cl-part-cards-row::-webkit-scrollbar,
+.cr-passage-cards-row::-webkit-scrollbar,
 .bottom-navbar::-webkit-scrollbar {
   display: none !important;
 }
 
+/* Part Card (Active vs Inactive) */
+.cl-part-card,
+.cr-passage-card,
 .nav-button {
-  background: transparent !important;
-  border: none !important;
-  padding: 0 !important;
-  width: auto !important;
-  flex: none !important;
   display: inline-flex !important;
   flex-direction: row !important;
   align-items: center !important;
-  gap: 10px !important;
-  cursor: pointer !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
   box-shadow: none !important;
+  box-sizing: border-box !important;
 }
 
-.nav-button:hover {
-  background: transparent !important;
+/* Active Part: pinned to content width with questions */
+.cl-part-card.active,
+.cr-passage-card.active,
+.nav-button.active {
+  flex: 0 0 auto !important;
+  padding-right: 24px !important;
+}
+
+/* Inactive Part: centers across remaining space like Inspera */
+.cl-part-card:not(.active),
+.cr-passage-card:not(.active),
+.nav-button:not(.active) {
+  flex: 1 !important;
+  justify-content: center !important;
+  padding: 0 16px !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease !important;
+}
+.cl-part-card:not(.active):hover,
+.cr-passage-card:not(.active):hover,
+.nav-button:not(.active):hover {
+  background: #f8fafc !important;
 }
 
 
@@ -420,51 +474,57 @@ body {
 
 /* bottom part button */
 
-    /* previous-next */
-    .nav-buttons {
-      position: fixed;
-      bottom: 7px;
-      right: 16px;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      z-index: 10001;
-    }
-
-    .nav-buttons button,
-    .bton {
-      width: 36px;
-      height: 36px;
-      margin: 0;
-      padding: 0;
-      font-size: 18px;
-      border: none;
-      color: #ffffff;
-      cursor: pointer;
-      border-radius: 2px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.15s ease;
-    }
-    .bton-grey {
-      background-color: #e2e8f0 !important;
-      color: #ffffff !important;
-      cursor: default;
-    }
-
-    .bton.prev {
-      background-color: #e2e8f0;
-      color: #ffffff;
-    }
-    .bton.next {
-      background-color: #000000;
-      color: #ffffff;
-    }
-
-.bton.next {
-  background-color: #000; /* black */
+/* Floating Navigation Arrows (Official Inspera Style: right: 28px; bottom: 70px) */
+.footer-nav-floating-group,
+.nav-buttons {
+  position: fixed !important;
+  right: 28px !important;
+  bottom: 70px !important;
+  z-index: 995 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  user-select: none !important;
+}
+.footer-nav-floating-group .cl-arrow-btn,
+.nav-buttons button,
+.bton {
+  width: 48px !important;
+  height: 42px !important;
+  border: none !important;
+  border-radius: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease, transform 0.1s ease !important;
+  padding: 0 !important;
+  background: #262626 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28) !important;
+}
+.footer-nav-floating-group .cl-arrow-btn svg,
+.nav-buttons button svg {
+  display: block !important;
+}
+.footer-nav-floating-group .cl-arrow-btn:hover:not(:disabled):not(.disabled),
+.nav-buttons button:hover:not(:disabled):not(.disabled) {
+  background: #404040 !important;
+}
+.footer-nav-floating-group .cl-arrow-btn:active:not(:disabled):not(.disabled),
+.nav-buttons button:active:not(:disabled):not(.disabled) {
+  transform: scale(0.96) !important;
+}
+.footer-nav-floating-group .cl-arrow-btn.disabled,
+.footer-nav-floating-group .cl-arrow-btn:disabled,
+.nav-buttons button.disabled,
+.nav-buttons button:disabled,
+.bton-grey {
+  background: #d6d6d6 !important;
+  color: #ffffff !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  box-shadow: none !important;
 }
 /* bottom part button */
 
@@ -1024,60 +1084,89 @@ body.listening-popup-active {
   cursor: pointer;
 }
 
+/* Part Titles */
+.cl-part-card-title,
+.cr-passage-card-title,
 .nav-button .sectionNr {
-  font-family: Arial, Helvetica, sans-serif !important;
-  font-size: 13.5px !important;
-  font-weight: 700 !important;
-  color: #000000 !important;
-  white-space: nowrap !important;
+  font-family: inherit !important;
+  color: #111827 !important;
   margin: 0 !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  white-space: nowrap !important;
   line-height: 1 !important;
 }
+.cl-part-card.active .cl-part-card-title,
+.cr-passage-card.active .cr-passage-card-title,
+.nav-button.active .sectionNr {
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  margin-right: 16px !important;
+}
+.cl-part-card:not(.active) .cl-part-card-title,
+.cr-passage-card:not(.active) .cr-passage-card-title,
+.nav-button:not(.active) .sectionNr {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  margin-right: 8px !important;
+}
 
-/* CD-IELTS Inactive Part Summary (e.g. "0 of 13") */
+/* CD-IELTS Inactive Part Summary (e.g. "0 of 10", "0 of 13") */
+.cl-part-card-summary,
+.cr-passage-card-summary,
 .nav-button .part-summary {
   display: inline-block !important;
-  font-family: Arial, Helvetica, sans-serif !important;
-  font-size: 13px !important;
-  color: #64748b !important;
-  font-weight: 500 !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  color: #535353 !important;
+  font-weight: 400 !important;
+  cursor: pointer !important;
   white-space: nowrap !important;
-  line-height: 1 !important;
   user-select: none !important;
+  line-height: 1 !important;
 }
 
-/* Toggle: when inactive, hide question buttons & show summary */
+/* Toggle: when inactive, hide nums & show summary. When active, show nums & hide summary */
+.cl-part-card:not(.active) .cl-part-card-nums,
+.cl-part-card:not(.active) .question-button-container,
+.cr-passage-card:not(.active) .cr-passage-card-nums,
 .nav-button:not(.active) .question-button-container {
   display: none !important;
 }
+.cl-part-card:not(.active) .cl-part-card-summary,
+.cr-passage-card:not(.active) .cr-passage-card-summary,
 .nav-button:not(.active) .part-summary {
   display: inline-block !important;
 }
-
-/* When active: show question buttons & hide summary */
+.cl-part-card.active .cl-part-card-summary,
+.cr-passage-card.active .cr-passage-card-summary,
 .nav-button.active .part-summary {
   display: none !important;
 }
+.cl-part-card.active .cl-part-card-nums,
+.cl-part-card.active .question-button-container,
+.cr-passage-card.active .cr-passage-card-nums,
 .nav-button.active .question-button-container {
   display: inline-flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  gap: 5px !important;
-  margin: 0 !important;
-  padding: 0 !important;
 }
 
-/* Container for question buttons inside a part */
+.cl-part-card-nums,
+.cr-passage-card-nums,
 .question-button-container {
   display: inline-flex !important;
   flex-direction: row !important;
+  gap: 3px !important;
   align-items: center !important;
-  gap: 5px !important;
+  flex-wrap: nowrap !important;
   margin: 0 !important;
   padding: 0 !important;
+  height: 100% !important;
 }
 
-/* Individual question buttons */
+/* Individual Question Item Container (Indicator on top, Number below) */
+.cl-q-btn,
+.cr-q-dot,
 .qnav-btn {
   display: inline-flex !important;
   flex-direction: column !important;
@@ -1085,72 +1174,87 @@ body.listening-popup-active {
   justify-content: center !important;
   background: transparent !important;
   border: none !important;
-  padding: 0 !important;
+  padding: 0 2px !important;
   margin: 0 !important;
   cursor: pointer !important;
-  gap: 2px !important;
+  user-select: none !important;
+  gap: 3px !important;
   outline: none !important;
   width: auto !important;
   height: auto !important;
-  flex: none !important;
+  box-shadow: none !important;
+  color: inherit !important;
 }
 
-.qnav-btn .cl-q-dash {
-  display: block;
-  width: 14px;
-  height: 2.5px;
-  background: #cbd5e1;
-  border-radius: 1px;
-  transition: background 0.12s ease;
+/* Gray Dash above each Question (Turns Inspera blue #2a6c96 when answered) */
+.cl-q-dash {
+  display: block !important;
+  width: 100% !important;
+  min-width: 22px !important;
+  height: 3.5px !important;
+  background: #c1c1c1 !important;
+  border-radius: 0 !important;
+  transition: background 0.15s ease !important;
+  margin-bottom: 2px !important;
 }
 
-.qnav-btn.attempted .cl-q-dash,
-.qnav-btn.answered .cl-q-dash {
-  background: #000000 !important;
+.cl-q-btn.answered .cl-q-dash,
+.cl-q-btn.attempted .cl-q-dash,
+.cr-q-dot.answered .cl-q-dash,
+.qnav-btn.answered .cl-q-dash,
+.qnav-btn.attempted .cl-q-dash {
+  background: #2a6c96 !important;
 }
 
-.qnav-btn .cl-q-label {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  font-size: 13px;
-  font-weight: 500;
-  color: #111827;
-  border: 1.5px solid transparent;
-  border-radius: 1px;
-  transition: all 0.12s ease;
-  line-height: 1;
+/* Question Number Label */
+.cl-q-label {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 27px !important;
+  height: 26px !important;
+  padding: 0 4px !important;
+  font-size: 14.5px !important;
+  font-weight: 500 !important;
+  color: #111827 !important;
+  border: 2px solid transparent !important;
+  border-radius: 3px !important;
+  background: transparent !important;
+  transition: all 0.12s ease !important;
+  font-family: inherit !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
 }
 
-/* hover */
+.cl-q-btn:hover .cl-q-label,
+.cr-q-dot:hover .cl-q-label,
 .qnav-btn:hover .cl-q-label {
-  border-color: #94a3b8;
+  background: #f0f4f8 !important;
 }
 
-/* current / active question */
-.qnav-btn.current .cl-q-label {
-  border: 2px solid #0070ba !important;
+/* Active / Current Question Box (Official Inspera Blue Box) */
+.cl-q-btn.current .cl-q-label,
+.cl-q-btn.current-focus .cl-q-label,
+.cl-q-btn.active .cl-q-label,
+.cr-q-dot.current-focus .cl-q-label,
+.cr-q-dot.active .cl-q-label,
+.qnav-btn.current .cl-q-label,
+.qnav-btn.current-focus .cl-q-label,
+.qnav-btn.active .cl-q-label {
+  border: 2.5px solid #2a6c96 !important;
   color: #0070ba !important;
   font-weight: 700 !important;
   background: #ffffff !important;
 }
 
-/* attempted / answered question */
-.qnav-btn.attempted {
-  background-color: #28a745;
-  color: #fff;
-  border-color: #28a745;
+/* Prevent attempted from turning into green button */
+.qnav-btn.attempted,
+.cl-q-btn.attempted {
+  background-color: transparent !important;
+  color: #111827 !important;
+  border: none !important;
+  outline: none !important;
 }
-
-.qnav-btn.current {
-  outline: 2px solid rgba(11,116,255,0.25);
-}
-
-/* hovered/pressed states */
-.qnav-btn:hover { transform: translateY(-1px); }
-.qnav-btn:active { transform: translateY(0); }
 
 
 
@@ -1221,26 +1325,7 @@ body.listening-popup-active {
 
 /* Keep your existing styles as they are, then add this: */
 /* Target laptops (1366px), tablets, and phones */
-@media screen and (max-width: 1400px) {
-    .nav-buttons {
-        /* Raise the buttons higher so they don't sit on top of the navbar */
-        bottom: 15%; 
-        right: 15px;
-    }
-
-    .nav-buttons button {
-        /* Slightly scale down the 40px font to prevent layout crowding */
-        font-size: 32px;
-        margin-top: 5px;
-    }
-}
-
-/* Specific adjustment for short laptop screens (like 1366x768) */
-@media screen and (max-height: 800px) {
-    .nav-buttons {
-        bottom: 15%; /* Pushes arrows further up when vertical space is tight */
-    }
-}
+/* Removed legacy 15% bottom arrow offset to match Inspera bottom: 70px */
 /* ========================================================
    V2 LIST OF HEADINGS DRAG-AND-DROP & CLICK-TO-PLACE STYLES
    ======================================================== */
