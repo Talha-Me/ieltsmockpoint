@@ -2648,9 +2648,15 @@ app.get('/sitemap.xml', async (req, res) => {
       { url: '/listening-exercises', priority: '0.85', changefreq: 'weekly' },
       { url: '/writing-exercises', priority: '0.85', changefreq: 'weekly' },
       { url: '/pricing', priority: '0.80', changefreq: 'weekly' },
+      { url: '/about', priority: '0.75', changefreq: 'monthly' },
+      { url: '/contact', priority: '0.75', changefreq: 'monthly' },
+      { url: '/institutes', priority: '0.75', changefreq: 'weekly' },
       { url: '/blog', priority: '0.90', changefreq: 'daily' },
       { url: '/learn', priority: '0.85', changefreq: 'daily' },
-      { url: '/faq', priority: '0.70', changefreq: 'monthly' }
+      { url: '/faq', priority: '0.70', changefreq: 'monthly' },
+      { url: '/privacy-policy', priority: '0.60', changefreq: 'monthly' },
+      { url: '/terms-of-service', priority: '0.60', changefreq: 'monthly' },
+      { url: '/disclaimer', priority: '0.60', changefreq: 'monthly' }
     ];
 
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
