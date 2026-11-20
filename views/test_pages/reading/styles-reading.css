@@ -1801,8 +1801,8 @@ body.listening-popup-active {
 /* User Text Highlighting (Plum/Wine #7d4a5a with White Text) */
 .cr-user-hl,
 .cr-user-highlight {
-  background-color: #7d4a5a !important;
-  color: #ffffff !important;
+  background-color: #fef08a !important;
+  color: #0f172a !important;
   border-radius: 2px;
   padding: 1px 2px;
   cursor: pointer;
@@ -1813,7 +1813,7 @@ body.listening-popup-active {
 }
 .cr-user-hl:hover,
 .cr-user-highlight:hover {
-  background-color: #6d3e4e !important;
+  background-color: #fde047 !important;
 }
 
 /* User Note Highlight in Text (Cobalt Blue #1e46bf with White Text) */
@@ -2166,14 +2166,14 @@ body.listening-popup-active {
   position: relative !important;
   display: inline-flex !important;
   align-items: center !important;
-  height: 38px !important;
-  min-width: 140px !important;
+  height: 46px !important;
+  min-width: 180px !important;
   overflow: visible !important;
 }
 .cl-magic-brand-img {
-  height: 32px !important;
+  height: 42px !important;
   width: auto !important;
-  max-width: 140px !important;
+  max-width: 180px !important;
   object-fit: contain !important;
   transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
   display: block !important;
@@ -2197,8 +2197,12 @@ body.listening-popup-active {
   white-space: nowrap !important;
 }
 .cl-magic-logo-wrap:hover .cl-magic-brand-img {
-  opacity: 0 !important;
-  transform: scale(0.92) !important;
+  height: 42px !important;
+  width: auto !important;
+  max-width: 180px !important;
+  object-fit: contain !important;
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  display: block !important;
 }
 .cl-magic-logo-wrap:hover .cl-magic-ielts-text {
   opacity: 1 !important;
@@ -2741,9 +2745,68 @@ body.theme-yob .cl-opt-checkmark {
 /* ==========================================================================
    TEXT SIZE SCALING
    ========================================================================== */
-body.size-regular .passage-scroll,
+body.size-regular .content-container,
+body.size-regular .passage-section,
 body.size-regular .question-section {
   font-size: 15px !important;
+}
+
+body.size-large .content-container,
+body.size-large .passage-section,
+body.size-large .question-section,
+body.size-large .passage-section p,
+body.size-large .passage-section span,
+body.size-large .passage-section div,
+body.size-large .passage-section li,
+body.size-large .question-section p,
+body.size-large .question-section label,
+body.size-large .question-section span,
+body.size-large .question-section td,
+body.size-large .question-section th,
+body.size-large .question-section li,
+body.size-large .question-section div,
+body.size-large .question-section input,
+body.size-large .question-section select {
+  font-size: 19px !important;
+  line-height: 1.75 !important;
+}
+body.size-large .passage-section h1,
+body.size-large .passage-section h2,
+body.size-large .question-section h2 {
+  font-size: 26px !important;
+}
+body.size-large .passage-section h3,
+body.size-large .question-section h3 {
+  font-size: 22px !important;
+}
+
+body.size-xlarge .content-container,
+body.size-xlarge .passage-section,
+body.size-xlarge .question-section,
+body.size-xlarge .passage-section p,
+body.size-xlarge .passage-section span,
+body.size-xlarge .passage-section div,
+body.size-xlarge .passage-section li,
+body.size-xlarge .question-section p,
+body.size-xlarge .question-section label,
+body.size-xlarge .question-section span,
+body.size-xlarge .question-section td,
+body.size-xlarge .question-section th,
+body.size-xlarge .question-section li,
+body.size-xlarge .question-section div,
+body.size-xlarge .question-section input,
+body.size-xlarge .question-section select {
+  font-size: 23px !important;
+  line-height: 1.85 !important;
+}
+body.size-xlarge .passage-section h1,
+body.size-xlarge .passage-section h2,
+body.size-xlarge .question-section h2 {
+  font-size: 30px !important;
+}
+body.size-xlarge .passage-section h3,
+body.size-xlarge .question-section h3 {
+  font-size: 26px !important;
 }
 
 body.size-large .passage-scroll,

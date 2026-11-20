@@ -2898,21 +2898,36 @@ function initTextHighlighting() {
   });
 
   if (doHlBtn) {
+    doHlBtn.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
     doHlBtn.addEventListener("click", (e) => {
+      e.preventDefault();
       e.stopPropagation();
       highlightCurrentSelection(false);
     });
   }
 
   if (doNoteBtn) {
+    doNoteBtn.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
     doNoteBtn.addEventListener("click", (e) => {
+      e.preventDefault();
       e.stopPropagation();
       highlightCurrentSelection(true);
     });
   }
 
   if (doUnhlBtn) {
+    doUnhlBtn.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
     doUnhlBtn.addEventListener("click", (e) => {
+      e.preventDefault();
       e.stopPropagation();
       if (activeTargetHighlight) {
         removeUserHighlight(activeTargetHighlight);

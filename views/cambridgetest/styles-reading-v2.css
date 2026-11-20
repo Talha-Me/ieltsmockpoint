@@ -1348,8 +1348,8 @@ body {
 .cr-user-hl,
 .cr-user-highlight,
 .cl-user-highlight {
-  background-color: #7d4a5a !important;
-  color: #ffffff !important;
+  background-color: #fef08a !important;
+  color: #0f172a !important;
   border-radius: 2px;
   padding: 1px 2px;
   cursor: pointer;
@@ -1362,7 +1362,7 @@ body {
 .cr-user-hl:hover,
 .cr-user-highlight:hover,
 .cl-user-highlight:hover {
-  background-color: #744454 !important;
+  background-color: #fde047 !important;
 }
 
 /* User Note Highlight in Passage (Exact Vibrant Cobalt Blue #1e46bf from Screenshot) */

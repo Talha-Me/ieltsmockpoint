@@ -350,71 +350,301 @@
     <span class="timer-blunt" style="display:none;"></span>
     <span class="timer-specific" style="display:none;"></span>
 
-    <!-- Left: Brand Logo & Test Title Identity -->
+    <!-- Left: Magic Brand Logo & Test Taker ID -->
     <div class="cr-nav-left">
-      <a href="/" class="cr-brand-link" title="IELTS Mockpoint Hub">
-        <div class="cr-brand-badge">
-          <img src="/Brandlogo.png" alt="IELTS Mockpoint" class="cr-brand-img" width="114" height="38">
+      <a href="/" class="cl-brand-magic-link" title="IELTS Mockpoint (Hover for IELTS)">
+        <div class="cl-magic-logo-wrap">
+          <img src="/Brandlogo.png" alt="IELTS Mockpoint" class="cl-magic-brand-img">
+          <span class="cl-magic-ielts-text">IELTS<span class="cl-ielts-tm">&trade;</span></span>
         </div>
       </a>
-      <div class="cr-nav-divider"></div>
-      <div class="cr-test-identity">
-        <span class="cr-test-book-pill" id="testBookBadge">Full Mock</span>
-        <span class="cr-test-title-text" id="testTitleBadge">Academic Listening Test</span>
+      <div class="cl-test-taker-meta">
+        <span class="cl-test-taker-id-text">Test taker ID</span>
+        <span class="cl-audio-playing-indicator">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="cl-audio-icon">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <span class="cl-audio-playing-text">Audio is playing</span>
+        </span>
       </div>
     </div>
 
-    <!-- Center: Mode Badge & Audio Status -->
-    <div class="cr-nav-center">
-      <div class="cr-reading-badge" id="listeningModeBadge">
-        <i class="bi bi-headphones"></i> <span id="listeningModeText">Full Listening Mock Test</span>
-        <span class="audio-playing" style="margin-left: 8px;">🔊 Audio is playing</span>
-      </div>
-    </div>
+    <!-- Center: spacer -->
+    
 
-    <!-- Right: Timer, Fullscreen, Settings, Notes & Finish Test -->
+    <!-- Right: Wi-Fi, Bell, Menu, Notes, Timer & Finish Test -->
     <div class="cr-nav-right">
-      <div class="cr-timer-pill" id="listeningTimerPill">
-        <i class="bi bi-clock"></i> <span id="minutes">32</span>:<span id="seconds">00</span>
+      <!-- Wi-Fi display icon -->
+      <span class="cl-top-icon cl-top-wifi" title="Connected">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20" stroke-width="3"></line>
+        </svg>
+      </span>
+
+      <!-- Notification Bell display icon -->
+      <span class="cl-top-icon cl-top-bell" title="Notifications">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+      </span>
+
+      <!-- Functional Menu Button -->
+      <button type="button" class="cl-top-icon-btn cl-top-menu" id="topMenuBtn" title="Menu" onclick="openExamOptions()" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <!-- Functional Notes Button -->
+      <button type="button" class="cl-top-icon-btn cl-top-notes" id="topNotesBtn" title="Notes" onclick="toggleNotesSidebar()" aria-label="Notes">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        <span class="cl-notes-badge-dot" id="topNotesBadgeDot" style="display:none;"></span>
+      </button>
+
+      <!-- Countdown Timer Pill -->
+      <div class="cr-timer-pill" id="listeningTimerPill" title="Time Remaining">
+        <i class="bi bi-clock"></i>
+        <span id="minutes">32</span> : <span id="seconds">00</span>
       </div>
-      <button type="button" class="cr-icon-btn" id="fullscreenToggleBtn" title="Toggle Fullscreen" onclick="toggleFullScreen()">
-        <i class="bi bi-arrows-fullscreen"></i>
+
+      <!-- Top Finish Test Button -->
+      <button type="button" class="cr-finish-btn" id="finishBtn" onclick="submitTest()" title="Finish and Submit Test">
+        Finish Test
       </button>
-      <button type="button" class="cr-icon-btn" title="Font Size / Settings" onclick="settingsMenu()">
-        <i class="bi bi-sliders"></i>
-      </button>
-      <button type="button" class="cr-icon-btn" title="Scratchpad / Notes" onclick="openNotes()">
-        <i class="bi bi-journal-text"></i>
-      </button>
-      <button id="finishBtn" name="submit-button" form="quiz-form" class="cr-btn-finish">Finish Test</button>
     </div>
   </header>
+  <!-- Official Inspera Annotator Adder Tooltip -->
+  <div id="crHighlightTooltip" class="annotator-adder annotator-adder--arrow-up" style="display:none;">
+    <div class="annotator-adder-actions" id="crAdderActionsSelect">
+      <button type="button" class="annotator-adder-btn" id="crDoNoteBtn" title="Add Note">
+        <svg class="annotator-icon" width="18" height="18" viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="2" width="16" height="16" rx="3" fill="currentColor"/>
+          <path d="M6 7.5h2.8v3l-1.3 2.5H6.2l1.3-2.5H6V7.5zm5 0h2.8v3l-1.3 2.5h-1.3l1.3-2.5H11V7.5z" fill="#ffffff"/>
+        </svg>
+        <span class="annotator-label">Note</span>
+      </button>
+      <div class="annotator-separator"></div>
+      <button type="button" class="annotator-adder-btn" id="crDoHighlightBtn" title="Highlight text">
+        <svg class="annotator-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15.5 3.5l5 5L7 22H2v-5L15.5 3.5z"/>
+          <line x1="12" y1="7" x2="17" y2="12"/>
+        </svg>
+        <span class="annotator-label">Highlight</span>
+      </button>
+    </div>
 
-  <!-- Floating Text Highlight / Remove Tooltip (V2 Design) -->
-  <div id="crHighlightTooltip" class="cr-hl-tooltip" style="display:none;">
-    <button type="button" id="crDoHighlightBtn" class="cr-hl-tooltip-btn">
-      <i class="bi bi-pen-fill" style="color:#facc15;"></i> Highlight
-    </button>
-    <button type="button" id="crDoUnhighlightBtn" class="cr-hl-tooltip-btn" style="display:none;">
-      <i class="bi bi-eraser-fill" style="color:#f87171;"></i> Remove Highlight
-    </button>
-  </div>
-  <!--popup menu for changin font-size-->
-  <div class="popup-settings menu-hidden" id="popup-settings">
-    <div class="popup-content">
-      <h3>Settings</h3>
-      <button class="close-settings" onclick="closeSettings()">X</button>
-      <form class="settings-form">
-        <label for="font-size-selector">Select Font-size:</label>
-        <select id="font-size-selector">
-          <option value="14px">small</option>
-          <option value="18px" selected>medium</option>
-          <option value="24px">large</option>
-        </select>
-      </form>
+    <div class="annotator-adder-actions" id="crAdderActionsDelete" style="display:none;">
+      <button type="button" class="annotator-adder-btn annotator-delete-btn" id="crDoUnhighlightBtn" title="Delete highlight">
+        <svg class="annotator-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+        <span class="annotator-label">Delete<br>Highlight</span>
+      </button>
     </div>
   </div>
-<!--popup menu for changin font-size-->
+
+  <!-- Official Inspera Notes Sidebar (Slide-in from Right) -->
+  <aside id="crNotesSidebar" class="cl-notes-sidebar" aria-label="Candidate Notes">
+    <div class="cl-notes-sidebar-header">
+      <span class="cl-notes-sidebar-title">Notes</span>
+      <button type="button" class="cl-notes-sidebar-close" id="crNotesSidebarCloseBtn" onclick="closeNotesSidebar()" title="Close Notes" aria-label="Close Notes">&times;</button>
+    </div>
+    <div class="cl-notes-sidebar-body" id="crNotesList">
+      <div class="cl-notes-empty" id="crNotesEmpty">
+        <p>No notes added yet.</p>
+        <span>Select any text in the test and click <strong>Note</strong> to create a note here.</span>
+      </div>
+    </div>
+  </aside>
+  <div id="crNotesBackdrop" class="cl-notes-backdrop" style="display:none;" onclick="closeNotesSidebar()"></div>
+
+  <!-- Official Full-Screen Options Screen (Matching Cambridge Exam Environment) -->
+  <div id="crExamOptionsModal" class="cl-exam-options-modal" style="display:none;" aria-modal="true" role="dialog">
+    <!-- Options Header -->
+    <header class="cl-opt-header">
+      <div class="cl-opt-header-left">
+        <button type="button" class="cl-opt-back-btn" id="clOptBackBtn" onclick="showOptionsMain()" style="display:none;" aria-label="Back to Options">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Options</span>
+        </button>
+      </div>
+
+      <div class="cl-opt-header-center">
+        <h2 class="cl-opt-title" id="clOptTitle">Options</h2>
+      </div>
+
+      <div class="cl-opt-header-right">
+        <button type="button" class="cl-opt-close-btn" onclick="closeExamOptions()" title="Close" aria-label="Close">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Options Body -->
+    <div class="cl-opt-body">
+      <!-- 1. Main Options View -->
+      <div class="cl-opt-view active" id="clOptMainView">
+        <div class="cl-opt-card">
+          <!-- Contrast Row -->
+          <div class="cl-opt-row" onclick="showOptionsContrast()">
+            <div class="cl-opt-row-left">
+              <span class="cl-opt-row-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                  <path d="M12 3a9 9 0 0 1 0 18z"></path>
+                </svg>
+              </span>
+              <span class="cl-opt-row-text">Contrast</span>
+            </div>
+            <div class="cl-opt-row-right">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Text Size Row -->
+          <div class="cl-opt-row" onclick="showOptionsTextSize()">
+            <div class="cl-opt-row-left">
+              <span class="cl-opt-row-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="10" cy="10" r="7"></circle>
+                  <line x1="21" y1="21" x2="15" y2="15"></line>
+                  <line x1="10" y1="7" x2="10" y2="13"></line>
+                  <line x1="7" y1="10" x2="13" y2="10"></line>
+                </svg>
+              </span>
+              <span class="cl-opt-row-text">Text size</span>
+            </div>
+            <div class="cl-opt-row-right">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Contrast Options View -->
+      <div class="cl-opt-view" id="clOptContrastView" style="display:none;">
+        <div class="cl-opt-card">
+          <!-- Black on white (Standard) -->
+          <div class="cl-opt-row" id="optContrast-bow" onclick="setExamContrast('bow')">
+            <div class="cl-opt-row-left">
+              <span class="cl-opt-checkmark" id="checkContrast-bow">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+              <span class="cl-opt-row-text">Black on white</span>
+            </div>
+            <div class="cl-opt-row-badge badge-bow" title="Black on white preview">
+              <div class="cl-opt-badge-line"></div>
+              <div class="cl-opt-badge-line"></div>
+              <div class="cl-opt-badge-line"></div>
+            </div>
+          </div>
+
+          <!-- White on black (Dark Mode) -->
+          <div class="cl-opt-row" id="optContrast-wob" onclick="setExamContrast('wob')">
+            <div class="cl-opt-row-left">
+              <span class="cl-opt-checkmark" id="checkContrast-wob" style="display:none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+              <span class="cl-opt-row-text">White on black</span>
+            </div>
+            <div class="cl-opt-row-badge badge-wob" title="White on black preview">
+              <div class="cl-opt-badge-line"></div>
+              <div class="cl-opt-badge-line"></div>
+              <div class="cl-opt-badge-line"></div>
+            </div>
+          </div>
+
+          <!-- Yellow on black (High Contrast) -->
+          <div class="cl-opt-row" id="optContrast-yob" onclick="setExamContrast('yob')">
+            <div class="cl-opt-row-left">
+              <span class="cl-opt-checkmark" id="checkContrast-yob" style="display:none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+              <span class="cl-opt-row-text">Yellow on black</span>
+            </div>
+            <div class="cl-opt-row-badge badge-yob" title="Yellow on black preview">
+              <div class="cl-opt-badge-line"></div>
+              <div class="cl-opt-badge-line"></div>
+              <div class="cl-opt-badge-line"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Text Size Options View -->
+      <div class="cl-opt-view" id="clOptTextSizeView" style="display:none;">
+        <div class="cl-opt-card">
+          <!-- Regular -->
+          <div class="cl-opt-row" id="optSize-regular" onclick="setExamTextSize('regular')">
+            <div class="cl-opt-row-left">
+              <span class="cl-opt-checkmark" id="checkSize-regular">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+              <span class="cl-opt-row-text">Regular</span>
+            </div>
+          </div>
+
+          <!-- Large -->
+          <div class="cl-opt-row" id="optSize-large" onclick="setExamTextSize('large')">
+            <div class="cl-opt-row-left">
+              <span class="cl-opt-checkmark" id="checkSize-large" style="display:none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+              <span class="cl-opt-row-text">Large</span>
+            </div>
+          </div>
+
+          <!-- Extra large -->
+          <div class="cl-opt-row" id="optSize-xlarge" onclick="setExamTextSize('xlarge')">
+            <div class="cl-opt-row-left">
+              <span class="cl-opt-checkmark" id="checkSize-xlarge" style="display:none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+              <span class="cl-opt-row-text">Extra large</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  
 
   <!--fullscreen checker-->
 <div id="fullscreen-warning-modal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.7); z-index:9999; justify-content:center; align-items:center;">
@@ -508,11 +738,7 @@
 
 
 
- <!-- previous-next -->
-  <div class="nav-buttons">
-    <button class="bton prev" id="previous-button" onclick="showPrevious(event)">&#8592;</button>
-    <button class="bton next" id="next-button" onclick="showNext(event)">&#8594;</button>
-  </div>
+ 
   
 </form>
 
@@ -520,34 +746,59 @@
 
 
 
-<!--need to add checkboxessssssssssssssssss-->
-<div class="bottom-navbar">
-  <button id="part-1-button" class="nav-button active" onclick="showPart(1); scrollToTop();">
-    <span class="sectionNr">Part 1</span>
-    <span class="part-summary" id="part-summary-1">0 of 10</span>
-    <div class="question-button-container" data-part="1" aria-hidden="false"></div>
+<!-- Cambridge V2 Official Inspera Bottom Bar -->
+<div class="cl-bottom-bar" id="clBottomBar">
+  <!-- Part 1 -->
+  <button type="button" class="cl-part-card active" id="part-1-button" onclick="showPart(1)">
+    <div class="cl-part-card-title">Part 1</div>
+    <div class="cl-part-card-summary" id="part-summary-1">0 of 10</div>
+    <div class="cl-part-card-nums question-button-container" data-part="1"></div>
   </button>
 
-  <button id="part-2-button" class="nav-button" onclick="showPart(2); scrollToTop();">
-    <span class="sectionNr">Part 2</span>
-    <span class="part-summary" id="part-summary-2">0 of 10</span>
-    <div class="question-button-container" data-part="2" aria-hidden="false"></div>
+  <!-- Part 2 -->
+  <button type="button" class="cl-part-card" id="part-2-button" onclick="showPart(2)">
+    <div class="cl-part-card-title">Part 2</div>
+    <div class="cl-part-card-summary" id="part-summary-2">0 of 10</div>
+    <div class="cl-part-card-nums question-button-container" data-part="2"></div>
   </button>
 
-  <button id="part-3-button" class="nav-button" onclick="showPart(3); scrollToTop();">
-    <span class="sectionNr">Part 3</span>
-    <span class="part-summary" id="part-summary-3">0 of 10</span>
-    <div class="question-button-container" data-part="3" aria-hidden="false"></div>
+  <!-- Part 3 -->
+  <button type="button" class="cl-part-card" id="part-3-button" onclick="showPart(3)">
+    <div class="cl-part-card-title">Part 3</div>
+    <div class="cl-part-card-summary" id="part-summary-3">0 of 10</div>
+    <div class="cl-part-card-nums question-button-container" data-part="3"></div>
   </button>
 
-  <button id="part-4-button" class="nav-button" onclick="showPart(4); scrollToTop();">
-    <span class="sectionNr">Part 4</span>
-    <span class="part-summary" id="part-summary-4">0 of 10</span>
-    <div class="question-button-container" data-part="4" aria-hidden="false"></div>
+  <!-- Part 4 -->
+  <button type="button" class="cl-part-card" id="part-4-button" onclick="showPart(4)">
+    <div class="cl-part-card-title">Part 4</div>
+    <div class="cl-part-card-summary" id="part-summary-4">0 of 10</div>
+    <div class="cl-part-card-nums question-button-container" data-part="4"></div>
   </button>
 </div>
 
-<!--need to add checkboxessssssssssssssssss-->
+<!-- Floating Navigation Arrows Group (Above Bottom Bar on the right) -->
+<div class="footer-nav-floating-group">
+  <button type="button" class="cl-arrow-btn cl-arrow-prev" id="previous-button" onclick="showPrevious(event)" title="Previous Part" aria-label="Previous">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+  </button>
+  <button type="button" class="cl-arrow-btn cl-arrow-next" id="next-button" onclick="showNext(event)" title="Next Part" aria-label="Next">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </button>
+</div>
+
+<!-- Bottom-right Review/Checkmark button (Matching Screenshot) -->
+<div class="cl-bottom-right-check">
+  <button type="button" class="cl-check-btn" title="Review questions" onclick="scrollToTop()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+  </button>
+</div>
   <script src="scripts-listening.js"></script>
   <script>
     function toggleFullScreen() {
