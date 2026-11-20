@@ -1614,30 +1614,214 @@ body.cl-is-resizing * {
   background-color: #744454 !important;
 }
 
-/* User Note Highlight */
+/* User Note Highlight in Passage (Exact Vibrant Cobalt Blue #1e46bf from Screenshot) */
 .cl-user-note-hl,
 .cr-user-note-hl {
-  background-color: #7d4a5a !important;
+  background-color: #1e46bf !important;
   color: #ffffff !important;
   border-radius: 2px;
   padding: 1px 2px;
   cursor: pointer;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  border-bottom: 2px solid #38bdf8 !important;
-  position: relative;
+  transition: background-color 0.15s ease, outline 0.15s ease;
+  user-select: text;
 }
 
-.cl-user-note-hl::after,
-.cr-user-note-hl::after {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  background: #38bdf8;
+.cl-user-note-hl:hover,
+.cr-user-note-hl:hover {
+  background-color: #193aa0 !important;
+}
+
+.cl-user-note-hl.active-focus,
+.cr-user-note-hl.active-focus {
+  outline: 2.5px solid #60a5fa !important;
+}
+
+/* ==========================================================================
+   OFFICIAL INSPERA / CD-IELTS NOTES SIDEBAR (SLIDE-IN FROM RIGHT)
+   ========================================================================== */
+.cl-notes-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 310px;
+  max-width: 90vw;
+  height: 100vh;
+  background: #e8e8e8;
+  z-index: 10020;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.22);
+  transform: translateX(100%);
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.cl-notes-sidebar.open {
+  transform: translateX(0);
+}
+
+.cl-notes-sidebar-header {
+  height: 50px;
+  min-height: 50px;
+  background: #ffffff;
+  border-bottom: 1px solid #d4d8de;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  user-select: none;
+}
+
+.cl-notes-sidebar-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+  letter-spacing: -0.2px;
+}
+
+.cl-notes-sidebar-close {
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  line-height: 1;
+  color: #64748b;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.cl-notes-sidebar-close:hover {
+  color: #0f172a;
+  background-color: #f1f5f9;
+}
+
+.cl-notes-sidebar-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+/* Empty State in Sidebar */
+.cl-notes-empty {
+  text-align: center;
+  color: #64748b;
+  padding: 48px 16px;
+  user-select: none;
+}
+.cl-notes-empty p {
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 6px;
+}
+.cl-notes-empty span {
+  font-size: 12px;
+  line-height: 1.4;
+  display: block;
+}
+
+/* Note Card in Sidebar (Exact Inspera Cobalt Blue #1e46bf) */
+.cl-note-card {
+  background: #1e46bf;
+  border-radius: 4px;
+  padding: 12px 14px 10px;
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: adderFadeIn 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cl-note-card.highlighted {
+  box-shadow: 0 0 0 3px #60a5fa, 0 4px 12px rgba(30, 70, 191, 0.35);
+  transform: scale(1.02);
+}
+
+.cl-note-card-header {
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: -0.1px;
+}
+
+.cl-note-card-input {
+  width: 100%;
+  min-height: 58px;
+  background: #ffffff;
+  color: #111827;
+  border: none;
+  border-radius: 3px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  outline: none;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.cl-note-card-input::placeholder {
+  color: #94a3b8;
+}
+
+.cl-note-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.cl-note-card-del-btn {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  opacity: 0.9;
+  transition: opacity 0.15s ease;
+}
+
+.cl-note-card-del-btn:hover {
+  opacity: 1;
+}
+
+/* Notes Badge on Top Bar Notes Button */
+.cl-notes-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  background: #1e46bf;
+  border: 1.5px solid #ffffff;
   border-radius: 50%;
-  margin-left: 3px;
-  vertical-align: super;
+  display: none;
+}
+.cl-notes-badge.has-notes {
+  display: block;
+}
+
+/* Sidebar Backdrop overlay on mobile */
+.cl-notes-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 10018;
 }
 
 /* Official Inspera Annotator Adder Tooltip */

@@ -2428,6 +2428,7 @@
   // -------------------------------------------------------------
   let activeTargetHighlight = null;
   let savedSelectionRange = null;
+  const userNotesMap = new Map(); // noteId -> { id, partNum, excerpt, text, markEl }
 
   function initTextHighlighting() {
     const tooltip = document.getElementById("crHighlightTooltip");
@@ -2437,10 +2438,8 @@
     const doNoteBtn = document.getElementById("crDoNoteBtn");
     const doUnhlBtn = document.getElementById("crDoUnhighlightBtn");
 
-    const noteModal = document.getElementById("crNoteModal");
-    const noteCloseBtn = document.getElementById("crNoteCloseBtn");
-    const noteSaveBtn = document.getElementById("crNoteSaveBtn");
-    const noteDeleteBtn = document.getElementById("crNoteDeleteBtn");
+    const sidebar = document.getElementById("crNotesSidebar");
+    const sidebarCloseBtn = document.getElementById("crNotesSidebarCloseBtn");
 
     if (!tooltip) return;
 
@@ -2456,7 +2455,11 @@
 
       if (hlMark) {
         e.preventDefault();
-        showUnhighlightTooltip(hlMark);
+        if (hlMark.classList.contains("cr-user-note-hl")) {
+          openNotesSidebar(hlMark.dataset.noteId);
+        } else {
+          showUnhighlightTooltip(hlMark);
+        }
         return;
       }
       if (selText.length > 0 && sel.rangeCount > 0) {
@@ -2477,8 +2480,8 @@
       const hlMark = e.target.closest(".cr-user-hl, .cr-user-highlight");
       if (hlMark) {
         e.stopPropagation();
-        if (hlMark.dataset.noteText || hlMark.classList.contains("cr-user-note-hl")) {
-          openNoteForHighlight(hlMark);
+        if (hlMark.classList.contains("cr-user-note-hl") || hlMark.dataset.noteId) {
+          openNotesSidebar(hlMark.dataset.noteId);
         } else {
           showUnhighlightTooltip(hlMark);
         }
@@ -2488,11 +2491,6 @@
       // Hide tooltip if clicked outside tooltip
       if (!e.target.closest("#crHighlightTooltip")) {
         hideHighlightTooltip();
-      }
-
-      // Hide and save note modal if clicked outside
-      if (noteModal && noteModal.style.display !== "none" && !e.target.closest("#crNoteModal")) {
-        saveAndCloseNoteModal();
       }
     });
 
@@ -2521,33 +2519,16 @@
       });
     }
 
-    if (noteCloseBtn) {
-      noteCloseBtn.addEventListener("click", (e) => {
+    if (sidebarCloseBtn) {
+      sidebarCloseBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        saveAndCloseNoteModal();
-      });
-    }
-
-    if (noteSaveBtn) {
-      noteSaveBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        saveAndCloseNoteModal();
-      });
-    }
-
-    if (noteDeleteBtn) {
-      noteDeleteBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (activeTargetHighlight) {
-          removeUserHighlight(activeTargetHighlight);
-        }
-        if (noteModal) noteModal.style.display = "none";
+        closeNotesSidebar();
       });
     }
   }
 
   function handleSelectionChange(e) {
-    if (e && e.target && (e.target.closest("#crHighlightTooltip") || e.target.closest("#crNoteModal"))) return;
+    if (e && e.target && (e.target.closest("#crHighlightTooltip") || e.target.closest("#crNotesSidebar"))) return;
 
     setTimeout(() => {
       const sel = window.getSelection();
@@ -2580,7 +2561,11 @@
       const enclosingHighlight = commonNode.nodeType === 1 ? commonNode.closest(".cr-user-hl, .cr-user-highlight") : (commonNode.parentElement ? commonNode.parentElement.closest(".cr-user-hl, .cr-user-highlight") : null);
 
       if (enclosingHighlight) {
-        showUnhighlightTooltip(enclosingHighlight);
+        if (enclosingHighlight.classList.contains("cr-user-note-hl")) {
+          hideHighlightTooltip();
+        } else {
+          showUnhighlightTooltip(enclosingHighlight);
+        }
       } else {
         showSelectionTooltip(rect);
       }
@@ -2646,18 +2631,22 @@
     const text = range.toString().trim();
     if (!text) return;
 
+    const noteId = isNote ? ("cr-note-" + Date.now() + "-" + Math.floor(Math.random() * 1000)) : null;
     let mark = null;
+
     try {
       mark = document.createElement("mark");
       mark.className = isNote ? "cr-user-hl cr-user-highlight cr-user-note-hl" : "cr-user-hl cr-user-highlight";
-      mark.title = isNote ? "Click to view/edit note" : "Click to delete highlight";
+      mark.title = isNote ? "Click to view / delete note" : "Click to delete highlight";
+      if (isNote) mark.dataset.noteId = noteId;
       range.surroundContents(mark);
     } catch (e) {
       try {
         const fragment = range.extractContents();
         mark = document.createElement("mark");
         mark.className = isNote ? "cr-user-hl cr-user-highlight cr-user-note-hl" : "cr-user-hl cr-user-highlight";
-        mark.title = isNote ? "Click to view/edit note" : "Click to delete highlight";
+        mark.title = isNote ? "Click to view / delete note" : "Click to delete highlight";
+        if (isNote) mark.dataset.noteId = noteId;
         mark.appendChild(fragment);
         range.insertNode(mark);
       } catch (err) {
@@ -2670,50 +2659,124 @@
     hideHighlightTooltip();
 
     if (isNote && mark) {
-      openNoteForHighlight(mark);
+      const excerpt = `Part ${activePassage}  ${text.slice(0, 36).trim()}${text.length > 36 ? '...' : ''}`;
+      createNoteEntry(noteId, activePassage, excerpt, "", mark);
+      openNotesSidebar(noteId);
     }
   }
 
-  function openNoteForHighlight(markEl) {
-    activeTargetHighlight = markEl;
-    const noteModal = document.getElementById("crNoteModal");
-    const noteTextarea = document.getElementById("crNoteTextarea");
-    if (!noteModal || !noteTextarea) return;
+  function createNoteEntry(noteId, partNum, excerpt, initialText, markEl) {
+    userNotesMap.set(noteId, {
+      id: noteId,
+      partNum: partNum || 1,
+      excerpt: excerpt || `Part ${partNum}`,
+      text: initialText || "",
+      markEl: markEl
+    });
 
-    noteTextarea.value = markEl.dataset.noteText || "";
-    noteModal.style.display = "flex";
-
-    const rect = markEl.getBoundingClientRect();
-    const modalWidth = 250;
-    const left = Math.max(10, Math.min(window.innerWidth - modalWidth - 15, rect.left));
-    let top = rect.bottom + 8;
-    if (top + 140 > window.innerHeight) {
-      top = Math.max(10, rect.top - 145);
-    }
-
-    noteModal.style.left = `${left}px`;
-    noteModal.style.top = `${top}px`;
-    setTimeout(() => noteTextarea.focus(), 50);
+    renderNotesInSidebar();
+    updateNotesBadge();
   }
 
-  function saveAndCloseNoteModal() {
-    const noteModal = document.getElementById("crNoteModal");
-    const noteTextarea = document.getElementById("crNoteTextarea");
-    if (activeTargetHighlight && noteTextarea) {
-      const val = noteTextarea.value.trim();
-      activeTargetHighlight.dataset.noteText = val;
-      if (val) {
-        activeTargetHighlight.classList.add("cr-user-note-hl");
-      }
+  function renderNotesInSidebar() {
+    const listEl = document.getElementById("crNotesList");
+    const emptyEl = document.getElementById("crNotesEmpty");
+    if (!listEl) return;
+
+    if (userNotesMap.size === 0) {
+      listEl.innerHTML = `
+        <div class="cl-notes-empty" id="crNotesEmpty">
+          <p>No notes added yet.</p>
+          <span>Select any text in the passage and click <strong>Note</strong> to create a note here.</span>
+        </div>`;
+      return;
     }
-    if (noteModal) noteModal.style.display = "none";
+
+    listEl.innerHTML = "";
+    userNotesMap.forEach((item, id) => {
+      const card = document.createElement("div");
+      card.className = "cl-note-card";
+      card.id = `note-card-${id}`;
+      card.innerHTML = `
+        <div class="cl-note-card-header" title="${escapeHtml(item.excerpt)}">${escapeHtml(item.excerpt)}</div>
+        <textarea class="cl-note-card-input" id="note-input-${id}" placeholder="Start typing your note">${escapeHtml(item.text)}</textarea>
+        <div class="cl-note-card-footer">
+          <button type="button" class="cl-note-card-del-btn" onclick="window.crV2 && window.crV2.deleteNote('${id}')">Delete</button>
+        </div>
+      `;
+
+      const input = card.querySelector(".cl-note-card-input");
+      input.addEventListener("input", (e) => {
+        item.text = e.target.value;
+      });
+
+      listEl.appendChild(card);
+    });
+  }
+
+  function openNotesSidebar(focusNoteId) {
+    const sidebar = document.getElementById("crNotesSidebar");
+    const backdrop = document.getElementById("crNotesBackdrop");
+    if (!sidebar) return;
+
+    sidebar.classList.add("open");
+    if (backdrop && window.innerWidth <= 768) {
+      backdrop.style.display = "block";
+    }
+
+    if (focusNoteId) {
+      setTimeout(() => {
+        const card = document.getElementById(`note-card-${focusNoteId}`);
+        const input = document.getElementById(`note-input-${focusNoteId}`);
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          card.classList.add("highlighted");
+          setTimeout(() => card.classList.remove("highlighted"), 1600);
+        }
+        if (input) input.focus();
+      }, 100);
+    }
+  }
+
+  function closeNotesSidebar() {
+    const sidebar = document.getElementById("crNotesSidebar");
+    const backdrop = document.getElementById("crNotesBackdrop");
+    if (sidebar) sidebar.classList.remove("open");
+    if (backdrop) backdrop.style.display = "none";
+  }
+
+  function toggleNotesSidebar() {
+    const sidebar = document.getElementById("crNotesSidebar");
+    if (!sidebar) return;
+    if (sidebar.classList.contains("open")) {
+      closeNotesSidebar();
+    } else {
+      openNotesSidebar();
+    }
+  }
+
+  function deleteNote(noteId) {
+    const item = userNotesMap.get(noteId);
+    if (item && item.markEl) {
+      removeUserHighlight(item.markEl);
+    }
+    userNotesMap.delete(noteId);
+    renderNotesInSidebar();
+    updateNotesBadge();
+  }
+
+  function updateNotesBadge() {
+    const badge = document.getElementById("crNotesBadge");
+    if (!badge) return;
+    if (userNotesMap.size > 0) {
+      badge.classList.add("has-notes");
+    } else {
+      badge.classList.remove("has-notes");
+    }
   }
 
   function removeUserHighlight(markEl) {
     if (!markEl || !markEl.parentNode) return;
-    const noteModal = document.getElementById("crNoteModal");
-    if (noteModal) noteModal.style.display = "none";
-
     const parent = markEl.parentNode;
     while (markEl.firstChild) {
       parent.insertBefore(markEl.firstChild, markEl);
@@ -2731,7 +2794,11 @@
     marks.forEach(m => {
       try {
         if (range.intersectsNode(m)) {
-          removeUserHighlight(m);
+          if (m.dataset.noteId) {
+            deleteNote(m.dataset.noteId);
+          } else {
+            removeUserHighlight(m);
+          }
         }
       } catch (e) {
         removeUserHighlight(m);
@@ -3762,6 +3829,10 @@
     showOneHourModal,
     continueAfterOneHour,
     submitFromOneHour,
+    openNotesSidebar,
+    closeNotesSidebar,
+    toggleNotesSidebar,
+    deleteNote,
     toggleFullPassageParas: function() {
       showAllPassageParas = !showAllPassageParas;
       renderPassage(activePassage);
