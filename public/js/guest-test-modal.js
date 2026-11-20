@@ -15,7 +15,7 @@
 
   // 2. Do not show if already logged in or dismissed during this session
   if (isUserLoggedIn()) return;
-  if (sessionStorage.getItem("guest_test_modal_dismissed") === "true") return;
+  if (sessionStorage.getItem("guest_test_modal_dismissed") === "true" || window.location.search.includes("nopopup=1")) return;
 
   function initGuestModal() {
     if (document.getElementById("guestTestModalOverlay")) return;

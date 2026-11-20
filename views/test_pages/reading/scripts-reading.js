@@ -3242,3 +3242,144 @@ if (document.readyState === "loading") {
 }
 
 
+
+
+// ==========================================================================
+// OFFICIAL CAMBRIDGE EXAM OPTIONS SYSTEM (CONTRAST & TEXT SIZE)
+// ==========================================================================
+let currentExamContrast = localStorage.getItem('exam_contrast_theme') || 'bow';
+let currentExamTextSize = localStorage.getItem('exam_text_size') || 'regular';
+
+function openExamOptions() {
+  const modal = document.getElementById("crExamOptionsModal");
+  if (!modal) return;
+  modal.classList.add("open");
+  showOptionsMain();
+}
+
+function closeExamOptions() {
+  const modal = document.getElementById("crExamOptionsModal");
+  if (modal) modal.classList.remove("open");
+}
+
+function showOptionsMain() {
+  const mainView = document.getElementById("clOptMainView");
+  const contrastView = document.getElementById("clOptContrastView");
+  const textSizeView = document.getElementById("clOptTextSizeView");
+  const backBtn = document.getElementById("clOptBackBtn");
+  const title = document.getElementById("clOptTitle");
+
+  if (mainView) { mainView.classList.add("active"); mainView.style.display = "flex"; }
+  if (contrastView) { contrastView.classList.remove("active"); contrastView.style.display = "none"; }
+  if (textSizeView) { textSizeView.classList.remove("active"); textSizeView.style.display = "none"; }
+  if (backBtn) {
+    backBtn.classList.remove("show");
+    backBtn.style.setProperty("display", "none", "important");
+  }
+  if (title) title.textContent = "Options";
+}
+
+function showOptionsContrast() {
+  const mainView = document.getElementById("clOptMainView");
+  const contrastView = document.getElementById("clOptContrastView");
+  const textSizeView = document.getElementById("clOptTextSizeView");
+  const backBtn = document.getElementById("clOptBackBtn");
+  const title = document.getElementById("clOptTitle");
+
+  if (mainView) { mainView.classList.remove("active"); mainView.style.display = "none"; }
+  if (contrastView) { contrastView.classList.add("active"); contrastView.style.display = "flex"; }
+  if (textSizeView) { textSizeView.classList.remove("active"); textSizeView.style.display = "none"; }
+  if (backBtn) {
+    backBtn.classList.add("show");
+    backBtn.style.setProperty("display", "inline-flex", "important");
+  }
+  if (title) title.textContent = "Contrast";
+}
+
+function showOptionsTextSize() {
+  const mainView = document.getElementById("clOptMainView");
+  const contrastView = document.getElementById("clOptContrastView");
+  const textSizeView = document.getElementById("clOptTextSizeView");
+  const backBtn = document.getElementById("clOptBackBtn");
+  const title = document.getElementById("clOptTitle");
+
+  if (mainView) { mainView.classList.remove("active"); mainView.style.display = "none"; }
+  if (contrastView) { contrastView.classList.remove("active"); contrastView.style.display = "none"; }
+  if (textSizeView) { textSizeView.classList.add("active"); textSizeView.style.display = "flex"; }
+  if (backBtn) {
+    backBtn.classList.add("show");
+    backBtn.style.setProperty("display", "inline-flex", "important");
+  }
+  if (title) title.textContent = "Text size";
+}
+
+function setExamContrast(theme) {
+  currentExamContrast = theme;
+  document.body.classList.remove("theme-bow", "theme-wob", "theme-yob");
+  if (theme !== "bow") {
+    document.body.classList.add(`theme-${theme}`);
+  }
+
+  // Update checkmarks
+  const checkBow = document.getElementById("checkContrast-bow");
+  const checkWob = document.getElementById("checkContrast-wob");
+  const checkYob = document.getElementById("checkContrast-yob");
+
+  if (checkBow) checkBow.style.display = theme === "bow" ? "inline" : "none";
+  if (checkWob) checkWob.style.display = theme === "wob" ? "inline" : "none";
+  if (checkYob) checkYob.style.display = theme === "yob" ? "inline" : "none";
+
+  // Update active row classes
+  ['bow', 'wob', 'yob'].forEach(t => {
+    const row = document.getElementById(`optContrast-${t}`);
+    if (row) {
+      if (t === theme) row.classList.add("active");
+      else row.classList.remove("active");
+    }
+  });
+
+  try {
+    localStorage.setItem('exam_contrast_theme', theme);
+  } catch (e) {}
+}
+
+function setExamTextSize(size) {
+  currentExamTextSize = size;
+  document.body.classList.remove("size-regular", "size-large", "size-xlarge");
+  document.body.classList.add(`size-${size}`);
+
+  // Update checkmarks
+  const checkReg = document.getElementById("checkSize-regular");
+  const checkLrg = document.getElementById("checkSize-large");
+  const checkXlrg = document.getElementById("checkSize-xlarge");
+
+  if (checkReg) checkReg.style.display = size === "regular" ? "inline" : "none";
+  if (checkLrg) checkLrg.style.display = size === "large" ? "inline" : "none";
+  if (checkXlrg) checkXlrg.style.display = size === "xlarge" ? "inline" : "none";
+
+  // Update active row classes
+  ['regular', 'large', 'xlarge'].forEach(s => {
+    const row = document.getElementById(`optSize-${s}`);
+    if (row) {
+      if (s === size) row.classList.add("active");
+      else row.classList.remove("active");
+    }
+  });
+
+  try {
+    localStorage.setItem('exam_text_size', size);
+  } catch (e) {}
+}
+
+// Initial apply
+setExamContrast(currentExamContrast);
+setExamTextSize(currentExamTextSize);
+
+// Expose to window
+window.openExamOptions = openExamOptions;
+window.closeExamOptions = closeExamOptions;
+window.showOptionsMain = showOptionsMain;
+window.showOptionsContrast = showOptionsContrast;
+window.showOptionsTextSize = showOptionsTextSize;
+window.setExamContrast = setExamContrast;
+window.setExamTextSize = setExamTextSize;

@@ -353,10 +353,13 @@
     <span class="timer-blunt" style="display:none;"></span>
     <span class="timer-specific" style="display:none;"></span>
 
-    <!-- Left: Brand Logo & Test Taker ID -->
+    <!-- Left: Magic Brand Logo & Test Taker ID -->
     <div class="cr-nav-left">
-      <a href="/" class="cr-brand-link" title="IELTS Mockpoint">
-        <span class="cl-ielts-brand-text">IELTS<span class="cl-ielts-tm">&trade;</span></span>
+      <a href="/" class="cl-brand-magic-link" title="IELTS Mockpoint (Hover for IELTS)">
+        <div class="cl-magic-logo-wrap">
+          <img src="/Brandlogo.png" alt="IELTS Mockpoint" class="cl-magic-brand-img">
+          <span class="cl-magic-ielts-text">IELTS<span class="cl-ielts-tm">&trade;</span></span>
+        </div>
       </a>
       <span class="cl-test-taker-id-text">Test taker ID</span>
     </div>
@@ -388,7 +391,7 @@
       </span>
 
       <!-- Functional Menu Button -->
-      <button type="button" class="cl-top-icon-btn cl-top-menu" id="topMenuBtn" title="Menu" onclick="toggleTopMenu()" aria-label="Menu">
+      <button type="button" class="cl-top-icon-btn cl-top-menu" id="topMenuBtn" title="Menu" onclick="openExamOptions()" aria-label="Menu">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <line x1="3" y1="6" x2="21" y2="6"></line>
           <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -459,28 +462,152 @@
   </aside>
   <div id="crNotesBackdrop" class="cl-notes-backdrop" style="display:none;" onclick="closeNotesSidebar()"></div>
 
-  <!-- Menu Drawer (for Hamburger Button) -->
-  <aside id="crMenuDrawer" class="cl-menu-drawer" aria-label="Test Menu">
-    <div class="cl-menu-drawer-header">
-      <span class="cl-menu-drawer-title">Test Menu</span>
-      <button type="button" class="cl-notes-sidebar-close" onclick="toggleTopMenu()" title="Close Menu">&times;</button>
+  <!-- Official Full-Screen Options Screen (Matching Cambridge Exam Environment) -->
+  <div id="crExamOptionsModal" class="cl-exam-options-modal" style="display:none;" aria-modal="true" role="dialog">
+    <!-- Options Header -->
+    <header class="cl-opt-header">
+      <div class="cl-opt-header-left">
+        <button type="button" class="cl-opt-back-btn" id="clOptBackBtn" onclick="showOptionsMain()" style="display:none;" aria-label="Back to Options">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Options</span>
+        </button>
+      </div>
+
+      <div class="cl-opt-header-center">
+        <h2 class="cl-opt-title" id="clOptTitle">Options</h2>
+      </div>
+
+      <div class="cl-opt-header-right">
+        <button type="button" class="cl-opt-close-btn" onclick="closeExamOptions()" title="Close" aria-label="Close">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Options Body -->
+    <div class="cl-opt-body">
+      <!-- 1. Main Options View -->
+      <div class="cl-opt-view" id="clOptMainView">
+        <div class="cl-opt-card">
+          <!-- Contrast Row -->
+          <div class="cl-opt-row" onclick="showOptionsContrast()">
+            <div class="cl-opt-row-left">
+              <span class="cl-opt-row-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                  <path d="M12 3a9 9 0 0 1 0 18z"></path>
+                </svg>
+              </span>
+              <span class="cl-opt-row-text">Contrast</span>
+            </div>
+            <div class="cl-opt-row-right">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Text Size Row -->
+          <div class="cl-opt-row" onclick="showOptionsTextSize()">
+            <div class="cl-opt-row-left">
+              <span class="cl-opt-row-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  <line x1="11" y1="8" x2="11" y2="14"></line>
+                  <line x1="8" y1="11" x2="14" y2="11"></line>
+                </svg>
+              </span>
+              <span class="cl-opt-row-text">Text size</span>
+            </div>
+            <div class="cl-opt-row-right">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Contrast View -->
+      <div class="cl-opt-view" id="clOptContrastView" style="display:none;">
+        <div class="cl-opt-card">
+          <!-- Black on white -->
+          <div class="cl-opt-row cl-opt-selectable active" id="optContrast-bow" onclick="setExamContrast('bow')">
+            <div class="cl-opt-check-wrap">
+              <span class="cl-opt-checkmark" id="checkContrast-bow">&#10004;</span>
+            </div>
+            <span class="cl-opt-row-text">Black on white</span>
+            <div class="cl-contrast-badge cl-contrast-badge-bow" aria-hidden="true">
+              <span class="cl-cb-line"></span>
+              <span class="cl-cb-line"></span>
+              <span class="cl-cb-line"></span>
+            </div>
+          </div>
+
+          <!-- White on black -->
+          <div class="cl-opt-row cl-opt-selectable" id="optContrast-wob" onclick="setExamContrast('wob')">
+            <div class="cl-opt-check-wrap">
+              <span class="cl-opt-checkmark" id="checkContrast-wob" style="display:none;">&#10004;</span>
+            </div>
+            <span class="cl-opt-row-text">White on black</span>
+            <div class="cl-contrast-badge cl-contrast-badge-wob" aria-hidden="true">
+              <span class="cl-cb-line"></span>
+              <span class="cl-cb-line"></span>
+              <span class="cl-cb-line"></span>
+            </div>
+          </div>
+
+          <!-- Yellow on black -->
+          <div class="cl-opt-row cl-opt-selectable" id="optContrast-yob" onclick="setExamContrast('yob')">
+            <div class="cl-opt-check-wrap">
+              <span class="cl-opt-checkmark" id="checkContrast-yob" style="display:none;">&#10004;</span>
+            </div>
+            <span class="cl-opt-row-text">Yellow on black</span>
+            <div class="cl-contrast-badge cl-contrast-badge-yob" aria-hidden="true">
+              <span class="cl-cb-line"></span>
+              <span class="cl-cb-line"></span>
+              <span class="cl-cb-line"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Text Size View -->
+      <div class="cl-opt-view" id="clOptTextSizeView" style="display:none;">
+        <div class="cl-opt-card">
+          <!-- Regular -->
+          <div class="cl-opt-row cl-opt-selectable active" id="optSize-regular" onclick="setExamTextSize('regular')">
+            <div class="cl-opt-check-wrap">
+              <span class="cl-opt-checkmark" id="checkSize-regular">&#10004;</span>
+            </div>
+            <span class="cl-opt-row-text">Regular</span>
+          </div>
+
+          <!-- Large -->
+          <div class="cl-opt-row cl-opt-selectable" id="optSize-large" onclick="setExamTextSize('large')">
+            <div class="cl-opt-check-wrap">
+              <span class="cl-opt-checkmark" id="checkSize-large" style="display:none;">&#10004;</span>
+            </div>
+            <span class="cl-opt-row-text">Large</span>
+          </div>
+
+          <!-- Extra large -->
+          <div class="cl-opt-row cl-opt-selectable" id="optSize-xlarge" onclick="setExamTextSize('xlarge')">
+            <div class="cl-opt-check-wrap">
+              <span class="cl-opt-checkmark" id="checkSize-xlarge" style="display:none;">&#10004;</span>
+            </div>
+            <span class="cl-opt-row-text">Extra large</span>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="cl-menu-drawer-body">
-      <div class="cl-menu-item" onclick="toggleFullScreen(); toggleTopMenu();">
-        <i class="bi bi-arrows-fullscreen"></i>
-        <span>Toggle Fullscreen</span>
-      </div>
-      <div class="cl-menu-item" onclick="settingsMenu(); toggleTopMenu();">
-        <i class="bi bi-sliders"></i>
-        <span>Text Size &amp; Settings</span>
-      </div>
-      <div class="cl-menu-item" onclick="toggleNotesSidebar(); toggleTopMenu();">
-        <i class="bi bi-journal-text"></i>
-        <span>Candidate Notes</span>
-      </div>
-    </div>
-  </aside>
-  <div id="crMenuBackdrop" class="cl-notes-backdrop" style="display:none;" onclick="toggleTopMenu()"></div>
+  </div>
 
   <!--popup menu for changin font-size-->
   <div class="popup-settings menu-hidden" id="popup-settings">
