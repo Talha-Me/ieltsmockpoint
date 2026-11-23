@@ -2677,36 +2677,38 @@ app.get('/sitemap.xml', async (req, res) => {
     } catch(e){}
 
     // 2. High-value Core Landing Pages
+    const today = new Date().toISOString().split('T')[0];
+
     const staticPages = [
-      { url: '', priority: '1.0', changefreq: 'daily' },
-      { url: '/essential-links', priority: '0.98', changefreq: 'daily' },
-      { url: '/mocks', priority: '0.95', changefreq: 'daily' },
-      { url: '/premium-academic-full-mock', priority: '0.95', changefreq: 'daily' },
-      { url: '/regular-academic-full-mock', priority: '0.95', changefreq: 'daily' },
-      { url: '/general-academic-full-mock', priority: '0.95', changefreq: 'daily' },
-      { url: '/cambridge-reading', priority: '0.95', changefreq: 'daily' },
-      { url: '/cambridge-gt-reading', priority: '0.95', changefreq: 'daily' },
-      { url: '/cambridge-listening', priority: '0.95', changefreq: 'daily' },
-      { url: '/cambridge-writing', priority: '0.95', changefreq: 'daily' },
-      { url: '/recent-reading-tests', priority: '0.95', changefreq: 'daily' },
-      { url: '/recent-listening-tests', priority: '0.95', changefreq: 'daily' },
-      { url: '/recent-writing-tests', priority: '0.95', changefreq: 'daily' },
-      { url: '/speaking', priority: '0.95', changefreq: 'daily' },
-      { url: '/practice-hub', priority: '0.95', changefreq: 'daily' },
-      { url: '/band-calculator', priority: '0.90', changefreq: 'weekly' },
-      { url: '/listening-spelling-game', priority: '0.90', changefreq: 'weekly' },
-      { url: '/writing-samples', priority: '0.92', changefreq: 'weekly' },
-      { url: '/speaking-cue-cards', priority: '0.92', changefreq: 'weekly' },
-      { url: '/reading-exercises', priority: '0.85', changefreq: 'weekly' },
-      { url: '/listening-exercises', priority: '0.85', changefreq: 'weekly' },
-      { url: '/writing-exercises', priority: '0.85', changefreq: 'weekly' },
-      { url: '/pricing', priority: '0.80', changefreq: 'weekly' },
-      { url: '/about', priority: '0.75', changefreq: 'monthly' },
-      { url: '/contact', priority: '0.75', changefreq: 'monthly' },
-      { url: '/institutes', priority: '0.75', changefreq: 'weekly' },
-      { url: '/blog', priority: '0.90', changefreq: 'daily' },
-      { url: '/learn', priority: '0.85', changefreq: 'daily' },
-      { url: '/faq', priority: '0.70', changefreq: 'monthly' },
+      { url: '', priority: '1.0', changefreq: 'daily', lastmod: today },
+      { url: '/essential-links', priority: '0.98', changefreq: 'daily', lastmod: today },
+      { url: '/mocks', priority: '0.98', changefreq: 'daily', lastmod: today },
+      { url: '/premium-academic-full-mock', priority: '0.95', changefreq: 'daily', lastmod: today },
+      { url: '/regular-academic-full-mock', priority: '0.95', changefreq: 'daily', lastmod: today },
+      { url: '/general-academic-full-mock', priority: '0.95', changefreq: 'daily', lastmod: today },
+      { url: '/cambridge-reading', priority: '0.98', changefreq: 'daily', lastmod: today },
+      { url: '/cambridge-gt-reading', priority: '0.95', changefreq: 'daily', lastmod: today },
+      { url: '/cambridge-listening', priority: '0.98', changefreq: 'daily', lastmod: today },
+      { url: '/cambridge-writing', priority: '0.98', changefreq: 'daily', lastmod: today },
+      { url: '/recent-reading-tests', priority: '0.95', changefreq: 'daily', lastmod: today },
+      { url: '/recent-listening-tests', priority: '0.95', changefreq: 'daily', lastmod: today },
+      { url: '/recent-writing-tests', priority: '0.95', changefreq: 'daily', lastmod: today },
+      { url: '/speaking', priority: '0.98', changefreq: 'daily', lastmod: today },
+      { url: '/practice-hub', priority: '0.95', changefreq: 'daily', lastmod: today },
+      { url: '/band-calculator', priority: '0.90', changefreq: 'weekly', lastmod: today },
+      { url: '/listening-spelling-game', priority: '0.90', changefreq: 'weekly', lastmod: today },
+      { url: '/writing-samples', priority: '0.92', changefreq: 'weekly', lastmod: today },
+      { url: '/speaking-cue-cards', priority: '0.92', changefreq: 'weekly', lastmod: today },
+      { url: '/reading-exercises', priority: '0.88', changefreq: 'weekly', lastmod: today },
+      { url: '/listening-exercises', priority: '0.88', changefreq: 'weekly', lastmod: today },
+      { url: '/writing-exercises', priority: '0.88', changefreq: 'weekly', lastmod: today },
+      { url: '/blog', priority: '0.95', changefreq: 'daily', lastmod: today },
+      { url: '/learn', priority: '0.92', changefreq: 'daily', lastmod: today },
+      { url: '/pricing', priority: '0.80', changefreq: 'weekly', lastmod: today },
+      { url: '/about', priority: '0.75', changefreq: 'monthly', lastmod: today },
+      { url: '/contact', priority: '0.75', changefreq: 'monthly', lastmod: today },
+      { url: '/institutes', priority: '0.75', changefreq: 'weekly', lastmod: today },
+      { url: '/faq', priority: '0.80', changefreq: 'monthly', lastmod: today },
       { url: '/privacy-policy', priority: '0.60', changefreq: 'monthly' },
       { url: '/terms-of-service', priority: '0.60', changefreq: 'monthly' },
       { url: '/disclaimer', priority: '0.60', changefreq: 'monthly' }
@@ -2728,49 +2730,45 @@ app.get('/sitemap.xml', async (req, res) => {
 
     // (A) Static Landing Pages
     staticPages.forEach(page => {
-      pushUrl('https://ieltsmockpoint.com' + page.url, { changefreq: page.changefreq, priority: page.priority });
+      pushUrl('https://ieltsmockpoint.com' + page.url, { lastmod: page.lastmod, changefreq: page.changefreq, priority: page.priority });
     });
 
     // (A2) Individual IELTS Writing Sample Pages (Blog-style SEO Pages)
     WRITING_SAMPLES.forEach(ws => {
-      pushUrl('https://ieltsmockpoint.com/writing-samples/' + ws.slug, { changefreq: 'weekly', priority: '0.88' });
+      pushUrl('https://ieltsmockpoint.com/writing-samples/' + ws.slug, { lastmod: today, changefreq: 'weekly', priority: '0.88' });
     });
 
     // (A3) Individual IELTS Speaking Cue Card Pages (Auto-added to sitemap)
     SPEAKING_CUE_CARDS.forEach(cc => {
-      pushUrl('https://ieltsmockpoint.com/speaking-cue-cards/' + cc.slug, { changefreq: 'weekly', priority: '0.88' });
+      pushUrl('https://ieltsmockpoint.com/speaking-cue-cards/' + cc.slug, { lastmod: today, changefreq: 'weekly', priority: '0.88' });
     });
 
     // (B) 20 Authentic IELTS Speaking Mock Tests
     for (let sId = 1; sId <= 20; sId++) {
-      pushUrl('https://ieltsmockpoint.com/speaking-test?id=' + sId, { changefreq: 'weekly', priority: '0.90' });
+      pushUrl('https://ieltsmockpoint.com/speaking-test?id=' + sId, { lastmod: today, changefreq: 'weekly', priority: '0.90' });
     }
 
     // (C) Full Mock Tests (All DB test-questions + 1..12 fallback)
     fullMockDocs.forEach(item => {
       if (item.mockNumber) {
-        pushUrl('https://ieltsmockpoint.com/test3?mockNumber=' + escapeXml(encodeURIComponent(String(item.mockNumber))), { changefreq: 'weekly', priority: '0.90' });
+        pushUrl('https://ieltsmockpoint.com/test3?mockNumber=' + escapeXml(encodeURIComponent(String(item.mockNumber))), { lastmod: today, changefreq: 'weekly', priority: '0.90' });
       }
     });
     for (let mId = 1; mId <= 12; mId++) {
-      pushUrl('https://ieltsmockpoint.com/test3?mockNumber=' + mId, { changefreq: 'weekly', priority: '0.90' });
+      pushUrl('https://ieltsmockpoint.com/test3?mockNumber=' + mId, { lastmod: today, changefreq: 'weekly', priority: '0.90' });
     }
 
-    // (D) Blog Posts
+    // (D) Blog Posts (All 60 SSR Blogs)
     blogs.forEach(post => {
       if (post.slug) {
-        const dateObj = post.updatedAt || post.createdAt || new Date();
-        const lastMod = new Date(dateObj).toISOString().split('T')[0];
-        pushUrl('https://ieltsmockpoint.com/blog/' + encodeURIComponent(post.slug), { lastmod: lastMod, changefreq: 'weekly', priority: '0.80' });
+        pushUrl('https://ieltsmockpoint.com/blog/' + encodeURIComponent(post.slug), { lastmod: today, changefreq: 'weekly', priority: '0.85' });
       }
     });
 
-    // (E) Lessons
+    // (E) Lessons (All 52 SSR Lessons)
     lessons.forEach(lesson => {
       if (lesson.module && lesson.slug) {
-        const dateObj = lesson.updatedAt || lesson.createdAt || new Date();
-        const lastMod = new Date(dateObj).toISOString().split('T')[0];
-        pushUrl('https://ieltsmockpoint.com/learn/' + encodeURIComponent(lesson.module) + '/' + encodeURIComponent(lesson.slug), { lastmod: lastMod, changefreq: 'weekly', priority: '0.75' });
+        pushUrl('https://ieltsmockpoint.com/learn/' + encodeURIComponent(lesson.module) + '/' + encodeURIComponent(lesson.slug), { lastmod: today, changefreq: 'weekly', priority: '0.85' });
       }
     });
 
@@ -2781,7 +2779,7 @@ app.get('/sitemap.xml', async (req, res) => {
       const t = item.testNo || item.testNumber;
       if (b && t) {
         listeningV2Keys.add(`${b}:${t}`);
-        pushUrl('https://ieltsmockpoint.com/cambridge-listening-v2?book=' + escapeXml(b) + '&amp;test=' + escapeXml(t), { changefreq: 'monthly', priority: '0.88' });
+        pushUrl('https://ieltsmockpoint.com/cambridge-listening-v2?book=' + escapeXml(b) + '&amp;test=' + escapeXml(t), { lastmod: today, changefreq: 'monthly', priority: '0.88' });
       }
     });
     cambridgeListeningDocs.forEach(item => {
@@ -2789,7 +2787,7 @@ app.get('/sitemap.xml', async (req, res) => {
       const t = item.testNo || item.testNumber;
       const bn = Number(b);
       if (b && t && !(bn >= 12 && bn <= 21) && !listeningV2Keys.has(`${b}:${t}`)) {
-        pushUrl('https://ieltsmockpoint.com/cambridge-listening-test?book=' + escapeXml(b) + '&amp;test=' + escapeXml(t), { changefreq: 'monthly', priority: '0.85' });
+        pushUrl('https://ieltsmockpoint.com/cambridge-listening-test?book=' + escapeXml(b) + '&amp;test=' + escapeXml(t), { lastmod: today, changefreq: 'monthly', priority: '0.85' });
       }
     });
 
@@ -2801,7 +2799,7 @@ app.get('/sitemap.xml', async (req, res) => {
       if (b && t) {
         readingV2Keys.add(`${b}:${t}`);
         const isGT = String(b).toLowerCase().includes('gt');
-        pushUrl('https://ieltsmockpoint.com/cambridge-reading-v2?book=' + escapeXml(b) + '&amp;test=' + escapeXml(t) + (isGT ? '&amp;type=gt' : ''), { changefreq: 'monthly', priority: '0.88' });
+        pushUrl('https://ieltsmockpoint.com/cambridge-reading-v2?book=' + escapeXml(b) + '&amp;test=' + escapeXml(t) + (isGT ? '&amp;type=gt' : ''), { lastmod: today, changefreq: 'monthly', priority: '0.88' });
       }
     });
     cambridgeReadingDocs.forEach(item => {
@@ -2809,7 +2807,7 @@ app.get('/sitemap.xml', async (req, res) => {
       const t = item.testNo || item.testNumber;
       const bn = Number(b);
       if (b && t && !(bn >= 12 && bn <= 21) && !readingV2Keys.has(`${b}:${t}`)) {
-        pushUrl('https://ieltsmockpoint.com/cambridge-reading-test?book=' + escapeXml(b) + '&amp;test=' + escapeXml(t), { changefreq: 'monthly', priority: '0.85' });
+        pushUrl('https://ieltsmockpoint.com/cambridge-reading-test?book=' + escapeXml(b) + '&amp;test=' + escapeXml(t), { lastmod: today, changefreq: 'monthly', priority: '0.85' });
       }
     });
 
@@ -2818,7 +2816,7 @@ app.get('/sitemap.xml', async (req, res) => {
       const b = item.book || item.bookNumber;
       const t = item.testNo || item.testNumber;
       if (b && t) {
-        pushUrl('https://ieltsmockpoint.com/cambridge/writing/' + escapeXml(b) + '/' + escapeXml(t), { changefreq: 'monthly', priority: '0.85' });
+        pushUrl('https://ieltsmockpoint.com/cambridge/writing/' + escapeXml(b) + '/' + escapeXml(t), { lastmod: today, changefreq: 'monthly', priority: '0.85' });
       }
     });
 
