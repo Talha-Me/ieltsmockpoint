@@ -746,59 +746,50 @@
 
 
 
-<!-- Cambridge V2 Official Inspera Bottom Bar -->
-<div class="cl-bottom-bar" id="clBottomBar">
-  <!-- Part 1 -->
-  <button type="button" class="cl-part-card active" id="part-1-button" onclick="showPart(1)">
-    <div class="cl-part-card-title">Part 1</div>
-    <div class="cl-part-card-summary" id="part-summary-1">0 of 10</div>
-    <div class="cl-part-card-nums question-button-container" data-part="1"></div>
+<!-- Floating Navigation Arrows (Official CD-IELTS Inspera Style) -->
+<div class="footer-nav-floating-group" id="clFloatingNavGroup">
+  <button type="button" class="cl-arrow-btn disabled" id="previous-button" onclick="showPrevious(event)" title="Previous Question" aria-label="Previous Question">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
   </button>
-
-  <!-- Part 2 -->
-  <button type="button" class="cl-part-card" id="part-2-button" onclick="showPart(2)">
-    <div class="cl-part-card-title">Part 2</div>
-    <div class="cl-part-card-summary" id="part-summary-2">0 of 10</div>
-    <div class="cl-part-card-nums question-button-container" data-part="2"></div>
-  </button>
-
-  <!-- Part 3 -->
-  <button type="button" class="cl-part-card" id="part-3-button" onclick="showPart(3)">
-    <div class="cl-part-card-title">Part 3</div>
-    <div class="cl-part-card-summary" id="part-summary-3">0 of 10</div>
-    <div class="cl-part-card-nums question-button-container" data-part="3"></div>
-  </button>
-
-  <!-- Part 4 -->
-  <button type="button" class="cl-part-card" id="part-4-button" onclick="showPart(4)">
-    <div class="cl-part-card-title">Part 4</div>
-    <div class="cl-part-card-summary" id="part-summary-4">0 of 10</div>
-    <div class="cl-part-card-nums question-button-container" data-part="4"></div>
+  <button type="button" class="cl-arrow-btn active" id="next-button" onclick="showNext(event)" title="Next Question" aria-label="Next Question">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
   </button>
 </div>
 
-<!-- Floating Navigation Arrows Group (Above Bottom Bar on the right) -->
-<div class="footer-nav-floating-group">
-  <button type="button" class="cl-arrow-btn cl-arrow-prev" id="previous-button" onclick="showPrevious(event)" title="Previous Part" aria-label="Previous">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="15 18 9 12 15 6"></polyline>
-    </svg>
-  </button>
-  <button type="button" class="cl-arrow-btn cl-arrow-next" id="next-button" onclick="showNext(event)" title="Next Part" aria-label="Next">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="9 18 15 12 9 6"></polyline>
-    </svg>
-  </button>
-</div>
+<!-- Bottom Part Navigation Bar (Cambridge IELTS Exam Style - Authentic Inspera CD-IELTS) -->
+<footer class="cl-bottom-bar" id="clBottomBar">
+  <div class="cl-bottom-nav-container">
+    <div class="cl-part-cards-row">
+      <!-- Part 1 Card -->
+      <div class="cl-part-card active" id="part-1-button" onclick="showPart(1)" role="button" tabindex="0">
+        <div class="cl-part-card-title">Part 1</div>
+        <div class="cl-part-card-summary" id="part-summary-1">0 of 10</div>
+        <div class="cl-part-card-nums question-button-container" id="partNums-1" data-part="1"></div>
+      </div>
 
-<!-- Bottom-right Review/Checkmark button (Matching Screenshot) -->
-<div class="cl-bottom-right-check">
-  <button type="button" class="cl-check-btn" title="Review questions" onclick="scrollToTop()">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="20 6 9 17 4 12"></polyline>
-    </svg>
-  </button>
-</div>
+      <!-- Part 2 Card -->
+      <div class="cl-part-card" id="part-2-button" onclick="showPart(2)" role="button" tabindex="0">
+        <div class="cl-part-card-title">Part 2</div>
+        <div class="cl-part-card-summary" id="part-summary-2">0 of 10</div>
+        <div class="cl-part-card-nums question-button-container" id="partNums-2" data-part="2"></div>
+      </div>
+
+      <!-- Part 3 Card -->
+      <div class="cl-part-card" id="part-3-button" onclick="showPart(3)" role="button" tabindex="0">
+        <div class="cl-part-card-title">Part 3</div>
+        <div class="cl-part-card-summary" id="part-summary-3">0 of 10</div>
+        <div class="cl-part-card-nums question-button-container" id="partNums-3" data-part="3"></div>
+      </div>
+
+      <!-- Part 4 Card -->
+      <div class="cl-part-card" id="part-4-button" onclick="showPart(4)" role="button" tabindex="0">
+        <div class="cl-part-card-title">Part 4</div>
+        <div class="cl-part-card-summary" id="part-summary-4">0 of 10</div>
+        <div class="cl-part-card-nums question-button-container" id="partNums-4" data-part="4"></div>
+      </div>
+    </div>
+  </div>
+</footer>
   <script src="scripts-listening.js"></script>
   <script>
     function toggleFullScreen() {

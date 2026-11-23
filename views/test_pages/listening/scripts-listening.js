@@ -145,6 +145,14 @@ window.addEventListener("keydown", function (e) {
   if (e.key === "F3" || (e.ctrlKey && (e.key === "f" || e.key === "F"))) {
     e.preventDefault();
   }
+  if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+  if (e.key === "ArrowRight") {
+    e.preventDefault();
+    navigateNext();
+  } else if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    navigatePrev();
+  }
 });
 
 // Fullscreen Warning Check
@@ -328,13 +336,46 @@ function closeListeningPopup() {
 // ==========================================
 // 6. PART NAVIGATION (PART 1 TO 4)
 // ==========================================
+// 6. PART & QUESTION NAVIGATION (CAMBRIDGE V2 INSPERA CD-IELTS STYLE)
+// ==========================================
 const nextButton = document.getElementById("next-button");
 const prevButton = document.getElementById("previous-button");
+let activeQuestion = 1;
 
-function showPart(part) {
-  for (let i = 1; i <= totalParts; i++) {
+function updateNavArrows() {
+  const prevBtn = document.getElementById("previous-button") || document.getElementById("clBottomPrevBtn");
+  const nextBtn = document.getElementById("next-button") || document.getElementById("clBottomNextBtn");
+  if (!prevBtn || !nextBtn) return;
+  const isFirst = (activeQuestion <= 1);
+  const isLast = (activeQuestion >= 40);
+  prevBtn.classList.toggle("disabled", isFirst);
+  prevBtn.classList.toggle("active", !isFirst);
+  prevBtn.classList.toggle("bton-grey", isFirst);
+  if (isFirst) {
+    prevBtn.setAttribute("disabled", "true");
+  } else {
+    prevBtn.removeAttribute("disabled");
+  }
+
+  nextBtn.classList.toggle("disabled", isLast);
+  nextBtn.classList.toggle("active", !isLast);
+  nextBtn.classList.toggle("bton-grey", isLast);
+  if (isLast) {
+    nextBtn.setAttribute("disabled", "true");
+  } else {
+    nextBtn.removeAttribute("disabled");
+  }
+}
+
+function updateNavButtons() {
+  updateNavArrows();
+}
+
+function showPart(part, scrollToTop = true) {
+  const partsCount = (typeof totalParts !== 'undefined' ? totalParts : 4);
+  for (let i = 1; i <= partsCount; i++) {
     const partEl = document.getElementById(`part-${i}`);
-    const partBtn = document.getElementById(`part-${i}-button`);
+    const partBtn = document.getElementById(`part-${i}-button`) || document.getElementById(`bottomPartCard-${i}`);
     if (partEl) partEl.style.display = (i === part) ? "block" : "none";
     if (partBtn) {
       if (i === part) partBtn.classList.add('active');
@@ -342,17 +383,36 @@ function showPart(part) {
     }
   }
   currentPart = part;
-  updateNavButtons();
+
+  // If activeQuestion is not in this part, sync it to the first question of this part
+  const startQ = (part - 1) * 10 + 1;
+  const endQ = part * 10;
+  if (activeQuestion < startQ || activeQuestion > endQ) {
+    activeQuestion = startQ;
+  }
+
+  document.querySelectorAll(".qnav-btn, .cl-q-btn").forEach(b => {
+    const bQid = Number(b.getAttribute("data-qid"));
+    const isCur = (bQid === activeQuestion);
+    b.classList.toggle("current-focus", isCur);
+    b.classList.toggle("current", isCur);
+  });
+
+  updateNavArrows();
   updatePartSummaries();
+
+  if (scrollToTop) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 }
 
 function updatePartSummaries() {
   for (let p = 1; p <= (typeof totalParts !== 'undefined' ? totalParts : 4); p++) {
     const sumEl = document.getElementById(`part-summary-${p}`);
     if (!sumEl) continue;
-    const container = document.querySelector(`.question-button-container[data-part="${p}"]`);
+    const container = document.querySelector(`.question-button-container[data-part="${p}"]`) || document.getElementById(`partNums-${p}`);
     if (!container) continue;
-    const btns = container.querySelectorAll(".qnav-btn");
+    const btns = container.querySelectorAll(".qnav-btn, .cl-q-btn");
     const total = btns.length || 10;
     let answered = 0;
     btns.forEach(b => {
@@ -362,40 +422,66 @@ function updatePartSummaries() {
   }
 }
 
+function goToQuestion(qid) {
+  if (qid < 1 || qid > 40) return;
+  activeQuestion = Number(qid);
+  const tPart = Math.ceil(activeQuestion / 10);
+
+  if (currentPart !== tPart) {
+    showPart(tPart, false);
+  }
+
+  document.querySelectorAll(".qnav-btn, .cl-q-btn").forEach(b => {
+    const bQid = Number(b.getAttribute("data-qid"));
+    const isCur = (bQid === activeQuestion);
+    b.classList.toggle("current-focus", isCur);
+    b.classList.toggle("current", isCur);
+  });
+  updateNavArrows();
+
+  setTimeout(() => {
+    const el = document.querySelector(`[data-question-id="${activeQuestion}"]`) ||
+               document.querySelector(`input[data-question-id*="${activeQuestion}"]`) ||
+               document.querySelector(`input[placeholder="${activeQuestion}"]`) ||
+               document.getElementById(`${activeQuestion}`) ||
+               document.getElementById(`badge-${activeQuestion}`) ||
+               document.getElementById(`mcq-item-${activeQuestion}`);
+    if (el) {
+      const scrollTarget = el.closest(".mcq") || el.closest(".box") || el.closest("tr") || el.closest(".question-feature") || el.closest(".question-label") || el;
+      scrollTarget.scrollIntoView({ behavior: "smooth", block: "center" });
+      scrollTarget.classList.remove("cl-q-pulse");
+      void scrollTarget.offsetWidth;
+      scrollTarget.classList.add("cl-q-pulse");
+      if (el.tagName === "INPUT" && el.type === "text") {
+        try { el.focus({ preventScroll: true }); } catch (e) {}
+      }
+    }
+  }, 100);
+}
+
+function navigatePrev() {
+  if (activeQuestion > 1) {
+    goToQuestion(activeQuestion - 1);
+  }
+}
+
+function navigateNext() {
+  if (activeQuestion < 40) {
+    goToQuestion(activeQuestion + 1);
+  }
+}
+
 function showNext(event) {
   if (event) event.preventDefault();
-  if (currentPart < totalParts) {
-    currentPart++;
-    showPart(currentPart);
-  }
+  navigateNext();
 }
 
 function showPrevious(event) {
   if (event) event.preventDefault();
-  if (currentPart > 1) {
-    currentPart--;
-    showPart(currentPart);
-  }
+  navigatePrev();
 }
 
-function updateNavButtons() {
-  if (!nextButton || !prevButton) return;
-  if (currentPart === 4) {
-    nextButton.classList.add("bton-grey");
-    nextButton.classList.remove("next");
-  } else {
-    nextButton.classList.add("next");
-    nextButton.classList.remove("bton-grey");
-  }
-  if (currentPart === 1) {
-    prevButton.classList.add("bton-grey");
-    prevButton.classList.remove("prev");
-  } else {
-    prevButton.classList.add("prev");
-    prevButton.classList.remove("bton-grey");
-  }
-}
-setInterval(updateNavButtons, 200);
+setInterval(updateNavArrows, 300);
 
 // ==========================================
 // 7. RENDER FULL MOCK EXAM
@@ -1023,58 +1109,66 @@ function isQuestionAnswered(qid) {
 }
 
 function updateQNavState(qid) {
-  const btn = document.querySelector(`.qnav-btn[data-qid="${qid}"]`);
+  const btn = document.querySelector(`.qnav-btn[data-qid="${qid}"], .cl-q-btn[data-qid="${qid}"], #q-dot-${qid}`);
   if (!btn) return;
-  if (isQuestionAnswered(qid)) btn.classList.add("attempted");
-  else btn.classList.remove("attempted");
+  const isAns = isQuestionAnswered(qid);
+  btn.classList.toggle("attempted", isAns);
+  btn.classList.toggle("answered", isAns);
   updatePartSummaries();
 }
 
 function createPartQuestionNavButtons() {
   for (let part = 1; part <= 4; part++) {
     const partEl = document.getElementById(`part-${part}`);
-    if (!partEl) continue;
-    const qEls = partEl.querySelectorAll("[data-question-id], [id]");
-    const qIds = [];
-
-    qEls.forEach(el => {
-      const attr = el.getAttribute("data-question-id") || el.getAttribute("placeholder");
-      if (!attr) return;
-      const ids = attr.split(" ").map(s => s.match(/\d+/)?.[0]).filter(Boolean);
-      ids.forEach(idNum => {
-        if (!qIds.includes(idNum)) qIds.push(idNum);
-      });
-    });
-
-    qIds.sort((a, b) => Number(a) - Number(b));
-    const container = document.querySelector(`.question-button-container[data-part="${part}"]`);
+    const container = document.querySelector(`.question-button-container[data-part="${part}"]`) || document.getElementById(`partNums-${part}`);
     if (!container) continue;
     container.innerHTML = "";
 
+    let qIds = [];
+    if (partEl) {
+      const qEls = partEl.querySelectorAll("[data-question-id], [id]");
+      qEls.forEach(el => {
+        const attr = el.getAttribute("data-question-id") || el.getAttribute("placeholder");
+        if (!attr) return;
+        const ids = attr.split(" ").map(s => s.match(/\d+/)?.[0]).filter(Boolean);
+        ids.forEach(idNum => {
+          const n = Number(idNum);
+          if (n >= 1 && n <= 40 && !qIds.includes(n)) qIds.push(n);
+        });
+      });
+    }
+
+    if (qIds.length === 0) {
+      const startQ = (part - 1) * 10 + 1;
+      const endQ = part * 10;
+      for (let i = startQ; i <= endQ; i++) qIds.push(i);
+    } else {
+      qIds.sort((a, b) => a - b);
+    }
+
     qIds.forEach(qid => {
       const b = document.createElement("button");
-      b.className = "qnav-btn";
+      b.className = "qnav-btn cl-q-btn";
       b.type = "button";
       b.setAttribute("data-qid", qid);
+      b.id = `q-dot-${qid}`;
+      b.title = `Question ${qid}`;
       b.innerHTML = `<span class="cl-q-dash"></span><span class="cl-q-label">${qid}</span>`;
+      if (qid === activeQuestion) {
+        b.classList.add("current", "current-focus");
+      }
+      if (typeof isQuestionAnswered === "function" && isQuestionAnswered(qid)) {
+        b.classList.add("attempted", "answered");
+      }
       b.addEventListener("click", (ev) => {
         ev.stopPropagation();
-        const targetEl = document.querySelector(`[data-question-id="${qid}"], [id="${qid}"], [placeholder="${qid}"]`);
-        if (targetEl) {
-          const parentPartMatch = targetEl.closest(".part");
-          if (parentPartMatch) {
-            const whichPart = (parentPartMatch.id || "").match(/\d+/);
-            if (whichPart) showPart(Number(whichPart[0]));
-          }
-          targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
-          document.querySelectorAll('.qnav-btn.current').forEach(x => x.classList.remove('current'));
-          b.classList.add('current');
-        }
+        goToQuestion(qid);
       });
       container.appendChild(b);
     });
   }
   updatePartSummaries();
+  updateNavArrows();
 }
 
 function attachAnswerListeners() {
