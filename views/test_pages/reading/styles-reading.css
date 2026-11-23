@@ -1798,26 +1798,35 @@ body.listening-popup-active {
 /* ==========================================================================
    OFFICIAL INSPERA / CAMBRIDGE V2 TEXT HIGHLIGHTING & NOTES
    ========================================================================== */
-/* User Text Highlighting (Plum/Wine #7d4a5a with White Text) */
+/* User Text Highlighting (Official Inspera Plum/Burgundy #7d4a5a with White Text) */
 .cr-user-hl,
-.cr-user-highlight {
-  background-color: #fef08a !important;
-  color: #0f172a !important;
+.cr-user-highlight,
+.cl-user-highlight {
+  background-color: #7d4a5a !important;
+  color: #ffffff !important;
   border-radius: 2px;
   padding: 1px 2px;
   cursor: pointer;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+  border-bottom: none !important;
   transition: background-color 0.15s ease;
   user-select: text;
 }
 .cr-user-hl:hover,
-.cr-user-highlight:hover {
-  background-color: #fde047 !important;
+.cr-user-highlight:hover,
+.cl-user-highlight:hover {
+  background-color: #744454 !important;
+  box-shadow: none !important;
 }
 
-/* User Note Highlight in Text (Cobalt Blue #1e46bf with White Text) */
-.cr-user-note-hl {
+/* User Note Highlight in Text (Official Inspera Cobalt Blue #1e46bf with White Text) */
+.cr-user-note-hl,
+.cl-user-note-hl,
+mark.cr-user-note-hl,
+mark.cl-user-note-hl,
+.cr-user-highlight.cr-user-note-hl,
+.cr-user-hl.cr-user-note-hl {
   background-color: #1e46bf !important;
   color: #ffffff !important;
   border-radius: 2px;
@@ -1825,13 +1834,20 @@ body.listening-popup-active {
   cursor: pointer;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+  border-bottom: none !important;
   transition: background-color 0.15s ease, outline 0.15s ease;
   user-select: text;
 }
-.cr-user-note-hl:hover {
+.cr-user-note-hl:hover,
+.cl-user-note-hl:hover,
+mark.cr-user-note-hl:hover,
+mark.cl-user-note-hl:hover,
+.cr-user-highlight.cr-user-note-hl:hover,
+.cr-user-hl.cr-user-note-hl:hover {
   background-color: #193aa0 !important;
 }
-.cr-user-note-hl.active-focus {
+.cr-user-note-hl.active-focus,
+.cl-user-note-hl.active-focus {
   outline: 2.5px solid #60a5fa !important;
 }
 

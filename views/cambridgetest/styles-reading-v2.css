@@ -1348,8 +1348,8 @@ body {
 .cr-user-hl,
 .cr-user-highlight,
 .cl-user-highlight {
-  background-color: #fef08a !important;
-  color: #0f172a !important;
+  background-color: #7d4a5a !important;
+  color: #ffffff !important;
   border-radius: 2px;
   padding: 1px 2px;
   cursor: pointer;
@@ -1362,12 +1362,16 @@ body {
 .cr-user-hl:hover,
 .cr-user-highlight:hover,
 .cl-user-highlight:hover {
-  background-color: #fde047 !important;
+  background-color: #744454 !important;
 }
 
-/* User Note Highlight in Passage (Exact Vibrant Cobalt Blue #1e46bf from Screenshot) */
+/* User Note Highlight in Passage (Exact Vibrant Cobalt Blue #1e46bf from CD-IELTS) */
 .cr-user-note-hl,
-.cl-user-note-hl {
+.cl-user-note-hl,
+mark.cr-user-note-hl,
+mark.cl-user-note-hl,
+.cr-user-highlight.cr-user-note-hl,
+.cr-user-hl.cr-user-note-hl {
   background-color: #1e46bf !important;
   color: #ffffff !important;
   border-radius: 2px;
@@ -1380,7 +1384,11 @@ body {
 }
 
 .cr-user-note-hl:hover,
-.cl-user-note-hl:hover {
+.cl-user-note-hl:hover,
+mark.cr-user-note-hl:hover,
+mark.cl-user-note-hl:hover,
+.cr-user-highlight.cr-user-note-hl:hover,
+.cr-user-hl.cr-user-note-hl:hover {
   background-color: #193aa0 !important;
 }
 

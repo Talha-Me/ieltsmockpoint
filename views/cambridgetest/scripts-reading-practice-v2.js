@@ -2636,7 +2636,7 @@
 
     try {
       mark = document.createElement("mark");
-      mark.className = isNote ? "cr-user-hl cr-user-highlight cr-user-note-hl" : "cr-user-hl cr-user-highlight";
+      mark.className = isNote ? "cr-user-hl cr-user-highlight cr-user-note-hl cl-user-highlight cl-user-note-hl" : "cr-user-hl cr-user-highlight cl-user-highlight";
       mark.title = isNote ? "Click to view / delete note" : "Click to delete highlight";
       if (isNote) mark.dataset.noteId = noteId;
       range.surroundContents(mark);
@@ -2644,7 +2644,7 @@
       try {
         const fragment = range.extractContents();
         mark = document.createElement("mark");
-        mark.className = isNote ? "cr-user-hl cr-user-highlight cr-user-note-hl" : "cr-user-hl cr-user-highlight";
+        mark.className = isNote ? "cr-user-hl cr-user-highlight cr-user-note-hl cl-user-highlight cl-user-note-hl" : "cr-user-hl cr-user-highlight cl-user-highlight";
         mark.title = isNote ? "Click to view / delete note" : "Click to delete highlight";
         if (isNote) mark.dataset.noteId = noteId;
         mark.appendChild(fragment);
