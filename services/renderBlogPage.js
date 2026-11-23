@@ -167,7 +167,7 @@ function renderBlogPage(blog) {
   html = html.replace(/<div class="meta">[\s\S]*?<\/div>/, metaHtml);
 
   // Article layout & content replacements
-  html = html.replace(/<div id="articleLoading" class="loading">[\s\S]*?<\/div>/, `<div id="articleLoading" class="loading" style="display:none;" hidden></div>`);
+  html = html.replace(/<div id="articleLoading"[\s\S]*?<\/p>\s*<\/div>/, `<div id="articleLoading" class="loading" style="display:none;" hidden></div>`);
   html = html.replace(/<article class="reader" id="articleReader" hidden>/, `<article class="reader" id="articleReader">`);
 
   const coverDisplay = blog.thumbnail ? 'display:block;' : 'display:none;';

@@ -249,7 +249,7 @@ function renderLessonPage(lesson, moduleParam, slugParam) {
   }
 
   // Layout replacements
-  html = html.replace(/<div id="lessonLoading" class="loading">[\s\S]*?<\/div>/, `<div id="lessonLoading" class="loading" style="display:none;" hidden></div>`);
+  html = html.replace(/<div id="lessonLoading"[\s\S]*?<\/p>\s*<\/div>/, `<div id="lessonLoading" class="loading" style="display:none;" hidden></div>`);
   html = html.replace(/<article class="reader" id="lessonReader" hidden>/, `<article class="reader" id="lessonReader">`);
 
   // Audio stream card
