@@ -2940,6 +2940,24 @@ Sitemap: https://ieltsmockpoint.com/sitemap.xml
     });
   });
 
+  // ==========================================
+  // 404 NOT FOUND HANDLER (Custom Branded 404)
+  // ==========================================
+  app.get(["/404", "/404.html"], (req, res) => {
+    return res.status(404).sendFile(path.join(__dirname, "views", "404.html"));
+  });
+
+  app.use((req, res) => {
+    res.status(404);
+    if (req.accepts("html")) {
+      return res.sendFile(path.join(__dirname, "views", "404.html"));
+    }
+    if (req.accepts("json")) {
+      return res.json({ error: "Not Found", status: 404 });
+    }
+    return res.type("txt").send("404 Not Found");
+  });
+
   app.listen(port, "0.0.0.0", () => {
     console.log(`Server on http://localhost:${port}`);
     // Self-ping to prevent Render from sleeping (every 8 minutes)

@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>404 - Page Not Found | IELTS Mockpoint</title>
+  <meta name="description" content="Oops! The page or test you are looking for does not exist or has been moved. Return to IELTS Mockpoint for free authentic IELTS mock exams.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" type="image/png" href="/mpfavicon.png">
+  <meta name="theme-color" content="#07182e">
+
+  <!-- OpenGraph -->
+  <meta property="og:title" content="404 - Page Not Found | IELTS Mockpoint">
+  <meta property="og:description" content="Return to IELTS Mockpoint to continue your computer-delivered IELTS exam practice.">
+  <meta property="og:image" content="https://ieltsmockpoint.com/Brandlogo.png">
+  <meta property="og:type" content="website">
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy-deep: #07182e;
+      --navy-card: #0c2340;
+      --navy-card-border: rgba(255, 255, 255, 0.08);
+      --red: #e0202d;
+      --red-hover: #ff334b;
+      --blue: #1565c9;
+      --blue-glow: rgba(21, 101, 201, 0.4);
+      --red-glow: rgba(224, 32, 45, 0.4);
+      --text-white: #ffffff;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--navy-deep);
+      background-image: 
+        radial-gradient(circle at 20% 25%, rgba(21, 101, 201, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(224, 32, 45, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(15, 36, 68, 0.6) 0%, transparent 60%);
+      color: var(--text-white);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle Animated Grid Background */
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, black 40%, transparent 90%);
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, black 40%, transparent 90%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Ambient Drifting Glow Orbs */
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      opacity: 0.55;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+    .glow-orb-1 {
+      width: 380px;
+      height: 380px;
+      background: rgba(224, 32, 45, 0.35);
+      top: 15%;
+      left: 10%;
+    }
+    .glow-orb-2 {
+      width: 420px;
+      height: 420px;
+      background: rgba(21, 101, 201, 0.35);
+      top: 25%;
+      right: 12%;
+      animation-delay: -5s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, -25px) scale(1.08); }
+      100% { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    /* Top Header Bar */
+    header {
+      position: relative;
+      z-index: 10;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .brand-logo {
+      height: 38px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3));
+    }
+
+    .brand-title {
+      font-family: 'Sora', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .brand-title span {
+      color: var(--red);
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* Main Content Container */
+    main {
+      position: relative;
+      z-index: 10;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+    }
+
+    /* 404 Interactive Stage */
+    .stage-container {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      height: 230px;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1000px;
+    }
+
+    /* Big Glowing 404 Numbers */
+    .digits-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      user-select: none;
+    }
+
+    .digit {
+      font-family: 'Sora', sans-serif;
+      font-size: 8rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.05em;
+      background: linear-gradient(180deg, #ffffff 30%, rgba(255, 255, 255, 0.35) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.6));
+      animation: floatNumber 4s ease-in-out infinite alternate;
+    }
+
+    .digit-left {
+      animation-delay: 0s;
+    }
+    .digit-right {
+      animation-delay: -2s;
+    }
+
+    @keyframes floatNumber {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-12px); }
+    }
+
+    /* Center Animated Radar Compass / Zero */
+    .zero-compass {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      position: relative;
+      background: radial-gradient(circle, rgba(12, 35, 64, 0.8) 0%, rgba(7, 24, 46, 0.95) 100%);
+      border: 3px solid rgba(224, 32, 45, 0.7);
+      box-shadow: 
+        0 0 30px var(--red-glow),
+        inset 0 0 20px rgba(224, 32, 45, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulseRadar 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseRadar {
+      0% {
+        box-shadow: 0 0 20px rgba(224, 32, 45, 0.4), inset 0 0 15px rgba(224, 32, 45, 0.2);
+        transform: scale(1);
+      }
+      100% {
+        box-shadow: 0 0 40px rgba(224, 32, 45, 0.7), inset 0 0 25px rgba(224, 32, 45, 0.4);
+        transform: scale(1.04);
+      }
+    }
+
+    /* Radar Scanning Sweeper */
+    .radar-sweep {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+      animation: rotateSweep 8s linear infinite;
+    }
+
+    .radar-sweep::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 48%;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.8), transparent);
+      transform-origin: 0% 0%;
+      box-shadow: 0 0 8px #fff;
+    }
+
+    @keyframes rotateSweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .zero-icon {
+      font-size: 2.75rem;
+      color: var(--red);
+      filter: drop-shadow(0 0 12px rgba(224, 32, 45, 0.8));
+      z-index: 2;
+      animation: gentleSpin 16s linear infinite;
+    }
+
+    @keyframes gentleSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Floating IELTS Examination Objects */
+    .floating-item {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(12, 35, 64, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+    }
+
+    /* Item 1: Band 9 Score Badge (Top Right) */
+    .item-score {
+      top: 10px;
+      right: 0px;
+      border-color: rgba(224, 32, 45, 0.4);
+      animation: floatItem1 5s ease-in-out infinite alternate;
+    }
+    .item-score i {
+      color: #ffd700;
+      font-size: 1rem;
+    }
+    .item-score .score-val {
+      color: var(--red-hover);
+      font-weight: 700;
+    }
+
+    /* Item 2: Audio Waves / Listening (Bottom Left) */
+    .item-audio {
+      bottom: 15px;
+      left: -10px;
+      border-color: rgba(21, 101, 201, 0.4);
+      animation: floatItem2 6s ease-in-out infinite alternate;
+    }
+    .item-audio i {
+      color: #38bdf8;
+      font-size: 1rem;
+    }
+
+    /* Item 3: 60-min Exam Timer (Top Left) */
+    .item-timer {
+      top: 25px;
+      left: 15px;
+      animation: floatItem3 5.5s ease-in-out infinite alternate;
+    }
+    .item-timer i {
+      color: #34d399;
+    }
+
+    @keyframes floatItem1 {
+      0% { transform: translate(0, 0) rotate(2deg); }
+      100% { transform: translate(-10px, -16px) rotate(-3deg); }
+    }
+    @keyframes floatItem2 {
+      0% { transform: translate(0, 0) rotate(-2deg); }
+      100% { transform: translate(12px, -14px) rotate(3deg); }
+    }
+    @keyframes floatItem3 {
+      0% { transform: translate(0, 0) rotate(1deg); }
+      100% { transform: translate(-8px, 12px) rotate(-2deg); }
+    }
+
+    /* Status Pill */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(224, 32, 45, 0.12);
+      border: 1px solid rgba(224, 32, 45, 0.35);
+      color: #ff6b7a;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--red);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--red);
+      animation: pulseDot 1.5s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.6); opacity: 0.5; }
+    }
+
+    /* Headings */
+    h1 {
+      font-family: 'Sora', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 0.9rem;
+      color: #ffffff;
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-dim);
+      line-height: 1.6;
+      max-width: 620px;
+      margin: 0 auto 2.25rem;
+    }
+
+    /* Action Buttons Row */
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 3rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-family: 'Sora', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+    }
+
+    /* Primary Red CTA - User explicitly requested "Back to home page jate likha thake niche" */
+    .btn-home {
+      background: linear-gradient(135deg, var(--red) 0%, #b81420 100%);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 
+        0 4px 20px rgba(224, 32, 45, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-home:hover {
+      background: linear-gradient(135deg, var(--red-hover) 0%, var(--red) 100%);
+      transform: translateY(-2px);
+      box-shadow: 
+        0 8px 30px rgba(224, 32, 45, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      color: #fff;
+    }
+    .btn-home i {
+      transition: transform 0.25s ease;
+    }
+    .btn-home:hover i {
+      transform: translateX(-4px);
+    }
+
+    /* Secondary Glassmorphism CTA */
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+      color: #fff;
+    }
+
+    /* Helpful Navigation Strip */
+    .quick-links-box {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(12, 35, 64, 0.6);
+      border: 1px solid var(--navy-card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .quick-links-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .quick-links-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .quick-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .quick-link-pill:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .quick-link-pill i {
+      color: var(--red);
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 10;
+      padding: 1.5rem 2rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 640px) {
+      .stage-container {
+        height: 190px;
+      }
+      .digit {
+        font-size: 5.5rem;
+      }
+      .zero-compass {
+        width: 90px;
+        height: 90px;
+      }
+      .zero-icon {
+        font-size: 1.8rem;
+      }
+      .floating-item {
+        display: none;
+      }
+      h1 {
+        font-size: 1.8rem;
+      }
+      .subtitle {
+        font-size: 0.98rem;
+      }
+      .btn {
+        width: 100%;
+        padding: 12px 20px;
+      }
+      .actions-row {
+        flex-direction: column;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Glow Effects -->
+  <div class="glow-orb glow-orb-1"></div>
+  <div class="glow-orb glow-orb-2"></div>
+
+  <!-- Top Header -->
+  <header>
+    <a href="/" class="brand-link" title="IELTS Mockpoint Homepage">
+      <img src="/Brandlogo.png" alt="IELTS Mockpoint Logo" class="brand-logo" onerror="this.style.display='none'">
+      <div class="brand-title">IELTS <span>Mockpoint</span></div>
+    </a>
+    <div class="header-badge">
+      <i class="bi bi-shield-check" style="color:#38bdf8;"></i> CD IELTS Simulator
+    </div>
+  </header>
+
+  <!-- Main Hero Stage -->
+  <main>
+    
+    <!-- 404 Floating Numbers & Moving Objects Stage -->
+    <div class="stage-container" id="stage">
+      
+      <!-- Digits -->
+      <div class="digits-row">
+        <div class="digit digit-left">4</div>
+        <div class="zero-compass">
+          <div class="radar-sweep"></div>
+          <i class="bi bi-compass zero-icon"></i>
+        </div>
+        <div class="digit digit-right">4</div>
+      </div>
+
+      <!-- Moving 3D Floating Exam Badges -->
+      <div class="floating-item item-score">
+        <i class="bi bi-award-fill"></i>
+        <span>Target: <span class="score-val">Band 9.0</span></span>
+      </div>
+
+      <div class="floating-item item-audio">
+        <i class="bi bi-headphones"></i>
+        <span>Audio Simulator</span>
+      </div>
+
+      <div class="floating-item item-timer">
+        <i class="bi bi-clock-history"></i>
+        <span>60:00 Timer</span>
+      </div>
+
+    </div>
+
+    <!-- Status Pill -->
+    <div class="status-badge">
+      <span class="pulse-dot"></span>
+      <span>404 Error &bull; Route Not Found</span>
+    </div>
+
+    <!-- Headings -->
+    <h1>Lost in the Exam Hall?</h1>
+    <p class="subtitle">
+      The practice test or page you followed might have expired, moved to a clean URL, or taken a short break. 
+      Don't worry—your IELTS band score preparation is still 100% on track!
+    </p>
+
+    <!-- Actions (User requested: "Back to home page jate likha thake niche") -->
+    <div class="actions-row">
+      <a href="/" class="btn btn-home" id="backToHomeBtn">
+        <i class="bi bi-arrow-left"></i> Back to Home Page
+      </a>
+      <a href="/mocks" class="btn btn-secondary">
+        <i class="bi bi-play-circle-fill" style="color:var(--red);"></i> Take a Full Mock Test
+      </a>
+    </div>
+
+    <!-- Quick Navigation Hub -->
+    <div class="quick-links-box">
+      <div class="quick-links-label">
+        <i class="bi bi-lightning-charge-fill" style="color:#f59e0b;"></i> Popular Practice Destinations
+      </div>
+      <div class="quick-links-grid">
+        <a href="/cambridge-reading" class="quick-link-pill">
+          <i class="bi bi-book-half"></i> Cambridge Reading
+        </a>
+        <a href="/cambridge-listening" class="quick-link-pill">
+          <i class="bi bi-headphones"></i> Cambridge Listening
+        </a>
+        <a href="/cambridge-writing" class="quick-link-pill">
+          <i class="bi bi-pencil-square"></i> Cambridge Writing
+        </a>
+        <a href="/speaking" class="quick-link-pill">
+          <i class="bi bi-mic-fill"></i> Speaking AI Simulator
+        </a>
+        <a href="/band-calculator" class="quick-link-pill">
+          <i class="bi bi-calculator"></i> Band Calculator
+        </a>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    &copy; IELTS Mockpoint &bull; The Authentic Computer-Delivered IELTS Exam Simulator Platform.
+  </footer>
+
+  <!-- Subtle Mouse Parallax Animation -->
+  <script>
+    (function() {
+      const stage = document.getElementById('stage');
+      const items = document.querySelectorAll('.floating-item');
+      if (!stage || window.innerWidth < 768) return;
+
+      document.addEventListener('mousemove', function(e) {
+        const x = (window.innerWidth / 2 - e.pageX) / 45;
+        const y = (window.innerHeight / 2 - e.pageY) / 45;
+
+        items.forEach((item, index) => {
+          const speed = (index + 1) * 0.4;
+          item.style.transform = `translate(${x * speed}px, ${y * speed}px)`;
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>
