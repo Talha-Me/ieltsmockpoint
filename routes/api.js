@@ -1179,6 +1179,7 @@ router.get("/user-data", async (req, res) => {
 // ==========================================
 router.get("/mockTest", async (req, res) => {
   try {
+    res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
     const mockID = req.query.mockID || (req.session && req.session.mock && req.session.mock.mockNumber);
 
     if (mockID) {
@@ -1228,6 +1229,7 @@ router.get("/mockTest", async (req, res) => {
 
 router.get("/getListeningData", async (req, res) => {
   try {
+    res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
     const mockID = req.query.mockID || (req.session && req.session.mock && req.session.mock.mockNumber);
     if (req.session && req.session.mock && req.session.mock.listening) {
       return res.json(req.session.mock.listening);
@@ -1246,6 +1248,7 @@ router.get("/getListeningData", async (req, res) => {
 
 router.get("/getReadingData", async (req, res) => {
   try {
+    res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
     const mockID = req.query.mockID || (req.session && req.session.mock && req.session.mock.mockNumber);
     if (req.session && req.session.mock && req.session.mock.reading) {
       return res.json(req.session.mock.reading);
@@ -1264,6 +1267,7 @@ router.get("/getReadingData", async (req, res) => {
 
 router.get("/getWritingData", async (req, res) => {
   try {
+    res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
     const mockID = req.query.mockID || (req.session && req.session.mock && req.session.mock.mockNumber);
     if (req.session && req.session.mock && req.session.mock.writing) {
       return res.json(req.session.mock.writing);
@@ -1567,6 +1571,7 @@ function setCachedPracData(key, data) {
 // ১. LISTENING DATA
 router.get("/pracDataListening", async (req, res) => {
   try {
+    res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
     const { book, test, part, type, pracNumber } = req.query;
     const cacheKey = `pdl_${book || ''}_${test || ''}_${part || ''}_${type || ''}_${pracNumber || ''}`;
     const cached = getCachedPracData(cacheKey);
@@ -1645,6 +1650,7 @@ router.get("/pracDataListening", async (req, res) => {
 // ২. READING DATA
 router.get("/pracDataReading", async (req, res) => {
   try {
+    res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
     const { book, test, type, pracNumber } = req.query;
     const cacheKey = `pdr_${book || ''}_${test || ''}_${type || ''}_${pracNumber || ''}`;
     const cached = getCachedPracData(cacheKey);
@@ -1707,6 +1713,7 @@ router.get("/pracDataReading", async (req, res) => {
 // ৩. WRITING DATA
 router.get("/pracDataWriting", async (req, res) => {
   try {
+    res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
     const { book, test, type, pracNumber } = req.query;
 
     if (type && pracNumber) {

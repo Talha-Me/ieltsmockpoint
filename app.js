@@ -1030,9 +1030,9 @@ app.use((req, res, next) => {
   app.use(express.static(path.join(__dirname, "public")));
   app.use(express.static(path.join(__dirname, "audio")));
 
-  // 1. Cambridge Test Static Files
-  app.use(express.static(path.join(__dirname, "views", "cambridgetest")));
-  app.use("/cambridgetest", express.static(path.join(__dirname, "views", "cambridgetest")));
+  // 1. Cambridge Test Static Files (Cached for 7 days for instant test page loads)
+  app.use(express.static(path.join(__dirname, "views", "cambridgetest"), { maxAge: "7d" }));
+  app.use("/cambridgetest", express.static(path.join(__dirname, "views", "cambridgetest"), { maxAge: "7d" }));
 
   // 2. Practice by Question Type Static Files
   app.use(express.static(path.join(__dirname, "views", "practice_pages", "listening")));
@@ -1224,7 +1224,10 @@ app.use((req, res, next) => {
       const testNo = Number(req.params.testNo);
       const cacheKey = `cl_v2_${book}_${testNo}`;
       const cached = getCachedTestData(cacheKey);
-      if (cached) return res.json({ success: true, data: cached });
+      if (cached) {
+        res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+        return res.json({ success: true, data: cached });
+      }
 
       const db = mongoose.connection.db;
       const test = await db.collection("cambridge_listening_v2").findOne({
@@ -1239,6 +1242,7 @@ app.use((req, res, next) => {
         return res.status(404).json({ success: false, message: "Test not found in cambridge_listening_v2" });
       }
       setCachedTestData(cacheKey, test);
+      res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
       res.json({ success: true, data: test });
     } catch (err) {
       console.error("cambridge_listening_v2 fetch error:", err);
@@ -1286,6 +1290,7 @@ app.use((req, res, next) => {
       const isGT = req.query.type === 'gt' || req.query.mode === 'gt' || bookParam.toLowerCase().includes('gt');
       const bookNum = Number(bookParam.replace(/\D/g, '')) || 21;
       const cacheKey = `cr_v2_${bookParam}_${testNo}_${isGT ? 'gt' : 'ac'}`;
+      res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
       const cached = getCachedTestData(cacheKey);
       if (cached) return res.json({ success: true, data: cached });
 
@@ -1331,6 +1336,7 @@ app.use((req, res, next) => {
       const book = Number(req.params.book);
       const testNo = Number(req.params.testNo);
       const cacheKey = `cw_${book}_${testNo}`;
+      res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
       const cached = getCachedTestData(cacheKey);
       if (cached) return res.json({ success: true, data: cached });
 
@@ -1779,6 +1785,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
       const typeParam = req.params.type;
       const setParam = Number(req.params.setNumber) || 1;
       const cacheKey = `rp_v2_${encodeURIComponent(typeParam)}_${setParam}`;
+      res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
       const cached = getCachedTestData(cacheKey);
       if (cached) return res.json({ success: true, data: cached });
 
@@ -1817,6 +1824,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
 
   app.get("/api/reading-exercises", async (req, res) => {
     try {
+      res.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
       const typeParam = req.query.type || "Summary Completion";
       const sourceFilter = (req.query.source || "all").toLowerCase(); // 'all', 'cambridge', 'practice_bank'
       const normalizedKey = typeParam.toLowerCase().trim().replace(/[-_]+/g, ' ');
@@ -2078,6 +2086,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
 
   app.get("/api/listening-exercises", async (req, res) => {
     try {
+      res.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
       const typeParam = req.query.type || "Note-Completion";
       const sourceFilter = (req.query.source || "all").toLowerCase(); // 'all', 'cambridge', 'practice_bank'
       const normalizedKey = typeParam.toLowerCase().trim().replace(/[-_]+/g, ' ');
@@ -2300,6 +2309,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
   // ==========================================
   app.get("/api/writing-exercises", async (req, res) => {
     try {
+      res.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
       const db = mongoose.connection.db || req.app.locals.db;
       const type = req.query.type || "Bar-Chart";
       const typeMap = {
