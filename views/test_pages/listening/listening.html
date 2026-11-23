@@ -219,23 +219,43 @@
       .cr-brand-img { height: 28px; }
     }
 
-    /* Floating Text Highlight / Remove Tooltip (V2 Design) */
+    /* Floating Text Highlight / Remove Tooltip (Cambridge V2 Official Inspera Design) */
     .cr-user-hl,
-    .cr-user-highlight {
-      background-color: #fef08a !important;
-      color: #0f172a !important;
-      border-radius: 3px;
-      padding: 1px 3px;
+    .cr-user-highlight,
+    .cl-user-highlight {
+      background-color: #7d4a5a !important;
+      color: #ffffff !important;
+      border-radius: 2px;
+      padding: 1px 2px;
       cursor: pointer;
       box-decoration-break: clone;
       -webkit-box-decoration-break: clone;
-      border-bottom: 2px solid #eab308;
-      transition: all 0.15s ease;
+      border-bottom: none !important;
+      transition: background-color 0.15s ease;
+      user-select: text;
     }
     .cr-user-hl:hover,
-    .cr-user-highlight:hover {
-      background-color: #fde047 !important;
-      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.4);
+    .cr-user-highlight:hover,
+    .cl-user-highlight:hover {
+      background-color: #744454 !important;
+      box-shadow: none !important;
+    }
+    .cr-user-note-hl,
+    .cl-user-note-hl {
+      background-color: #1e46bf !important;
+      color: #ffffff !important;
+      border-radius: 2px;
+      padding: 1px 2px;
+      cursor: pointer;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      border-bottom: none !important;
+      transition: background-color 0.15s ease, outline 0.15s ease;
+      user-select: text;
+    }
+    .cr-user-note-hl:hover,
+    .cl-user-note-hl:hover {
+      background-color: #193aa0 !important;
     }
     .cr-hl-tooltip {
       position: fixed;
@@ -667,16 +687,7 @@
 </div>
 
 
-  <!--popup menu for taking notes-->
-   <div class="popup-note menu-hidden" id="popup-note">
-    <h3>Notes</h3>
-    <button class="close-settings" onclick="closeSettings()">X</button>
-    <textarea id="notesArea" rows="100" cols="55" placeholder="Write your notes here....."></textarea>  
-   </div>
-
-  <!--popup menu for taking notes-->
-  
-   <!--popup to start listening-->
+  <!--popup to start listening-->
    <!-- Listening Test Popup Snippet -->
 <div id="listeningOverlay" class="listening-overlay" style="display:none;">
   <div class="listening-popup">
@@ -732,8 +743,6 @@
     <!--Dynamically added-->
 </div>
 </div>
-
-<div id="unhighlightPopup" class="unhighlight-popup">Unhighlight</div>
 </div>
 
 
