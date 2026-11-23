@@ -803,8 +803,9 @@ function showFinalComprehensiveResultModal(writingData, reason) {
             <!-- Overall Band -->
             <div class="bc-overall-box">
               <div class="bc-overall-label">OVERALL BAND</div>
-              <div id="bc-hero-overall-score" class="bc-overall-score">
-                <span class="bc-pulse-text" style="font-size:20px;">Calculating...</span>
+              <div id="bc-hero-overall-score" class="bc-overall-score" style="display:flex; align-items:center; justify-content:center; gap:8px;">
+                <div class="bc-ai-spinner" style="width:24px; height:24px; border-width:3px; flex-shrink:0;"></div>
+                <span class="bc-pulse-text" style="font-size:18px;">Calculating...</span>
               </div>
               <div class="bc-overall-sub">Based on 3 Modules</div>
             </div>
@@ -837,7 +838,10 @@ function showFinalComprehensiveResultModal(writingData, reason) {
                   <span class="bc-mod-icon" style="display:inline-flex; align-items:center;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></span>
                   <span class="bc-mod-name">Writing</span>
                 </div>
-                <div id="bc-hero-writing-band" class="bc-mod-band bc-pulse-text" style="font-size:18px;"><span class="bc-mini-spinner"></span>AI Evaluating...</div>
+                <div id="bc-hero-writing-band" class="bc-mod-band" style="font-size:16px; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
+                  <div class="bc-ai-spinner" style="width:16px; height:16px; border-width:2.5px; flex-shrink:0;"></div>
+                  <span class="bc-pulse-text">AI Evaluating...</span>
+                </div>
                 <div class="bc-mod-raw">${tasks[0].words + tasks[1].words} total words</div>
               </div>
             </div>
@@ -848,6 +852,19 @@ function showFinalComprehensiveResultModal(writingData, reason) {
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; color:#d97706;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
             <div>
               <strong>Exam Note:</strong> This overall band score is calculated strictly across the <strong>3 completed modules (Listening, Reading, and Writing)</strong>. The Speaking interview module is not included in this Computer-Delivered mock test.
+            </div>
+          </div>
+        </div>
+
+        <!-- Eye-Level Live AI Evaluation Status Banner -->
+        <div id="bc-eval-status-banner" style="background:#ffffff; border:1.5px solid #bcd9fb; border-left:5px solid #0a2a6e; border-radius:14px; padding:18px 22px; margin-bottom:22px; display:flex; align-items:center; gap:16px; box-shadow:0 6px 20px rgba(10,42,110,0.06);">
+          <div class="bc-ai-spinner" style="width:40px; height:40px; flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div style="font-family:'Sora',sans-serif; font-size:15px; font-weight:800; color:#0a2a6e; margin-bottom:4px;">
+              Official IELTS Examiner AI Assessment in Progress...
+            </div>
+            <div style="font-size:12.5px; color:#64748b; line-height:1.5;">
+              Analyzing Task 1 &amp; Task 2 coherence, lexical resource &amp; grammar against official IDP/British Council band descriptors. Your band score and detailed examiner diagnostics will appear below in 12-20 seconds.
             </div>
           </div>
         </div>
@@ -1221,6 +1238,25 @@ function showFinalComprehensiveResultModal(writingData, reason) {
         overallEl.innerHTML = `<span class="bc-fade-in">${overall}</span>`;
       }
 
+      // Update Top Status Banner on evaluation completion
+      const evalBanner = document.getElementById("bc-eval-status-banner");
+      if (evalBanner) {
+        evalBanner.style.borderLeftColor = "#16a34a";
+        evalBanner.style.borderColor = "#86efac";
+        evalBanner.style.background = "#f0fdf4";
+        evalBanner.innerHTML = `
+          <div style="width:38px; height:38px; border-radius:50%; background:#dcfce7; color:#16a34a; display:inline-flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; flex-shrink:0;">✓</div>
+          <div>
+            <div style="font-family:'Sora',sans-serif; font-size:15px; font-weight:800; color:#15803d; margin-bottom:2px;">
+              Official IELTS AI Assessment Complete &amp; Verified!
+            </div>
+            <div style="font-size:12.5px; color:#166534; line-height:1.45;">
+              Writing Band: <b>Band ${final_band}</b> &middot; Overall Full Mock Band: <b>Band ${overall}</b>. Detailed examiner diagnostics, error corrections, and Band 9 model rewrite are loaded below.
+            </div>
+          </div>
+        `;
+      }
+
       // Auto-record full test results with 1-40 review & AI evaluation to student dashboard
       try {
         const uObj = JSON.parse(localStorage.getItem("user") || "null");
@@ -1401,6 +1437,19 @@ function showFinalComprehensiveResultModal(writingData, reason) {
     } catch (err) {
       console.error("Auto AI eval error:", err);
       if (badge) badge.textContent = "Writing Band: Error";
+      const evalBanner = document.getElementById("bc-eval-status-banner");
+      if (evalBanner) {
+        evalBanner.style.borderLeftColor = "#dc2626";
+        evalBanner.style.borderColor = "#fca5a5";
+        evalBanner.style.background = "#fef2f2";
+        evalBanner.innerHTML = `
+          <div style="width:38px; height:38px; border-radius:50%; background:#fee2e2; color:#dc2626; display:inline-flex; align-items:center; justify-content:center; font-size:18px; font-weight:800; flex-shrink:0;">!</div>
+          <div>
+            <div style="font-family:'Sora',sans-serif; font-size:14.5px; font-weight:800; color:#b91c1c; margin-bottom:2px;">Evaluation Request Paused</div>
+            <div style="font-size:12px; color:#991b1b;">Could not reach evaluation service. You can click "Evaluate with AI Now" on each task card below to retry.</div>
+          </div>
+        `;
+      }
       if (container1) container1.innerHTML = `<div class="bc-empty-note">Task 1 evaluation failed.</div>`;
       if (container2) container2.innerHTML = `<div class="bc-empty-note">Task 2 evaluation failed.</div>`;
     }
