@@ -26,6 +26,17 @@ function stripHtml(html) {
     .trim();
 }
 
+function cleanEditorialLinks(htmlContent) {
+  if (!htmlContent) return '';
+  let out = htmlContent;
+  // Convert internal .html links to clean canonical URLs
+  out = out.replace(/href=["']\/([a-z0-9-]+)\.html(["'])/gi, 'href="/$1$2');
+  // Remove hardcoded 2026 references (evergreen)
+  out = out.replace(/2026\s+Recent/gi, 'Recent Actual');
+  out = out.replace(/2026\s+IELTS/gi, 'IELTS');
+  return out;
+}
+
 function renderBlogPage(blog) {
   const baseHtml = getBlogTemplate();
 
@@ -103,24 +114,24 @@ function renderBlogPage(blog) {
   // SEO Smart Hub
   const cat = String(category).toLowerCase();
   let moduleText = 'Academic & General Training Exam';
-  let targetLink = '/mocks.html';
+  let targetLink = '/mocks';
   let targetLinkText = 'Take Full Free Mock Test';
 
   if (cat.indexOf('reading') !== -1) {
     moduleText = 'IELTS Reading (Academic & General)';
-    targetLink = '/cambridge-reading.html';
+    targetLink = '/cambridge-reading';
     targetLinkText = 'Start Free IELTS Reading Practice';
   } else if (cat.indexOf('listening') !== -1) {
     moduleText = 'IELTS Listening Module';
-    targetLink = '/cambridge-listening.html';
+    targetLink = '/cambridge-listening';
     targetLinkText = 'Practice Cambridge Listening Audio';
   } else if (cat.indexOf('writing') !== -1) {
     moduleText = 'IELTS Writing Task 1 & Task 2';
-    targetLink = '/cambridge-writing.html';
+    targetLink = '/cambridge-writing';
     targetLinkText = 'Practice Writing Tests Online';
   } else if (cat.indexOf('speaking') !== -1) {
     moduleText = 'IELTS Speaking Fluency';
-    targetLink = '/speaking.html';
+    targetLink = '/speaking';
     targetLinkText = 'Practice IELTS Speaking Mocks';
   }
 
@@ -172,14 +183,15 @@ function renderBlogPage(blog) {
 
   const coverDisplay = blog.thumbnail ? 'display:block;' : 'display:none;';
   html = html.replace(/<img id="cover" class="cover" src="" alt="">/, `<img id="cover" class="cover" src="${esc(image)}" alt="${esc(title)}" style="${coverDisplay}">`);
-  html = html.replace(/<div class="body" id="articleBody"><\/div>/, `<div class="body" id="articleBody">${blog.content || '<p>This article does not contain any content yet.</p>'}</div>`);
+  const cleanBody = cleanEditorialLinks(blog.content);
+  html = html.replace(/<div class="body" id="articleBody"><\/div>/, `<div class="body" id="articleBody">${cleanBody || '<p>This article does not contain any content yet.</p>'}</div>`);
   html = html.replace(/<div class="seo-smart-hub" id="seoSmartHub"><\/div>/, `<div class="seo-smart-hub" id="seoSmartHub">${seoSmartHubHtml}</div>`);
 
   // Inject SSR flag script in head
   const ssrFlagScript = `<script>window.__SSR_BLOG__ = true; window.__BLOG_DATA__ = ${JSON.stringify({ slug, title, category })};</script>`;
   html = html.replace('</head>', `${ssrFlagScript}\n</head>`);
 
-  return html;
+  return cleanEditorialLinks(html);
 }
 
 module.exports = {

@@ -26,6 +26,17 @@ function stripHtml(html) {
     .trim();
 }
 
+function cleanEditorialLinks(htmlContent) {
+  if (!htmlContent) return '';
+  let out = htmlContent;
+  // Convert internal .html links to clean canonical URLs
+  out = out.replace(/href=["']\/([a-z0-9-]+)\.html(["'])/gi, 'href="/$1$2');
+  // Remove hardcoded 2026 references (evergreen)
+  out = out.replace(/2026\s+Recent/gi, 'Recent Actual');
+  out = out.replace(/2026\s+IELTS/gi, 'IELTS');
+  return out;
+}
+
 function makeSlugFromTitle(title) {
   return String(title || '')
     .toLowerCase()
@@ -135,32 +146,32 @@ function renderLessonPage(lesson, moduleParam, slugParam) {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://ieltsmockpoint.com/' },
-      { '@type': 'ListItem', position: 2, name: 'Skill Lessons', item: 'https://ieltsmockpoint.com/learn.html' },
-      { '@type': 'ListItem', position: 3, name: moduleUpper, item: 'https://ieltsmockpoint.com/learn.html' },
+      { '@type': 'ListItem', position: 2, name: 'Skill Lessons', item: 'https://ieltsmockpoint.com/learn' },
+      { '@type': 'ListItem', position: 3, name: moduleUpper, item: 'https://ieltsmockpoint.com/learn' },
       { '@type': 'ListItem', position: 4, name: title, item: canonicalUrl }
     ]
   };
 
   // SEO Smart Hub
   let moduleTitle = 'Academic & General Exam';
-  let targetLink = '/mocks.html';
+  let targetLink = '/mocks';
   let targetLinkText = 'Take Full Free Mock Test';
 
   if (moduleName.indexOf('reading') !== -1) {
     moduleTitle = 'IELTS Reading Question Types';
-    targetLink = '/cambridge-reading.html';
+    targetLink = '/cambridge-reading';
     targetLinkText = 'Start Free Reading Practice Test';
   } else if (moduleName.indexOf('listening') !== -1) {
     moduleTitle = 'IELTS Listening Audio Sections';
-    targetLink = '/cambridge-listening.html';
+    targetLink = '/cambridge-listening';
     targetLinkText = 'Practice Full Listening Audio Mock';
   } else if (moduleName.indexOf('writing') !== -1) {
     moduleTitle = 'IELTS Writing Task 1 & Task 2';
-    targetLink = '/cambridge-writing.html';
+    targetLink = '/cambridge-writing';
     targetLinkText = 'Practice Cambridge Writing Tests';
   } else if (moduleName.indexOf('speaking') !== -1) {
     moduleTitle = 'IELTS Speaking Cue Cards';
-    targetLink = '/speaking.html';
+    targetLink = '/speaking';
     targetLinkText = 'Practice Speaking Fluency Mocks';
   }
 
@@ -180,19 +191,22 @@ function renderLessonPage(lesson, moduleParam, slugParam) {
     '</div>' +
     '<div class="seo-more"><strong style="color:var(--navy)">Explore more free IELTS preparation:</strong>' +
       '<div class="seo-more-links">' +
-        '<a href="/mocks.html">Free IELTS mock test</a>' +
-        '<a href="/cambridge-listening.html">Cambridge IELTS Listening</a>' +
-        '<a href="/cambridge-reading.html">Cambridge IELTS Reading</a>' +
-        '<a href="/cambridge-writing.html">Cambridge IELTS Writing</a>' +
-        '<a href="/speaking.html">IELTS Speaking mock</a>' +
-        '<a href="/learn.html">Free IELTS lessons</a>' +
-        '<a href="/band-calculator.html">IELTS band score calculator</a>' +
+        '<a href="/mocks">Free IELTS mock test</a>' +
+        '<a href="/cambridge-listening">Cambridge IELTS Listening</a>' +
+        '<a href="/cambridge-reading">Cambridge IELTS Reading</a>' +
+        '<a href="/cambridge-writing">Cambridge IELTS Writing</a>' +
+        '<a href="/speaking">IELTS Speaking mock</a>' +
+        '<a href="/learn">Free IELTS lessons</a>' +
+        '<a href="/band-calculator">IELTS band score calculator</a>' +
         '<a href="/faq">IELTS FAQ</a>' +
       '</div>' +
     '</div>';
 
   // Process Headings for TOC & Links
-  let enhancedContent = lesson.content || '<p>This lesson does not contain any content yet.</p>';
+  let enhancedContent = cleanEditorialLinks(lesson.content || '<p>This lesson does not contain any content yet.</p>');
+  if (!enhancedContent.includes('<a href=')) {
+    enhancedContent += `<div class="editorial-practice-note" style="margin:24px 0;padding:16px 20px;border-left:4px solid var(--red,#e02424);background:var(--bg-light,#f9fafb);border-radius:4px;"><p style="margin:0;font-size:0.95rem;color:var(--text-dark,#1f2937);"><strong>Exam Practice Recommendation:</strong> Put this technique to the test under timed conditions with authentic passages on our <a href="/cambridge-reading" style="color:var(--red,#e02424);font-weight:600;text-decoration:underline;">Cambridge Reading Simulator</a> and targeted <a href="/reading-exercises" style="color:var(--red,#e02424);font-weight:600;text-decoration:underline;">Reading Exercises</a>.</p></div>`;
+  }
   const h2Matches = [...enhancedContent.matchAll(/<h2([^>]*)>(.*?)<\/h2>/gi)];
   let tocHtml = '';
 
@@ -281,7 +295,7 @@ function renderLessonPage(lesson, moduleParam, slugParam) {
   const ssrFlagScript = `<script>window.__SSR_LESSON__ = true; window.__LESSON_DATA__ = ${JSON.stringify({ module: moduleName, slug, title })};</script>`;
   html = html.replace('</head>', `${ssrFlagScript}\n</head>`);
 
-  return html;
+  return cleanEditorialLinks(html);
 }
 
 module.exports = {
