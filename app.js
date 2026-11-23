@@ -29,6 +29,8 @@ require("dotenv").config({ path: require("path").resolve(__dirname, ".env") });
 // const CambridgeReading = require("./models/CambridgeReading");
 // const Blog = require("./models/Blog");
 // const Lesson = require("./models/Lesson");
+const { renderBlogPage } = require("./services/renderBlogPage");
+const { renderLessonPage } = require("./services/renderLessonPage");
 
 // require("dotenv").config();
 // const cors = require("cors");
@@ -2504,14 +2506,65 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
   // app.get(["/learn", "/learn/"], (req, res) => {
   //   res.sendFile(path.join(__dirname, "views", "learn.html"));
   // });
-// Dedicated Single Blog Page
-  app.get("/blog/:slug", (req, res) => {
-    res.sendFile(path.join(__dirname, "views", "single-blog.html"));
+  // Dedicated Single Blog Page with Server-Side Rendering (SSR)
+  app.get("/blog/:slug", async (req, res) => {
+    try {
+      const slug = req.params.slug;
+      let blog = await Blog.findOne({ slug: slug, isPublished: true }).lean();
+
+      if (!blog) {
+        blog = await Blog.findOne({
+          slug: new RegExp("^" + slug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$", "i"),
+          isPublished: true
+        }).lean();
+        if (blog) {
+          return res.redirect(301, "/blog/" + blog.slug);
+        }
+      }
+
+      if (!blog) {
+        return res.redirect(302, "/blog.html");
+      }
+
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.send(renderBlogPage(blog));
+    } catch (err) {
+      console.error("Error rendering blog SSR:", err);
+      return res.sendFile(path.join(__dirname, "views", "single-blog.html"));
+    }
   });
 
-  // Dedicated Single Lesson Page
-  app.get("/learn/:module/:slug", (req, res) => {
-    res.sendFile(path.join(__dirname, "views", "single-lesson.html"));
+  // Dedicated Single Lesson Page with Server-Side Rendering (SSR)
+  app.get("/learn/:module/:slug", async (req, res) => {
+    try {
+      const moduleName = String(req.params.module || "").toLowerCase();
+      const slug = req.params.slug;
+
+      let lesson = await Lesson.findOne({
+        module: moduleName,
+        slug: slug,
+        isPublished: true
+      }).lean();
+
+      if (!lesson) {
+        const allModuleLessons = await Lesson.find({ module: moduleName, isPublished: true }).lean();
+        const normalizedSlug = String(slug).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        lesson = allModuleLessons.find(item => {
+          const itemSlug = item.slug ? String(item.slug).toLowerCase() : String(item.title || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+          return itemSlug === normalizedSlug;
+        });
+      }
+
+      if (!lesson) {
+        return res.redirect(302, "/learn.html");
+      }
+
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.send(renderLessonPage(lesson, moduleName, slug));
+    } catch (err) {
+      console.error("Error rendering lesson SSR:", err);
+      return res.sendFile(path.join(__dirname, "views", "single-lesson.html"));
+    }
   });
 
   // API to fetch single lesson by module & slug

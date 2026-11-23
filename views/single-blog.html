@@ -943,6 +943,24 @@ function renderRelated(list) {
 }
 
 async function loadArticle() {
+  if (window.__SSR_BLOG__) {
+    var slug = getSlug() || (window.__BLOG_DATA__ && window.__BLOG_DATA__.slug) || '';
+    var currentUrl = window.location.href;
+    var title = $('articleTitle') ? $('articleTitle').textContent : document.title;
+    if ($('waShare')) $('waShare').href = 'https://wa.me/?text=' + encodeURIComponent(title + ' ' + currentUrl);
+    if ($('fbShare')) $('fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(currentUrl);
+
+    try {
+      var res = await fetch('/api/blogs');
+      if (res.ok) {
+        var data = await res.json();
+        var list = Array.isArray(data.data) ? data.data : [];
+        renderRelated(list.filter(function(x) { return x.slug !== slug; }));
+      }
+    } catch (e) {}
+    return;
+  }
+
   var slug = getSlug();
   if (!slug) {
     if ($('articleLoading')) $('articleLoading').hidden = true;

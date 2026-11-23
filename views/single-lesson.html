@@ -1250,6 +1250,33 @@ function renderRelated(lessons, currentSlug, moduleName) {
 /* ---------- MAIN LESSON LOADER ---------- */
 async function loadLesson() {
 
+  if (window.__SSR_LESSON__) {
+    var title = $('lessonTitle') ? $('lessonTitle').textContent : document.title;
+    var currentUrl = window.location.href;
+    if ($('waShare')) {
+      $('waShare').href = 'https://wa.me/?text=' + encodeURIComponent(title + ' ' + currentUrl);
+    }
+    if ($('fbShare')) {
+      $('fbShare').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(currentUrl);
+    }
+    var params = getPathParams();
+    var moduleName = params.module || (window.__LESSON_DATA__ && window.__LESSON_DATA__.module) || 'listening';
+    var slug = params.slug || (window.__LESSON_DATA__ && window.__LESSON_DATA__.slug) || '';
+    try {
+      var relatedResponse = await fetch('/api/lessons?module=' + encodeURIComponent(moduleName), {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+      if (relatedResponse.ok) {
+        var relatedData = await relatedResponse.json();
+        var relatedLessons = getLessonArray(relatedData);
+        renderRelated(relatedLessons, slug, moduleName);
+      }
+    } catch (e) {}
+    return;
+  }
+
   console.log('Starting lesson loader...');
 
   var params = getPathParams();
