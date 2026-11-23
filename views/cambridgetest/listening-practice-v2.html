@@ -12,7 +12,10 @@
         var u = new URLSearchParams(window.location.search);
         var b = u.get('book') || '21';
         var t = u.get('test') || '1';
-        document.title = 'Cambridge IELTS ' + b + ' Listening Test ' + t + ' Online with Audio & Answers | IELTS Mockpoint';
+        var isRecent = b === '2026' || b.toLowerCase().includes('recent');
+        document.title = isRecent
+          ? 'Recent Actual IELTS Listening Test ' + t + ' with Audio, Answers & Transcripts | IELTS Mockpoint'
+          : 'Cambridge IELTS ' + b + ' Listening Test ' + t + ' with Audio, Answers & Transcripts | IELTS Mockpoint';
       } catch(e) {}
     })();
   </script>

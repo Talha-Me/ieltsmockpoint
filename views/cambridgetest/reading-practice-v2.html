@@ -13,10 +13,13 @@
         var b = u.get('book') || '21';
         var t = u.get('test') || '1';
         var isGT = u.get('type') === 'gt' || u.get('mode') === 'gt' || b.toLowerCase().includes('gt');
+        var isRecent = b === '2026' || b.toLowerCase().includes('recent');
         var cleanBook = b.replace(/\D/g, '') || b;
         document.title = isGT
-          ? 'Cambridge IELTS ' + cleanBook + ' General Training Reading Test ' + t + ' Online Free | IELTS Mockpoint'
-          : 'Cambridge IELTS ' + b + ' Academic Reading Test ' + t + ' Online Free | IELTS Mockpoint';
+          ? 'Cambridge IELTS ' + cleanBook + ' General Training Reading Test ' + t + ' with Answers | IELTS Mockpoint'
+          : (isRecent
+            ? 'Recent Actual IELTS Reading Test ' + t + ' with Answers & Evidence | IELTS Mockpoint'
+            : 'Cambridge IELTS ' + b + ' Academic Reading Test ' + t + ' with Answers & Explanations | IELTS Mockpoint');
       } catch(e) {}
     })();
   </script>

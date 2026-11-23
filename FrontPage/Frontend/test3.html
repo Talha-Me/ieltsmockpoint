@@ -12,7 +12,12 @@
       try {
         var u = new URLSearchParams(window.location.search);
         var m = u.get('mockNumber') || u.get('mockID') || '1';
-        document.title = 'Academic IELTS Full Mock Test ' + m + ' Online Free | IELTS Mockpoint';
+        var label = 'IELTS Full Mock Test ' + m;
+        if (/^Academic-UKA-FINAL-/i.test(m)) label = 'Academic IELTS Full Mock Test ' + m.replace(/^Academic-UKA-FINAL-/i, '');
+        else if (/^Premium-UKA-FINAL-/i.test(m)) label = 'Premium Academic IELTS Mock Test ' + m.replace(/^Premium-UKA-FINAL-/i, '');
+        else if (/^General-UKA-FINAL-/i.test(m)) label = 'General Training IELTS Full Mock Test ' + m.replace(/^General-UKA-FINAL-/i, '');
+        else if (/^cambridge-/i.test(m)) label = 'Cambridge IELTS Full Mock Test ' + m.replace(/^cambridge-/i, '');
+        document.title = label + ' - Free Online IELTS Exam Simulator | IELTS Mockpoint';
       } catch(e) {}
     })();
   </script>

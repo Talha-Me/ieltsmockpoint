@@ -1087,13 +1087,25 @@ app.use((req, res, next) => {
       if (title) {
         const safeTitle = escapeHtmlAttr(title);
         out = out.replace(/<title[^>]*>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`);
-        out = out.replace(/(<meta[^>]+property=["']og:title["'][^>]+content=["'])[^"']*(["'][^>]*>)/i, `$1${safeTitle}$2`);
+        if (/<meta[^>]+property=["']og:title["'][^>]*>/i.test(out)) {
+          out = out.replace(/(<meta[^>]+property=["']og:title["'][^>]+content=["'])[^"']*(["'][^>]*>)/i, `$1${safeTitle}$2`);
+        } else {
+          out = out.replace(/<\/head>/i, `  <meta property="og:title" content="${safeTitle}">\n</head>`);
+        }
       }
       if (description) {
         const safeDesc = escapeHtmlAttr(description);
-        out = out.replace(/(<meta[^>]+name=["']description["'][^>]+content=["'])[^"']*(["'][^>]*>)/i, `$1${safeDesc}$2`);
-        out = out.replace(/(<meta[^>]+content=["'])[^"']*(['"][^>]+name=["']description["'][^>]*>)/i, `$1${safeDesc}$2`);
-        out = out.replace(/(<meta[^>]+property=["']og:description["'][^>]+content=["'])[^"']*(["'][^>]*>)/i, `$1${safeDesc}$2`);
+        if (/<meta[^>]+name=["']description["'][^>]*>/i.test(out)) {
+          out = out.replace(/(<meta[^>]+name=["']description["'][^>]+content=["'])[^"']*(["'][^>]*>)/i, `$1${safeDesc}$2`);
+          out = out.replace(/(<meta[^>]+content=["'])[^"']*(['"][^>]+name=["']description["'][^>]*>)/i, `$1${safeDesc}$2`);
+        } else {
+          out = out.replace(/<\/head>/i, `  <meta name="description" content="${safeDesc}">\n</head>`);
+        }
+        if (/<meta[^>]+property=["']og:description["'][^>]*>/i.test(out)) {
+          out = out.replace(/(<meta[^>]+property=["']og:description["'][^>]+content=["'])[^"']*(["'][^>]*>)/i, `$1${safeDesc}$2`);
+        } else {
+          out = out.replace(/<\/head>/i, `  <meta property="og:description" content="${safeDesc}">\n</head>`);
+        }
       }
       if (canonical) {
         const safeCanon = escapeHtmlAttr(canonical);
@@ -1102,7 +1114,11 @@ app.use((req, res, next) => {
         } else {
           out = out.replace(/<\/head>/i, `  <link rel="canonical" href="${safeCanon}">\n</head>`);
         }
-        out = out.replace(/(<meta[^>]+property=["']og:url["'][^>]+content=["'])[^"']*(["'][^>]*>)/i, `$1${safeCanon}$2`);
+        if (/<meta[^>]+property=["']og:url["'][^>]*>/i.test(out)) {
+          out = out.replace(/(<meta[^>]+property=["']og:url["'][^>]+content=["'])[^"']*(["'][^>]*>)/i, `$1${safeCanon}$2`);
+        } else {
+          out = out.replace(/<\/head>/i, `  <meta property="og:url" content="${safeCanon}">\n</head>`);
+        }
       }
       res.set("Content-Type", "text/html; charset=utf-8");
       return res.status(200).send(out);
@@ -1117,17 +1133,17 @@ app.use((req, res, next) => {
   app.get("/cambridge/writing/:book/:testNo", (req, res) => {
     const book = String(req.params.book || "").trim();
     const testNo = String(req.params.testNo || "").trim();
-    const is2026 = book === "2026";
+    const isRecent = book === "2026" || book.toLowerCase().includes("recent");
     return sendTestHtmlWithSeo(
       res,
       path.join(__dirname, "views", "cambridgetest", "cambridge-writing-test.html"),
       {
-        title: is2026
-          ? `2026 Recent IELTS Writing Test ${testNo} (Actual Exam Mock) | IELTS Mockpoint`
-          : `Cambridge IELTS ${book} Writing Test ${testNo} (Task 1 & Task 2) | IELTS Mockpoint`,
-        description: is2026
-          ? `Practise 2026 Recent Actual IELTS Writing Test ${testNo} (Task 1 & Task 2) free online with a 60-minute exam timer and live word counter on IELTS Mockpoint.`
-          : `Practise Cambridge IELTS ${book} Writing Test ${testNo} (Task 1 & Task 2) online free with a 60-minute timer, live word counter & Band 8+ model answers on IELTS Mockpoint.`,
+        title: isRecent
+          ? `Recent Actual IELTS Writing Test ${testNo} (Task 1 & 2 Band 9 Answers) | IELTS Mockpoint`
+          : `Cambridge IELTS ${book} Writing Test ${testNo} (Task 1 & 2 Band 9 Answers) | IELTS Mockpoint`,
+        description: isRecent
+          ? `Practise Recent Actual IELTS Writing Test ${testNo} (Task 1 & Task 2) free online with 60-minute exam timer, live word counter & Band 9 model answers on IELTS Mockpoint.`
+          : `Practise Cambridge IELTS ${book} Writing Test ${testNo} (Task 1 & Task 2) online free with real 60-minute exam timer, live word counter & Band 9 model answers on IELTS Mockpoint.`,
         canonical: `https://ieltsmockpoint.com/cambridge/writing/${encodeURIComponent(book)}/${encodeURIComponent(testNo)}`
       }
     );
@@ -1150,14 +1166,14 @@ app.use((req, res, next) => {
   app.get(["/cambridge-listening-v2", "/cambridge-listening-test-v2"], (req, res) => {
     const book = String(req.query.book || "").trim();
     const testNo = String(req.query.test || "").trim();
-    const is2026 = book === "2026";
+    const isRecent = book === "2026" || book.toLowerCase().includes("recent");
     const seo = (book && testNo) ? {
-      title: is2026
-        ? `2026 Recent IELTS Listening Test ${testNo} (Audio & Answers) | IELTS Mockpoint`
-        : `Cambridge IELTS ${book} Listening Test ${testNo} (Audio & Answers) | IELTS Mockpoint`,
-      description: is2026
-        ? `Practise 2026 Recent Actual IELTS Listening Test ${testNo} free online with studio audio, 40 questions, transcripts & instant band score on IELTS Mockpoint.`
-        : `Take Cambridge IELTS ${book} Listening Test ${testNo} free online with authentic audio, 40-question timer, transcripts & instant band score on IELTS Mockpoint.`,
+      title: isRecent
+        ? `Recent Actual IELTS Listening Test ${testNo} with Audio, Answers & Transcripts | IELTS Mockpoint`
+        : `Cambridge IELTS ${book} Listening Test ${testNo} with Audio, Answers & Transcripts | IELTS Mockpoint`,
+      description: isRecent
+        ? `Practise Recent Actual IELTS Listening Test ${testNo} free online with authentic audio, 40 questions, full transcripts & instant band score on IELTS Mockpoint.`
+        : `Take Cambridge IELTS ${book} Listening Test ${testNo} free online with authentic HD audio, 40-question exam timer, interactive answer sheet, transcripts & instant band score on IELTS Mockpoint.`,
       canonical: `https://ieltsmockpoint.com/cambridge-listening-v2?book=${encodeURIComponent(book)}&test=${encodeURIComponent(testNo)}`
     } : {
       canonical: "https://ieltsmockpoint.com/cambridge-listening"
@@ -1218,19 +1234,19 @@ app.use((req, res, next) => {
     const book = String(req.query.book || "").trim();
     const testNo = String(req.query.test || "").trim();
     const isGT = req.query.type === 'gt' || req.query.mode === 'gt' || book.toLowerCase().includes('gt');
-    const is2026 = book === "2026";
+    const isRecent = book === "2026" || book.toLowerCase().includes("recent");
     const cleanBook = book.replace(/\D/g, '') || book;
     const seo = (book && testNo) ? {
       title: isGT
-        ? `Cambridge IELTS ${cleanBook} General Training Reading Test ${testNo} Free Online | IELTS Mockpoint`
-        : (is2026
-          ? `2026 Recent IELTS Reading Test ${testNo} (Actual Exam Mock) | IELTS Mockpoint`
-          : `Cambridge IELTS ${book} Academic Reading Test ${testNo} Free Online | IELTS Mockpoint`),
+        ? `Cambridge IELTS ${cleanBook} General Training Reading Test ${testNo} with Answers | IELTS Mockpoint`
+        : (isRecent
+          ? `Recent Actual IELTS Reading Test ${testNo} with Answers & Evidence | IELTS Mockpoint`
+          : `Cambridge IELTS ${book} Academic Reading Test ${testNo} with Answers & Explanations | IELTS Mockpoint`),
       description: isGT
-        ? `Take Cambridge IELTS ${cleanBook} General Training Reading Test ${testNo} free online with authentic split-screen interface, 60-minute timer, Verbatim Evidence Highlights & instant band score on IELTS Mockpoint.`
-        : (is2026
-          ? `Practise 2026 Recent Actual IELTS Reading Test ${testNo} free online with split-screen passages, 60-minute timer, Verbatim Evidence Highlights & instant band score.`
-          : `Take Cambridge IELTS ${book} Academic Reading Test ${testNo} free online with authentic split-screen interface, 60-minute timer & instant band score on IELTS Mockpoint.`),
+        ? `Take Cambridge IELTS ${cleanBook} General Training Reading Test ${testNo} free online with authentic split-screen interface, 60-minute timer, answers & instant band score on IELTS Mockpoint.`
+        : (isRecent
+          ? `Practise Recent Actual IELTS Reading Test ${testNo} free online with authentic split-screen passages, 60-minute timer, verbatim evidence highlights & instant score on IELTS Mockpoint.`
+          : `Take Cambridge IELTS ${book} Academic Reading Test ${testNo} free online with authentic split-screen interface, 60-minute timer, verbatim evidence highlights & instant band score on IELTS Mockpoint.`),
       canonical: isGT
         ? `https://ieltsmockpoint.com/cambridge-reading-v2?book=${encodeURIComponent(book)}&test=${encodeURIComponent(testNo)}&type=gt`
         : `https://ieltsmockpoint.com/cambridge-reading-v2?book=${encodeURIComponent(book)}&test=${encodeURIComponent(testNo)}`
@@ -2849,8 +2865,8 @@ app.get(["/speaking", "/speaking.html"], (req, res) => {
 app.get(["/speaking-test", "/speaking-practice"], (req, res) => {
   const sId = String(req.query.id || "").trim();
   const seo = sId ? {
-    title: `IELTS Speaking Mock Test ${sId} With 3D AI Examiner | IELTS Mockpoint`,
-    description: `Practise IELTS Speaking Mock Test ${sId} free online with our 3D AI Voice Examiner covering Part 1 interview, Part 2 cue card & Part 3 discussion on IELTS Mockpoint.`,
+    title: `IELTS Speaking Mock Test ${sId} Free Online (3D AI Examiner & Score) | IELTS Mockpoint`,
+    description: `Take IELTS Speaking Mock Test ${sId} free online with our interactive 3D AI Voice Examiner covering Part 1 interview, Part 2 cue card timer & Part 3 discussion with instant band score on IELTS Mockpoint.`,
     canonical: `https://ieltsmockpoint.com/speaking-test?id=${encodeURIComponent(sId)}`
   } : {
     canonical: "https://ieltsmockpoint.com/speaking"
@@ -2873,8 +2889,8 @@ app.get(["/test3", "/test3.html"], (req, res) => {
     else label = `IELTS Full Mock Test ${m}`;
   }
   const seo = m ? {
-    title: `${label} Free Online (4-Skills CD IELTS) | IELTS Mockpoint`,
-    description: `Take ${label} free online in authentic Computer-Delivered IELTS format: Listening, Reading & Writing with real exam timer and instant band score.`,
+    title: `${label} - Free Online IELTS Exam Simulator | IELTS Mockpoint`,
+    description: `Take ${label} free online on our authentic Computer-Delivered IELTS Exam Simulator. Practice Listening, Reading & Writing with real exam countdown timer, auto-scoring & instant band score on IELTS Mockpoint.`,
     canonical: `https://ieltsmockpoint.com/test3?mockNumber=${encodeURIComponent(m)}`
   } : {
     canonical: "https://ieltsmockpoint.com/mocks"

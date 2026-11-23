@@ -14,7 +14,10 @@
         var b = u.get('book');
         var t = u.get('test') || u.get('testNo');
         if (b && t) {
-          document.title = 'Cambridge IELTS ' + b + ' Writing Test ' + t + ' (Sample Answers & Band Feedback) | IELTS Mockpoint';
+          var isRecent = b === '2026' || b.toLowerCase().includes('recent');
+          document.title = isRecent
+            ? 'Recent Actual IELTS Writing Test ' + t + ' (Task 1 & 2 Band 9 Answers) | IELTS Mockpoint'
+            : 'Cambridge IELTS ' + b + ' Writing Test ' + t + ' (Task 1 & 2 Band 9 Answers) | IELTS Mockpoint';
         }
       } catch(e) {}
     })();
