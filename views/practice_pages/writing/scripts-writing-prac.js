@@ -1372,8 +1372,10 @@ ${studentAnswer}`;
 
           <!-- AI ফলাফল লোড হওয়ার কন্টেইনার -->
           <div id="ai-practice-result-container" style="margin-bottom:20px;">
-            <div style="background:#fff; border:1px solid #cbd5e1; border-left:5px solid #0b2b52; border-radius:12px; padding:20px; text-align:center; color:#0b2b52; font-weight:600; font-size:14px;">
-              ⏳ Evaluating your response with IELTS Examiner AI... Please wait (2-3 seconds).
+            <div style="background:#f8fafc; border:1.5px solid #dbeafe; border-radius:14px; padding:32px 20px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; box-shadow:0 4px 16px rgba(11,43,82,0.05);">
+              <div style="width:42px; height:42px; border:3.5px solid rgba(11,43,82,0.12); border-top-color:#0b2b52; border-right-color:#e0202d; border-radius:50%; animation:bcAiSpin 0.9s cubic-bezier(0.55,0.15,0.45,0.85) infinite;"></div>
+              <h4 style="margin:0; font-family:'Sora',sans-serif; font-size:15px; font-weight:700; color:#0b2b52;">Evaluating with Official IELTS Examiner AI...</h4>
+              <p style="margin:0; font-size:12.5px; color:#64748b; max-width:460px; line-height:1.5;">Analyzing Task Response/Achievement, Coherence &amp; Cohesion, Lexical Resource, and Grammar against Cambridge &amp; IDP marking descriptors. (Estimated: 12-20s)</p>
             </div>
           </div>
 

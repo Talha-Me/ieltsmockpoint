@@ -123,7 +123,59 @@ function injectBcStyles() {
     .bc-both-bar .bc-act.primary:hover { background: #b01f14; border-color: #b01f14; }
     .bc-act:disabled { opacity: .5; cursor: not-allowed; }
     /* AI Score & Feedback Card */
-    .bc-ai-loading { text-align: center; padding: 25px; background: #fff; border-radius: 12px; margin-top: 15px; border-left: 5px solid #0a2a6e; font-weight: 700; color: #0a2a6e; }
+    .bc-ai-loading {
+      text-align: center;
+      padding: 32px 20px;
+      background: #f8fafc;
+      border: 1.5px solid #dbeafe;
+      border-radius: 14px;
+      margin-top: 15px;
+      color: #0a2a6e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 4px 16px rgba(10,42,110,.05);
+    }
+    .bc-ai-spinner {
+      width: 42px;
+      height: 42px;
+      border: 3.5px solid rgba(10, 42, 110, 0.12);
+      border-top-color: #0a2a6e;
+      border-right-color: #d52b1e;
+      border-radius: 50%;
+      animation: bcAiSpin 0.9s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+    }
+    .bc-mini-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(213, 43, 30, 0.25);
+      border-top-color: #d52b1e;
+      border-radius: 50%;
+      animation: bcAiSpin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes bcAiSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .bc-ai-loading-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0a2a6e;
+      margin: 0;
+      letter-spacing: -0.2px;
+    }
+    .bc-ai-loading-sub {
+      font-size: 12.5px;
+      color: #64748b;
+      margin: 0;
+      max-width: 460px;
+      line-height: 1.5;
+    }
     .bc-ai-card { background: #fff; border-radius: 14px; box-shadow: 0 4px 14px rgba(10,42,110,.10); margin-top: 16px; border-top: 4px solid #d52b1e; padding: 20px; }
     .bc-ai-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #eef2f9; padding-bottom: 12px; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
     .bc-ai-score-pill { background: #d52b1e; color: #fff; font-size: 18px; font-weight: 800; padding: 6px 16px; border-radius: 20px; }
@@ -785,7 +837,7 @@ function showFinalComprehensiveResultModal(writingData, reason) {
                   <span class="bc-mod-icon" style="display:inline-flex; align-items:center;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></span>
                   <span class="bc-mod-name">Writing</span>
                 </div>
-                <div id="bc-hero-writing-band" class="bc-mod-band bc-pulse-text" style="font-size:18px;">AI Evaluating...</div>
+                <div id="bc-hero-writing-band" class="bc-mod-band bc-pulse-text" style="font-size:18px;"><span class="bc-mini-spinner"></span>AI Evaluating...</div>
                 <div class="bc-mod-raw">${tasks[0].words + tasks[1].words} total words</div>
               </div>
             </div>
@@ -940,7 +992,9 @@ function showFinalComprehensiveResultModal(writingData, reason) {
 
       resultContainer.innerHTML = `
         <div class="bc-ai-loading">
-          Evaluating Task ${t.no} with IELTS Examiner AI... Please wait (10-15s).
+          <div class="bc-ai-spinner"></div>
+          <div class="bc-ai-loading-title">Evaluating Task ${t.no} with IELTS Examiner AI...</div>
+          <div class="bc-ai-loading-sub">Analyzing Task ${Number(t.no) === 1 ? "Achievement" : "Response"}, Coherence &amp; Cohesion, Lexical Resource, and Grammatical Accuracy against official IDP/British Council standards. (Estimated: 12-20s)</div>
         </div>`;
 
       try {
@@ -1114,8 +1168,15 @@ function showFinalComprehensiveResultModal(writingData, reason) {
     const container1 = document.getElementById("ai-result-task-1");
     const container2 = document.getElementById("ai-result-task-2");
 
-    if (container1) container1.innerHTML = `<div class="bc-ai-loading">Evaluating Task 1 with AI...</div>`;
-    if (container2) container2.innerHTML = `<div class="bc-ai-loading">Evaluating Task 2 with AI...</div>`;
+    const makeLoadingCard = (taskNo) => `
+      <div class="bc-ai-loading">
+        <div class="bc-ai-spinner"></div>
+        <div class="bc-ai-loading-title">Evaluating Task ${taskNo} with IELTS Examiner AI...</div>
+        <div class="bc-ai-loading-sub">Analyzing Task ${taskNo === 1 ? "Achievement" : "Response"}, Coherence, Vocabulary range, and Grammar against Cambridge &amp; IDP marking standards. (Estimated: 12-20s)</div>
+      </div>`;
+
+    if (container1) container1.innerHTML = makeLoadingCard(1);
+    if (container2) container2.innerHTML = makeLoadingCard(2);
 
     try {
       const res = await fetch("/evaluate-writing-all", {

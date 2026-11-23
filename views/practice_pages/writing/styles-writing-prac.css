@@ -723,6 +723,11 @@ body.listening-popup-active {
       to { opacity: 1; transform: translateY(0); }
     }
 
+    @keyframes bcAiSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
 /* ===== Writing controls: theme-only states ===== */
 textarea:focus{
   outline:none;

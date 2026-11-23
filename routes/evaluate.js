@@ -65,6 +65,20 @@ function getTodayDateString() {
   return new Date().toISOString().slice(0, 10);
 }
 
+// Resilient promise timeout helper: grants full 25s for natural generation
+// while ensuring users never get stranded if an upstream API hangs
+function withTimeout(promise, ms = 25000, label = "AI API call") {
+  let timer;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`${label} exceeded safe timeout limit of ${ms / 1000}s`));
+    }, ms);
+  });
+  return Promise.race([promise, timeoutPromise]).finally(() => {
+    clearTimeout(timer);
+  });
+}
+
 // Anti-Abuse & Daily Quota Guard (Device + User + IP Hash tracking)
 async function verifyAndRecordAiUsage(req, type = "writing") {
   const settings = (await SystemSettings.findOne({ key: "global_config" }).lean()) || {};
@@ -358,15 +372,19 @@ async function evaluateSingleEssay(topic, essay, explicitTaskType) {
   const groqModels = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
   for (const modelName of groqModels) {
     try {
-      const completion = await groq.chat.completions.create({
-        model: modelName,
-        temperature: 0.2,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: prompt }
-        ],
-        response_format: { type: "json_object" }
-      });
+      const completion = await withTimeout(
+        groq.chat.completions.create({
+          model: modelName,
+          temperature: 0.2,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: prompt }
+          ],
+          response_format: { type: "json_object" }
+        }),
+        25000,
+        `Groq Writing (${modelName})`
+      );
       const parsed = JSON.parse(completion.choices[0].message.content);
       return normalizeEvaluation(parsed);
     } catch (groqErr) {
@@ -375,7 +393,7 @@ async function evaluateSingleEssay(topic, essay, explicitTaskType) {
   }
 
   // 2. Fallback Engine: Verified Gemini Models
-  const geminiModels = ["gemini-3.5-flash-lite"];
+  const geminiModels = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
   for (const gemModel of geminiModels) {
     try {
       const model = genAI.getGenerativeModel({
@@ -386,7 +404,11 @@ async function evaluateSingleEssay(topic, essay, explicitTaskType) {
           responseMimeType: "application/json"
         }
       });
-      const result = await model.generateContent(prompt);
+      const result = await withTimeout(
+        model.generateContent(prompt),
+        25000,
+        `Gemini Writing (${gemModel})`
+      );
       const text = result.response.text();
       return normalizeEvaluation(JSON.parse(text));
     } catch (gemErr) {
@@ -665,15 +687,19 @@ async function evaluateSpeakingInterview(speakingData) {
   const groqModels = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
   for (const modelName of groqModels) {
     try {
-      const completion = await groq.chat.completions.create({
-        model: modelName,
-        temperature: 0.25,
-        messages: [
-          { role: "system", content: SPEAKING_SYSTEM_PROMPT },
-          { role: "user", content: fullPrompt }
-        ],
-        response_format: { type: "json_object" }
-      });
+      const completion = await withTimeout(
+        groq.chat.completions.create({
+          model: modelName,
+          temperature: 0.25,
+          messages: [
+            { role: "system", content: SPEAKING_SYSTEM_PROMPT },
+            { role: "user", content: fullPrompt }
+          ],
+          response_format: { type: "json_object" }
+        }),
+        25000,
+        `Groq Speaking (${modelName})`
+      );
       const parsed = JSON.parse(completion.choices[0].message.content);
       return normalizeSpeakingEvaluation(parsed);
     } catch (groqErr) {
@@ -682,7 +708,7 @@ async function evaluateSpeakingInterview(speakingData) {
   }
 
   // 2. Fallback Engine: Verified Gemini Models
-  const geminiModels = ["gemini-3.5-flash", "gemini-3.1-flash-lite"];
+  const geminiModels = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
   for (const gemModel of geminiModels) {
     try {
       const model = genAI.getGenerativeModel({
@@ -693,7 +719,11 @@ async function evaluateSpeakingInterview(speakingData) {
           responseMimeType: "application/json"
         }
       });
-      const result = await model.generateContent(fullPrompt);
+      const result = await withTimeout(
+        model.generateContent(fullPrompt),
+        25000,
+        `Gemini Speaking (${gemModel})`
+      );
       const text = result.response.text();
       return normalizeSpeakingEvaluation(JSON.parse(text));
     } catch (gemErr) {
