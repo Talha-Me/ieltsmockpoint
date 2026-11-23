@@ -852,9 +852,28 @@ const userAuthRoutes = require("./routes/userAuth");
 
 require("dotenv").config();
 const cors = require("cors");
+const compression = require("compression");
 
 const app = express();
 app.use(cors());
+
+// ==========================================
+// HIGH-PERFORMANCE HTTP COMPRESSION (GZIP/DEFLATE)
+// Strictly bypasses audio/video to guarantee 100% untouched sound quality & streaming
+// ==========================================
+app.use(compression({
+  filter: (req, res) => {
+    if (req.path.startsWith('/audio') || req.path.startsWith('/practice-audio') || req.path.includes('.mp3') || req.path.includes('.wav')) {
+      return false;
+    }
+    const contentType = res.getHeader('Content-Type') || '';
+    if (typeof contentType === 'string' && (contentType.startsWith('audio/') || contentType.startsWith('video/'))) {
+      return false;
+    }
+    return compression.filter(req, res);
+  },
+  threshold: 1024
+}));
 
 // ==========================================
 // SEO: 301 REDIRECT www.ieltsmockpoint.com -> ieltsmockpoint.com (single canonical host)
