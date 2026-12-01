@@ -13,17 +13,44 @@
     return false;
   }
 
-  // 2. Do not show if already logged in or dismissed during this session
-  if (isUserLoggedIn()) return;
-  if (sessionStorage.getItem("guest_test_modal_dismissed") === "true" || window.location.search.includes("nopopup=1")) return;
+  // 2. Route classification
+  const currPath = (window.location.pathname || "").toLowerCase();
+  const isFullMockModule = /^\/(listening-test|reading-test|writing-test)(\/|$|\.html)/i.test(currPath);
+  const isFullMockLobby = /^\/(mock-test|test3)(\/|$|\.html)/i.test(currPath);
+  const isFullMockListing = /^\/(mocks|regular-academic-full-mock|general-academic-full-mock|premium-academic-full-mock|general-training-full-mock)(\/|$|\.html)/i.test(currPath);
 
-  function initGuestModal() {
-    if (document.getElementById("guestTestModalOverlay")) return;
-    if (isUserLoggedIn()) return;
+  function shouldAutoShowOnLoad() {
+    if (isFullMockModule || isFullMockListing) return false;
+    if (isFullMockLobby) {
+      const anyModuleCompleted =
+        sessionStorage.getItem("listeningIscompleted") === "true" ||
+        sessionStorage.getItem("readingIsCompleted") === "true" ||
+        sessionStorage.getItem("writingIsCompleted") === "true";
+      if (anyModuleCompleted || sessionStorage.getItem("full_mock_exam_started") === "true") {
+        return false;
+      }
+    }
+    if (isUserLoggedIn()) return false;
+    if (sessionStorage.getItem("guest_test_modal_dismissed") === "true" || window.location.search.includes("nopopup=1")) {
+      return false;
+    }
+    return true;
+  }
 
-    // Inject Ultra-Clean Responsive Styles
-    const styleEl = document.createElement("style");
-    styleEl.id = "guestTestModalStyles";
+  function initGuestModal(options) {
+    const opts = options || {};
+    const onSkipCallback = typeof opts.onContinue === "function" ? opts.onContinue : null;
+    if (isUserLoggedIn()) {
+      if (onSkipCallback) onSkipCallback();
+      return;
+    }
+    const existing = document.getElementById("guestTestModalOverlay");
+    if (existing) existing.remove();
+
+    // Inject Ultra-Clean Responsive Styles (once)
+    if (!document.getElementById("guestTestModalStyles")) {
+      const styleEl = document.createElement("style");
+      styleEl.id = "guestTestModalStyles";
     styleEl.textContent = `
       #guestTestModalOverlay {
         position: fixed;
@@ -522,7 +549,8 @@
         }
       }
     `;
-    document.head.appendChild(styleEl);
+      document.head.appendChild(styleEl);
+    }
 
     // Build Modal HTML
     const overlayEl = document.createElement("div");
@@ -531,7 +559,7 @@
     overlayEl.setAttribute("aria-modal", "true");
 
     const currentUrl = window.location.pathname + window.location.search;
-    const loginRedirectUrl = "/login?redirect=" + encodeURIComponent(currentUrl);
+    const loginRedirectUrl = opts.loginRedirectUrl || ("/login?redirect=" + encodeURIComponent(currentUrl));
 
     overlayEl.innerHTML = `
       <div class="gtm-card">
@@ -654,42 +682,68 @@
     });
 
     // Dismiss Handler
-    function dismissModal() {
+    function dismissModal(triggerContinue) {
       const chk = document.getElementById("gtmChkDontRemind");
       if (chk && chk.checked) {
-        sessionStorage.setItem("guest_test_modal_dismissed", "true");
+        try {
+          if (isFullMockListing || isFullMockLobby) {
+            sessionStorage.setItem("full_mock_modal_dismissed", "true");
+          } else {
+            sessionStorage.setItem("guest_test_modal_dismissed", "true");
+          }
+        } catch (e) {}
+      }
+      if (isFullMockLobby) {
+        try { sessionStorage.setItem("full_mock_exam_started", "true"); } catch (e) {}
       }
       overlayEl.classList.remove("active");
       setTimeout(() => {
         if (overlayEl && overlayEl.parentNode) {
           overlayEl.parentNode.removeChild(overlayEl);
         }
-      }, 350);
+        if (triggerContinue && onSkipCallback) {
+          onSkipCallback();
+        }
+      }, 220);
     }
 
     const skipBtn = document.getElementById("gtmBtnSkip");
-    if (skipBtn) skipBtn.addEventListener("click", dismissModal);
+    if (skipBtn) skipBtn.addEventListener("click", () => dismissModal(true));
 
     const closeXBtn = document.getElementById("gtmBtnCloseX");
-    if (closeXBtn) closeXBtn.addEventListener("click", dismissModal);
+    if (closeXBtn) closeXBtn.addEventListener("click", () => dismissModal(false));
 
     // Click backdrop to dismiss
     overlayEl.addEventListener("click", function (e) {
-      if (e.target === overlayEl) dismissModal();
+      if (e.target === overlayEl) dismissModal(false);
     });
 
     // Escape key dismiss
-    window.addEventListener("keydown", function (e) {
+    window.addEventListener("keydown", function onGtmKey(e) {
       if (e.key === "Escape" && overlayEl.classList.contains("active")) {
-        dismissModal();
+        window.removeEventListener("keydown", onGtmKey);
+        dismissModal(false);
       }
     });
   }
 
-  // Delay slightly so the test page layout settles smoothly before prompt appears
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(initGuestModal, 500));
-  } else {
-    setTimeout(initGuestModal, 500);
+  // Expose explicit pre-action trigger (used on Full Mock Start Test clicks before confirm modal)
+  window.showGuestAdvisoryModal = function (options) {
+    const opts = options || {};
+    const onContinue = typeof opts.onContinue === "function" ? opts.onContinue : null;
+    if (isUserLoggedIn() || sessionStorage.getItem("full_mock_modal_dismissed") === "true") {
+      if (onContinue) onContinue();
+      return;
+    }
+    initGuestModal(opts);
+  };
+
+  // Auto-open on eligible standalone test pages after layout settles
+  if (shouldAutoShowOnLoad()) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => setTimeout(() => initGuestModal(), 500));
+    } else {
+      setTimeout(() => initGuestModal(), 500);
+    }
   }
 })();

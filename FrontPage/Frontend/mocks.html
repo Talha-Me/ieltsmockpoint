@@ -2228,9 +2228,23 @@ fromHash();
     const title = card ? (card.querySelector('h3')?.textContent || '').trim() : '';
     const tag = card ? (card.querySelector('.pill')?.textContent || '').trim() : '';
 
-    openModal(url, title, tag);
+    if (typeof window.showGuestAdvisoryModal === 'function') {
+      window.showGuestAdvisoryModal({
+        loginRedirectUrl: '/login?redirect=' + encodeURIComponent(url),
+        onContinue: () => openModal(url, title, tag)
+      });
+    } else {
+      openModal(url, title, tag);
+    }
   });
 
+  if (confirmBtn) {
+    confirmBtn.addEventListener('click', () => {
+      try {
+        sessionStorage.setItem('full_mock_exam_started', 'true');
+      } catch (e) {}
+    });
+  }
   if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
 
@@ -2545,5 +2559,6 @@ if (document.readyState === 'loading') {
   </div>
 </div>
 
+<script src="/js/guest-test-modal.js"></script>
 </body>
 </html>

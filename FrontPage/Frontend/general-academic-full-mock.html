@@ -1863,9 +1863,23 @@ document.querySelectorAll('[data-wa]').forEach(a=>a.href=WHATSAPP_GROUP_LINK);
     const card = link.closest('.card') || link.closest('article');
     const title = card ? (card.querySelector('h3')?.textContent || '').trim() : '';
     const tag = card ? (card.querySelector('.pill')?.textContent || '').trim() : 'GENERAL IELTS';
-    openModal(url, title, tag);
+    if (typeof window.showGuestAdvisoryModal === 'function') {
+      window.showGuestAdvisoryModal({
+        loginRedirectUrl: '/login?redirect=' + encodeURIComponent(url),
+        onContinue: () => openModal(url, title, tag)
+      });
+    } else {
+      openModal(url, title, tag);
+    }
   });
 
+  if (confirmBtn) {
+    confirmBtn.addEventListener('click', () => {
+      try {
+        sessionStorage.setItem('full_mock_exam_started', 'true');
+      } catch (e) {}
+    });
+  }
   if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
 
@@ -2040,5 +2054,6 @@ function lockMockCard(c) {
 
 document.addEventListener('DOMContentLoaded', checkAndApplyMockQuotas);
 </script>
+<script src="/js/guest-test-modal.js"></script>
 </body>
 </html>

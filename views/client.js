@@ -360,17 +360,26 @@ function getActiveMockParam() {
   return m ? `?mockID=${encodeURIComponent(m)}` : "";
 }
 
+function markFullMockExamStarted() {
+  try {
+    sessionStorage.setItem("full_mock_exam_started", "true");
+  } catch (e) {}
+}
+
 function navigateToRouteListening() {
+  markFullMockExamStarted();
   window.location.href = `/listening-test${getActiveMockParam()}`;
 }
 
 
 function navigateToRouteReading() {
+  markFullMockExamStarted();
   window.location.href = `/reading-test${getActiveMockParam()}`;
 }
 
 
 function navigateToRouteWriting() {
+  markFullMockExamStarted();
   window.location.href = `/writing-test${getActiveMockParam()}`;
 }
 
