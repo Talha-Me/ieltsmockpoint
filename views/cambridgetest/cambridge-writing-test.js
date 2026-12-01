@@ -129,6 +129,17 @@ function openTestUnlockModal() {
 }
 
 function closeTestUnlockModal() {
+  const isGTPage = window.location.pathname.includes("gt-writing") ||
+                   window.location.search.includes("track=gt") ||
+                   window.location.search.includes("type=gt") ||
+                   window.location.search.includes("mode=gt");
+  const urlParams = new URLSearchParams(window.location.search);
+  const tp = urlParams.get("task") || urlParams.get("part");
+  const tm = (tp === "1" || tp === "2") ? parseInt(tp) : null;
+  if (isCurrentSessionLocked(null, null, tm)) {
+    window.location.href = isGTPage ? "/cambridge-gt-writing" : "/cambridge-writing.html";
+    return;
+  }
   const m = document.getElementById('psUnlockModal');
   if (m) m.classList.remove('open');
 }
@@ -184,36 +195,75 @@ async function loadQuestions() {
       singleTaskMode = null;
     }
 
+    const isGT = urlParams.get("track") === "gt" ||
+                 urlParams.get("type") === "gt" ||
+                 urlParams.get("mode") === "gt" ||
+                 window.location.pathname.includes("gt-writing") ||
+                 (urlParams.get("book") && String(urlParams.get("book")).toLowerCase().includes("gt"));
+
+    let book = urlParams.get("book");
+    let testNo = urlParams.get("test") || urlParams.get("testNo");
+
+    if (pathParts.includes("writing") || pathParts.includes("gt-writing")) {
+      const idx = pathParts.includes("gt-writing") ? pathParts.indexOf("gt-writing") : pathParts.indexOf("writing");
+      if (pathParts[idx + 1]) book = pathParts[idx + 1];
+      if (pathParts[idx + 2]) testNo = pathParts[idx + 2];
+    }
+
     const modeTextEl = document.getElementById("writingModeText");
     if (modeTextEl) {
-      if (singleTaskMode === 1) modeTextEl.textContent = "Task 1 Practice Only";
-      else if (singleTaskMode === 2) modeTextEl.textContent = "Task 2 Practice Only";
-      else modeTextEl.textContent = "Full Writing Mock Test";
+      if (singleTaskMode === 1) modeTextEl.textContent = isGT ? "Task 1 Letter Practice" : "Task 1 Practice Only";
+      else if (singleTaskMode === 2) modeTextEl.textContent = "Task 2 Essay Practice";
+      else modeTextEl.textContent = isGT ? "General Training Writing Mock Test" : "Full Writing Mock Test";
     }
 
     // Dynamic SEO Browser Title
     try {
-      const bVal = bookParam || "12";
-      const tVal = testParam || "1";
+      const bVal = book || "12";
+      const tVal = testNo || "1";
       if (singleTaskMode === 1) {
-        document.title = `Cambridge IELTS ${bVal} Writing Task 1 Practice (Model Answers) | IELTS Mockpoint`;
+        document.title = isGT
+          ? `Cambridge IELTS ${bVal} GT Writing Task 1 Practice (Letter Writing) | IELTS Mockpoint`
+          : `Cambridge IELTS ${bVal} Writing Task 1 Practice (Model Answers) | IELTS Mockpoint`;
       } else if (singleTaskMode === 2) {
-        document.title = `Cambridge IELTS ${bVal} Writing Task 2 Practice (Band 9 Sample Answers) | IELTS Mockpoint`;
+        document.title = isGT
+          ? `Cambridge IELTS ${bVal} GT Writing Task 2 Practice (Essay) | IELTS Mockpoint`
+          : `Cambridge IELTS ${bVal} Writing Task 2 Practice (Band 9 Sample Answers) | IELTS Mockpoint`;
       } else {
-        document.title = `Cambridge IELTS ${bVal} Writing Test ${tVal} (Sample Answers & Band Feedback) | IELTS Mockpoint`;
+        document.title = isGT
+          ? `Cambridge IELTS ${bVal} General Training Writing Test ${tVal} | IELTS Mockpoint`
+          : `Cambridge IELTS ${bVal} Writing Test ${tVal} (Sample Answers & Band Feedback) | IELTS Mockpoint`;
       }
     } catch(e) {}
 
-    if (pathParts.includes("writing") && pathParts.length >= 4) {
-      const book = pathParts[2];
-      const testNo = pathParts[3];
-
+    if (book && testNo) {
       const bookBadgeEl = document.getElementById("testBookBadge");
       const titleBadgeEl = document.getElementById("testTitleBadge");
-      if (bookBadgeEl) bookBadgeEl.textContent = `Cambridge ${book}`;
-      if (titleBadgeEl) titleBadgeEl.textContent = `Academic Writing Test ${testNo}`;
+      if (bookBadgeEl) bookBadgeEl.textContent = isGT ? `Cambridge ${book} GT` : `Cambridge ${book}`;
+      if (titleBadgeEl) titleBadgeEl.textContent = isGT ? `General Training Writing Test ${testNo}` : `Academic Writing Test ${testNo}`;
 
-      const res = await fetch(`/api/cambridge-writing-test-data/${book}/${testNo}`);
+      await fetchSystemPhase();
+      if (isCurrentSessionLocked(book, testNo, singleTaskMode)) {
+        openTestUnlockModal();
+        const lockHtml = `
+          <div style="text-align:center; padding: 50px 20px;">
+            <div style="width:60px; height:60px; border-radius:16px; background:#fdecee; border:1.5px solid #fca5a5; display:inline-flex; align-items:center; justify-content:center; color:#e0202d; margin-bottom:14px;">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </div>
+            <h3 style="font-family:'Sora',sans-serif; color:#0b2b52; margin-bottom:8px;">${appPhase === 3 ? 'Premium Subscription Required' : 'Sign In Required to Unlock'}</h3>
+            <p style="color:#64748b; max-width:420px; margin:0 auto 18px; font-size:0.9rem;">${appPhase === 3 ? 'Upgrade to IELTS Mockpoint Premium to practice individual Writing tasks.' : 'Please sign in or create a free account to access individual Task practice.'}</p>
+            <button type="button" onclick="openTestUnlockModal()" style="background:#e0202d; color:#fff; border:none; padding:10px 22px; border-radius:8px; font-weight:700; cursor:pointer;">Unlock Access Now</button>
+          </div>
+        `;
+        const p1Panel = document.getElementById("info-panel-1");
+        const p2Panel = document.getElementById("info-panel-2");
+        if (p1Panel) p1Panel.innerHTML = lockHtml;
+        if (p2Panel) p2Panel.innerHTML = lockHtml;
+        return;
+      }
+
+      const fetchUrl = `/api/cambridge-writing-test-data/${encodeURIComponent(book)}/${encodeURIComponent(testNo)}${isGT ? '?track=gt' : ''}`;
+      const res = await fetch(fetchUrl);
       const result = await res.json();
 
       if (result.success && result.data?.writing?.questions) {
@@ -895,12 +945,21 @@ function autoSaveCambridgeWriting(isExit = false) {
     const u = JSON.parse(localStorage.getItem("user") || "null");
     const email = u && u.email ? u.email : "";
 
+    const isGTAuto = window.location.pathname.includes("gt-writing") || 
+                     window.location.search.includes("track=gt") || 
+                     window.location.search.includes("type=gt") || 
+                     window.location.search.includes("mode=gt");
+    const taskSuffix = (singleTaskMode === 1 || singleTaskMode === 2) ? `-p${singleTaskMode}` : "";
+    const modeLabel = singleTaskMode ? ` (Task ${singleTaskMode})` : "";
+
     const payload = JSON.stringify({
       email,
-      testType: 'Cambridge Writing',
+      testType: (isGTAuto ? 'Cambridge GT Writing' : 'Cambridge Writing') + modeLabel,
       module: 'writing',
-      testId: `cambridge-writing-${book}-${testNo}`,
-      title: `Cambridge ${book} Test ${testNo} Writing`,
+      testId: (isGTAuto ? `cambridge-gt-writing-${book}-${testNo}` : `cambridge-writing-${book}-${testNo}`) + taskSuffix,
+      title: isGTAuto
+        ? (singleTaskMode ? `Cambridge ${book} GT Writing Task ${singleTaskMode}` : `Cambridge ${book} GT Writing Test ${testNo}`)
+        : (singleTaskMode ? `Cambridge ${book} Academic Writing Task ${singleTaskMode}` : `Cambridge ${book} Academic Writing Test ${testNo}`),
       answers: { "part-1": t1, "part-2": t2 }
     });
 
@@ -963,6 +1022,10 @@ function showDynamicAIResultModal(data) {
   const minutesSpent = Math.floor(elapsedSeconds / 60);
   const secondsSpent = elapsedSeconds % 60;
   const formattedTime = `${String(minutesSpent).padStart(2, "0")}:${String(secondsSpent).padStart(2, "0")}`;
+  const isGTTest = window.location.pathname.includes("/gt-writing") || 
+                   window.location.search.includes("track=gt") || 
+                   window.location.search.includes("type=gt") || 
+                   window.location.search.includes("mode=gt");
 
   // প্রশ্ন সংগ্রহ (যদি DOM বা অবজেক্টে থাকে)
   let q1Text = "";
@@ -1398,16 +1461,23 @@ ${task2Text}`;
       if (singleTaskMode === 1) {
         if (!task1Text || task1Text.length < 10) throw new Error("No answer submitted for Task 1.");
         
+        const payload = { 
+          topic: q1Text || (isGTTest ? "IELTS General Training Writing Task 1 (Letter Writing)" : "IELTS Writing Task 1"), 
+          essay: task1Text, 
+          taskType: isGTTest ? "gt_task1" : "task1", 
+          deviceId: activeDevId, 
+          userEmail: activeUserEmail 
+        };
         let res = await fetch("/evaluate-essay", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ topic: q1Text || "IELTS Writing Task 1", essay: task1Text, taskType: "task1", deviceId: activeDevId, userEmail: activeUserEmail })
+          body: JSON.stringify(payload)
         });
         if (res.status === 404) {
           res = await fetch("/api/evaluate-essay", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ topic: q1Text || "IELTS Writing Task 1", essay: task1Text, taskType: "task1", deviceId: activeDevId, userEmail: activeUserEmail })
+            body: JSON.stringify(payload)
           });
         }
         const json = await res.json();
@@ -1416,23 +1486,54 @@ ${task2Text}`;
         recordGuestEval();
 
         if (badge) badge.textContent = `Band: ${json.data.overall_band}`;
-        container.innerHTML = renderTaskCard(json.data, "Writing Task 1 Assessment", 1);
+        container.innerHTML = renderTaskCard(json.data, isGTTest ? "GT Task 1 Assessment (Letter)" : "Writing Task 1 Assessment", 1);
         populateOnPageReview(json.data, null, 1);
+
+        // Automatically save Task 1 Practice to Student Dashboard
+        try {
+          const u = JSON.parse(localStorage.getItem('user') || 'null');
+          const t1Words = task1Text ? task1Text.trim().split(/\s+/).filter(Boolean).length : 0;
+          fetch('/api/student/record-test', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: u ? u.email : '',
+              testType: isGTTest ? 'Cambridge GT Writing (Task 1)' : 'Cambridge Writing (Task 1)',
+              module: 'writing',
+              testId: isGTTest ? `cambridge-gt-writing-${book}-${testNo}-p1` : `cambridge-writing-${book}-${testNo}-p1`,
+              title: isGTTest ? `Cambridge ${book} GT Writing Task 1 (Letter)` : `Cambridge ${book} Academic Writing Task 1 (Report)`,
+              writingScore: Number(json.data.overall_band) || 0,
+              writingBand: Number(json.data.overall_band) || 0,
+              overallBand: Number(json.data.overall_band) || 0,
+              totalWords: t1Words,
+              feedback: {
+                overallFeedback: json.data.summary_feedback || 'Task 1 Evaluation Completed',
+                task1Feedback: json.data,
+                taskResponseBand: json.data.task_response?.score || json.data.task_achievement?.score,
+                coherenceBand: json.data.coherence_cohesion?.score,
+                lexicalBand: json.data.lexical_resource?.score,
+                grammarBand: json.data.grammar?.score
+              },
+              answers: { writing: { 'part-1': task1Text } }
+            })
+          }).catch(err => console.warn('Writing record sync error:', err));
+        } catch(e) {}
       }
       // ২. SINGLE TASK 2
       else if (singleTaskMode === 2) {
         if (!task2Text || task2Text.length < 10) throw new Error("No answer submitted for Task 2.");
         
+        const payload = { topic: q2Text || "IELTS Writing Task 2", essay: task2Text, taskType: "task2", deviceId: activeDevId, userEmail: activeUserEmail };
         let res = await fetch("/evaluate-essay", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ topic: q2Text || "IELTS Writing Task 2", essay: task2Text, taskType: "task2", deviceId: activeDevId, userEmail: activeUserEmail })
+          body: JSON.stringify(payload)
         });
         if (res.status === 404) {
           res = await fetch("/api/evaluate-essay", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ topic: q2Text || "IELTS Writing Task 2", essay: task2Text, taskType: "task2", deviceId: activeDevId, userEmail: activeUserEmail })
+            body: JSON.stringify(payload)
           });
         }
         const json = await res.json();
@@ -1443,29 +1544,59 @@ ${task2Text}`;
         if (badge) badge.textContent = `Band: ${json.data.overall_band}`;
         container.innerHTML = renderTaskCard(json.data, "Writing Task 2 Assessment", 2);
         populateOnPageReview(null, json.data, 2);
+
+        // Automatically save Task 2 Practice to Student Dashboard
+        try {
+          const u = JSON.parse(localStorage.getItem('user') || 'null');
+          const t2Words = task2Text ? task2Text.trim().split(/\s+/).filter(Boolean).length : 0;
+          fetch('/api/student/record-test', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: u ? u.email : '',
+              testType: isGTTest ? 'Cambridge GT Writing (Task 2)' : 'Cambridge Writing (Task 2)',
+              module: 'writing',
+              testId: isGTTest ? `cambridge-gt-writing-${book}-${testNo}-p2` : `cambridge-writing-${book}-${testNo}-p2`,
+              title: isGTTest ? `Cambridge ${book} GT Writing Task 2 (Essay)` : `Cambridge ${book} Academic Writing Task 2 (Essay)`,
+              writingScore: Number(json.data.overall_band) || 0,
+              writingBand: Number(json.data.overall_band) || 0,
+              overallBand: Number(json.data.overall_band) || 0,
+              totalWords: t2Words,
+              feedback: {
+                overallFeedback: json.data.summary_feedback || 'Task 2 Evaluation Completed',
+                task2Feedback: json.data,
+                taskResponseBand: json.data.task_response?.score,
+                coherenceBand: json.data.coherence_cohesion?.score,
+                lexicalBand: json.data.lexical_resource?.score,
+                grammarBand: json.data.grammar?.score
+              },
+              answers: { writing: { 'part-2': task2Text } }
+            })
+          }).catch(err => console.warn('Writing record sync error:', err));
+        } catch(e) {}
       }
       // ৩. FULL TEST (BOTH TASKS)
       else {
+        const fullPayload = {
+          task1: { 
+            question: q1Text || (isGTTest ? "IELTS General Training Writing Task 1 (Letter Writing)" : "IELTS Writing Task 1"), 
+            essay: task1Text,
+            taskType: isGTTest ? "gt_task1" : "task1"
+          },
+          task2: { question: q2Text || "IELTS Writing Task 2", essay: task2Text, taskType: "task2" },
+          deviceId: activeDevId,
+          userEmail: activeUserEmail
+        };
         let res = await fetch("/evaluate-writing-all", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            task1: { question: q1Text || "IELTS Writing Task 1", essay: task1Text },
-            task2: { question: q2Text || "IELTS Writing Task 2", essay: task2Text },
-            deviceId: activeDevId,
-            userEmail: activeUserEmail
-          })
+          body: JSON.stringify(fullPayload)
         });
         if (res.status === 404) {
           res = await fetch("/api/evaluate-writing-all", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              task1: { question: q1Text || "IELTS Writing Task 1", essay: task1Text },
-              task2: { question: q2Text || "IELTS Writing Task 2", essay: task2Text },
-              deviceId: activeDevId,
-              userEmail: activeUserEmail
-            })
+            body: JSON.stringify(fullPayload)
           });
         }
         const json = await res.json();
@@ -1492,10 +1623,10 @@ ${task2Text}`;
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               email: u ? u.email : '',
-              testType: 'Cambridge Writing',
+              testType: isGTTest ? 'Cambridge GT Writing' : 'Cambridge Writing',
               module: 'writing',
-              testId: `cambridge-writing-${book}-${testNo}`,
-              title: `Cambridge ${book} Academic Writing Test ${testNo}`,
+              testId: isGTTest ? `cambridge-gt-writing-${book}-${testNo}` : `cambridge-writing-${book}-${testNo}`,
+              title: isGTTest ? `Cambridge ${book} GT Writing Test ${testNo}` : `Cambridge ${book} Academic Writing Test ${testNo}`,
               writingScore: Number(final_band) || 0,
               writingBand: Number(final_band) || 0,
               overallBand: Number(final_band) || 0,
@@ -1503,7 +1634,17 @@ ${task2Text}`;
               feedback: {
                 overallFeedback: (task2 && task2.summary_feedback) || (task1 && task1.summary_feedback) || 'Cambridge Writing Evaluation Completed',
                 task1Feedback: task1,
-                task2Feedback: task2
+                task2Feedback: task2,
+                taskResponseBand: task2?.task_response?.score || task1?.task_response?.score || task1?.task_achievement?.score,
+                coherenceBand: task2?.coherence_cohesion?.score || task1?.coherence_cohesion?.score,
+                lexicalBand: task2?.lexical_resource?.score || task1?.lexical_resource?.score,
+                grammarBand: task2?.grammar?.score || task1?.grammar?.score
+              },
+              answers: {
+                writing: {
+                  'part-1': task1Text,
+                  'part-2': task2Text
+                }
               }
             })
           }).catch(err => console.warn('Writing record sync error:', err));
@@ -1535,7 +1676,7 @@ ${task2Text}`;
 
   // Return to Practice Button
   document.getElementById("finish-home-btn").addEventListener("click", () => {
-    window.location.href = "/cambridge-writing.html";
+    window.location.href = isGTTest ? "/cambridge-gt-writing" : "/cambridge-writing.html";
   });
 }
   // ==========================================

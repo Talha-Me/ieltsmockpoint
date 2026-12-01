@@ -618,5 +618,315 @@ module.exports = [
         "What unique power does investigative photojournalism wield in exposing global humanitarian realities?"
       ]
     }
+  },
+  {
+    "id": 21,
+    "title": "Speaking Test 21: Science, Space Exploration & Everyday Innovation",
+    "part1": {
+      "topic": "Science & Everyday Curiosity",
+      "questions": [
+        "Did you enjoy studying science subjects when you were at school? Why or why not?",
+        "Which everyday scientific invention could you simply not live without today?",
+        "Do you like reading news or watching documentaries about space exploration?",
+        "Would you ever consider visiting a science museum or planetarium during a holiday?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a scientific invention or technological breakthrough that has significantly improved people's lives.",
+      "cueCard": [
+        "What the invention or breakthrough is",
+        "How you first learned about it",
+        "How it helps people in everyday life or healthcare",
+        "And explain why you consider this innovation to be so transformative."
+      ]
+    },
+    "part3": {
+      "topic": "Space Exploration, Public Research Funding & Scientific Ethics",
+      "questions": [
+        "Should governments allocate substantial public funds to space exploration when urgent challenges remain on Earth?",
+        "How can schools inspire more young students to pursue careers in scientific research and engineering?",
+        "What ethical boundaries should scientists respect when developing powerful medical technologies like gene editing?",
+        "Why do some members of the public remain sceptical of well-established scientific findings?"
+      ]
+    }
+  },
+  {
+    "id": 22,
+    "title": "Speaking Test 22: Cinema, Journalism & Public Trust in Media",
+    "part1": {
+      "topic": "Films, Documentaries & News Habits",
+      "questions": [
+        "How do you usually keep up with current affairs and international news?",
+        "Do you prefer watching films in a traditional cinema or streaming them at home?",
+        "What genre of documentary or film captures your attention the most, and why?",
+        "Do you enjoy discussing movies or news stories with your friends afterwards?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a thought-provoking film, documentary, or news story that changed the way you viewed an issue.",
+      "cueCard": [
+        "What the film, documentary, or story was about",
+        "When and where you watched or read it",
+        "What new perspective it introduced to you",
+        "And explain why it left such a lasting impression on your thinking."
+      ]
+    },
+    "part3": {
+      "topic": "Misinformation, Streaming Culture & Independent Journalism",
+      "questions": [
+        "How has the rise of short-form online media affected people's patience for in-depth journalism?",
+        "What responsibility do digital platforms bear for controlling the spread of fabricated news?",
+        "Do you think traditional newspapers and television broadcasts will eventually disappear completely?",
+        "Why is an independent, fact-checked press essential for maintaining a healthy and informed society?"
+      ]
+    }
+  },
+  {
+    "id": 23,
+    "title": "Speaking Test 23: Languages, Bilingualism & Global Communication",
+    "part1": {
+      "topic": "Languages & Everyday Communication",
+      "questions": [
+        "How many languages can you speak, and which one did you learn first outside your home?",
+        "What do you find most enjoyable or challenging about learning English?",
+        "Do you prefer communicating with people face to face or through written messages?",
+        "Would you like to pick up another foreign language in the future? Why?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a conversation or communication experience in another language that you remember clearly.",
+      "cueCard": [
+        "Where and when this conversation took place",
+        "Who you were speaking with",
+        "What you talked about and whether any misunderstandings occurred",
+        "And explain why that conversation remains memorable to you."
+      ]
+    },
+    "part3": {
+      "topic": "Endangered Languages, AI Translation & Cultural Identity",
+      "questions": [
+        "Will real-time artificial intelligence translation tools reduce people's motivation to learn foreign languages?",
+        "Why is it vital for nations to protect regional dialects and endangered minority languages?",
+        "In what ways does learning a second language shape the way a person thinks and understands other cultures?",
+        "Should bilingual education begin in early childhood rather than secondary school?"
+      ]
+    }
+  },
+  {
+    "id": 24,
+    "title": "Speaking Test 24: Fashion, Minimalism & Ethical Consumerism",
+    "part1": {
+      "topic": "Clothing Choices & Personal Style",
+      "questions": [
+        "What style of clothing do you feel most comfortable wearing in your daily life?",
+        "Do you enjoy shopping for new clothes, or do you prefer keeping your wardrobe minimal?",
+        "Have your tastes in clothing or colours changed noticeably over the past few years?",
+        "Do you think the weather in your country strongly influences how people dress for work?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a piece of clothing or accessory you own that holds special value or confidence for you.",
+      "cueCard": [
+        "What the item is and what it looks like",
+        "When and how you acquired it",
+        "On what occasions you usually wear it",
+        "And explain why this particular item means so much to you."
+      ]
+    },
+    "part3": {
+      "topic": "Fast Fashion, Sustainability & Dress Codes in Society",
+      "questions": [
+        "What environmental damage is caused by fast fashion brands encouraging constant seasonal buying?",
+        "Why do some people judge others' professionalism or social status based on what they wear?",
+        "Do you believe workplaces and schools should enforce strict dress codes or allow personal expression?",
+        "How can consumers be encouraged to repair, reuse, and buy fewer higher-quality garments?"
+      ]
+    }
+  },
+  {
+    "id": 25,
+    "title": "Speaking Test 25: Sport, Major Events & National Pride",
+    "part1": {
+      "topic": "Live Sport, Leisure & Supporting Teams",
+      "questions": [
+        "Do you prefer watching live sporting events in a stadium or on television at home?",
+        "Which sport is the most popular among people of your generation in your country?",
+        "Did you play any team sports regularly when you were younger?",
+        "Do you think international sports broadcasts bring families and neighbours together?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe an exciting sporting event or live competition you watched or attended.",
+      "cueCard": [
+        "What the sport and competition were",
+        "Who you watched it with",
+        "What made the match or atmosphere particularly thrilling",
+        "And explain how you felt when the event came to an end."
+      ]
+    },
+    "part3": {
+      "topic": "Hosting Global Tournaments, Commercial Sport & Youth Athletics",
+      "questions": [
+        "Do the long-term economic and cultural benefits of hosting major tournaments outweigh the enormous costs?",
+        "Are top professional athletes overpaid compared to professionals in healthcare and education?",
+        "What positive values can competitive team sport teach young people outside the classroom?",
+        "How has intense media sponsorship transformed modern professional sport?"
+      ]
+    }
+  },
+  {
+    "id": 26,
+    "title": "Speaking Test 26: Volunteering, Community Spirit & Social Responsibility",
+    "part1": {
+      "topic": "Neighbours & Local Community Life",
+      "questions": [
+        "How well do you know the people who live in your immediate neighbourhood?",
+        "What kind of local community facilities do residents use most frequently in your area?",
+        "Do people in big cities interact with their neighbours as warmly as people in smaller towns?",
+        "Have you ever taken part in a neighbourhood clean-up or local social gathering?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a time when you helped someone or participated in a community initiative.",
+      "cueCard": [
+        "Who you helped or what the community project involved",
+        "Why assistance was needed at that time",
+        "What practical actions you took to contribute",
+        "And explain what you personally learned from that experience."
+      ]
+    },
+    "part3": {
+      "topic": "Civic Engagement, Charity & Corporate Social Responsibility",
+      "questions": [
+        "Why does voluntary community service remain vital even when governments provide public welfare?",
+        "Should secondary schools and universities require students to complete unpaid community volunteering?",
+        "How can large corporations contribute meaningfully to local communities beyond simple financial donations?",
+        "What makes younger generations more willing or less willing to volunteer today compared with the past?"
+      ]
+    }
+  },
+  {
+    "id": 27,
+    "title": "Speaking Test 27: History, Archaeology & Learning from the Past",
+    "part1": {
+      "topic": "Historical Places & Cultural Curiosity",
+      "questions": [
+        "Were you interested in history lessons when you were at school? Why or why not?",
+        "Is there a well-known historical landmark or heritage site near where you live?",
+        "Do you enjoy watching historical dramas or reading biographies about real figures?",
+        "Why do you think people like visiting ancient ruins or old castles while travelling?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a historical period, monument, or event from the past that you would like to explore further.",
+      "cueCard": [
+        "What period, monument, or event it is",
+        "How you first came to know about it",
+        "What fascinates you most about the people or achievements of that time",
+        "And explain why studying this part of history feels relevant today."
+      ]
+    },
+    "part3": {
+      "topic": "Heritage Preservation, Historical Accuracy & Collective Memory",
+      "questions": [
+        "Why is it important for societies to preserve old historical monuments even when land is scarce?",
+        "How can museums use interactive technology to make history engaging for younger visitors?",
+        "Why is it often difficult for historians to agree on a single objective account of past events?",
+        "What practical lessons can modern leaders learn by studying historical mistakes?"
+      ]
+    }
+  },
+  {
+    "id": 28,
+    "title": "Speaking Test 28: Remote Work, Focus & Modern Work-Life Balance",
+    "part1": {
+      "topic": "Workspaces, Focus & Evening Unwinding",
+      "questions": [
+        "Do you concentrate better in a completely quiet room or with gentle background noise?",
+        "What time of day do you usually feel most productive and mentally sharp?",
+        "How do you usually switch off and relax after a demanding day of work or study?",
+        "Do you prefer working independently on tasks or collaborating closely with a small group?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe an ideal workplace or study environment where you feel most productive.",
+      "cueCard": [
+        "Where this place is located",
+        "What the lighting, layout, and atmosphere are like",
+        "What kind of work or study you do there",
+        "And explain why this environment helps you perform at your best."
+      ]
+    },
+    "part3": {
+      "topic": "Hybrid Work Culture, Burnout Prevention & Rural Revitalisation",
+      "questions": [
+        "What are the main advantages and hidden drawbacks of permanent remote working for companies and staff?",
+        "How can employers prevent workplace burnout when digital messages make workers reachable at any hour?",
+        "Could widespread remote work help revitalise smaller towns and ease housing pressure in major capitals?",
+        "Do you think in-person mentorship in an office will always remain irreplaceable for young graduates?"
+      ]
+    }
+  },
+  {
+    "id": 29,
+    "title": "Speaking Test 29: Patience, Resilience & Handling Adversity",
+    "part1": {
+      "topic": "Patience, Waiting & Everyday Calm",
+      "questions": [
+        "Would you describe yourself as a naturally patient person when you have to wait?",
+        "What do you usually do to pass the time while waiting in a long queue or at an airport?",
+        "Has modern high-speed technology made people less tolerant of small delays?",
+        "How do you usually stay calm when unexpected plans change at the last minute?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a difficult situation in which you had to stay patient and calm before achieving a positive outcome.",
+      "cueCard": [
+        "What the situation was and why waiting or staying calm was necessary",
+        "How long you had to persevere",
+        "What kept you motivated during that challenging period",
+        "And explain how you felt once the situation finally improved."
+      ]
+    },
+    "part3": {
+      "topic": "Instant Gratification, Emotional Resilience & Long-Term Thinking",
+      "questions": [
+        "In what ways does on-demand digital culture shape children's expectations about effort and reward?",
+        "Why are patience and emotional resilience often considered just as valuable as academic intelligence?",
+        "Can patience be systematically taught in schools, or is it primarily learned through real adversity?",
+        "Why do societies and governments often struggle to commit to policies that only pay off after twenty years?"
+      ]
+    }
+  },
+  {
+    "id": 30,
+    "title": "Speaking Test 30: Oceans, Water Resources & Renewable Future",
+    "part1": {
+      "topic": "Coasts, Rivers & Natural Water",
+      "questions": [
+        "Do you enjoy spending time near the sea, a river, or a quiet lake? Why?",
+        "What activities do people in your country commonly enjoy along the coast or on rivers?",
+        "Have you ever tried any water sports such as swimming, kayaking, or sailing?",
+        "Do you think living near water has a calming effect on people's daily mood?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a memorable visit to a river, lake, or coastal area that impressed you.",
+      "cueCard": [
+        "Where this place is and when you visited it",
+        "Who accompanied you there",
+        "What the natural scenery and atmosphere were like",
+        "And explain why that visit remains unforgettable to you."
+      ]
+    },
+    "part3": {
+      "topic": "Marine Conservation, Clean Water Scarcity & Energy Transitions",
+      "questions": [
+        "Why are plastic pollution and warming oceans among the most urgent ecological threats facing humanity?",
+        "What practical measures can cities take to prevent freshwater shortages as populations grow?",
+        "How can coastal nations balance marine tourism and fishing livelihoods with strict ocean conservation?",
+        "What role can tidal, offshore wind, and solar energy play in reducing global reliance on fossil fuels?"
+      ]
+    }
   }
 ];

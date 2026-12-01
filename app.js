@@ -1097,10 +1097,12 @@ app.use((req, res, next) => {
   function sendTestHtmlWithSeo(res, filePath, { title, description, canonical }) {
     try {
       const nodeFs = require("fs");
-      let html = _testHtmlCache.get(filePath);
+      const mtimeMs = nodeFs.statSync(filePath).mtimeMs;
+      const cached = _testHtmlCache.get(filePath);
+      let html = cached && cached.mtimeMs === mtimeMs ? cached.html : null;
       if (!html) {
         html = nodeFs.readFileSync(filePath, "utf8");
-        _testHtmlCache.set(filePath, html);
+        _testHtmlCache.set(filePath, { html, mtimeMs });
       }
       let out = html;
       if (title) {
@@ -1168,6 +1170,20 @@ app.use((req, res, next) => {
     );
   });
 
+  app.get(["/cambridge/gt-writing/:book/:testNo"], (req, res) => {
+    const book = String(req.params.book || "").trim();
+    const testNo = String(req.params.testNo || "").trim();
+    return sendTestHtmlWithSeo(
+      res,
+      path.join(__dirname, "views", "cambridgetest", "cambridge-writing-test.html"),
+      {
+        title: `Cambridge IELTS ${book} General Training Writing Test ${testNo} (Task 1 Letter & Task 2 Essay) | IELTS Mockpoint`,
+        description: `Practise Cambridge IELTS ${book} GT Writing Test ${testNo} (Task 1 Letter & Task 2 Essay) online free with real 60-minute exam timer, live word counter & AI Band evaluation on IELTS Mockpoint.`,
+        canonical: `https://ieltsmockpoint.com/cambridge/gt-writing/${encodeURIComponent(book)}/${encodeURIComponent(testNo)}`
+      }
+    );
+  });
+
   // ==========================================
   // PRACTICE BY QUESTION TYPE PAGES
   // ==========================================
@@ -1185,17 +1201,25 @@ app.use((req, res, next) => {
   app.get(["/cambridge-listening-v2", "/cambridge-listening-test-v2"], (req, res) => {
     const book = String(req.query.book || "").trim();
     const testNo = String(req.query.test || "").trim();
+    const isGT = req.query.track === 'gt' || req.query.type === 'gt' || req.query.mode === 'gt' || book.toLowerCase().includes('gt');
     const isRecent = book === "2026" || book.toLowerCase().includes("recent");
+    const cleanBook = book.replace(/\D/g, '') || book;
     const seo = (book && testNo) ? {
-      title: isRecent
-        ? `Recent Actual IELTS Listening Test ${testNo} with Audio, Answers & Transcripts | IELTS Mockpoint`
-        : `Cambridge IELTS ${book} Listening Test ${testNo} with Audio, Answers & Transcripts | IELTS Mockpoint`,
-      description: isRecent
-        ? `Practise Recent Actual IELTS Listening Test ${testNo} free online with authentic audio, 40 questions, full transcripts & instant band score on IELTS Mockpoint.`
-        : `Take Cambridge IELTS ${book} Listening Test ${testNo} free online with authentic HD audio, 40-question exam timer, interactive answer sheet, transcripts & instant band score on IELTS Mockpoint.`,
-      canonical: `https://ieltsmockpoint.com/cambridge-listening-v2?book=${encodeURIComponent(book)}&test=${encodeURIComponent(testNo)}`
+      title: isGT
+        ? `Cambridge IELTS ${cleanBook} General Training Listening Test ${testNo} with Audio, Answers & Transcripts | IELTS Mockpoint`
+        : (isRecent
+          ? `Recent Actual IELTS Listening Test ${testNo} with Audio, Answers & Transcripts | IELTS Mockpoint`
+          : `Cambridge IELTS ${book} Academic Listening Test ${testNo} with Audio, Answers & Transcripts | IELTS Mockpoint`),
+      description: isGT
+        ? `Take Cambridge IELTS ${cleanBook} General Training Listening Test ${testNo} free online with authentic HD audio, 40-question exam timer, interactive answer sheet, transcripts & instant band score on IELTS Mockpoint.`
+        : (isRecent
+          ? `Practise Recent Actual IELTS Listening Test ${testNo} free online with authentic audio, 40 questions, full transcripts & instant band score on IELTS Mockpoint.`
+          : `Take Cambridge IELTS ${book} Listening Test ${testNo} free online with authentic HD audio, 40-question exam timer, interactive answer sheet, transcripts & instant band score on IELTS Mockpoint.`),
+      canonical: isGT
+        ? `https://ieltsmockpoint.com/cambridge-listening-v2?book=${encodeURIComponent(book)}&test=${encodeURIComponent(testNo)}&track=gt`
+        : `https://ieltsmockpoint.com/cambridge-listening-v2?book=${encodeURIComponent(book)}&test=${encodeURIComponent(testNo)}`
     } : {
-      canonical: "https://ieltsmockpoint.com/cambridge-listening"
+      canonical: isGT ? "https://ieltsmockpoint.com/cambridge-gt-listening" : "https://ieltsmockpoint.com/cambridge-listening"
     };
     return sendTestHtmlWithSeo(
       res,
@@ -1220,29 +1244,67 @@ app.use((req, res, next) => {
 
   app.get("/api/cambridge-listening-v2/:book/:testNo", async (req, res) => {
     try {
-      const book = Number(req.params.book);
+      const bookParam = String(req.params.book || "").trim();
       const testNo = Number(req.params.testNo);
-      const cacheKey = `cl_v2_${book}_${testNo}`;
+      const isGT = req.query.track === 'gt' || req.query.type === 'gt' || req.query.mode === 'gt' || bookParam.toLowerCase().includes('gt');
+      const bookNum = Number(bookParam.replace(/\D/g, '')) || 21;
+      const cacheKey = `cl_v2_${bookParam}_${testNo}_${isGT ? 'gt' : 'ac'}`;
       const cached = getCachedTestData(cacheKey);
-      if (cached) {
-        res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+      if (cached && !req.query.refresh && !req.query.nocache && !req.query.t) {
+        res.set("Cache-Control", "no-cache, no-store, must-revalidate");
         return res.json({ success: true, data: cached });
       }
 
       const db = mongoose.connection.db;
-      const test = await db.collection("cambridge_listening_v2").findOne({
-        $or: [
-          { book, testNo },
-          { book: String(book), testNo: String(testNo) },
-          { bookNumber: book, testNumber: testNo }
-        ]
-      });
+      let query;
+      if (isGT) {
+        query = {
+          $or: [
+            { book: `gt-${bookNum}`, testNo },
+            { book: `gt${bookNum}`, testNo },
+            { book: `GT-${bookNum}`, testNo },
+            { book: bookParam, testNo },
+            { book: bookNum, testNo, testType: "GT" },
+            { book: bookNum, testNo, isGeneralTraining: true },
+            { bookNumber: bookNum, testNumber: testNo, testType: "GT" }
+          ]
+        };
+      } else {
+        query = {
+          $or: [
+            { book: bookNum, testNo, testType: { $ne: "GT" } },
+            { book: String(bookNum), testNo: String(testNo), testType: { $ne: "GT" } },
+            { bookNumber: bookNum, testNumber: testNo, testType: { $ne: "GT" } }
+          ]
+        };
+      }
+
+      let test = await db.collection("cambridge_listening_v2").findOne(query);
+
+      // Fallback: if isGT and specific GT doc not found yet, provide Academic test as GT
+      if (!test && isGT) {
+        const fallback = await db.collection("cambridge_listening_v2").findOne({
+          $or: [
+            { book: bookNum, testNo },
+            { book: String(bookNum), testNo: String(testNo) },
+            { bookNumber: bookNum, testNumber: testNo }
+          ]
+        });
+        if (fallback) {
+          test = {
+            ...fallback,
+            title: `Cambridge IELTS ${bookNum} General Training Listening Test ${testNo}`,
+            testType: "GT",
+            isGeneralTraining: true
+          };
+        }
+      }
 
       if (!test) {
         return res.status(404).json({ success: false, message: "Test not found in cambridge_listening_v2" });
       }
       setCachedTestData(cacheKey, test);
-      res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+      res.set("Cache-Control", "no-cache, no-store, must-revalidate");
       res.json({ success: true, data: test });
     } catch (err) {
       console.error("cambridge_listening_v2 fetch error:", err);
@@ -1333,9 +1395,11 @@ app.use((req, res, next) => {
   // ▼▼▼ NOTUN: writing test data API ▼▼▼
   app.get("/api/cambridge-writing-test-data/:book/:testNo", async (req, res) => {
     try {
-      const book = Number(req.params.book);
+      const bookParam = String(req.params.book || "").trim();
       const testNo = Number(req.params.testNo);
-      const cacheKey = `cw_${book}_${testNo}`;
+      const isGT = req.query.track === 'gt' || req.query.type === 'gt' || req.query.mode === 'gt' || bookParam.toLowerCase().includes('gt');
+      const book = Number(bookParam.replace(/\D/g, '')) || 21;
+      const cacheKey = `cw_${bookParam}_${testNo}_${isGT ? 'gt' : 'ac'}`;
       res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
       const cached = getCachedTestData(cacheKey);
       if (cached) return res.json({ success: true, data: cached });
@@ -1343,11 +1407,28 @@ app.use((req, res, next) => {
       const Model =
         mongoose.models.CambridgeWriting ||
         mongoose.model("CambridgeWriting", new mongoose.Schema({}, { strict: false }));
-      // collection name alada hole: mongoose.model("CambridgeWriting", schema, "apnar_collection_name")
 
-      const test = await Model.findOne({
-        $or: [{ book, testNo }, { bookNumber: book, testNumber: testNo }],
-      }).lean();
+      let query;
+      if (isGT) {
+        query = {
+          $or: [
+            { book: `gt-${book}`, testNo },
+            { book: `gt${book}`, testNo },
+            { book: bookParam, testNo },
+            { book, testNo, testType: "GT" },
+            { bookNumber: book, testNumber: testNo, testType: "GT" }
+          ]
+        };
+      } else {
+        query = {
+          $or: [
+            { book, testNo, testType: { $ne: "GT" } },
+            { bookNumber: book, testNumber: testNo, testType: { $ne: "GT" } }
+          ]
+        };
+      }
+
+      const test = await Model.findOne(query).lean();
 
       if (!test) {
         return res.status(404).json({ success: false, message: "Test not found" });
@@ -2284,6 +2365,21 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
     res.sendFile(path.join(__dirname, "public", "listening-exercises.html"));
   });
 
+  // Cambridge GT Listening Test Hub
+  app.get(["/cambridge-gt-listening", "/cambridge-gt-listening.html"], (req, res) => {
+    res.sendFile(path.join(__dirname, "public", "cambridge-gt-listening.html"));
+  });
+
+  // Cambridge GT Writing Test Hub
+  app.get(["/cambridge-gt-writing", "/cambridge-gt-writing.html"], (req, res) => {
+    res.sendFile(path.join(__dirname, "public", "cambridge-gt-writing.html"));
+  });
+
+  // Cambridge Academic Writing Test Hub
+  app.get(["/cambridge-academic-writing", "/cambridge-academic-writing.html"], (req, res) => {
+    res.sendFile(path.join(__dirname, "public", "cambridge-writing.html"));
+  });
+
   // Recent IELTS Listening Real Tests
   app.get(["/recent-listening-tests", "/recent-listening-tests.html", "/recent-listening-real-tests"], (req, res) => {
     res.sendFile(path.join(__dirname, "public", "recent-listening-tests.html"));
@@ -2734,7 +2830,9 @@ app.get('/sitemap.xml', async (req, res) => {
       { url: '/cambridge-reading', priority: '0.98', changefreq: 'daily', lastmod: today },
       { url: '/cambridge-gt-reading', priority: '0.95', changefreq: 'daily', lastmod: today },
       { url: '/cambridge-listening', priority: '0.98', changefreq: 'daily', lastmod: today },
+      { url: '/cambridge-gt-listening', priority: '0.95', changefreq: 'daily', lastmod: today },
       { url: '/cambridge-writing', priority: '0.98', changefreq: 'daily', lastmod: today },
+      { url: '/cambridge-gt-writing', priority: '0.95', changefreq: 'daily', lastmod: today },
       { url: '/recent-reading-tests', priority: '0.95', changefreq: 'daily', lastmod: today },
       { url: '/recent-listening-tests', priority: '0.95', changefreq: 'daily', lastmod: today },
       { url: '/recent-writing-tests', priority: '0.95', changefreq: 'daily', lastmod: today },
@@ -2788,10 +2886,11 @@ app.get('/sitemap.xml', async (req, res) => {
       pushUrl('https://ieltsmockpoint.com/speaking-cue-cards/' + cc.slug, { lastmod: today, changefreq: 'weekly', priority: '0.88' });
     });
 
-    // (B) 20 Authentic IELTS Speaking Mock Tests
-    for (let sId = 1; sId <= 20; sId++) {
-      pushUrl('https://ieltsmockpoint.com/speaking-test?id=' + sId, { lastmod: today, changefreq: 'weekly', priority: '0.90' });
-    }
+    // (B) Authentic IELTS Speaking Mock Tests
+    const speakingTestsList = require("./data/speakingTests");
+    speakingTestsList.forEach(st => {
+      pushUrl('https://ieltsmockpoint.com/speaking-test?id=' + st.id, { lastmod: today, changefreq: 'weekly', priority: '0.90' });
+    });
 
     // (C) Full Mock Tests (All DB test-questions + 1..12 fallback)
     fullMockDocs.forEach(item => {

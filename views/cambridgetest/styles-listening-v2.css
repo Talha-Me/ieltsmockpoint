@@ -65,14 +65,29 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: 0 16px;
+  gap: 10px;
+}
+
+@media (min-width: 1400px) {
+  .cl-navbar {
+    padding: 0 24px;
+    gap: 16px;
+  }
 }
 
 .cl-nav-left {
   display: flex;
   align-items: center;
-  gap: 14px;
-  flex: 0 0 auto;
+  gap: 10px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+@media (min-width: 1400px) {
+  .cl-nav-left {
+    gap: 14px;
+  }
 }
 
 .cl-brand-link {
@@ -107,6 +122,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .cl-test-book-pill {
@@ -119,15 +135,26 @@ body {
   border-radius: 6px;
   letter-spacing: 0.3px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .cl-test-title-text {
   font-family: 'Sora', sans-serif;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   color: var(--navy);
   letter-spacing: -0.01em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 230px;
+}
+
+@media (min-width: 1400px) {
+  .cl-test-title-text {
+    font-size: 0.95rem;
+    max-width: 380px;
+  }
 }
 
 /* NAVBAR CENTER: AUDIO PLAYER */
@@ -142,10 +169,10 @@ body {
 .cl-audio-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   background: var(--surface);
   border: 1.5px solid var(--line);
-  padding: 5px 16px 5px 8px;
+  padding: 4px 12px 4px 6px;
   border-radius: 999px;
   box-shadow: 0 2px 6px rgba(11, 43, 82, 0.04);
 }
@@ -154,10 +181,10 @@ body {
   background: transparent;
   border: none;
   color: var(--navy);
-  font-size: 16px;
+  font-size: 15px;
   cursor: pointer;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -174,7 +201,7 @@ body {
 .cl-audio-btn-primary {
   background: var(--red) !important;
   color: #fff !important;
-  font-size: 18px;
+  font-size: 17px;
   box-shadow: 0 2px 8px rgba(224, 32, 45, 0.35);
 }
 
@@ -183,10 +210,20 @@ body {
 }
 
 .cl-audio-slider {
-  width: 140px;
+  width: 110px;
   height: 4px;
   accent-color: var(--blue);
   cursor: pointer;
+}
+
+@media (min-width: 1400px) {
+  .cl-audio-slider {
+    width: 140px;
+  }
+  .cl-audio-bar {
+    gap: 10px;
+    padding: 5px 16px 5px 8px;
+  }
 }
 
 .cl-audio-time {
@@ -744,8 +781,10 @@ body {
 .cl-dropzone {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  min-width: 190px;
+  min-width: 200px;
+  max-width: 100%;
   padding: 6px 12px;
   border: 1.5px dashed #64748b;
   border-radius: 4px;

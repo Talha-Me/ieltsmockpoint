@@ -144,6 +144,16 @@ body {
   pointer-events: auto;
   z-index: 3;
 }
+@media (max-width: 1280px) {
+  .cr-nav-center {
+    position: static;
+    transform: none;
+    margin: 0 8px;
+  }
+  .cr-test-taker-id-text {
+    display: none;
+  }
+}
 
 .cr-reading-badge {
   background: var(--blue-light);

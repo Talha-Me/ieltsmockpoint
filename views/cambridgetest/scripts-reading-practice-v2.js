@@ -104,8 +104,8 @@
 
     if (backBtn) {
       if (isSessionBlocked) {
-        backBtn.textContent = bookParam >= 2000 ? 'Back to Recent Tests' : 'Back to Cambridge Tests';
-        backBtn.onclick = () => { window.location.href = bookParam >= 2000 ? '/recent-reading-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading.html' : '/cambridge-listening.html'); };
+        backBtn.textContent = isGT ? 'Back to Cambridge GT Tests' : (bookParam >= 2000 ? 'Back to Recent Tests' : 'Back to Cambridge Tests');
+        backBtn.onclick = () => { window.location.href = isGT ? '/cambridge-gt-reading.html' : (bookParam >= 2000 ? '/recent-reading-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading.html' : '/cambridge-listening.html')); };
       } else {
         backBtn.textContent = 'Cancel / Keep Practicing';
         backBtn.onclick = () => { closeTestUnlockModal(); };
@@ -175,7 +175,7 @@
 
   function closeTestUnlockModal() {
     if (isCurrentSessionLocked()) {
-      window.location.href = bookParam >= 2000 ? '/recent-reading-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading.html' : '/cambridge-listening.html');
+      window.location.href = isGT ? '/cambridge-gt-reading.html' : (bookParam >= 2000 ? '/recent-reading-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading.html' : '/cambridge-listening.html'));
       return;
     }
     const m = document.getElementById('psUnlockModal');
@@ -2900,7 +2900,13 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: u ? u.email : '',
-          testType: isPracticeBank ? 'Practice Hub' : (isRecent ? 'Recent Reading Actual Test' : (practiceMode === 'full' ? 'Cambridge Reading' : 'Cambridge Reading Practice')),
+          testType: isPracticeBank 
+            ? 'Practice Hub' 
+            : (isRecent 
+                ? 'Recent Reading Actual Test' 
+                : (isGTTest 
+                    ? (practiceMode === 'full' ? 'Cambridge GT Reading' : 'Cambridge GT Reading Practice')
+                    : (practiceMode === 'full' ? 'Cambridge Reading' : 'Cambridge Reading Practice'))),
           module: 'reading',
           testId: isPracticeBank ? `practice-reading-${encodeURIComponent(pType)}-set-${pSet}` : `reading-${isRecent ? 'recent' : 'cambridge'}-${bookParam}-${testParam}-${practiceMode}`,
           title: testTitle,
@@ -3783,9 +3789,17 @@
       const seriesPrefix = (bookParam >= 2000) ? `Recent Actual Test ${testParam}` : (isGTTest ? `Cambridge ${cleanBook} (GT) Test ${testParam}` : `Cambridge ${cleanBook} Test ${testParam}`);
       const payload = JSON.stringify({
         email,
-        testType: (bookParam >= 2000) ? 'Recent Reading Actual Test' : (isGTTest ? 'Cambridge GT Reading' : 'Cambridge Reading'),
+        testType: isPracticeBank
+          ? 'Practice Hub'
+          : (isRecent
+              ? 'Recent Reading Actual Test'
+              : (isGTTest
+                  ? (practiceMode === 'full' ? 'Cambridge GT Reading' : 'Cambridge GT Reading Practice')
+                  : (practiceMode === 'full' ? 'Cambridge Reading' : 'Cambridge Reading Practice'))),
         module: 'reading',
-        testId: `cambridge-reading-${bookParam}-${testParam}`,
+        testId: isPracticeBank
+          ? `practice-reading-${encodeURIComponent(pType)}-set-${pSet}`
+          : `reading-${isRecent ? 'recent' : 'cambridge'}-${bookParam}-${testParam}-${practiceMode}`,
         title: `${seriesPrefix} Reading`,
         answers: userAnswers
       });

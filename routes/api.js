@@ -2188,6 +2188,7 @@ router.get("/student/dashboard-data", async (req, res) => {
       success: true,
       totalTests: combinedHistory.length,
       evaluatedWritingCount: countW,
+      evaluatedSpeakingCount: countS,
       totalQuestionsAttempted,
       totalCorrectAnswers,
       accuracyRate,
@@ -2290,6 +2291,167 @@ router.post("/student/auto-save", async (req, res) => {
   }
 });
 
+// Helper normalizers for Cambridge V2 (Academic & GT) Dashboard Review
+function normalizeV2QuestionGroups(groups) {
+  if (!Array.isArray(groups)) return [];
+  return groups.map(g => {
+    const out = Object.assign({}, g);
+    let ids = out.id || out.questionIds || out.ids || [];
+    if (!ids.length && Array.isArray(out.items)) {
+      ids = out.items.map(it => it.id).filter(Boolean);
+    }
+    if (!ids.length && Array.isArray(out.sections)) {
+      const extracted = [];
+      out.sections.forEach(sec => {
+        (sec.points || []).forEach(pt => {
+          const matches = String(pt).matchAll(/\[blank(?::(\d+))?\]/gi);
+          for (const m of matches) {
+            if (m[1]) extracted.push(Number(m[1]));
+          }
+        });
+      });
+      if (extracted.length) ids = extracted;
+    }
+    out.id = ids;
+
+    if (!Array.isArray(out.questions) && Array.isArray(out.items)) {
+      out.questions = out.items.map(it => it.text || it.question || it.statement || "");
+      if (!out.options && out.items.some(it => Array.isArray(it.options) && it.options.length > 0)) {
+        out.options = out.items.map(it => it.options || []);
+      }
+    }
+
+    if (Array.isArray(out.sections) && !Array.isArray(out.paragraphs)) {
+      const paras = [];
+      out.sections.forEach(sec => {
+        if (sec.title) paras.push(sec.title);
+        (sec.points || []).forEach(pt => {
+          paras.push(String(pt).replace(/\[blank(?::\d+)?\]/gi, "[blank]"));
+        });
+      });
+      out.paragraphs = paras;
+    }
+    return out;
+  });
+}
+
+function normalizeV2Explanations(explInput, trapsObj) {
+  const result = [];
+  if (Array.isArray(explInput)) return explInput;
+  if (explInput && typeof explInput === "object") {
+    Object.keys(explInput).forEach(k => {
+      const val = explInput[k];
+      const qNum = Number(k) || k;
+      const trapVal = trapsObj && trapsObj[k] ? trapsObj[k] : "";
+      if (typeof val === "string") {
+        result.push({ qNum, explanation: val, trap: trapVal });
+      } else if (val && typeof val === "object") {
+        result.push(Object.assign({ qNum, trap: trapVal }, val));
+      }
+    });
+  }
+  return result;
+}
+
+function normalizeV2ReadingPassages(passages) {
+  if (!Array.isArray(passages)) return [];
+  return passages.map(p => {
+    const out = Object.assign({}, p);
+    if (Array.isArray(out["paragraph-content"]) && Array.isArray(out.paragraphs)) {
+      return out;
+    }
+    if (Array.isArray(out.paragraphContent) && out.paragraphContent.length > 0) {
+      const letters = [];
+      const contents = [];
+      out.paragraphContent.forEach((item, idx) => {
+        if (typeof item === "string") {
+          letters.push(out.noParagraphLetters ? "" : String.fromCharCode(65 + idx));
+          contents.push(item);
+        } else if (item && typeof item === "object") {
+          const lbl = item.label || (out.noParagraphLetters ? "" : String.fromCharCode(65 + idx));
+          letters.push(lbl);
+          const parts = [];
+          if (item.notice) parts.push(`<strong>${item.notice}</strong>`);
+          if (item.heading) parts.push(`<strong>${item.heading}</strong>`);
+          if (item.text) parts.push(String(item.text).replace(/\n/g, "<br>"));
+          contents.push(parts.join("<br>"));
+        }
+      });
+      out.paragraphs = letters;
+      out["paragraph-content"] = contents;
+    } else if (Array.isArray(out.paragraphs) && out.paragraphs.length > 0) {
+      // Academic V2 stores full paragraph text directly in out.paragraphs
+      const contents = out.paragraphs.map(s => String(s));
+      const letters = out.paragraphs.map((_, idx) => (out.noParagraphLetters ? "" : String.fromCharCode(65 + idx)));
+      out.paragraphs = letters;
+      out["paragraph-content"] = contents;
+    }
+    return out;
+  });
+}
+
+function normalizeV2ListeningTranscripts(transcriptsObj) {
+  if (!transcriptsObj || typeof transcriptsObj !== "object") return null;
+  // Already structured ({ secKey: { title, dialogue } })
+  const firstKey = Object.keys(transcriptsObj)[0];
+  if (!firstKey) return null;
+  if (transcriptsObj[firstKey] && Array.isArray(transcriptsObj[firstKey].dialogue)) {
+    return transcriptsObj;
+  }
+
+  const out = {};
+  Object.keys(transcriptsObj)
+    .sort((a, b) => Number(a) - Number(b))
+    .forEach(partKey => {
+      const raw = String(transcriptsObj[partKey] || "").trim();
+      if (!raw) return;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let title = `Part ${partKey}`;
+      const dialogue = [];
+      lines.forEach((line, idx) => {
+        if (idx === 0 && /^part\s+\d+$/i.test(line)) {
+          title = line;
+          return;
+        }
+        const m = line.match(/^([A-Z][A-Z0-9 .'-]{0,24}):\s*(.*)$/);
+        if (m) {
+          dialogue.push({ speaker: m[1].trim(), text: m[2].trim() });
+        } else if (dialogue.length > 0) {
+          dialogue[dialogue.length - 1].text += " " + line;
+        } else {
+          dialogue.push({ speaker: "Audio", text: line });
+        }
+      });
+      out[partKey] = { title, dialogue };
+    });
+  return out;
+}
+
+function buildV2QuestionList(officialAnswers, userAnswers) {
+  if (!officialAnswers || typeof officialAnswers !== "object") return [];
+  const uObj = userAnswers || {};
+  const list = [];
+  for (let q = 1; q <= 40; q++) {
+    const qStr = String(q);
+    const oRaw = officialAnswers[qStr] !== undefined ? officialAnswers[qStr] : officialAnswers[q];
+    if (oRaw === undefined) continue;
+    const uRaw = uObj[qStr] !== undefined ? uObj[qStr] : uObj[q];
+    const uArr = Array.isArray(uRaw) ? uRaw.map(v => String(v).trim()).filter(Boolean) : (uRaw ? [String(uRaw).trim()] : []);
+    const oArr = Array.isArray(oRaw) ? oRaw.map(v => String(v).trim()) : [String(oRaw).trim()];
+    const isCorrect = uArr.some(uVal => {
+      const uNorm = uVal.toLowerCase();
+      return oArr.some(oVal => oVal.toLowerCase() === uNorm);
+    });
+    list.push({
+      qNum: q,
+      yourAns: uArr.length > 0 ? uArr.join(", ") : "(Not Answered)",
+      officialAns: oArr.join(" / ") || "--",
+      isCorrect
+    });
+  }
+  return list;
+}
+
 // Fetch single test record with dynamic 1-40 question breakdown for review modal
 router.get("/student/test-record/:id", async (req, res) => {
   try {
@@ -2319,37 +2481,123 @@ router.get("/student/test-record/:id", async (req, res) => {
         testDoc = await TestQuestions.findOne({ mockNumber: new RegExp(record.title.replace(/[-\[\]{}()*+?.,\\^$|#\s]/g, '\\$&'), 'i') }).lean();
       }
 
-      // Cambridge Reading DB Lookup if not in TestQuestions
+      // Cambridge V2 DB Lookups (Reading, Listening, Writing — Academic & GT) if not in TestQuestions
       if (!testDoc && (String(record.testType || '').toLowerCase().includes('cambridge') || String(record.title || '').toLowerCase().includes('cambridge'))) {
-        try {
-          const isGT = String(record.title || '').toLowerCase().includes('general') || String(record.title || '').toLowerCase().includes('gt') || String(record.testId || '').toLowerCase().includes('gt');
-          const bookMatch = (record.testId || record.title || '').match(/(\d{2})/);
-          const testMatch = (record.testId || record.title || '').match(/test[- ]?(\d+)/i) || (record.testId || '').match(/-(\d+)-(full|section|passage)/i);
-          
-          if (bookMatch && testMatch) {
-            const rawNum = bookMatch[1];
-            const testNo = parseInt(testMatch[1], 10);
-            const bookVariants = isGT 
-              ? ['gt-' + rawNum, 'GT-' + rawNum, 'gt' + rawNum, parseInt(rawNum, 10), String(rawNum)]
-              : [parseInt(rawNum, 10), String(rawNum), 'gt-' + rawNum];
+        const modCheck = String(record.module || record.testType || '').toLowerCase();
+        const isGT = String(record.title || '').toLowerCase().includes('general') || String(record.title || '').toLowerCase().includes('gt') || String(record.testId || '').toLowerCase().includes('gt');
+        const bookMatch = (record.testId || record.title || '').match(/(\d{2})/);
+        const testMatch = (record.testId || record.title || '').match(/test[- ]?(\d+)/i) || (record.testId || '').match(/-(\d+)-(full|section|passage|part|p1|p2)/i) || (record.testId || '').match(/-(\d+)$/);
 
-            const camReadingColl = mongoose.connection.collection('cambridge_reading_v2');
-            const camDoc = await camReadingColl.findOne({
-              book: { $in: bookVariants },
-              $or: [{ testNo: testNo }, { testNumber: testNo }]
-            });
+        if (bookMatch && testMatch) {
+          const rawNum = bookMatch[1];
+          const numBook = parseInt(rawNum, 10);
+          const testNo = parseInt(testMatch[1], 10);
+          const bookVariants = isGT
+            ? ['gt-' + rawNum, 'GT-' + rawNum, 'gt' + rawNum, numBook, String(rawNum)]
+            : [numBook, String(rawNum)];
 
-            if (camDoc) {
-              record.readingPassages = camDoc.passages;
-              record.readingExplanations = camDoc.answerExplanations;
-              record.readingAnswers = camDoc.answers;
-              record.readingQuestions = camDoc.questionGroups;
-              record.readingTraps = camDoc.traps;
-              record.readingEvidenceHighlights = camDoc.evidenceHighlights;
+          // 1. Cambridge Reading V2 Lookup
+          if (!modCheck || modCheck.includes('reading') || String(record.testId || '').toLowerCase().includes('reading')) {
+            try {
+              const camReadingColl = mongoose.connection.collection('cambridge_reading_v2');
+              const camDoc = await camReadingColl.findOne({
+                book: { $in: bookVariants },
+                $or: [{ testNo: testNo }, { testNumber: testNo }]
+              });
+
+              if (camDoc) {
+                record.readingPassages = normalizeV2ReadingPassages(camDoc.passages);
+                record.readingExplanations = normalizeV2Explanations(camDoc.answerExplanations || camDoc.explanations, camDoc.traps);
+                record.readingAnswers = camDoc.answers;
+                record.readingQuestions = normalizeV2QuestionGroups(camDoc.questionGroups);
+                record.readingTraps = camDoc.traps;
+                record.readingEvidenceHighlights = camDoc.evidenceHighlights;
+
+                if (!record.mistakes) record.mistakes = {};
+                const hasRMistakes = Array.isArray(record.mistakes.reading) && record.mistakes.reading.length > 0;
+                if (!hasRMistakes && camDoc.answers) {
+                  const userR = (record.answers && record.answers.reading) ? record.answers.reading : (record.answers || {});
+                  record.mistakes.reading = buildV2QuestionList(camDoc.answers, userR);
+                }
+              }
+            } catch (camErr) {
+              console.warn("Cambridge Reading lookup error:", camErr.message);
             }
           }
-        } catch (camErr) {
-          console.warn("Cambridge Reading lookup error:", camErr.message);
+
+          // 2. Cambridge Listening V2 Lookup
+          if (modCheck.includes('listening') || String(record.testId || '').toLowerCase().includes('listening')) {
+            try {
+              const camListeningColl = mongoose.connection.collection('cambridge_listening_v2');
+              const lDoc = await camListeningColl.findOne({
+                book: { $in: bookVariants },
+                $or: [{ testNo: testNo }, { testNumber: testNo }]
+              });
+
+              if (lDoc) {
+                record.listeningTranscript = normalizeV2ListeningTranscripts(lDoc.transcripts || lDoc.transcript);
+                record.listeningExplanations = normalizeV2Explanations(lDoc.explanations, lDoc.traps);
+                record.listeningAnswers = lDoc.answers;
+                record.listeningQuestions = normalizeV2QuestionGroups(lDoc.questionGroups);
+                record.listeningTraps = lDoc.traps;
+
+                if (!record.mistakes) record.mistakes = {};
+                if (!Array.isArray(record.mistakes.listening) && lDoc.answers) {
+                  const userL = (record.answers && record.answers.listening) ? record.answers.listening : (record.answers || {});
+                  record.mistakes.listening = buildV2QuestionList(lDoc.answers, userL);
+                }
+              }
+            } catch (lErr) {
+              console.warn("Cambridge Listening lookup error:", lErr.message);
+            }
+          }
+
+          // 3. Cambridge Writing Lookup
+          if (modCheck.includes('writing') || String(record.testId || '').toLowerCase().includes('writing')) {
+            try {
+              const camWritingColl = mongoose.connection.collection('cambridgewritings');
+              const wQuery = isGT ? {
+                $or: [
+                  { book: `gt-${numBook}`, testNo },
+                  { bookNumber: numBook, testNumber: testNo, testType: "GT" },
+                  { book: numBook, testNo, testType: "GT" }
+                ]
+              } : {
+                $or: [
+                  { book: numBook, testNo, testType: { $ne: "GT" } },
+                  { bookNumber: numBook, testNumber: testNo, testType: { $ne: "GT" } }
+                ]
+              };
+              const wDoc = await camWritingColl.findOne(wQuery);
+              if (wDoc && wDoc.writing) {
+                record.writingQuestions = wDoc.writing.questions;
+                if (wDoc.writing.sampleAnswers) record.writingSampleAnswers = wDoc.writing.sampleAnswers;
+              }
+            } catch (wErr) {
+              console.warn("Cambridge Writing lookup error:", wErr.message);
+            }
+          }
+        }
+      }
+
+      // Speaking Test Data Lookup (from data/speakingTests.js)
+      if (record.module === 'speaking' || String(record.testType || '').toLowerCase().includes('speaking')) {
+        try {
+          const speakingTests = require("../data/speakingTests");
+          const spMatch = String(record.testId || '').match(/speaking-test-(\d+)/i) || String(record.title || '').match(/test\s*(\d+)/i);
+          const spId = spMatch ? Number(spMatch[1]) : 1;
+          const spTest = speakingTests.find(t => t.id === spId) || speakingTests[0];
+          if (spTest) {
+            record.speakingTest = {
+              id: spTest.id,
+              title: spTest.title,
+              part1: spTest.part1,
+              part2: spTest.part2,
+              part3: spTest.part3
+            };
+          }
+        } catch (spErr) {
+          console.warn("Speaking test lookup error:", spErr.message);
         }
       }
 

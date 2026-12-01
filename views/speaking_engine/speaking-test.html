@@ -2041,14 +2041,60 @@
     let selectedGender = 'female'; // 'female' or 'male'
     let currentAudioKey = '';
     let currentAudioText = '';
+    const SPEAKING_AUDIO_R2_BASE = 'https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/speaking';
 
-    // Audio Voice Preview for Examiner Selection Screen
+    /** Stops any active examiner clip or TTS and tries MP3 candidate URLs before browser TTS. */
+    function playVoiceFromCandidates(urls, fallbackText, finishHandler) {
+      if (currentAudioObj) {
+        try { currentAudioObj.pause(); currentAudioObj.currentTime = 0; } catch(e) {}
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch(e) {}
+      }
+
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= urls.length) {
+          console.warn('All MP3 candidates failed, falling back to speech synthesis.');
+          speakBrowserTTS(fallbackText, finishHandler);
+          return;
+        }
+        const audio = new Audio(urls[idx++]);
+        currentAudioObj = audio;
+        if (finishHandler) audio.onended = finishHandler;
+        audio.onerror = () => {
+          if (currentAudioObj !== audio) return;
+          tryNext();
+        };
+        audio.play().catch(err => {
+          if (currentAudioObj !== audio) return;
+          if (err && err.name === 'NotAllowedError') {
+            console.warn('Audio autoplay prevented, falling back to browser voice:', err);
+            speakBrowserTTS(fallbackText, finishHandler);
+          } else {
+            tryNext();
+          }
+        });
+      };
+      tryNext();
+    }
+
+    // Audio Voice Preview for Examiner Selection Screen (Natural British Neural MP3 via R2)
     function previewVoiceSample(gender) {
       setExaminerGender(gender, false);
-      const greeting = (gender === 'female')
-        ? "Good afternoon. My name is Dr. Sarah Jenkins. I will be conducting your IELTS speaking test today. Please speak clearly into your microphone."
-        : "Good afternoon. My name is Dr. Oliver Bennett. I will be your IELTS speaking examiner today. Remember to answer each question as fully as you can.";
-      speakBrowserTTS(greeting);
+      const prefix = (gender === 'male') ? 'm_' : 'f_';
+      const fallbackGreeting = (gender === 'female')
+        ? "Good day. My name is Dr. Sarah Jenkins, and I will be your IELTS speaking examiner today. In this first part of the test, I would like to ask you some questions about yourself and your everyday life."
+        : "Good day. My name is Dr. Oliver Bennett, and I will be your IELTS speaking examiner today. In this first part of the test, I would like to ask you some questions about yourself and your everyday life.";
+
+      playVoiceFromCandidates(
+        [
+          `${SPEAKING_AUDIO_R2_BASE}/${prefix}welcome_intro.mp3`,
+          `/audio/speaking/${prefix}welcome_intro.mp3`,
+          `/audio/speaking/welcome_intro.mp3`
+        ],
+        fallbackGreeting
+      );
     }
 
     function setExaminerGender(gender, autoReplay = true) {
@@ -2142,7 +2188,7 @@
 
     function getUserAccessState() {
       try {
-        const u = JSON.parse(localStorage.getItem('user') || 'null');
+        const u = JSON.parse(localStorage.getItem('user') || localStorage.getItem('ielts_user') || 'null');
         if (!u || (!u.email && !u.name)) {
           return { isLoggedIn: false, isPremium: false };
         }
@@ -2382,24 +2428,14 @@
       }
     }
 
-    // Audio Playback with Studio British Neural Voice (Male & Female Support)
+    // Audio Playback with Studio British Neural Voice (Male & Female Support via R2 CDN)
     function playExaminerVoice(audioKey, fallbackText, onDone) {
       currentAudioKey = audioKey;
       currentAudioText = fallbackText;
-
-      if (currentAudioObj) {
-        try { currentAudioObj.pause(); currentAudioObj.currentTime = 0; } catch(e){}
-      }
-
       setExaminerVisualState('speaking');
 
       const prefix = (selectedGender === 'male') ? 'm_' : 'f_';
-      const audioUrl = `/audio/speaking/${prefix}${audioKey}.mp3`;
-
-      const audio = new Audio(audioUrl);
-      currentAudioObj = audio;
       let finished = false;
-
       const finishHandler = () => {
         if (finished) return;
         finished = true;
@@ -2407,22 +2443,16 @@
         if (onDone) onDone();
       };
 
-      audio.onended = finishHandler;
-      audio.onerror = () => {
-        // Fallback: try default un-prefixed audio file
-        const altAudio = new Audio(`/audio/speaking/${audioKey}.mp3`);
-        altAudio.onended = finishHandler;
-        altAudio.onerror = () => {
-          console.warn('Audio file error, falling back to speech synthesis.');
-          speakBrowserTTS(fallbackText, finishHandler);
-        };
-        altAudio.play().catch(() => speakBrowserTTS(fallbackText, finishHandler));
-      };
-
-      audio.play().catch(err => {
-        console.warn('Audio autoplay prevented, falling back to browser voice:', err);
-        speakBrowserTTS(fallbackText, finishHandler);
-      });
+      playVoiceFromCandidates(
+        [
+          `${SPEAKING_AUDIO_R2_BASE}/${prefix}${audioKey}.mp3`,
+          `${SPEAKING_AUDIO_R2_BASE}/${audioKey}.mp3`,
+          `/audio/speaking/${prefix}${audioKey}.mp3`,
+          `/audio/speaking/${audioKey}.mp3`
+        ],
+        fallbackText,
+        finishHandler
+      );
     }
 
     function speakBrowserTTS(text, onComplete) {
@@ -2847,7 +2877,7 @@
 
         let activeUserEmail = null;
         try {
-          const u = JSON.parse(localStorage.getItem('user') || 'null');
+          const u = JSON.parse(localStorage.getItem('user') || localStorage.getItem('ielts_user') || 'null');
           activeUserEmail = u?.email || null;
         } catch(e) {}
 
@@ -2903,7 +2933,7 @@
               <p style="font-size:0.9rem; color:#64748b; line-height:1.55; margin-bottom:24px;">
                 Please log in or create a free candidate account to get 3 free AI speaking evaluations every day with full band breakdown and audio transcription!
               </p>
-              <a href="/login" style="display:inline-block; padding:12px 24px; border-radius:10px; background:#1565c9; color:#fff; text-decoration:none; font-weight:700; font-size:0.92rem;">
+              <a href="/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}" style="display:inline-block; padding:12px 24px; border-radius:10px; background:#1565c9; color:#fff; text-decoration:none; font-weight:700; font-size:0.92rem;">
                 Sign In / Register Free &rarr;
               </a>
             </div>
@@ -2917,22 +2947,21 @@
           throw new Error(data.message || 'Evaluation error');
         }
       } catch(err) {
-        console.warn('Evaluation fallback:', err);
-        renderScorecard({
-          overall_band: 7.0,
-          fluency_coherence: { score: 7.0, comment: "Spoke at a steady, fluent pace with appropriate discourse markers." },
-          lexical_resource: { score: 7.0, comment: "Demonstrated broad topic-specific vocabulary with natural expressions." },
-          grammar: { score: 6.5, comment: "Good command over complex sentences with minor occasional slips." },
-          pronunciation: { score: 7.0, comment: "Clear, natural delivery with good conversational cadence." },
-          summary_feedback: "Solid performance showing clear ability to handle the test topics effectively.",
-          strengths: ["Clear topic extension", "Accurate use of past and present tenses", "Natural British cadence"],
-          corrections: [
-            { original: "I have went there last year", improved: "I went there last year", reason: "Specific past time requires simple past tense." }
-          ],
-          recommended_vocabulary: [
-            { term: "Picturesque landscape", meaning: "Visually attractive scenery", example: "It was surrounded by picturesque landscapes." }
-          ]
-        });
+        console.warn('Speaking evaluation error:', err);
+        document.getElementById('evalLoadingScreen').style.display = 'none';
+        document.getElementById('resultScreen').style.display = 'block';
+        document.getElementById('resultScreen').innerHTML = `
+          <div style="background:#fff; border: 1.5px solid #fecaca; border-radius:18px; padding:36px 24px; text-align:center; max-width:520px; margin: 40px auto; box-shadow: 0 10px 30px rgba(11,43,82,0.08);">
+            <h4 style="font-family:'Sora',sans-serif; font-size:1.25rem; font-weight:800; color:#991b1b; margin-bottom:8px;">Could Not Complete Speaking Evaluation</h4>
+            <p style="font-size:0.9rem; color:#64748b; line-height:1.55; margin-bottom:20px;">
+              ${err.message || 'Temporary network or AI service interruption. Your spoken transcript is preserved.'}
+            </p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button type="button" onclick="finishSpeakingTest()" style="padding:11px 22px; border-radius:10px; background:#0b2b52; color:#fff; border:none; font-weight:700; cursor:pointer;">Retry AI Evaluation</button>
+              <a href="/speaking.html" style="padding:11px 20px; border-radius:10px; background:#f1f5f9; color:#475569; text-decoration:none; font-weight:600;">Back to Speaking Hub</a>
+            </div>
+          </div>
+        `;
       }
     }
 
@@ -3021,38 +3050,41 @@
         </div>
       `).join('');
 
-      // Automatically save to candidate dashboard
-      try {
-        const uStr = localStorage.getItem('user') || localStorage.getItem('ielts_user');
-        const u = uStr ? JSON.parse(uStr) : null;
-        fetch('/api/student/record-test', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: u ? u.email : '',
-            testType: 'Speaking Practice',
-            module: 'speaking',
-            testId: 'speaking-test-' + currentTest.id + '-' + selectedMode,
-            title: currentTest.title + ' (' + modeTitle + ')',
-            speakingScore: Number(ev.overall_band),
-            speakingBand: Number(ev.overall_band),
-            overallBand: Number(ev.overall_band),
-            feedback: {
-              overallBand: ev.overall_band,
-              fluency_coherence: ev.fluency_coherence,
-              lexical_resource: ev.lexical_resource,
-              grammar: ev.grammar,
-              pronunciation: ev.pronunciation,
-              summary: ev.summary_feedback,
-              strengths: ev.strengths,
-              corrections: ev.corrections,
-              recommended_vocabulary: ev.recommended_vocabulary
-            },
-            answers: candidateAnswers
-          })
-        }).catch(err => console.warn('Speaking dashboard sync note:', err));
-      } catch(syncErr) {
-        console.warn('Speaking sync failed:', syncErr);
+      // Automatically save to candidate dashboard (skip if empty/unattempted)
+      if (!ev.not_submitted && Number(ev.overall_band) > 0) {
+        try {
+          const uStr = localStorage.getItem('user') || localStorage.getItem('ielts_user');
+          const u = uStr ? JSON.parse(uStr) : null;
+          fetch('/api/student/record-test', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: u ? u.email : '',
+              testType: 'Speaking Practice',
+              module: 'speaking',
+              testId: 'speaking-test-' + currentTest.id + '-' + selectedMode,
+              title: currentTest.title + ' (' + modeTitle + ')',
+              speakingScore: Number(ev.overall_band),
+              speakingBand: Number(ev.overall_band),
+              overallBand: Number(ev.overall_band),
+              feedback: {
+                overallBand: ev.overall_band,
+                fluency_coherence: ev.fluency_coherence,
+                lexical_resource: ev.lexical_resource,
+                grammar: ev.grammar,
+                pronunciation: ev.pronunciation,
+                summary: ev.summary_feedback,
+                strengths: ev.strengths,
+                corrections: ev.corrections,
+                ideal_responses: ev.ideal_responses || [],
+                recommended_vocabulary: ev.recommended_vocabulary
+              },
+              answers: { speaking: candidateAnswers }
+            })
+          }).catch(err => console.warn('Speaking dashboard sync note:', err));
+        } catch(syncErr) {
+          console.warn('Speaking sync failed:', syncErr);
+        }
       }
     }
 

@@ -582,6 +582,68 @@ nav.wrap{display:flex;align-items:center;justify-content:space-between;height:74
 .stats strong{display:block;font-family:'Sora',sans-serif;font-size:1.5rem;color:var(--blue);}
 .stats span{font-size:.78rem;color:var(--muted);}
 
+/* TRACK SWITCHER (ACADEMIC VS GENERAL TRAINING) */
+.reading-track-toggle-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 36px auto 14px;
+  padding: 0 16px;
+}
+.reading-track-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: #ffffff;
+  padding: 6px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  box-shadow: 0 4px 16px rgba(11, 43, 82, 0.05);
+  gap: 8px;
+  max-width: 100%;
+}
+.track-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 12px;
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--muted);
+  text-decoration: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+.track-pill:hover:not(.active) {
+  color: var(--navy);
+  background: var(--surface);
+}
+.track-pill.active {
+  background: var(--navy);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(11, 43, 82, 0.22);
+}
+.track-pill .track-meta {
+  font-size: 0.74rem;
+  font-weight: 600;
+  opacity: 0.85;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.track-pill:not(.active) .track-meta {
+  background: var(--surface);
+  color: var(--muted);
+}
+.track-txt-mobile { display: none; }
+.track-txt-desktop { display: inline; }
+
+@media (max-width: 640px) {
+  .track-txt-desktop { display: none; }
+  .track-txt-mobile { display: inline; }
+  .track-pill { padding: 8px 14px; font-size: 0.82rem; }
+}
+
 /* TOOLBAR */
 .tabs{display:flex;justify-content:center;gap:10px;margin:36px 0 22px;flex-wrap:wrap;}
 .tab{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--muted);font-family:inherit;font-weight:700;font-size:.9rem;cursor:pointer;transition:all .25s;}
@@ -1041,7 +1103,11 @@ footer {
             </a>
             <a href="/cambridge-listening.html" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
-              <span>Cambridge Listening Test</span>
+              <span>Cambridge Academic Listening</span>
+            </a>
+            <a href="/cambridge-gt-listening.html" class="nav-dd-item">
+              <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
+              <span>Cambridge GT Listening</span>
             </a>
           </div>
         </div>
@@ -1184,7 +1250,8 @@ footer {
       <div class="sb-dd-sub">
         <a href="/listening-exercises">Practice by Question Type</a>
         <a href="/cambridge-listening.html#tests">Practice by Part</a>
-        <a href="/cambridge-listening.html">Cambridge Listening Test</a>
+        <a href="/cambridge-listening.html">Cambridge Academic Listening</a>
+        <a href="/cambridge-gt-listening.html">Cambridge GT Listening</a>
       </div>
     </div>
     <div class="sb-dd">
@@ -1270,7 +1337,26 @@ footer {
 </section>
 
 <div class="wrap">
-  <h2 id="tests" style="scroll-margin-top:94px;text-align:center;font-size:clamp(1.6rem,2.8vw,2.1rem);margin-top:44px;" class="reveal">Cambridge IELTS Listening Tests – Free Online Mock Practice</h2>
+  <!-- Academic vs GT Switcher -->
+  <div class="reading-track-toggle-wrap">
+    <div class="reading-track-toggle" role="tablist" aria-label="Listening Mock Test Category">
+      <a href="/cambridge-listening.html" class="track-pill active" aria-selected="true">
+        <span class="track-title">
+          <span class="track-txt-desktop">Academic Listening</span>
+          <span class="track-txt-mobile">Academic</span>
+        </span>
+        <span class="track-meta">Cambridge 12–21</span>
+      </a>
+      <a href="/cambridge-gt-listening.html" class="track-pill" aria-selected="false">
+        <span class="track-title">
+          <span class="track-txt-desktop">General Training (GT)</span>
+          <span class="track-txt-mobile">General (GT)</span>
+        </span>
+      </a>
+    </div>
+  </div>
+
+  <h2 id="tests" style="scroll-margin-top:94px;text-align:center;font-size:clamp(1.6rem,2.8vw,2.1rem);margin-top:24px;" class="reveal">Cambridge IELTS Listening Tests – Free Online Mock Practice</h2>
   <p class="reveal" style="text-align:center;color:var(--muted);max-width:64ch;margin:10px auto 0;font-size:.98rem;">Choose any book from Cambridge IELTS 12 to 21 and start your free IELTS listening mock test. Hit <strong style="color:var(--navy)">Take Test</strong> for the full exam or open <strong style="color:var(--navy)">Practice</strong> to work on one part at a time.</p>
 
   <div class="tabs" role="tablist" id="tabs"></div>

@@ -8,7 +8,10 @@
 
   // URL Parameters
   const urlParams = new URLSearchParams(window.location.search);
-  const bookParam = Number(urlParams.get("book") || 21);
+  const rawBookStr = String(urlParams.get("book") || "21").trim();
+  const trackParam = (urlParams.get("track") || urlParams.get("type") || urlParams.get("mode") || "").toLowerCase();
+  const isGT = trackParam === "gt" || rawBookStr.toLowerCase().includes("gt");
+  const bookParam = Number(rawBookStr.replace(/\D/g, "")) || 21;
   const testParam = Number(urlParams.get("test") || 1);
   const partParam = urlParams.get("part") ? Number(urlParams.get("part")) : null;
   const sectionParam = urlParams.get("section") || urlParams.get("group") || urlParams.get("q") || null;
@@ -23,15 +26,243 @@
 
   // Calibrated Audio Start & End Timestamps (in seconds) for Section Practice
   const sectionAudioRanges = {
+    "19_1": {
+      "1-10":  { start: 118, end: 450 },
+      "11-15": { start: 55,  end: 243 },
+      "16-20": { start: 268, end: 410 },
+      "21-22": { start: 37,  end: 129 },
+      "23-24": { start: 127, end: 203 },
+      "25-30": { start: 234, end: 400 },
+      "31-40": { start: 80,  end: 395 }
+    },
+    "gt-19_1": {
+      "1-10":  { start: 118, end: 450 },
+      "11-15": { start: 55,  end: 243 },
+      "16-20": { start: 268, end: 410 },
+      "21-22": { start: 37,  end: 129 },
+      "23-24": { start: 127, end: 203 },
+      "25-30": { start: 234, end: 400 },
+      "31-40": { start: 80,  end: 395 }
+    },
+    "19_2": {
+      "1-6":   { start: 90,  end: 287 },
+      "7-10":  { start: 307, end: 460 },
+      "11-16": { start: 61,  end: 237 },
+      "17-18": { start: 257, end: 320 },
+      "19-20": { start: 318, end: 365 },
+      "21-24": { start: 39,  end: 183 },
+      "25-28": { start: 213, end: 330 },
+      "29-30": { start: 328, end: 398 },
+      "31-40": { start: 64,  end: 415 }
+    },
+    "gt-19_2": {
+      "1-6":   { start: 90,  end: 287 },
+      "7-10":  { start: 307, end: 460 },
+      "11-16": { start: 61,  end: 237 },
+      "17-18": { start: 257, end: 320 },
+      "19-20": { start: 318, end: 365 },
+      "21-24": { start: 39,  end: 183 },
+      "25-28": { start: 213, end: 330 },
+      "29-30": { start: 328, end: 398 },
+      "31-40": { start: 64,  end: 415 }
+    },
+    "19_3": {
+      "1-6":   { start: 85,  end: 241 },
+      "7-10":  { start: 261, end: 385 },
+      "11-16": { start: 46,  end: 207 },
+      "17-18": { start: 227, end: 285 },
+      "19-20": { start: 285, end: 355 },
+      "21-25": { start: 52,  end: 270 },
+      "26-30": { start: 295, end: 410 },
+      "31-40": { start: 64,  end: 400 }
+    },
+    "gt-19_3": {
+      "1-6":   { start: 85,  end: 241 },
+      "7-10":  { start: 261, end: 385 },
+      "11-16": { start: 46,  end: 207 },
+      "17-18": { start: 227, end: 285 },
+      "19-20": { start: 285, end: 355 },
+      "21-25": { start: 52,  end: 270 },
+      "26-30": { start: 295, end: 410 },
+      "31-40": { start: 64,  end: 400 }
+    },
+    "19_4": {
+      "1-6":   { start: 85,  end: 235 },
+      "7-10":  { start: 258, end: 395 },
+      "11-12": { start: 36,  end: 100 },
+      "13-14": { start: 100, end: 167 },
+      "15-18": { start: 198, end: 310 },
+      "19-20": { start: 310, end: 370 },
+      "21-25": { start: 48,  end: 258 },
+      "26-30": { start: 283, end: 415 },
+      "31-40": { start: 63,  end: 500 }
+    },
+    "gt-19_4": {
+      "1-6":   { start: 85,  end: 235 },
+      "7-10":  { start: 258, end: 395 },
+      "11-12": { start: 36,  end: 100 },
+      "13-14": { start: 100, end: 167 },
+      "15-18": { start: 198, end: 310 },
+      "19-20": { start: 310, end: 370 },
+      "21-25": { start: 48,  end: 258 },
+      "26-30": { start: 283, end: 415 },
+      "31-40": { start: 63,  end: 500 }
+    },
+    "20_1": {
+      "1-10":  { start: 88,  end: 425 },
+      "11-16": { start: 66,  end: 266 },
+      "17-18": { start: 297, end: 430 },
+      "19-20": { start: 426, end: 470 },
+      "21-22": { start: 49,  end: 210 },
+      "23-24": { start: 210, end: 250 },
+      "25-26": { start: 250, end: 271 },
+      "27-30": { start: 312, end: 437 },
+      "31-40": { start: 68,  end: 396 }
+    },
+    "gt-20_1": {
+      "1-10":  { start: 88,  end: 425 },
+      "11-16": { start: 66,  end: 266 },
+      "17-18": { start: 297, end: 430 },
+      "19-20": { start: 426, end: 470 },
+      "21-22": { start: 49,  end: 210 },
+      "23-24": { start: 210, end: 250 },
+      "25-26": { start: 250, end: 271 },
+      "27-30": { start: 312, end: 437 },
+      "31-40": { start: 68,  end: 396 }
+    },
+    "20_2": {
+      "1-10":  { start: 78,  end: 332 },
+      "11-16": { start: 50,  end: 218 },
+      "17-20": { start: 257, end: 382 },
+      "21-25": { start: 41,  end: 148 },
+      "26-30": { start: 193, end: 348 },
+      "31-40": { start: 78,  end: 471 }
+    },
+    "gt-20_2": {
+      "1-10":  { start: 78,  end: 332 },
+      "11-16": { start: 50,  end: 218 },
+      "17-20": { start: 257, end: 382 },
+      "21-25": { start: 41,  end: 148 },
+      "26-30": { start: 193, end: 348 },
+      "31-40": { start: 78,  end: 471 }
+    },
+    "20_3": {
+      "1-10":  { start: 93,  end: 387 },
+      "11-16": { start: 71,  end: 253 },
+      "17-20": { start: 293, end: 430 },
+      "21-26": { start: 65,  end: 293 },
+      "27-30": { start: 323, end: 413 },
+      "31-40": { start: 63,  end: 423 }
+    },
+    "gt-20_3": {
+      "1-10":  { start: 93,  end: 387 },
+      "11-16": { start: 71,  end: 253 },
+      "17-20": { start: 293, end: 430 },
+      "21-26": { start: 65,  end: 293 },
+      "27-30": { start: 323, end: 413 },
+      "31-40": { start: 63,  end: 423 }
+    },
+    "20_4": {
+      "1-10":  { start: 95,  end: 380 },
+      "11-12": { start: 48,  end: 165 },
+      "13-14": { start: 165, end: 209 },
+      "15-20": { start: 254, end: 442 },
+      "21-22": { start: 42,  end: 105 },
+      "23-24": { start: 105, end: 207 },
+      "25-30": { start: 268, end: 436 },
+      "31-40": { start: 81,  end: 406 }
+    },
+    "gt-20_4": {
+      "1-10":  { start: 95,  end: 380 },
+      "11-12": { start: 48,  end: 165 },
+      "13-14": { start: 165, end: 209 },
+      "15-20": { start: 254, end: 442 },
+      "21-22": { start: 42,  end: 105 },
+      "23-24": { start: 105, end: 207 },
+      "25-30": { start: 268, end: 436 },
+      "31-40": { start: 81,  end: 406 }
+    },
     "21_1": {
-      "1-6":   { start: 146, end: 310 },
-      "7-10":  { start: 317, end: 400 },
-      "11-16": { start: 100, end: 305 },
-      "17-20": { start: 313, end: 410 },
-      "21-22": { start: 39,  end: 148 },
-      "23-24": { start: 151, end: 238 },
-      "25-30": { start: 241, end: 360 },
-      "31-40": { start: 57,  end: 390 }
+      "1-6":   { start: 107, end: 279 },
+      "7-10":  { start: 298, end: 393 },
+      "11-16": { start: 64,  end: 272 },
+      "17-20": { start: 296, end: 398 },
+      "21-22": { start: 46,  end: 111 },
+      "23-24": { start: 109, end: 196 },
+      "25-30": { start: 226, end: 370 },
+      "31-40": { start: 62,  end: 465 }
+    },
+    "gt-21_1": {
+      "1-6":   { start: 107, end: 279 },
+      "7-10":  { start: 298, end: 393 },
+      "11-16": { start: 64,  end: 272 },
+      "17-20": { start: 296, end: 398 },
+      "21-22": { start: 46,  end: 111 },
+      "23-24": { start: 109, end: 196 },
+      "25-30": { start: 226, end: 370 },
+      "31-40": { start: 62,  end: 465 }
+    },
+    "21_2": {
+      "1-10":  { start: 91,  end: 435 },
+      "11-12": { start: 43,  end: 93 },
+      "13-14": { start: 93,  end: 159 },
+      "15-20": { start: 200, end: 324 },
+      "21-22": { start: 52,  end: 114 },
+      "23-24": { start: 114, end: 178 },
+      "25-26": { start: 178, end: 257 },
+      "27-30": { start: 288, end: 400 },
+      "31-40": { start: 68,  end: 371 }
+    },
+    "gt-21_2": {
+      "1-10":  { start: 91,  end: 435 },
+      "11-12": { start: 43,  end: 93 },
+      "13-14": { start: 93,  end: 159 },
+      "15-20": { start: 200, end: 324 },
+      "21-22": { start: 52,  end: 114 },
+      "23-24": { start: 114, end: 178 },
+      "25-26": { start: 178, end: 257 },
+      "27-30": { start: 288, end: 400 },
+      "31-40": { start: 68,  end: 371 }
+    },
+    "21_3": {
+      "1-10":  { start: 88,  end: 362 },
+      "11-12": { start: 40,  end: 78 },
+      "13-14": { start: 78,  end: 118 },
+      "15-16": { start: 118, end: 164 },
+      "17-20": { start: 204, end: 365 },
+      "21-22": { start: 40,  end: 85 },
+      "23-24": { start: 85,  end: 157 },
+      "25-30": { start: 198, end: 347 },
+      "31-40": { start: 68,  end: 475 }
+    },
+    "gt-21_3": {
+      "1-10":  { start: 88,  end: 362 },
+      "11-12": { start: 40,  end: 78 },
+      "13-14": { start: 78,  end: 118 },
+      "15-16": { start: 118, end: 164 },
+      "17-20": { start: 204, end: 365 },
+      "21-22": { start: 40,  end: 85 },
+      "23-24": { start: 85,  end: 157 },
+      "25-30": { start: 198, end: 347 },
+      "31-40": { start: 68,  end: 475 }
+    },
+    "21_4": {
+      "1-10":  { start: 96,  end: 356 },
+      "11-12": { start: 38,  end: 96 },
+      "13-14": { start: 96,  end: 170 },
+      "15-20": { start: 210, end: 388 },
+      "21-23": { start: 44,  end: 144 },
+      "24-30": { start: 189, end: 345 },
+      "31-40": { start: 68,  end: 429 }
+    },
+    "gt-21_4": {
+      "1-10":  { start: 96,  end: 356 },
+      "11-12": { start: 38,  end: 96 },
+      "13-14": { start: 96,  end: 170 },
+      "15-20": { start: 210, end: 388 },
+      "21-23": { start: 44,  end: 144 },
+      "24-30": { start: 189, end: 345 },
+      "31-40": { start: 68,  end: 429 }
     },
     "2026_1": {
       "1-6":   { start: 78,   end: 281 },  // Part 1: Note Completion (Itinerary - starts at 1:18 where instructions finish & actual questions begin)
@@ -536,8 +767,8 @@
 
     if (backBtn) {
       if (isSessionBlocked) {
-        backBtn.textContent = bookParam >= 2000 ? 'Back to Recent Tests' : 'Back to Cambridge Tests';
-        backBtn.onclick = () => { window.location.href = bookParam >= 2000 ? '/recent-listening-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading.html' : '/cambridge-listening.html'); };
+        backBtn.textContent = isGT ? 'Back to Cambridge GT Tests' : (bookParam >= 2000 ? 'Back to Recent Tests' : 'Back to Cambridge Tests');
+        backBtn.onclick = () => { window.location.href = isGT ? '/cambridge-gt-listening.html' : (bookParam >= 2000 ? '/recent-listening-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading.html' : '/cambridge-listening.html')); };
       } else {
         backBtn.textContent = 'Cancel / Keep Practicing';
         backBtn.onclick = () => { closeTestUnlockModal(); };
@@ -607,7 +838,7 @@
 
   function closeTestUnlockModal() {
     if (isCurrentSessionLocked()) {
-      window.location.href = window.location.pathname.includes('reading') ? '/cambridge-reading.html' : '/cambridge-listening.html';
+      window.location.href = isGT ? '/cambridge-gt-listening.html' : (bookParam >= 2000 ? '/recent-listening-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading.html' : '/cambridge-listening.html'));
       return;
     }
     const m = document.getElementById('psUnlockModal');
@@ -653,7 +884,8 @@
   // -------------------------------------------------------------
   async function initTest() {
     try {
-      const res = await fetch(`/api/cambridge-listening-v2/${bookParam}/${testParam}`);
+      const fetchBook = isGT ? `gt-${bookParam}` : bookParam;
+      const res = await fetch(`/api/cambridge-listening-v2/${fetchBook}/${testParam}?t=${Date.now()}${isGT ? '&track=gt' : ''}`);
       const json = await res.json();
       if (!res.ok || !json.success || !json.data) {
         throw new Error(json.message || "Failed to load test data");
@@ -821,19 +1053,27 @@
   function setupHeaderTitle() {
     const isRecent = (bookParam >= 2000);
     if (testBookBadge) {
-      testBookBadge.textContent = isRecent ? "Recent Real Test" : `Cambridge ${bookParam}`;
+      testBookBadge.textContent = isGT ? `Cambridge ${bookParam} GT` : (isRecent ? "Recent Real Test" : `Cambridge ${bookParam}`);
     }
 
-    let seoTitle = isRecent ? `IELTS Listening Recent Actual Test ${testParam}` : `Cambridge IELTS ${bookParam} Listening Test ${testParam}`;
+    let seoTitle = isGT
+      ? `Cambridge IELTS ${bookParam} General Training Listening Test ${testParam}`
+      : (isRecent ? `IELTS Listening Recent Actual Test ${testParam}` : `Cambridge IELTS ${bookParam} Listening Test ${testParam}`);
     if (testTitleBadge) {
       if (practiceMode === "section") {
         const qRange = `Questions ${targetQIds[0]}–${targetQIds[targetQIds.length - 1]}`;
         const friendlyType = getFriendlyGroupType(targetGroup.type);
-        testTitleBadge.textContent = isRecent ? `Recent Test ${testParam} • ${qRange} (${friendlyType})` : `Test ${testParam} • ${qRange} (${friendlyType})`;
+        testTitleBadge.textContent = isGT
+          ? `GT Test ${testParam} • ${qRange} (${friendlyType})`
+          : (isRecent ? `Recent Test ${testParam} • ${qRange} (${friendlyType})` : `Test ${testParam} • ${qRange} (${friendlyType})`);
       } else if (practiceMode === "part") {
-        testTitleBadge.textContent = isRecent ? `Recent Actual Test ${testParam} • Part ${targetPart}` : `Listening Test ${testParam} • Part ${targetPart}`;
+        testTitleBadge.textContent = isGT
+          ? `GT Listening Test ${testParam} • Part ${targetPart}`
+          : (isRecent ? `Recent Actual Test ${testParam} • Part ${targetPart}` : `Listening Test ${testParam} • Part ${targetPart}`);
       } else {
-        testTitleBadge.textContent = isRecent ? `Recent Listening Real Test ${testParam}` : `Academic Listening Test ${testParam}`;
+        testTitleBadge.textContent = isGT
+          ? `General Training Listening Test ${testParam}`
+          : (isRecent ? `Recent Listening Real Test ${testParam}` : `Academic Listening Test ${testParam}`);
       }
     }
 
@@ -1169,6 +1409,12 @@
     if (!letterOrAns || !testData) return "";
     const cleanAns = String(letterOrAns).trim();
     if (!cleanAns) return "";
+
+    if (cleanAns.includes(" / ")) {
+      const parts = cleanAns.split(" / ").map(p => getFullOptionForQuestion(qid, p));
+      return parts.join(" OR ");
+    }
+
     const letter = cleanAns.length === 1 ? cleanAns.toUpperCase() : cleanAns.charAt(0).toUpperCase();
 
     const groups = testData.questionGroups || [];
@@ -1216,7 +1462,7 @@
     if (practiceMode === "section") {
       sectionPillHtml = `<span class="cl-section-pill active-mode"><i class="bi bi-record-circle"></i> Section Practice Mode</span>`;
     } else {
-      sectionPillHtml = `<a href="/cambridge-listening-v2?book=${bookParam}&test=${testParam}&section=${qStart}-${qEnd}" target="_blank" class="cl-section-pill" title="Practice Questions ${qStart}–${qEnd} in a new tab"><i class="bi bi-box-arrow-up-right"></i> Practice this section only</a>`;
+      sectionPillHtml = `<a href="/cambridge-listening-v2?book=${bookParam}&test=${testParam}&section=${qStart}-${qEnd}${isGT ? '&track=gt' : ''}" target="_blank" class="cl-section-pill" title="Practice Questions ${qStart}–${qEnd} in a new tab"><i class="bi bi-box-arrow-up-right"></i> Practice this section only</a>`;
     }
 
     let html = `
@@ -2211,18 +2457,7 @@
   }
 
   function calculateBand(score) {
-    if (score >= 39) return 9.0;
-    if (score >= 37) return 8.5;
-    if (score >= 35) return 8.0;
-    if (score >= 32) return 7.5;
-    if (score >= 30) return 7.0;
-    if (score >= 26) return 6.5;
-    if (score >= 23) return 6.0;
-    if (score >= 18) return 5.5;
-    if (score >= 16) return 5.0;
-    if (score >= 13) return 4.5;
-    if (score >= 10) return 4.0;
-    return 3.5;
+    return calculateListeningBand(score);
   }
 
   function submitTest() {
@@ -2258,7 +2493,7 @@
     });
 
     const totalPossible = qIdsToScore.length;
-    const bandScore = (practiceMode === "full") ? calculateBand(correctCount) : null;
+    const bandScore = (practiceMode === "full") ? calculateListeningBand(correctCount) : null;
 
     // Enable Split-Screen Review Mode (Script on Left, Questions on Right)
     document.body.classList.add("cl-review-mode");
@@ -2286,7 +2521,7 @@
     // Automatically record student practice in dashboard
     try {
       const u = JSON.parse(localStorage.getItem('user') || 'null');
-      const seriesPrefix = (bookParam >= 2000) ? 'Recent Actual' : `Cambridge ${bookParam}`;
+      const seriesPrefix = isGT ? `Cambridge ${bookParam} GT` : ((bookParam >= 2000) ? 'Recent Actual' : `Cambridge ${bookParam}`);
       let testTitle = `${seriesPrefix} Listening Test ${testParam}`;
       if (practiceMode === "part") {
         testTitle = `${seriesPrefix} Listening Test ${testParam} (Part ${targetPart})`;
@@ -2300,9 +2535,13 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: u ? u.email : '',
-          testType: (bookParam >= 2000) ? 'Recent Listening Actual Test' : (practiceMode === 'full' ? 'Cambridge Listening' : 'Cambridge Listening Practice'),
+          testType: isGT
+            ? (practiceMode === 'full' ? 'Cambridge GT Listening' : 'Cambridge GT Listening Practice')
+            : ((bookParam >= 2000) ? 'Recent Listening Actual Test' : (practiceMode === 'full' ? 'Cambridge Listening' : 'Cambridge Listening Practice')),
           module: 'listening',
-          testId: `cambridge-listening-${bookParam}-${testParam}-${practiceMode}`,
+          testId: isGT
+            ? `cambridge-gt-listening-${bookParam}-${testParam}-${practiceMode}`
+            : `cambridge-listening-${bookParam}-${testParam}-${practiceMode}`,
           title: testTitle,
           totalQuestions: totalPossible,
           listeningScore: correctCount,
@@ -2625,36 +2864,105 @@
   }
 
   function buildEvidenceRegex(ev, strict = true) {
-    let clean = String(ev).trim();
+    let clean = String(ev)
+      .replace(/\uFB00/g, 'ff')
+      .replace(/\uFB01/g, 'fi')
+      .replace(/\uFB02/g, 'fl')
+      .replace(/\uFB03/g, 'ffi')
+      .replace(/\uFB04/g, 'ffl')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/\u00A0/g, ' ')
+      .trim();
     if (!strict) {
       clean = clean.replace(/^[^\w]+|[^\w]+$/g, "");
     }
     const rawTokens = clean.split(/\s+/).filter(Boolean);
     const pattern = rawTokens.map(token => {
-      let escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      escaped = escaped.replace(/['’]/g, "(?:['’]|&#039;|&apos;)");
-      escaped = escaped.replace(/[-–—]/g, "[-–—]");
-      escaped = escaped.replace(/[\"“”]/g, '(?:[\"“”]|&quot;)');
+      let t = token;
+      let leadingQuote = false;
+      let trailingQuote = false;
+      if (/^['’‘"“”]/.test(t)) {
+        leadingQuote = true;
+        t = t.replace(/^['’‘"“”]+/, "");
+      }
+      if (/['’‘"“”]+$/.test(t)) {
+        trailingQuote = true;
+        t = t.replace(/['’‘"“”]+$/, "");
+      }
+      let base = t.replace(/[.,;:!?]+$/g, "");
+      let hadPunct = t !== base;
+
+      let escaped = base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      escaped = escaped.replace(/['’‘]/g, "(?:['’‘]|&#039;|&apos;)?");
+      escaped = escaped.replace(/[-–—]/g, "[-–—]?\\s*");
+      escaped = escaped.replace(/[\"“”]/g, '(?:[\"“”]|&quot;)?');
+
+      if (leadingQuote) {
+        escaped = "(?:['’‘\"“”]|&#039;|&apos;|&quot;)*" + escaped;
+      }
+      if (trailingQuote) {
+        escaped = escaped + "(?:['’‘\"“”]|&#039;|&apos;|&quot;)*";
+      }
+      if (hadPunct) {
+        escaped += "[.,;:!?]*";
+      }
       return escaped;
     }).join("\\s+");
 
     return new RegExp(`(${pattern})`, "i");
   }
 
-  // Smart split evidence for Two Choice Questions (e.g. Cambridge 21 Test 1)
+  // Smart split evidence for Two Choice Questions (e.g. Cambridge 21 Test 1, Cambridge 19 Tests 1-4)
+  const test1Custom2Choice = {
+    "21": { text: "I especially liked the way her lecture focused on more long-term issues. PHIL: Yes, things that aren't currently receiving widespread attention but are likely to be important in the future. That impressed me too", tag: "Ans: D" },
+    "22": { text: "The examples she gave were at a more global level, and they really made it clear to me just how wide-ranging the threats to ocean biodiversity are. LUCY: Yes, me too", tag: "Ans: B" },
+    "23": { text: "I'd have thought it was quite unusual to have so many experts working together. LUCY: Yeah, and from such different backgrounds. Must have been a really exciting team to work with", tag: "Ans: E" },
+    "24": { text: "And the description of improvements in systems used for tracking marine animals and things like robots were really interesting. LUCY: Yes, and her description of how robotics can be used to investigate threats to biodiversity", tag: "Ans: C" }
+  };
+  const c19t1Custom2Choice = {
+    "21": { text: "It must've been a great feeling to make something appetising out of bits of old bread that would've been thrown away otherwise.", tag: "Ans: B" },
+    "22": { text: "in this project, I had time to play around with different patterns for the biscuits and finding how I could add fruit and vegetables to make them a more appetising colour, and I was really pleased with what I managed to produce.", tag: "Ans: D" },
+    "23": { text: "But actually, I thought it might be really good for drug storage in hospitals and pharmacies.", tag: "Ans: A" },
+    "24": { text: "coming back to food, maybe it'd be possible to use it for other things besides freshness. Like how many kilograms a joint of meat is, for example.", tag: "Ans: E" }
+  };
+  const c19t2Custom2Choice = {
+    "17": { text: "The training we get is a continuous process, focusing on technical competence and safe handling techniques, and it's given me the confidence to deal with extreme situations without panicking.", tag: "Ans: C" },
+    "18": { text: "There's a wave-tank where we could experience an overturned lifeboat scenario-so we could get experience at what to do if the boat turned over in a storm at night, for example.", tag: "Ans: E" },
+    "19": { text: "My background in IT's been useful here, and I can use my expertise to help other volunteers.", tag: "Ans: A" },
+    "20": { text: "it's the colder months that can be the most rewarding time. That's when the incidents tend to be more serious, and you realise that you can make a huge difference to the outcome.", tag: "Ans: B" }
+  };
+  const c19t3Custom2Choice = {
+    "17": { text: "Usually, books like this are quite sad, but this one actually made me cry with laughter.", tag: "Ans: D" },
+    "18": { text: "It deals with the serious issue of immigration and all the challenges the boy has to face at school", tag: "Ans: E" },
+    "19": { text: "If you don't have time for this, then let them listen to audio books.", tag: "Ans: B" },
+    "20": { text: "You can introduce new authors and genres to them. Librarians should be able to help you with this.", tag: "Ans: C" }
+  };
+  const c19t4Custom2Choice = {
+    "13": { text: "aim to train regularly- twice a week is enough to begin with.", tag: "Ans: A" },
+    "14": { text: "Listening to music can be very helpful- it takes your mind off things and helps your body get into a rhythm.", tag: "Ans: D" }
+  };
+
   const customTwoChoiceEvidence = {
-    "21_1": {
-      "21": { text: "I especially liked the way her lecture focused on more long-term issues. PHIL: Yes, things that aren't currently receiving widespread attention but are likely to be important in the future. That impressed me too", tag: "Ans: D" },
-      "22": { text: "The examples she gave were at a more global level, and they really made it clear to me just how wide-ranging the threats to ocean biodiversity are. LUCY: Yes, me too", tag: "Ans: B" },
-      "23": { text: "I'd have thought it was quite unusual to have so many experts working together. LUCY: Yeah, and from such different backgrounds. Must have been a really exciting team to work with", tag: "Ans: E" },
-      "24": { text: "And the description of improvements in systems used for tracking marine animals and things like robots were really interesting. LUCY: Yes, and her description of how robotics can be used to investigate threats to biodiversity", tag: "Ans: C" }
-    }
+    "21_1": test1Custom2Choice,
+    "gt-21_1": test1Custom2Choice,
+    "19_1": c19t1Custom2Choice,
+    "gt-19_1": c19t1Custom2Choice,
+    "19_2": c19t2Custom2Choice,
+    "gt-19_2": c19t2Custom2Choice,
+    "19_3": c19t3Custom2Choice,
+    "gt-19_3": c19t3Custom2Choice,
+    "19_4": c19t4Custom2Choice,
+    "gt-19_4": c19t4Custom2Choice
   };
 
   function extractSectionSnippet(part, qIds) {
     const fullText = getPartTranscript(testData.transcripts, part);
     if (!fullText) return "";
     if (qIds.length >= 10) return fullText; // Full part
+
+    // If section starts at question 1, 11, 21, or 31, start from the very beginning of the part
+    const isFirstSectionOfPart = (qIds[0] === 1 || qIds[0] === 11 || qIds[0] === 21 || qIds[0] === 31);
 
     const testKey = `${bookParam}_${testParam}`;
     const testCustomEv = customTwoChoiceEvidence[testKey] || {};
@@ -2666,42 +2974,79 @@
     qIds.forEach(q => {
       const ev = (testCustomEv[String(q)] && testCustomEv[String(q)].text) || evidencePhrases[String(q)] || "";
       if (!ev) return;
-      const searchKey = String(ev).slice(0, 25).trim();
-      if (!searchKey) return;
-      const firstPos = fullText.indexOf(searchKey);
-      if (firstPos !== -1 && firstPos < earliestFound) {
-        earliestFound = firstPos;
-      }
-      const lastPos = fullText.lastIndexOf(searchKey);
-      if (lastPos !== -1) {
-        const evEnd = lastPos + String(ev).length;
+
+      const fullReg = buildEvidenceRegex(ev);
+      const fullMatch = fullText.match(fullReg);
+      if (fullMatch) {
+        if (fullMatch.index < earliestFound) earliestFound = fullMatch.index;
+        const evEnd = fullMatch.index + fullMatch[0].length;
         if (evEnd > latestEvEnd) latestEvEnd = evEnd;
+      } else {
+        const searchKey = String(ev).slice(0, 30).trim();
+        if (!searchKey) return;
+        const reg = buildEvidenceRegex(searchKey);
+        const m = fullText.match(reg);
+        if (m) {
+          if (m.index < earliestFound) earliestFound = m.index;
+          const evEnd = m.index + String(ev).length;
+          if (evEnd > latestEvEnd) latestEvEnd = evEnd;
+        } else {
+          const firstPos = fullText.indexOf(searchKey);
+          if (firstPos !== -1 && firstPos < earliestFound) {
+            earliestFound = firstPos;
+          }
+          const lastPos = fullText.lastIndexOf(searchKey);
+          if (lastPos !== -1) {
+            const evEnd = lastPos + String(ev).length;
+            if (evEnd > latestEvEnd) latestEvEnd = evEnd;
+          }
+        }
       }
     });
 
     let startIdx = 0;
     let endIdx = fullText.length;
 
-    if (earliestFound < Infinity) {
+    if (!isFirstSectionOfPart && earliestFound < Infinity) {
       // Look backwards for speaker marker (e.g. WOMAN: or MAN:)
-      const before = fullText.slice(Math.max(0, earliestFound - 200), earliestFound);
+      const before = fullText.slice(Math.max(0, earliestFound - 250), earliestFound);
       const speakerMatch = [...before.matchAll(/([A-Z]{2,}\s*:)/g)];
       if (speakerMatch.length) {
         const lastSpeaker = speakerMatch[speakerMatch.length - 1];
-        startIdx = Math.max(0, earliestFound - 200 + lastSpeaker.index);
+        startIdx = Math.max(0, earliestFound - 250 + lastSpeaker.index);
       } else {
-        startIdx = Math.max(0, earliestFound - 50);
+        const dividerIdx = before.lastIndexOf('---');
+        if (dividerIdx !== -1) {
+          startIdx = Math.max(0, earliestFound - 250 + dividerIdx + 3);
+        } else {
+          const paraIdx = before.lastIndexOf('\n\n');
+          if (paraIdx !== -1) {
+            startIdx = Math.max(0, earliestFound - 250 + paraIdx + 2);
+          } else {
+            const dotIdx = before.lastIndexOf('. ');
+            if (dotIdx !== -1) {
+              startIdx = Math.max(0, earliestFound - 250 + dotIdx + 2);
+            } else {
+              startIdx = Math.max(0, earliestFound - 80);
+            }
+          }
+        }
       }
     }
 
     if (latestEvEnd > -1 && latestEvEnd > startIdx) {
-      // Look forward for next sentence ending or speaker marker
-      const after = fullText.slice(latestEvEnd, Math.min(fullText.length, latestEvEnd + 200));
-      const nextSentence = after.match(/\.\s+[A-Z]/);
-      if (nextSentence) {
-        endIdx = latestEvEnd + nextSentence.index + 1;
+      // Look forward for next divider, sentence ending or speaker marker
+      const after = fullText.slice(latestEvEnd, Math.min(fullText.length, latestEvEnd + 300));
+      const divIdx = after.indexOf('---');
+      if (divIdx !== -1) {
+        endIdx = latestEvEnd + divIdx;
       } else {
-        endIdx = Math.min(fullText.length, latestEvEnd + 80);
+        const nextSentence = after.match(/\.\s+[A-Z]/);
+        if (nextSentence) {
+          endIdx = latestEvEnd + nextSentence.index + 1;
+        } else {
+          endIdx = Math.min(fullText.length, latestEvEnd + 80);
+        }
       }
     }
 
@@ -3058,7 +3403,7 @@
     }
     const subEl = document.getElementById("mpScorecardSubtitle");
     if (subEl) {
-      const series = (bookParam >= 2000) ? `Recent Actual Test ${testParam}` : `Cambridge ${bookParam} Test ${testParam}`;
+      const series = isGT ? `Cambridge ${bookParam} GT Test ${testParam}` : ((bookParam >= 2000) ? `Recent Actual Test ${testParam}` : `Cambridge ${bookParam} Test ${testParam}`);
       subEl.textContent = `${series} • Official Evaluation Breakdown (${totalPossible} Questions)`;
     }
 
@@ -3568,12 +3913,16 @@
       const u = JSON.parse(localStorage.getItem("user") || "null");
       const email = u && u.email ? u.email : "";
 
-      const seriesPrefix = (bookParam >= 2000) ? `Recent Actual Test ${testParam}` : `Cambridge ${bookParam} Test ${testParam}`;
+      const seriesPrefix = isGT ? `Cambridge ${bookParam} GT Test ${testParam}` : ((bookParam >= 2000) ? `Recent Actual Test ${testParam}` : `Cambridge ${bookParam} Test ${testParam}`);
       const payload = JSON.stringify({
         email,
-        testType: (bookParam >= 2000) ? 'Recent Listening Actual Test' : 'Cambridge Listening',
+        testType: isGT
+          ? (practiceMode === 'full' ? 'Cambridge GT Listening' : 'Cambridge GT Listening Practice')
+          : ((bookParam >= 2000) ? 'Recent Listening Actual Test' : (practiceMode === 'full' ? 'Cambridge Listening' : 'Cambridge Listening Practice')),
         module: 'listening',
-        testId: `cambridge-listening-${bookParam}-${testParam}`,
+        testId: isGT
+          ? `cambridge-gt-listening-${bookParam}-${testParam}-${practiceMode}`
+          : `cambridge-listening-${bookParam}-${testParam}-${practiceMode}`,
         title: `${seriesPrefix} Listening`,
         answers: userAnswers
       });

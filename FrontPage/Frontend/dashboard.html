@@ -1665,7 +1665,11 @@
             </a>
             <a href="/cambridge-listening.html" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
-              <span>Cambridge Listening Test</span>
+              <span>Cambridge Academic Listening</span>
+            </a>
+            <a href="/cambridge-gt-listening.html" class="nav-dd-item">
+              <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
+              <span>Cambridge GT Listening</span>
             </a>
             <a href="/listening-exercises" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
@@ -2016,6 +2020,15 @@
                 <div class="diag-fill fill-writing" id="barWriting" style="width: 0%;"></div>
               </div>
             </div>
+            <div class="diag-item" style="margin-top:20px;">
+              <div class="diag-row">
+                <span style="color:#db2777;">Speaking Fluency &amp; Delivery</span>
+                <span id="pctSpeaking">0%</span>
+              </div>
+              <div class="diag-track">
+                <div class="diag-fill" id="barSpeaking" style="width: 0%; background: #db2777;"></div>
+              </div>
+            </div>
 
             <!-- Smart Recommendation Card -->
             <div class="recom-box">
@@ -2185,22 +2198,39 @@
 
         <!-- VIEW 4: AI WRITING & SPEAKING VAULT -->
         <div id="dashViewWriting" class="dash-view-panel" style="display:none;">
-          <section class="writing-vault">
-          <div class="panel-head">
-            <h2 class="panel-title">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              AI Writing Feedback Vault
-            </h2>
-            <span class="badge-test-type writing" id="writingCountBadge">0 Evaluated</span>
-          </div>
-          <div id="writingVaultList">
-            <div class="empty-state">
-              <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <p style="font-weight:700; margin-bottom:4px;">No AI Writing evaluations saved yet.</p>
-              <p style="font-size:0.84rem;">Submit an essay in Full Mock or Cambridge Writing to receive British Council assessment feedback.</p>
+          <section class="writing-vault" style="margin-bottom:24px;">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                AI Writing Feedback Vault
+              </h2>
+              <span class="badge-test-type writing" id="writingCountBadge">0 Evaluated</span>
             </div>
-          </div>
-        </section>
+            <div id="writingVaultList">
+              <div class="empty-state">
+                <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <p style="font-weight:700; margin-bottom:4px;">No AI Writing evaluations saved yet.</p>
+                <p style="font-size:0.84rem;">Submit an essay in Full Mock, Academic, or GT Writing to receive IELTS Examiner feedback.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="writing-vault">
+            <div class="panel-head">
+              <h2 class="panel-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#db2777" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+                AI Speaking Feedback Vault
+              </h2>
+              <span class="badge-test-type" id="speakingCountBadge" style="background:#fdf2f8; color:#be185d;">0 Evaluated</span>
+            </div>
+            <div id="speakingVaultList">
+              <div class="empty-state">
+                <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                <p style="font-weight:700; margin-bottom:4px;">No AI Speaking evaluations saved yet.</p>
+                <p style="font-size:0.84rem;">Complete a 3D AI Examiner Speaking session to save your transcripts, band scores &amp; model spoken answers here.</p>
+              </div>
+            </div>
+          </section>
         </div>
 
 
@@ -2385,12 +2415,13 @@
           renderLatestBanner(globalHistory);
           renderActivityTable(globalHistory);
           renderWritingVault(globalHistory);
+          renderSpeakingVault(globalHistory);
           renderRecommendations(data);
           renderWeakpointsDiagnostics(globalHistory, data);
           const histBadge = document.getElementById('historyTabCountBadge');
           if (histBadge) histBadge.textContent = globalHistory.length || 0;
           const wrtBadge = document.getElementById('writingTabCountBadge');
-          if (wrtBadge) wrtBadge.textContent = data.evaluatedWritingCount || 0;
+          if (wrtBadge) wrtBadge.textContent = (data.evaluatedWritingCount || 0) + (data.evaluatedSpeakingCount || 0);
         }
       } catch (err) {
         console.error('Failed to load dashboard data:', err);
@@ -2455,6 +2486,13 @@
 
       document.getElementById('pctWriting').textContent = `${wPct}%`;
       document.getElementById('barWriting').style.width = `${wPct}%`;
+
+      const sBand = b.speaking || 0;
+      const sPct = Math.min(100, Math.round(((sBand || 0) / 9) * 100));
+      const pctSEl = document.getElementById('pctSpeaking');
+      const barSEl = document.getElementById('barSpeaking');
+      if (pctSEl) pctSEl.textContent = `${sPct}%`;
+      if (barSEl) barSEl.style.width = `${sPct}%`;
     }
 
     function renderRecommendations(data) {
@@ -2854,6 +2892,7 @@
       const listeningData = items.map(it => it.listeningBand || 0);
       const readingData = items.map(it => it.readingBand || 0);
       const writingData = items.map(it => it.writingBand || 0);
+      const speakingData = items.map(it => it.speakingBand || 0);
 
       if (progressionChart) progressionChart.destroy();
 
@@ -2895,6 +2934,15 @@
               label: 'Writing',
               data: writingData,
               borderColor: '#059669',
+              borderWidth: 2,
+              tension: 0.35,
+              borderDash: [4, 4],
+              pointRadius: 4
+            },
+            {
+              label: 'Speaking',
+              data: speakingData,
+              borderColor: '#db2777',
               borderWidth: 2,
               tension: 0.35,
               borderDash: [4, 4],
@@ -2974,7 +3022,8 @@
       const lScore = latest.listeningBand ? 'Listening: Band ' + latest.listeningBand.toFixed(1) : (latest.listeningScore ? 'Listening: ' + latest.listeningScore + '/40' : '');
       const rScore = latest.readingBand ? 'Reading: Band ' + latest.readingBand.toFixed(1) : (latest.readingScore ? 'Reading: ' + latest.readingScore + '/40' : '');
       const wScore = latest.writingBand ? 'Writing: Band ' + latest.writingBand.toFixed(1) : '';
-      const scoresArr = [lScore, rScore, wScore].filter(Boolean);
+      const sScore = (latest.speakingBand && latest.speakingBand > 0) ? 'Speaking: Band ' + latest.speakingBand.toFixed(1) : '';
+      const scoresArr = [lScore, rScore, wScore, sScore].filter(Boolean);
       if (latest.status === 'in-progress') {
         document.getElementById('bannerTestScores').textContent = (scoresArr.length ? scoresArr.join(' | ') + ' | ' : '') + 'Status: 💾 In-Progress (Auto-saved Draft)';
       } else {
@@ -3177,7 +3226,12 @@
       const badge = document.getElementById('writingCountBadge');
       if (!container) return;
 
-      const writingItems = history.filter(h => h.writingBand > 0 || (h.feedback && (h.feedback.overallFeedback || h.feedback.summary)));
+      const writingItems = history.filter(h =>
+        h.writingBand > 0 ||
+        h.module === 'writing' ||
+        String(h.testType || '').toLowerCase().includes('writing') ||
+        (h.feedback && (h.feedback.overallFeedback || h.feedback.summary || h.feedback.task1Feedback || h.feedback.task2Feedback || h.feedback.task1 || h.feedback.task2))
+      );
       if (badge) badge.textContent = `${writingItems.length} Evaluated`;
 
       if (writingItems.length === 0) return;
@@ -3185,6 +3239,13 @@
       let html = '';
       writingItems.forEach(item => {
         const fb = item.feedback || {};
+        const primaryTaskFb = fb.task2Feedback || fb.task2 || fb.task1Feedback || fb.task1 || {};
+        const trScore = fb.taskResponseBand || primaryTaskFb.task_response?.score || primaryTaskFb.task_achievement?.score;
+        const ccScore = fb.coherenceBand || primaryTaskFb.coherence_cohesion?.score;
+        const lrScore = fb.lexicalBand || primaryTaskFb.lexical_resource?.score;
+        const graScore = fb.grammarBand || primaryTaskFb.grammar?.score;
+        const isGTItem = String(item.testType || '').toLowerCase().includes('gt') || String(item.title || '').toLowerCase().includes('gt') || String(item.title || '').toLowerCase().includes('general');
+
         let dateStr = 'Recently';
         let timeStr = '';
         if (item.completedAt || item.lastSavedAt) {
@@ -3200,7 +3261,7 @@
           <div class="eval-card">
             <div class="eval-card-top">
               <div>
-                <h3 class="eval-card-title">${escapeHtml(item.title || 'Writing Assessment')}</h3>
+                <h3 class="eval-card-title">${escapeHtml(item.title || 'Writing Assessment')} ${isGTItem ? '<span style="background:#fef2f2; color:#e0202d; font-size:0.70rem; font-weight:800; padding:2px 8px; border-radius:999px; margin-left:6px; vertical-align:middle;">GT</span>' : ''}</h3>
                 <span style="font-size:0.80rem; color:var(--muted); display:inline-flex; align-items:center; gap:6px;">
                   <span>${dateStr}</span>
                   ${timeStr ? `<span>•</span> <span>🕒 ${timeStr}</span>` : ''}
@@ -3213,10 +3274,10 @@
             </div>
             
             <div class="criteria-badges">
-              ${fb.taskResponseBand ? `<span class="crit-chip">TR: <b>${fb.taskResponseBand}</b></span>` : ''}
-              ${fb.coherenceBand ? `<span class="crit-chip">CC: <b>${fb.coherenceBand}</b></span>` : ''}
-              ${fb.lexicalBand ? `<span class="crit-chip">LR: <b>${fb.lexicalBand}</b></span>` : ''}
-              ${fb.grammarBand ? `<span class="crit-chip">GRA: <b>${fb.grammarBand}</b></span>` : ''}
+              ${trScore ? `<span class="crit-chip">${isGTItem && !fb.task2Feedback ? 'TA' : 'TR'}: <b>${trScore}</b></span>` : ''}
+              ${ccScore ? `<span class="crit-chip">CC: <b>${ccScore}</b></span>` : ''}
+              ${lrScore ? `<span class="crit-chip">LR: <b>${lrScore}</b></span>` : ''}
+              ${graScore ? `<span class="crit-chip">GRA: <b>${graScore}</b></span>` : ''}
               ${item.totalWords ? `<span class="crit-chip">Total Words: <b>${item.totalWords}</b></span>` : ''}
             </div>
 
@@ -3233,6 +3294,76 @@
         `;
       });
 
+      container.innerHTML = html;
+    }
+
+    function renderSpeakingVault(history) {
+      const container = document.getElementById('speakingVaultList');
+      const badge = document.getElementById('speakingCountBadge');
+      if (!container) return;
+
+      const speakingItems = (history || []).filter(h =>
+        (h.speakingBand && h.speakingBand > 0) ||
+        h.module === 'speaking' ||
+        String(h.testType || '').toLowerCase().includes('speaking')
+      );
+      if (badge) badge.textContent = `${speakingItems.length} Evaluated`;
+      if (speakingItems.length === 0) return;
+
+      let html = '';
+      speakingItems.forEach(item => {
+        const fb = item.feedback || {};
+        const fcScore = fb.fluency_coherence?.score;
+        const lrScore = fb.lexical_resource?.score;
+        const graScore = fb.grammatical_range?.score || fb.grammar?.score;
+        const prScore = fb.pronunciation?.score;
+
+        let dateStr = 'Recently';
+        let timeStr = '';
+        if (item.completedAt || item.lastSavedAt) {
+          const d = new Date(item.completedAt || item.lastSavedAt);
+          if (!isNaN(d.getTime())) {
+            dateStr = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+            timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+          }
+        }
+        const sBand = item.speakingBand ? item.speakingBand.toFixed(1) : '--';
+
+        html += `
+          <div class="eval-card">
+            <div class="eval-card-top">
+              <div>
+                <h3 class="eval-card-title">${escapeHtml(item.title || 'Speaking Assessment')}</h3>
+                <span style="font-size:0.80rem; color:var(--muted); display:inline-flex; align-items:center; gap:6px;">
+                  <span>${dateStr}</span>
+                  ${timeStr ? `<span>•</span> <span>🕒 ${timeStr}</span>` : ''}
+                </span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:0.82rem; font-weight:700; color:var(--muted);">Examiner Band:</span>
+                <span class="score-badge-circle overall" style="background:#db2777;">${sBand}</span>
+              </div>
+            </div>
+
+            <div class="criteria-badges">
+              ${fcScore ? `<span class="crit-chip">FC: <b>${fcScore}</b></span>` : ''}
+              ${lrScore ? `<span class="crit-chip">LR: <b>${lrScore}</b></span>` : ''}
+              ${graScore ? `<span class="crit-chip">GRA: <b>${graScore}</b></span>` : ''}
+              ${prScore ? `<span class="crit-chip">PR: <b>${prScore}</b></span>` : ''}
+            </div>
+
+            <div class="eval-feedback-text">
+              <strong style="color:var(--navy); display:block; margin-bottom:4px;">Examiner Assessment:</strong>
+              ${escapeHtml(fb.summary_feedback || fb.summary || 'Official IELTS Speaking assessment across Fluency, Vocabulary, Grammar & Pronunciation.')}
+            </div>
+            <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+              <button type="button" class="btn-review-item" onclick="openTestReviewModal('${escapeAttr(item.id)}', 'speaking')" style="background:#0b2b52; color:#ffffff; font-weight:800; border-color:#0b2b52; padding:8px 16px; border-radius:8px;">
+                🎙️ View Detailed Speaking Report &rarr;
+              </button>
+            </div>
+          </div>
+        `;
+      });
       container.innerHTML = html;
     }
 
@@ -3257,7 +3388,7 @@
     let activeListeningPartTab = 'all';
     let activeWritingTaskTab = 1;
 
-    async function openTestReviewModal(recordId, initialTab = "listening") {
+    async function openTestReviewModal(recordId, initialTab = null) {
       const modal = document.getElementById('testReviewModal');
       if (!modal) return;
 
@@ -3347,7 +3478,7 @@
 
       groups.forEach(function(g, gIdx) {
         const qType = (g.type || '').toLowerCase();
-        const ids = g.id || [];
+        const ids = g.id || g.questionIds || g.ids || [];
         const flatIds = [];
         if (Array.isArray(ids[0])) {
           ids.forEach(function(sub) { sub.forEach(function(id) { flatIds.push(id); }); });
@@ -3977,8 +4108,10 @@
           const rawText = contents[idx] ? (Array.isArray(contents[idx]) ? contents[idx].join(' ') : contents[idx]) : '';
           const highlightedPara = injectCambridgePassageEvidence(rawText, passageQNums, explMap);
 
-          passHtml += '<p class="cam-para-p" id="readPara-' + pNum + '-' + pLetter + '" style="margin-bottom:14px; line-height:1.75; font-size:0.92rem; color:#1e293b;">';
-          passHtml += '<strong class="cam-para-letter" style="color:#0b2b52; margin-right:6px; font-weight:800;">' + pLetter + '.</strong> ';
+          passHtml += '<p class="cam-para-p" id="readPara-' + pNum + '-' + (pLetter || idx) + '" style="margin-bottom:14px; line-height:1.75; font-size:0.92rem; color:#1e293b;">';
+          if (pLetter) {
+            passHtml += '<strong class="cam-para-letter" style="color:#0b2b52; margin-right:6px; font-weight:800;">' + pLetter + '.</strong> ';
+          }
           passHtml += highlightedPara;
           passHtml += '</p>';
         });
@@ -4149,12 +4282,17 @@
     function getQuestionPromptFromList(qNum, groups) {
       if (!Array.isArray(groups)) return '';
       for (let g of groups) {
-        if (!Array.isArray(g.id)) continue;
-        const idx = g.id.indexOf(qNum);
+        const gIds = g.id || g.questionIds || g.ids || [];
+        if (!Array.isArray(gIds)) continue;
+        const idx = gIds.indexOf(qNum);
         if (idx !== -1) {
           if (Array.isArray(g.questions) && g.questions[idx]) {
             const q = g.questions[idx];
             return typeof q === 'string' ? q : (q.question || q.title || '');
+          }
+          if (Array.isArray(g.items) && g.items[idx]) {
+            const it = g.items[idx];
+            return typeof it === 'string' ? it : (it.text || it.question || '');
           }
           if (Array.isArray(g.information) && g.information[idx]) return g.information[idx];
           if (Array.isArray(g.features) && g.features[idx]) return g.features[idx];
@@ -4287,6 +4425,21 @@
       });
     }
 
+    function checkAnswerMatch(userAns, officialAns) {
+      if (!userAns || !officialAns) return false;
+      const uNorm = String(userAns).toLowerCase().trim();
+      if (!uNorm || uNorm === '(not answered)') return false;
+      if (Array.isArray(officialAns)) {
+        return officialAns.some(o => String(o).toLowerCase().trim() === uNorm);
+      }
+      const oStr = String(officialAns).toLowerCase().trim();
+      if (uNorm === oStr) return true;
+      if (oStr.includes(' / ')) {
+        return oStr.split(' / ').some(part => part.trim() === uNorm);
+      }
+      return false;
+    }
+
     function getEvaluatedQuestionList(mod, rec) {
       const out = [];
       const mList = (rec.mistakes && rec.mistakes[mod]) ? rec.mistakes[mod] : [];
@@ -4326,8 +4479,8 @@
       if (!container) return;
 
       const fb = rec.feedback || {};
-      const t1 = fb.task1 || null;
-      const t2 = fb.task2 || null;
+      const t1 = fb.task1 || fb.task1Feedback || null;
+      const t2 = fb.task2 || fb.task2Feedback || null;
 
       const userWriting = rec.answers && rec.answers.writing ? rec.answers.writing : {};
       const uText1 = userWriting['part-1'] || userWriting['task1'] || userWriting['1'] || '';
@@ -4341,12 +4494,24 @@
       const qPrompt1 = (writingQuestions[0] && writingQuestions[0].question) ? writingQuestions[0].question : 'IELTS Writing Task 1';
       const qPrompt2 = (writingQuestions[1] && writingQuestions[1].question) ? writingQuestions[1].question : 'IELTS Writing Task 2';
 
+      const isGTWriting = String(rec.testType || '').toLowerCase().includes('gt') ||
+                          String(rec.title || '').toLowerCase().includes('gt') ||
+                          String(rec.title || '').toLowerCase().includes('general') ||
+                          String(rec.testId || '').toLowerCase().includes('gt');
+
+      if (!t1 && !uText1 && (t2 || uText2)) {
+        activeWritingTaskTab = 2;
+      } else if ((t1 || uText1) && !t2 && !uText2) {
+        activeWritingTaskTab = 1;
+      }
+
       const t1Band = (t1 && !t1.not_submitted && t1.overall_band) ? Number(t1.overall_band).toFixed(1) : (uText1 ? 'Under Review' : 'Not Submitted');
       const t2Band = (t2 && !t2.not_submitted && t2.overall_band) ? Number(t2.overall_band).toFixed(1) : (uText2 ? 'Under Review' : 'Not Submitted');
+      const t1Label = isGTWriting ? 'Task 1 (Letter)' : 'Task 1 (Report)';
 
       let html = '<div style="padding:14px 20px 0; background:#ffffff; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">';
       html += '<div class="cam-pills-row">';
-      html += '<button type="button" class="cam-subtab-btn ' + (activeWritingTaskTab === 1 ? 'active' : '') + '" onclick="switchWritingTaskTab(1)">Task 1 (Report) • Band ' + t1Band + '</button>';
+      html += '<button type="button" class="cam-subtab-btn ' + (activeWritingTaskTab === 1 ? 'active' : '') + '" onclick="switchWritingTaskTab(1)">' + t1Label + ' • Band ' + t1Band + '</button>';
       html += '<button type="button" class="cam-subtab-btn ' + (activeWritingTaskTab === 2 ? 'active' : '') + '" onclick="switchWritingTaskTab(2)">Task 2 (Essay) • Band ' + t2Band + '</button>';
       html += '</div>';
 
@@ -4400,7 +4565,7 @@
 
       // 4-Criteria Grid
       if (evalData && !evalData.not_submitted) {
-        const tr = evalData.task_response || {};
+        const tr = evalData.task_response || evalData.task_achievement || {};
         const cc = evalData.coherence_cohesion || {};
         const lr = evalData.lexical_resource || {};
         const gr = evalData.grammar || {};
@@ -4552,6 +4717,21 @@
       return String(str).replace(/"/g, '&quot;');
     }
 
+    function checkAnswerMatch(userAns, officialAns) {
+      if (!userAns || !officialAns) return false;
+      const uNorm = String(userAns).toLowerCase().trim();
+      if (!uNorm || uNorm === '(not answered)') return false;
+      if (Array.isArray(officialAns)) {
+        return officialAns.some(o => String(o).toLowerCase().trim() === uNorm);
+      }
+      const oStr = String(officialAns).toLowerCase().trim();
+      if (uNorm === oStr) return true;
+      if (oStr.includes(' / ')) {
+        return oStr.split(' / ').some(part => part.trim() === uNorm);
+      }
+      return false;
+    }
+
     function getEvaluatedQuestionList(mod, rec) {
       const mistakesData = rec.mistakes || {};
       let list = [];
@@ -4664,7 +4844,7 @@ function renderWritingFeedback(rec) {
       const container = document.getElementById('tabContentSpeaking');
       if (!container) return;
       const fb = rec.speakingFeedback || rec.feedback || {};
-      const sBand = rec.speakingBand || fb.overall_band || fb.band || 0;
+      const sBand = rec.speakingBand || fb.overall_band || fb.overallBand || fb.band || 0;
 
       if (!sBand && !fb.summary_feedback && !fb.summary) {
         container.innerHTML = '<div style="text-align:center; padding:32px 14px; color:#64748b;"><p style="font-weight:700; margin-bottom:4px;">No Speaking evaluation recorded for this attempt.</p><p style="font-size:0.82rem;">Speaking feedback is generated for IELTS Speaking simulator tests.</p></div>';
@@ -4673,10 +4853,11 @@ function renderWritingFeedback(rec) {
 
       const fc = fb.fluency_coherence || {};
       const lr = fb.lexical_resource || {};
-      const gra = fb.grammatical_range || {};
+      const gra = fb.grammatical_range || fb.grammar || {};
       const pr = fb.pronunciation || {};
 
-      let html = '<div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:14px;">' +
+      let html = '<div style="padding:18px 22px; overflow-y:auto; height:100%;">';
+      html += '<div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:14px;">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">' +
           '<div style="display:flex; align-items:center; gap:8px;">' +
             '<span style="font-size:1.2rem;">🎙️</span>' +
@@ -4687,7 +4868,7 @@ function renderWritingFeedback(rec) {
         (fb.summary_feedback || fb.summary ? ('<p style="font-size:0.90rem; color:#334155; line-height:1.6; margin-bottom:14px; background:#f8fafc; padding:12px; border-radius:8px; border-left:4px solid #db2777;">' + escapeHtml(fb.summary_feedback || fb.summary) + '</p>') : '') +
 
         '<!-- 4 IELTS Speaking Criteria Grid -->' +
-        '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:16px;">' +
+        '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">' +
           '<div style="background:#fdf2f8; border:1px solid #fbcfe8; border-radius:10px; padding:12px;">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">' +
               '<strong style="font-size:0.82rem; color:#9d174d;">Fluency &amp; Coherence</strong>' +
@@ -4722,10 +4903,75 @@ function renderWritingFeedback(rec) {
         '</div>' +
       '</div>';
 
+      // Candidate Strengths
+      if (Array.isArray(fb.strengths) && fb.strengths.length > 0) {
+        html += '<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:14px 16px; margin-bottom:14px;">' +
+          '<h5 style="margin:0 0 8px; color:#166534; font-size:0.90rem; font-weight:800;">✅ Key Speaking Strengths</h5>' +
+          '<ul style="margin:0; padding-left:18px; font-size:0.84rem; color:#14532d; line-height:1.55;">' +
+          fb.strengths.map(s => '<li>' + escapeHtml(s) + '</li>').join('') +
+          '</ul></div>';
+      }
+
+      // Candidate Spoken Transcripts & Examiner Questions
+      const spAns = (rec.answers && rec.answers.speaking) ? rec.answers.speaking : (rec.answers || {});
+      const spTest = rec.speakingTest || null;
+      const hasSpAnswers = Object.keys(spAns).some(k => k.startsWith('p1_') || k === 'p2_response' || k.startsWith('p3_'));
+      if (hasSpAnswers) {
+        html += '<div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:14px;">' +
+          '<h5 style="margin:0 0 12px; color:#0b2b52; font-size:0.92rem; font-weight:800;">🗣️ Your Recorded Interview Transcript</h5>';
+
+        const p1Qs = (spTest && spTest.part1 && spTest.part1.questions) || [];
+        p1Qs.forEach((q, idx) => {
+          const a = spAns['p1_q' + idx];
+          if (a) {
+            html += '<div style="margin-bottom:10px; padding:10px 12px; background:#f8fafc; border-radius:8px; border-left:3px solid #1565c9;">' +
+              '<div style="font-size:0.80rem; font-weight:700; color:#0b2b52;">Part 1 Q' + (idx + 1) + ': ' + escapeHtml(q) + '</div>' +
+              '<div style="font-size:0.85rem; color:#334155; margin-top:4px; line-height:1.5;">' + escapeHtml(a) + '</div>' +
+            '</div>';
+          }
+        });
+        if (!p1Qs.length) {
+          Object.keys(spAns).filter(k => k.startsWith('p1_q')).forEach((k, idx) => {
+            html += '<div style="margin-bottom:10px; padding:10px 12px; background:#f8fafc; border-radius:8px; border-left:3px solid #1565c9;">' +
+              '<div style="font-size:0.80rem; font-weight:700; color:#0b2b52;">Part 1 Q' + (idx + 1) + ' Response</div>' +
+              '<div style="font-size:0.85rem; color:#334155; margin-top:4px; line-height:1.5;">' + escapeHtml(spAns[k]) + '</div>' +
+            '</div>';
+          });
+        }
+
+        if (spAns.p2_response) {
+          const cueTitle = (spTest && spTest.part2 && spTest.part2.topic) ? spTest.part2.topic : 'Part 2 Cue Card';
+          html += '<div style="margin-bottom:10px; padding:10px 12px; background:#fdf2f8; border-radius:8px; border-left:3px solid #db2777;">' +
+            '<div style="font-size:0.80rem; font-weight:700; color:#9d174d;">Part 2: ' + escapeHtml(cueTitle) + '</div>' +
+            '<div style="font-size:0.85rem; color:#334155; margin-top:4px; line-height:1.55;">' + escapeHtml(spAns.p2_response) + '</div>' +
+          '</div>';
+        }
+
+        const p3Qs = (spTest && spTest.part3 && spTest.part3.questions) || [];
+        p3Qs.forEach((q, idx) => {
+          const a = spAns['p3_q' + idx];
+          if (a) {
+            html += '<div style="margin-bottom:10px; padding:10px 12px; background:#f8fafc; border-radius:8px; border-left:3px solid #059669;">' +
+              '<div style="font-size:0.80rem; font-weight:700; color:#0b2b52;">Part 3 Q' + (idx + 1) + ': ' + escapeHtml(q) + '</div>' +
+              '<div style="font-size:0.85rem; color:#334155; margin-top:4px; line-height:1.5;">' + escapeHtml(a) + '</div>' +
+            '</div>';
+          }
+        });
+        if (!p3Qs.length) {
+          Object.keys(spAns).filter(k => k.startsWith('p3_q')).forEach((k, idx) => {
+            html += '<div style="margin-bottom:10px; padding:10px 12px; background:#f8fafc; border-radius:8px; border-left:3px solid #059669;">' +
+              '<div style="font-size:0.80rem; font-weight:700; color:#0b2b52;">Part 3 Q' + (idx + 1) + ' Response</div>' +
+              '<div style="font-size:0.85rem; color:#334155; margin-top:4px; line-height:1.5;">' + escapeHtml(spAns[k]) + '</div>' +
+            '</div>';
+          });
+        }
+        html += '</div>';
+      }
+
       // Corrections
       if (Array.isArray(fb.corrections) && fb.corrections.length > 0) {
         html += '<div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:14px;">' +
-          '<h5 style="margin:0 0 10px; color:#0b2b52; font-size:0.92rem; font-weight:800;">Grammar &amp; Fluency Corrections</h5>' +
+          '<h5 style="margin:0 0 10px; color:#0b2b52; font-size:0.92rem; font-weight:800;">🔍 Grammar &amp; Native Band 8.5+ Upgrades</h5>' +
           '<div style="display:flex; flex-direction:column; gap:8px;">';
         fb.corrections.forEach(function(c) {
           html += '<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px;">' +
@@ -4737,6 +4983,37 @@ function renderWritingFeedback(rec) {
         html += '</div></div>';
       }
 
+      // Band 9 Model Spoken Responses
+      if (Array.isArray(fb.ideal_responses) && fb.ideal_responses.length > 0) {
+        html += '<div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:16px; margin-bottom:14px;">' +
+          '<h5 style="margin:0 0 10px; color:#166534; font-size:0.92rem; font-weight:800;">🏆 Band 9.0 Model Spoken Responses</h5>' +
+          '<div style="display:flex; flex-direction:column; gap:10px;">';
+        fb.ideal_responses.forEach(function(m) {
+          html += '<div style="background:#ffffff; border:1px solid #bbf7d0; border-radius:8px; padding:12px;">' +
+            '<div style="font-weight:700; color:#0b2b52; font-size:0.84rem; margin-bottom:4px;">Q: ' + escapeHtml(m.question || '') + '</div>' +
+            '<div style="font-size:0.86rem; color:#14532d; line-height:1.55;">&ldquo;' + escapeHtml(m.band_9_model || '') + '&rdquo;</div>' +
+            (m.pro_tip ? '<div style="font-size:0.77rem; color:#475569; margin-top:6px;"><strong>💡 Tip:</strong> ' + escapeHtml(m.pro_tip) + '</div>' : '') +
+          '</div>';
+        });
+        html += '</div></div>';
+      }
+
+      // Recommended Vocabulary
+      if (Array.isArray(fb.recommended_vocabulary) && fb.recommended_vocabulary.length > 0) {
+        html += '<div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px;">' +
+          '<h5 style="margin:0 0 10px; color:#0b2b52; font-size:0.92rem; font-weight:800;">💎 High-Band Vocabulary &amp; Idioms</h5>' +
+          '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">';
+        fb.recommended_vocabulary.forEach(function(v) {
+          html += '<div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:3.5px solid #1565c9; border-radius:8px; padding:10px;">' +
+            '<div style="font-weight:800; color:#0b2b52; font-size:0.85rem;">' + escapeHtml(v.term || v.phrase || '') + '</div>' +
+            (v.meaning ? '<div style="font-size:0.77rem; color:#64748b; margin-top:2px;"><i>' + escapeHtml(v.meaning) + '</i></div>' : '') +
+            (v.example ? '<div style="font-size:0.78rem; color:#334155; margin-top:4px;">&ldquo;' + escapeHtml(v.example) + '&rdquo;</div>' : '') +
+          '</div>';
+        });
+        html += '</div></div>';
+      }
+
+      html += '</div>';
       container.innerHTML = html;
     }
 

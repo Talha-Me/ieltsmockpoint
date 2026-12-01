@@ -22,10 +22,12 @@ views/lab/
 public/audio_lab/
 public/audio/premium/
 public/audio/cambridge/
+public/audio/speaking/*.mp3
 public/images/cambridge/
 
-# GT Reading Reference PDFs
+# GT Reference PDFs
 GT Reading Question PDF/
+GT Writing test pdf/
 
 # Archive & Office Document Backups
 *.rar

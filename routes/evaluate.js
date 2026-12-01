@@ -205,8 +205,19 @@ Your job is to evaluate the candidate's writing fairly, realistically, and accur
 1. **Do NOT Over-Penalize Minor Slips:** In real IELTS, a well-argued 250+ word Task 2 essay (or 150+ word Task 1 report) that has 3–5 minor slips (e.g., an article, plural, preposition, or a discourse marker typo) while keeping the majority of sentences complex and clear STILL earns **Band 7.0** in Grammar/Lexis—do NOT drop it to 5.5 or 6.0 unless errors are frequent across most sentences.
 2. **Independent Criterion Marking:** Score each of the 4 criteria independently. Never lower Task Response/Achievement or Coherence & Cohesion because of a few grammar or spelling mistakes.
 3. **No Fabricated Statistics Requirement (Task 2):** Never penalize a candidate for not citing academic studies or statistics. Relevant logical reasoning and everyday/general examples fully satisfy Band 7–9 Task Response.
-4. **Task 1 Visual Chart / Diagram / Map Fairness:** You only receive the text prompt, not the chart/diagram image. **NEVER penalize or claim that the candidate omitted diagram details or misread chart figures** unless their own sentences contradict each other. Assume their reported figures/stages match the visual, and grade Task Achievement on: (a) presence of a clear Overview, (b) selecting & comparing key features rather than mechanical listing, (c) formal objective tone, and (d) meeting the 150-word minimum. Note: **Task 1 does NOT require a separate conclusion paragraph** if an Overview is included.
-5. **Word Count Proportionality:** Task 1 minimum is 150 words; Task 2 minimum is 250 words. Only apply a length penalty to Task Achievement/Response if noticeably under-length (< 135 words for Task 1 or < 225 words for Task 2; heavier penalty if < 100 words).
+4. **Task 1 Visual Chart / Diagram / Map Fairness (Academic):** When assessing an Academic Task 1 report, you only receive the text prompt, not the chart/diagram image. **NEVER penalize or claim that the candidate omitted diagram details or misread chart figures** unless their own sentences contradict each other. Assume their reported figures/stages match the visual, and grade Task Achievement on: (a) presence of a clear Overview, (b) selecting & comparing key features rather than mechanical listing, (c) formal objective tone, and (d) meeting the 150-word minimum. Note: **Academic Task 1 does NOT require a separate conclusion paragraph** if an Overview is included.
+5. **Task 1 Letter Writing Standards (General Training):** When assessing a General Training Task 1 letter (where the prompt asks the candidate to write a letter):
+   - Grade Task Achievement on:
+     (a) Clear statement of the purpose of the letter in the opening paragraph.
+     (b) Fully addressing and developing ALL THREE bullet points/requirements specified in the prompt.
+     (c) Using an appropriate and consistent tone throughout:
+         - **Formal Letter** (to a manager, company, hotel, airline, local council, or unknown person): Formal vocabulary, polite and respectful tone, no casual abbreviations or slang, standard formal sign-off ('Yours faithfully' / 'Yours sincerely').
+         - **Semi-formal Letter** (to a landlord, colleague, neighbour, employer): Polite, respectful, clear and conversational yet professional tone ('Dear Mr. ...', 'Best regards' / 'Warm regards').
+         - **Informal / Personal Letter** (to a friend or family member): Warm, friendly, colloquial tone ('Dear [First Name]', natural conversational expressions, 'Best wishes' / 'All the best').
+     (d) Note: A letter does NOT require visual charts, data overviews, or trends.
+     (e) Meet the 150-word minimum requirement.
+   - For Band 9 Model: For GT Task 1, generate a complete, high-band model letter with proper salutation, paragraphing addressing all bullet points, and sign-off.
+6. **Word Count Proportionality:** Task 1 minimum is 150 words; Task 2 minimum is 250 words. Only apply a length penalty to Task Achievement/Response if noticeably under-length (< 135 words for Task 1 or < 225 words for Task 2; heavier penalty if < 100 words).
 
 ### OUTPUT FORMAT:
 Return ONLY a valid JSON object with this exact schema (use realistic 0.5-step band scores from 0.0 to 9.0, e.g., 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5):
@@ -353,15 +364,34 @@ async function evaluateSingleEssay(topic, essay, explicitTaskType) {
   const wordCount = cleanEssay ? cleanEssay.split(/\s+/).filter(Boolean).length : 0;
   const taskType = inferTaskType(topic, explicitTaskType);
   const isTask1 = taskType === "task1";
-  const taskLabel = isTask1 ? "IELTS Writing Task 1" : "IELTS Writing Task 2";
+  const qLower = String(topic || "").toLowerCase();
+  const isGTLetter = isTask1 && (
+    /\b(letter|email|dear\s+(?:sir|madam|mr|ms|mrs|friend)|in your (?:letter|email))\b/i.test(qLower) ||
+    (explicitTaskType && String(explicitTaskType).toLowerCase().includes("gt"))
+  );
+
+  const taskLabel = isTask1
+    ? (isGTLetter ? "IELTS General Training Writing Task 1 (Letter Writing)" : "IELTS Academic Writing Task 1 (Report)")
+    : "IELTS Writing Task 2 (Essay)";
   const minWords = isTask1 ? 150 : 250;
 
   if (wordCount < 8) {
     return buildEmptyEvaluation(taskLabel);
   }
 
+  let taskRequirementDesc = "";
+  if (isTask1) {
+    if (isGTLetter) {
+      taskRequirementDesc = "; General Training Task 1 Letter — assess Purpose statement, Tone consistency (formal/semi-formal/informal as appropriate to recipient), fully addressing all 3 bullet points, and proper letter opening/sign-off";
+    } else {
+      taskRequirementDesc = "; Academic Task 1 — assess Overview & key features; NO conclusion or personal opinion needed; visual chart/diagram image is not attached so trust candidate's cited figures/stages";
+    }
+  } else {
+    taskRequirementDesc = "; Essay — assess clear position throughout, extended arguments, and conclusion";
+  }
+
   const prompt = [
-    `Task Type: ${taskLabel} (Minimum requirement: ${minWords} words${isTask1 ? "; Academic/General Task 1 — assess Overview & key features; NO conclusion or personal opinion needed; visual chart/diagram image is not attached so trust candidate's cited figures/stages" : "; Essay — assess clear position throughout, extended arguments, and conclusion"})`,
+    `Task Type: ${taskLabel} (Minimum requirement: ${minWords} words${taskRequirementDesc})`,
     `Candidate Exact Word Count: ${wordCount} words`,
     `Prompt / Question:\n${topic || taskLabel}`,
     `Candidate Submission:\n${cleanEssay}`,
@@ -528,8 +558,8 @@ router.post(["/evaluate-writing-all", "/api/evaluate-writing-all"], async (req, 
 
     const { task1 = {}, task2 = {} } = req.body || {};
     const [eval1, eval2] = await Promise.all([
-      evaluateSingleEssay(task1.question, task1.essay, "task1"),
-      evaluateSingleEssay(task2.question, task2.essay, "task2")
+      evaluateSingleEssay(task1.question, task1.essay, task1.taskType || "task1"),
+      evaluateSingleEssay(task2.question, task2.essay, task2.taskType || "task2")
     ]);
 
     const t1Band = (!eval1.not_submitted && typeof eval1.overall_band === 'number' && eval1.overall_band > 0) ? eval1.overall_band : 0;
@@ -644,12 +674,41 @@ function sanitizeSpeakingAnswer(text) {
   return trimmed;
 }
 
+function parseSafeJson(rawContent) {
+  if (!rawContent || typeof rawContent !== 'string') {
+    throw new Error('Empty AI JSON response');
+  }
+  const cleaned = rawContent
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  return JSON.parse(cleaned);
+}
+
+function buildEmptySpeakingEvaluation(partLabel) {
+  return {
+    not_submitted: true,
+    fluency_coherence: { score: 0, comment: `No spoken response recorded for ${partLabel}.` },
+    lexical_resource: { score: 0, comment: "Not applicable — no spoken response recorded." },
+    grammar: { score: 0, comment: "Not applicable — no spoken response recorded." },
+    pronunciation: { score: 0, comment: "Not applicable — no spoken response recorded." },
+    overall_band: 0,
+    summary_feedback: `No spoken words were detected for ${partLabel}. Please enable microphone permissions or type your spoken answer in the box before submitting to receive an accurate IELTS Speaking Band assessment.`,
+    strengths: [],
+    corrections: [],
+    ideal_responses: [],
+    recommended_vocabulary: []
+  };
+}
+
 async function evaluateSpeakingInterview(speakingData) {
   const speakingTests = require("../data/speakingTests");
   const { testId = 1, part = "all", answers = {} } = speakingData || {};
   const testInfo = speakingTests.find(t => t.id === Number(testId)) || speakingTests[0];
 
   const targetPart = String(part).toLowerCase();
+  let totalValidWords = 0;
 
   // Compile formatted prompt of spoken responses based on practice mode
   const sections = [];
@@ -660,7 +719,9 @@ async function evaluateSpeakingInterview(speakingData) {
   if (targetPart === "all" || targetPart === "1" || targetPart === "part1") {
     sections.push("\n--- PART 1: INTRODUCTION & INTERVIEW ---");
     (testInfo.part1.questions || []).forEach((q, idx) => {
-      const a = sanitizeSpeakingAnswer(answers[`p1_q${idx}`]) || "(No response recorded)";
+      const clean = sanitizeSpeakingAnswer(answers[`p1_q${idx}`]);
+      if (clean) totalValidWords += clean.split(/\s+/).filter(Boolean).length;
+      const a = clean || "(No response recorded)";
       sections.push(`Examiner: ${q}\nCandidate: ${a}\n`);
     });
   }
@@ -669,21 +730,30 @@ async function evaluateSpeakingInterview(speakingData) {
     sections.push("\n--- PART 2: CUE CARD (INDIVIDUAL LONG TURN) ---");
     sections.push(`Topic: ${testInfo.part2.topic}`);
     sections.push(`Prompts: ${testInfo.part2.cueCard.join(", ")}`);
-    const p2Ans = sanitizeSpeakingAnswer(answers["p2_response"]) || "(No response recorded)";
+    const cleanP2 = sanitizeSpeakingAnswer(answers["p2_response"]);
+    if (cleanP2) totalValidWords += cleanP2.split(/\s+/).filter(Boolean).length;
+    const p2Ans = cleanP2 || "(No response recorded)";
     sections.push(`Candidate Spoken Response (up to 2 min):\n${p2Ans}\n`);
   }
 
   if (targetPart === "all" || targetPart === "3" || targetPart === "part3") {
     sections.push("\n--- PART 3: TWO-WAY DISCUSSION ---");
     (testInfo.part3.questions || []).forEach((q, idx) => {
-      const a = sanitizeSpeakingAnswer(answers[`p3_q${idx}`]) || "(No response recorded)";
+      const clean = sanitizeSpeakingAnswer(answers[`p3_q${idx}`]);
+      if (clean) totalValidWords += clean.split(/\s+/).filter(Boolean).length;
+      const a = clean || "(No response recorded)";
       sections.push(`Examiner: ${q}\nCandidate: ${a}\n`);
     });
   }
 
+  if (totalValidWords < 5) {
+    const modeLabel = targetPart === "all" ? "this Speaking test" : `Part ${targetPart.replace(/\D/g, '') || targetPart}`;
+    return buildEmptySpeakingEvaluation(modeLabel);
+  }
+
   const fullPrompt = sections.join("\n");
 
-  // 1. Primary Engine: Groq Llama 3.3 70B
+  // 1. Primary Engine: Groq
   const groqModels = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
   for (const modelName of groqModels) {
     try {
@@ -700,7 +770,7 @@ async function evaluateSpeakingInterview(speakingData) {
         25000,
         `Groq Speaking (${modelName})`
       );
-      const parsed = JSON.parse(completion.choices[0].message.content);
+      const parsed = parseSafeJson(completion.choices[0].message.content);
       return normalizeSpeakingEvaluation(parsed);
     } catch (groqErr) {
       console.warn(`Groq Speaking (${modelName}) failed:`, groqErr.message);
@@ -725,7 +795,7 @@ async function evaluateSpeakingInterview(speakingData) {
         `Gemini Speaking (${gemModel})`
       );
       const text = result.response.text();
-      return normalizeSpeakingEvaluation(JSON.parse(text));
+      return normalizeSpeakingEvaluation(parseSafeJson(text));
     } catch (gemErr) {
       console.warn(`Gemini (${gemModel}) Speaking fallback failed:`, gemErr.message);
     }
