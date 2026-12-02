@@ -62,17 +62,20 @@
       background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(8px);
       border-bottom: 1.5px solid var(--line);
-      height: 64px;
-      padding: 0 24px;
+      min-height: 64px;
+      padding: 8px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 14px;
     }
 
     .st-header-left {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
+      min-width: 0;
+      flex: 0 1 auto;
     }
 
     .st-brand-link img {
@@ -93,12 +96,20 @@
       padding: 5px 12px;
       border-radius: 8px;
       border: 1px solid #cce0ff;
+      max-width: 280px;
+      min-width: 0;
+    }
+    .st-test-badge span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .st-header-center {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .st-step-pill {
@@ -111,6 +122,8 @@
       background: var(--surface);
       border: 1px solid var(--line);
       transition: all 0.2s;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .st-step-pill.active {
@@ -138,6 +151,8 @@
       text-decoration: none;
       cursor: pointer;
       transition: all 0.2s;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .st-btn-quit:hover {
@@ -1258,13 +1273,27 @@
       to { transform: rotate(360deg); }
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 1080px) {
       .st-header {
         height: auto;
         min-height: 56px;
-        padding: 8px 12px;
+        padding: 8px 16px;
         flex-wrap: wrap;
         gap: 8px;
+      }
+      .st-header-center {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: 2px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .st-header {
+        padding: 8px 12px;
       }
       .st-header-left {
         gap: 8px;
@@ -1537,7 +1566,7 @@
   <!-- Top Fixed Navbar -->
   <header class="st-header">
     <div class="st-header-left">
-      <a href="/speaking.html" class="st-brand-link" title="Exit to Speaking Hub">
+      <a href="/speaking" class="st-brand-link" title="Exit to Speaking Hub">
         <img src="/Brandlogo.png" alt="IELTS Mockpoint">
       </a>
       <div class="st-test-badge">
@@ -1554,7 +1583,7 @@
     </div>
 
     <div class="st-header-right">
-      <a href="/speaking.html" class="st-btn-quit" title="Exit test">
+      <a href="/speaking" class="st-btn-quit" title="Exit test">
         <i class="bi bi-x-lg"></i> Exit
       </a>
     </div>
@@ -1834,9 +1863,14 @@
             "Let's start with your hometown. Where are you from?"
           </div>
 
-          <button type="button" class="st-audio-replay-btn" onclick="repeatCurrentAudio()">
-            <i class="bi bi-volume-up-fill"></i> Replay Question Audio
-          </button>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="st-audio-replay-btn" onclick="repeatCurrentAudio()">
+              <i class="bi bi-volume-up-fill"></i> Replay Question Audio
+            </button>
+            <button type="button" class="st-audio-replay-btn" id="btnSkipExaminerIntro" onclick="skipExaminerIntro()" style="display:none; background:#fff; color:#0b2b52; border-color:#cbd5e1;">
+              Skip Intro <i class="bi bi-skip-forward-fill"></i>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1895,7 +1929,7 @@
         <div class="st-candidate-footer">
           <div class="st-speaking-timer">
             <i class="bi bi-stopwatch"></i>
-            <span>Speaking Time: <strong id="speakingTimeVal">00:00</strong></span>
+            <span>Speaking Time: <strong id="speakingTimeVal">00:00</strong><span id="part2LimitNote" style="display:none; font-size:0.78rem; color:#64748b; margin-left:6px;">/ 02:00 max</span></span>
           </div>
 
           <button type="button" class="st-btn-next" id="btnNextStep" onclick="submitCurrentAnswer()">
@@ -2025,7 +2059,7 @@
         <button type="button" class="st-btn-next" onclick="location.reload()" style="padding:12px 28px; background:var(--red);">
           <i class="bi bi-arrow-repeat"></i> Retake This Practice
         </button>
-        <a href="/speaking.html" class="st-btn-quit" style="padding:12px 28px; font-size:0.92rem; background:#fff;">
+        <a href="/speaking" class="st-btn-quit" style="padding:12px 28px; font-size:0.92rem; background:#fff;">
           Choose Another Speaking Test
         </a>
       </div>
@@ -2235,7 +2269,7 @@
 
       if (backBtn) {
         backBtn.textContent = 'Back to Speaking Tests';
-        backBtn.onclick = () => { window.location.href = '/speaking.html'; };
+        backBtn.onclick = () => { window.location.href = '/speaking'; };
       }
 
       if (appPhase === 3) {
@@ -2601,11 +2635,32 @@
       isRecordingState = true;
       currentAccumulatedSpeech = '';
       speakingTimeSeconds = 0;
+      const p2Note = document.getElementById('part2LimitNote');
+      if (p2Note) {
+        p2Note.style.display = (currentStage === 'part2_speak') ? 'inline' : 'none';
+        p2Note.textContent = '/ 02:00 max';
+        p2Note.style.color = '#64748b';
+      }
       updateSpeakingTimer();
       clearInterval(speakingTimerInterval);
       speakingTimerInterval = setInterval(() => {
         speakingTimeSeconds++;
         updateSpeakingTimer();
+        if (currentStage === 'part2_speak') {
+          const noteEl = document.getElementById('part2LimitNote');
+          if (noteEl) {
+            if (speakingTimeSeconds >= 105 && speakingTimeSeconds < 120) {
+              noteEl.textContent = `/ 02:00 max (${120 - speakingTimeSeconds}s left)`;
+              noteEl.style.color = '#d97706';
+            } else if (speakingTimeSeconds >= 60 && speakingTimeSeconds < 105) {
+              noteEl.textContent = '/ 02:00 max • Good length';
+              noteEl.style.color = '#059669';
+            }
+          }
+          if (speakingTimeSeconds >= 120) {
+            handlePart2TimeUp();
+          }
+        }
       }, 1000);
 
       const disp = document.getElementById('speechDisplay');
@@ -2631,6 +2686,8 @@
     function stopRecording() {
       isRecordingState = false;
       clearInterval(speakingTimerInterval);
+      const p2Note = document.getElementById('part2LimitNote');
+      if (p2Note) p2Note.style.display = 'none';
       const badge = document.getElementById('recStatusBadge');
       if (badge) badge.style.display = 'none';
 
@@ -2659,6 +2716,68 @@
       document.getElementById('speakingTimeVal').textContent = `${m}:${s}`;
     }
 
+    const ACK_TRANSITIONS = [
+      { key: 'tx_ack_1', text: 'Thank you.' },
+      { key: 'tx_ack_2', text: 'All right, thank you.' },
+      { key: 'tx_ack_3', text: 'I see. Thank you.' }
+    ];
+    let pendingSkipIntroFn = null;
+
+    function showSkipIntroBtn(fn) {
+      pendingSkipIntroFn = fn;
+      const b = document.getElementById('btnSkipExaminerIntro');
+      if (b) b.style.display = 'inline-flex';
+    }
+    function hideSkipIntroBtn() {
+      pendingSkipIntroFn = null;
+      const b = document.getElementById('btnSkipExaminerIntro');
+      if (b) b.style.display = 'none';
+    }
+    function skipExaminerIntro() {
+      const fn = pendingSkipIntroFn;
+      hideSkipIntroBtn();
+      if (currentAudioObj) {
+        try { currentAudioObj.onended = null; currentAudioObj.pause(); currentAudioObj.currentTime = 0; } catch(e) {}
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch(e) {}
+      }
+      if (typeof fn === 'function') fn();
+    }
+
+    function playAckAndAdvance(nextFn) {
+      const pick = ACK_TRANSITIONS[Math.floor(Math.random() * ACK_TRANSITIONS.length)];
+      const qEl = document.getElementById('examinerQuestionText');
+      if (qEl) qEl.textContent = `"${pick.text}"`;
+      let moved = false;
+      const done = () => {
+        if (moved) return;
+        moved = true;
+        setTimeout(nextFn, 220);
+      };
+      playExaminerVoice(pick.key, pick.text, done);
+    }
+
+    function handlePart2TimeUp() {
+      if (currentStage !== 'part2_speak') return;
+      const answer = stopRecording();
+      candidateAnswers['p2_response'] = answer;
+      const msg = "Thank you. Your two minutes are up. Can I have the task card back, please?";
+      const qEl = document.getElementById('examinerQuestionText');
+      if (qEl) qEl.textContent = `"${msg}"`;
+      let doneOnce = false;
+      const proceed = () => {
+        if (doneOnce) return;
+        doneOnce = true;
+        if (selectedMode === '2') {
+          finishSpeakingTest();
+        } else {
+          setupPart3(true);
+        }
+      };
+      playExaminerVoice('tx_part2_timesup', msg, proceed);
+    }
+
     // Start Exam Flow
     async function startSpeakingExam() {
       if (!appSettingsLoaded) {
@@ -2679,7 +2798,6 @@
       document.getElementById('examScreen').style.display = 'flex';
       initSpeechRecognition();
 
-      // Smooth 1.8s delay before examiner begins speaking
       const exName = (selectedGender === 'female') ? 'Dr. Sarah Jenkins' : 'Dr. Oliver Bennett';
       const qTextElem = document.getElementById('examinerQuestionText');
       if (qTextElem) {
@@ -2688,15 +2806,34 @@
       setExaminerVisualState('speaking');
 
       setTimeout(() => {
-        setExaminerVisualState('idle');
         if (selectedMode === '2') {
+          setExaminerVisualState('idle');
           setupPart2();
-        } else if (selectedMode === '3') {
-          setupPart3();
-        } else {
-          setupPart1();
+          return;
         }
-      }, 1800);
+        if (selectedMode === '3') {
+          setExaminerVisualState('idle');
+          setupPart3(false);
+          return;
+        }
+        // Full Test or Part 1: Examiner speaks real IELTS welcome introduction first
+        currentStage = 'intro';
+        setActivePill('pillPart1');
+        document.getElementById('stSectionIndicator').textContent = '(Examiner Introduction)';
+        const greeting = (selectedGender === 'female')
+          ? "Good day. My name is Dr. Sarah Jenkins, and I will be your IELTS speaking examiner today. In this first part of the test, I would like to ask you some questions about yourself and your everyday life."
+          : "Good day. My name is Dr. Oliver Bennett, and I will be your IELTS speaking examiner today. In this first part of the test, I would like to ask you some questions about yourself and your everyday life.";
+        if (qTextElem) qTextElem.textContent = `"${greeting}"`;
+        let started = false;
+        const beginPart1 = () => {
+          if (started) return;
+          started = true;
+          hideSkipIntroBtn();
+          setupPart1();
+        };
+        showSkipIntroBtn(beginPart1);
+        playExaminerVoice('welcome_intro', greeting, beginPart1);
+      }, 650);
     }
 
     // Part 1 Flow
@@ -2739,6 +2876,8 @@
     // Part 2 Flow
     function setupPart2() {
       currentStage = 'part2_prep';
+      speakingTimeSeconds = 0;
+      updateSpeakingTimer();
       setActivePill('pillPart2');
 
       const cue = currentTest.part2;
@@ -2780,6 +2919,14 @@
 
     function startPart2Speaking() {
       currentStage = 'part2_speak';
+      speakingTimeSeconds = 0;
+      updateSpeakingTimer();
+      const p2Note = document.getElementById('part2LimitNote');
+      if (p2Note) {
+        p2Note.style.display = 'inline';
+        p2Note.textContent = ' / 02:00 max';
+        p2Note.style.color = '#64748b';
+      }
       document.getElementById('prepTimerBox').style.display = 'none';
       document.getElementById('examinerQuestionText').textContent = `"Please start speaking now. Remember, you have up to 2 minutes on this topic."`;
       document.getElementById('btnNextStepText').textContent = (selectedMode === '2') ? 'Submit Part 2 & View Scorecard' : 'Finish Part 2 & Go to Part 3';
@@ -2790,12 +2937,27 @@
     }
 
     // Part 3 Flow
-    function setupPart3() {
+    function setupPart3(withTransition = false) {
       currentStage = 'part3';
       currentQIndex = 0;
       setActivePill('pillPart3');
       document.getElementById('part2CueWrap').style.display = 'none';
-      presentPart3Question();
+      if (!withTransition) {
+        presentPart3Question();
+        return;
+      }
+      const p3Intro = "Thank you. That is the end of Part 2. Now we will move on to Part 3, where I would like to discuss some more general questions related to this topic.";
+      document.getElementById('stSectionIndicator').textContent = '(Part 3 • Transition)';
+      document.getElementById('examinerQuestionText').textContent = `"${p3Intro}"`;
+      let startedP3 = false;
+      const goP3 = () => {
+        if (startedP3) return;
+        startedP3 = true;
+        hideSkipIntroBtn();
+        presentPart3Question();
+      };
+      showSkipIntroBtn(goP3);
+      playExaminerVoice('tx_part3_intro', p3Intro, goP3);
     }
 
     function presentPart3Question() {
@@ -2834,27 +2996,30 @@
         candidateAnswers[`p1_q${currentQIndex}`] = answer;
         currentQIndex++;
         if (currentQIndex < currentTest.part1.questions.length) {
-          presentPart1Question();
+          playAckAndAdvance(presentPart1Question);
         } else {
           if (selectedMode === '1') {
+            playExaminerVoice('tx_test_complete', 'Thank you very much. That is the end of the speaking test. Please wait a moment while we prepare your feedback.');
             finishSpeakingTest();
           } else {
-            setupPart2();
+            playAckAndAdvance(setupPart2);
           }
         }
       } else if (currentStage === 'part2_speak') {
         candidateAnswers['p2_response'] = answer;
         if (selectedMode === '2') {
+          playExaminerVoice('tx_test_complete', 'Thank you very much. That is the end of the speaking test. Please wait a moment while we prepare your feedback.');
           finishSpeakingTest();
         } else {
-          setupPart3();
+          setupPart3(true);
         }
       } else if (currentStage === 'part3') {
         candidateAnswers[`p3_q${currentQIndex}`] = answer;
         currentQIndex++;
         if (currentQIndex < currentTest.part3.questions.length) {
-          presentPart3Question();
+          playAckAndAdvance(presentPart3Question);
         } else {
+          playExaminerVoice('tx_test_complete', 'Thank you very much. That is the end of the speaking test. Please wait a moment while we prepare your feedback.');
           finishSpeakingTest();
         }
       }
@@ -2911,7 +3076,7 @@
                 <a href="/pricing" style="display:inline-block; padding:12px 24px; border-radius:10px; background:#e0202d; color:#fff; text-decoration:none; font-weight:700; font-size:0.92rem;">
                   Get VIP Pass (Unlimited) &rarr;
                 </a>
-                <a href="/speaking.html" style="display:inline-block; padding:10px 20px; border-radius:10px; background:#f1f5f9; color:#475569; text-decoration:none; font-weight:600; font-size:0.86rem;">
+                <a href="/speaking" style="display:inline-block; padding:10px 20px; border-radius:10px; background:#f1f5f9; color:#475569; text-decoration:none; font-weight:600; font-size:0.86rem;">
                   Back to Speaking Hub
                 </a>
               </div>
@@ -2958,7 +3123,7 @@
             </p>
             <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
               <button type="button" onclick="finishSpeakingTest()" style="padding:11px 22px; border-radius:10px; background:#0b2b52; color:#fff; border:none; font-weight:700; cursor:pointer;">Retry AI Evaluation</button>
-              <a href="/speaking.html" style="padding:11px 20px; border-radius:10px; background:#f1f5f9; color:#475569; text-decoration:none; font-weight:600;">Back to Speaking Hub</a>
+              <a href="/speaking" style="padding:11px 20px; border-radius:10px; background:#f1f5f9; color:#475569; text-decoration:none; font-weight:600;">Back to Speaking Hub</a>
             </div>
           </div>
         `;

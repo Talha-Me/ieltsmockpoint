@@ -121,7 +121,9 @@
 //       req.session.examResults.writing = { writingInputs };
 //     }
 
-//     if (sessionUser && sessionUser.email && currentMockId) {
+//     let syncedRecordId = null;
+//     const sessEmail = sessionUser && sessionUser.email ? String(sessionUser.email).toLowerCase().trim() : "";
+//     if (sessEmail && sessEmail !== "guest@ieltsmockpoint.com" && currentMockId) {
 //       try {
 //         const user = await User.findOne({ email: sessionUser.email });
 
@@ -564,7 +566,9 @@
 //       req.session.examResults.writing = { writingInputs };
 //     }
 
-//     if (sessionUser && sessionUser.email && currentMockId) {
+//     let syncedRecordId = null;
+//     const sessEmail = sessionUser && sessionUser.email ? String(sessionUser.email).toLowerCase().trim() : "";
+//     if (sessEmail && sessEmail !== "guest@ieltsmockpoint.com" && currentMockId) {
 //       try {
 //         const user = await User.findOne({ email: sessionUser.email });
 
@@ -1328,7 +1332,9 @@ router.post("/update-mock-info", async (req, res) => {
       req.session.examResults.writing = { writingInputs };
     }
 
-    if (sessionUser && sessionUser.email && currentMockId) {
+    let syncedRecordId = null;
+    const sessEmail = sessionUser && sessionUser.email ? String(sessionUser.email).toLowerCase().trim() : "";
+    if (sessEmail && sessEmail !== "guest@ieltsmockpoint.com" && currentMockId) {
       try {
         const user = await User.findOne({ email: sessionUser.email });
 
@@ -1369,16 +1375,18 @@ router.post("/update-mock-info", async (req, res) => {
         // Also sync to StudentTestRecord for seamless dashboard tracking
         try {
           const userEmail = sessionUser.email.toLowerCase().trim();
+          const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000);
           let record = await StudentTestRecord.findOne({
             userEmail,
             testId: currentMockId,
             status: "in-progress"
-          });
+          }).sort({ lastSavedAt: -1 });
           if (!record) {
             record = await StudentTestRecord.findOne({
               userEmail,
-              testId: currentMockId
-            }).sort({ createdAt: -1 });
+              testId: currentMockId,
+              lastSavedAt: { $gte: sixHoursAgo }
+            }).sort({ lastSavedAt: -1, createdAt: -1 });
           }
           if (!record) {
             const isPrem = currentMockId.includes("Premium");
@@ -1415,6 +1423,10 @@ router.post("/update-mock-info", async (req, res) => {
           } else if (mod === "writing") {
             if (writingInputs) {
               record.answers.writing = writingInputs;
+              const textParts = [writingInputs["part-1"], writingInputs["part-2"], writingInputs.task1, writingInputs.task2]
+                .filter(v => typeof v === "string").join(" ");
+              const wCount = textParts.trim().split(/\s+/).filter(Boolean).length;
+              if (wCount > 0) record.totalWords = wCount;
             }
           }
 
@@ -1426,10 +1438,13 @@ router.post("/update-mock-info", async (req, res) => {
             record.overallBand = Math.round(rawAvg * 2) / 2;
           }
 
-          record.lastSavedAt = new Date();
+          const now = new Date();
+          record.lastSavedAt = now;
+          if (!record.completedAt) record.completedAt = now;
           record.markModified("answers");
           record.markModified("mistakes");
           await record.save();
+          syncedRecordId = record._id;
         } catch (recErr) {
           console.warn("StudentTestRecord sync notice:", recErr.message);
         }
@@ -1441,6 +1456,7 @@ router.post("/update-mock-info", async (req, res) => {
     return res.status(200).json({
       success: true,
       module: mod,
+      recordId: syncedRecordId || null,
       score: score !== undefined ? score : null,
       mistakes: mistakes || [],
       writingInputs: writingInputs || null,
@@ -1859,6 +1875,7 @@ const SETTINGS_CACHE_TTL = 60 * 1000; // 60 seconds in-memory cache for ultra-fa
 
 router.get("/system-settings", async (req, res) => {
   try {
+    res.set("Cache-Control", "no-store");
     if (_cachedSettings && (Date.now() - _cachedSettingsTime < SETTINGS_CACHE_TTL)) {
       return res.json({ success: true, settings: _cachedSettings });
     }
@@ -1984,7 +2001,7 @@ router.get("/student/dashboard-data", async (req, res) => {
       userEmail = String(req.query.email).toLowerCase().trim();
     }
 
-    if (!userEmail) {
+    if (!userEmail || userEmail === "guest@ieltsmockpoint.com") {
       return res.status(401).json({ success: false, message: "Please log in to view dashboard" });
     }
 
@@ -2132,7 +2149,9 @@ router.get("/student/dashboard-data", async (req, res) => {
 
     const categoryBreakdown = {
       fullMock: 0,
+      recent: 0,
       cambridge: 0,
+      daily: 0,
       questionType: 0,
       writing: 0,
       speaking: 0
@@ -2141,14 +2160,19 @@ router.get("/student/dashboard-data", async (req, res) => {
     combinedHistory.forEach(h => {
       const typeLower = String(h.testType || '').toLowerCase();
       const modLower = String(h.module || '').toLowerCase();
-      if (typeLower.includes('cambridge')) {
-        categoryBreakdown.cambridge++;
+      const idLower = String(h.testId || '').toLowerCase();
+      if (typeLower.includes('daily') || idLower.startsWith('daily-')) {
+        categoryBreakdown.daily++;
+      } else if (typeLower.includes('hub') || typeLower.includes('question') || typeLower.includes('type') || idLower.startsWith('practice-')) {
+        categoryBreakdown.questionType++;
       } else if (typeLower.includes('speaking') || modLower === 'speaking' || (h.speakingBand > 0 && !h.listeningBand && !h.readingBand)) {
         categoryBreakdown.speaking++;
+      } else if (typeLower.includes('recent')) {
+        categoryBreakdown.recent++;
+      } else if (typeLower.includes('cambridge')) {
+        categoryBreakdown.cambridge++;
       } else if (typeLower.includes('writing') || modLower === 'writing' || (h.writingBand > 0 && !h.listeningBand && !h.readingBand)) {
         categoryBreakdown.writing++;
-      } else if (typeLower.includes('hub') || typeLower.includes('question') || typeLower.includes('type') || modLower === 'practice') {
-        categoryBreakdown.questionType++;
       } else {
         categoryBreakdown.fullMock++;
       }
@@ -2452,11 +2476,87 @@ function buildV2QuestionList(officialAnswers, userAnswers) {
   return list;
 }
 
+function parseCambridgeOrRecentMeta(record) {
+  const idStr = String(record.testId || "");
+  const titleStr = String(record.title || "");
+  const typeStr = String(record.testType || "");
+  const combined = `${idStr} ${titleStr} ${typeStr}`;
+  const isV2Match = /cambridge|recent/i.test(combined) || /^(reading|cambridge|recent)-/i.test(idStr);
+  if (!isV2Match) return null;
+
+  const isGT = /\bgt\b|general/i.test(combined);
+  // Extract 4-digit recent year book (e.g., 2026) first, then 2-digit Cambridge book (e.g., 12..21)
+  const bookTestPattern = idStr.match(/(?:cambridge|recent|reading|listening|writing)[-_](?:gt[-_])?(20\d{2}|\d{2})[-_](\d+)/i)
+    || combined.match(/\b(20\d{2})\b.*?test[- ]?(\d+)/i)
+    || combined.match(/cambridge\s*(?:gt\s*)?(\d{2}).*?test[- ]?(\d+)/i);
+
+  let rawBook = null;
+  let testNo = null;
+  if (bookTestPattern) {
+    rawBook = bookTestPattern[1];
+    testNo = parseInt(bookTestPattern[2], 10);
+  } else {
+    const bM = idStr.match(/\b(20\d{2}|\d{2})\b/) || titleStr.match(/\b(20\d{2}|\d{2})\b/);
+    const tM = idStr.match(/-(\d+)(?:-(?:full|section|passage|part|p1|p2))?$/i) || titleStr.match(/test[- ]?(\d+)/i);
+    if (bM) rawBook = bM[1];
+    if (tM) testNo = parseInt(tM[1], 10);
+  }
+  if (!rawBook && /\brecent\b/i.test(combined)) {
+    rawBook = "2026";
+    const tM = idStr.match(/-(\d+)(?:-(?:full|section|passage|part|p1|p2))?$/i) || titleStr.match(/test[- ]?(\d+)/i);
+    if (tM) testNo = parseInt(tM[1], 10);
+  }
+  if (!rawBook || !testNo) return null;
+  return { rawBook: String(rawBook), numBook: parseInt(rawBook, 10), testNo, isGT };
+}
+
+function buildModuleQuestionReviewList(officialAnswers, userAnswers, existingMistakesObj) {
+  const list = [];
+  let correctCount = 0;
+  const userMap = userAnswers || {};
+  const oldMist = (existingMistakesObj && !Array.isArray(existingMistakesObj) && typeof existingMistakesObj === "object")
+    ? existingMistakesObj : {};
+
+  for (let q = 1; q <= 40; q++) {
+    const qStr = String(q);
+    let uRaw = userMap[qStr] !== undefined ? userMap[qStr] : userMap[q];
+    if ((uRaw === undefined || (Array.isArray(uRaw) && uRaw.length === 0)) && oldMist[qStr]) {
+      uRaw = oldMist[qStr]["Your answer"] !== undefined ? oldMist[qStr]["Your answer"] : oldMist[qStr].userAnswer;
+    }
+    const uArr = Array.isArray(uRaw) ? uRaw.map(v => String(v).trim()).filter(Boolean) : (uRaw ? [String(uRaw).trim()] : []);
+    const oRaw = officialAnswers[qStr] !== undefined ? officialAnswers[qStr] : officialAnswers[q];
+    const oArr = Array.isArray(oRaw) ? oRaw.map(v => String(v).trim()).filter(Boolean) : (oRaw ? [String(oRaw).trim()] : []);
+
+    const isCorrect = uArr.some(uVal => {
+      const uNorm = uVal.toLowerCase();
+      return oArr.some(oVal => oVal.toLowerCase() === uNorm);
+    });
+
+    if (isCorrect) correctCount++;
+    list.push({
+      qNum: q,
+      yourAns: uArr.length > 0 ? uArr.join(", ") : "(Not Answered)",
+      officialAns: oArr.join(" / ") || "--",
+      isCorrect
+    });
+  }
+  return { list, correctCount };
+}
+
 // Fetch single test record with dynamic 1-40 question breakdown for review modal
 router.get("/student/test-record/:id", async (req, res) => {
   try {
+    const rawId = String(req.params.id || "");
     const sessionUser = req.session.user || req.session.candidate;
-    let record = await StudentTestRecord.findById(req.params.id).lean();
+
+    if (rawId.startsWith("legacy-")) {
+      return res.json({ success: false, isLegacy: true, message: "Legacy summary record" });
+    }
+    if (!mongoose.Types.ObjectId.isValid(rawId)) {
+      return res.status(400).json({ success: false, message: "Invalid record id" });
+    }
+
+    let record = await StudentTestRecord.findById(rawId).lean();
     if (!record) {
       return res.status(404).json({ success: false, message: "Record not found" });
     }
@@ -2469,113 +2569,144 @@ router.get("/student/test-record/:id", async (req, res) => {
       }
     }
 
-    // Dynamic reconstruction of 1-40 reviews if mistakes is empty or incomplete
+    // Dynamic reconstruction of 1-40 reviews & module metadata
     try {
       const testId = record.testId || record.testNumber || record.mockNumber;
       let testDoc = null;
       if (testId) {
         testDoc = await TestQuestions.findOne({ mockNumber: testId }).lean()
-          || await TestQuestions.findOne({ mockNumber: new RegExp('^' + testId.replace(/[-\[\]{}()*+?.,\\^$|#\s]/g, '\\$&') + '$', 'i') }).lean();
+          || await TestQuestions.findOne({ mockNumber: new RegExp('^' + String(testId).replace(/[-\[\]{}()*+?.,\\^$|#\s]/g, '\\$&') + '$', 'i') }).lean();
       }
-      if (!testDoc && record.title) {
-        testDoc = await TestQuestions.findOne({ mockNumber: new RegExp(record.title.replace(/[-\[\]{}()*+?.,\\^$|#\s]/g, '\\$&'), 'i') }).lean();
+      if (!testDoc && record.title && !/cambridge|recent/i.test(record.title)) {
+        testDoc = await TestQuestions.findOne({ mockNumber: new RegExp(String(record.title).replace(/[-\[\]{}()*+?.,\\^$|#\s]/g, '\\$&'), 'i') }).lean();
       }
 
-      // Cambridge V2 DB Lookups (Reading, Listening, Writing — Academic & GT) if not in TestQuestions
-      if (!testDoc && (String(record.testType || '').toLowerCase().includes('cambridge') || String(record.title || '').toLowerCase().includes('cambridge'))) {
+      // Daily Exam Reconstruction (Reading & Listening across all 4 daily tracks)
+      const dailyMatch = String(record.testId || '').match(/^daily-(\d{4}-\d{2}-\d{2})-(academic-reading|academic-listening|gt-reading|gt-listening)/i);
+      if (!testDoc && dailyMatch) {
+        try {
+          const { getAssembledDailyExam } = require("../utils/dailyExamAssembler");
+          const dailyDateKey = dailyMatch[1];
+          const dailyTrackKey = dailyMatch[2].toLowerCase();
+          const assembled = await getAssembledDailyExam(dailyDateKey, dailyTrackKey);
+          if (assembled) {
+            if (!record.mistakes || Array.isArray(record.mistakes)) record.mistakes = {};
+            if (dailyTrackKey.endsWith("reading")) {
+              record.readingPassages = normalizeV2ReadingPassages(assembled.passages);
+              record.readingExplanations = normalizeV2Explanations(assembled.answerExplanations || assembled.explanations, assembled.traps);
+              record.readingAnswers = assembled.answers;
+              record.readingQuestions = normalizeV2QuestionGroups(assembled.questionGroups);
+              record.readingTraps = assembled.traps;
+              record.readingEvidenceHighlights = assembled.evidenceHighlights;
+              if (!Array.isArray(record.mistakes.reading) || record.mistakes.reading.length === 0) {
+                const userR = (record.answers && record.answers.reading) ? record.answers.reading : (record.answers || {});
+                record.mistakes.reading = buildV2QuestionList(assembled.answers, userR);
+              }
+            } else {
+              record.listeningTranscript = normalizeV2ListeningTranscripts(assembled.transcripts || assembled.transcript);
+              record.listeningExplanations = normalizeV2Explanations(assembled.explanations, assembled.traps);
+              record.listeningAnswers = assembled.answers;
+              record.listeningQuestions = normalizeV2QuestionGroups(assembled.questionGroups);
+              record.listeningTraps = assembled.traps;
+              if (!Array.isArray(record.mistakes.listening) || record.mistakes.listening.length === 0) {
+                const userL = (record.answers && record.answers.listening) ? record.answers.listening : (record.answers || {});
+                record.mistakes.listening = buildV2QuestionList(assembled.answers, userL);
+              }
+            }
+          }
+        } catch (dailyErr) {
+          console.warn("Daily exam review lookup error:", dailyErr.message);
+        }
+      }
+
+      // Cambridge & Recent V2 DB Lookups (Reading, Listening, Writing — Academic, Recent 2026 & GT) if not in TestQuestions
+      const v2Meta = (!testDoc && !dailyMatch) ? parseCambridgeOrRecentMeta(record) : null;
+      if (v2Meta) {
+        const { rawBook, numBook, testNo, isGT } = v2Meta;
         const modCheck = String(record.module || record.testType || '').toLowerCase();
-        const isGT = String(record.title || '').toLowerCase().includes('general') || String(record.title || '').toLowerCase().includes('gt') || String(record.testId || '').toLowerCase().includes('gt');
-        const bookMatch = (record.testId || record.title || '').match(/(\d{2})/);
-        const testMatch = (record.testId || record.title || '').match(/test[- ]?(\d+)/i) || (record.testId || '').match(/-(\d+)-(full|section|passage|part|p1|p2)/i) || (record.testId || '').match(/-(\d+)$/);
+        const idLower = String(record.testId || '').toLowerCase();
+        const bookVariants = isGT
+          ? ['gt-' + rawBook, 'GT-' + rawBook, 'gt' + rawBook, numBook, String(rawBook)]
+          : [numBook, String(rawBook)];
 
-        if (bookMatch && testMatch) {
-          const rawNum = bookMatch[1];
-          const numBook = parseInt(rawNum, 10);
-          const testNo = parseInt(testMatch[1], 10);
-          const bookVariants = isGT
-            ? ['gt-' + rawNum, 'GT-' + rawNum, 'gt' + rawNum, numBook, String(rawNum)]
-            : [numBook, String(rawNum)];
+        // 1. Cambridge / Recent Reading V2 Lookup
+        if (!modCheck || modCheck.includes('reading') || idLower.includes('reading')) {
+          try {
+            const camReadingColl = mongoose.connection.collection('cambridge_reading_v2');
+            const camDoc = await camReadingColl.findOne({
+              book: { $in: bookVariants },
+              $or: [{ testNo }, { testNumber: testNo }]
+            });
+            if (camDoc) {
+              record.readingPassages = normalizeV2ReadingPassages(camDoc.passages);
+              record.readingExplanations = normalizeV2Explanations(camDoc.answerExplanations || camDoc.explanations, camDoc.traps);
+              record.readingAnswers = camDoc.answers;
+              record.readingQuestions = normalizeV2QuestionGroups(camDoc.questionGroups);
+              record.readingTraps = camDoc.traps;
+              record.readingEvidenceHighlights = camDoc.evidenceHighlights;
 
-          // 1. Cambridge Reading V2 Lookup
-          if (!modCheck || modCheck.includes('reading') || String(record.testId || '').toLowerCase().includes('reading')) {
-            try {
-              const camReadingColl = mongoose.connection.collection('cambridge_reading_v2');
-              const camDoc = await camReadingColl.findOne({
-                book: { $in: bookVariants },
-                $or: [{ testNo: testNo }, { testNumber: testNo }]
-              });
-
-              if (camDoc) {
-                record.readingPassages = normalizeV2ReadingPassages(camDoc.passages);
-                record.readingExplanations = normalizeV2Explanations(camDoc.answerExplanations || camDoc.explanations, camDoc.traps);
-                record.readingAnswers = camDoc.answers;
-                record.readingQuestions = normalizeV2QuestionGroups(camDoc.questionGroups);
-                record.readingTraps = camDoc.traps;
-                record.readingEvidenceHighlights = camDoc.evidenceHighlights;
-
-                if (!record.mistakes) record.mistakes = {};
-                const hasRMistakes = Array.isArray(record.mistakes.reading) && record.mistakes.reading.length > 0;
-                if (!hasRMistakes && camDoc.answers) {
-                  const userR = (record.answers && record.answers.reading) ? record.answers.reading : (record.answers || {});
-                  record.mistakes.reading = buildV2QuestionList(camDoc.answers, userR);
-                }
+              if (!record.mistakes) record.mistakes = {};
+              const hasRMistakes = Array.isArray(record.mistakes.reading) && record.mistakes.reading.length > 0;
+              if (!hasRMistakes && camDoc.answers) {
+                const userR = (record.answers && record.answers.reading) ? record.answers.reading : (record.answers || {});
+                record.mistakes.reading = buildV2QuestionList(camDoc.answers, userR);
               }
-            } catch (camErr) {
-              console.warn("Cambridge Reading lookup error:", camErr.message);
             }
+          } catch (camErr) {
+            console.warn("Cambridge Reading lookup error:", camErr.message);
           }
+        }
 
-          // 2. Cambridge Listening V2 Lookup
-          if (modCheck.includes('listening') || String(record.testId || '').toLowerCase().includes('listening')) {
-            try {
-              const camListeningColl = mongoose.connection.collection('cambridge_listening_v2');
-              const lDoc = await camListeningColl.findOne({
-                book: { $in: bookVariants },
-                $or: [{ testNo: testNo }, { testNumber: testNo }]
-              });
+        // 2. Cambridge / Recent Listening V2 Lookup
+        if (modCheck.includes('listening') || idLower.includes('listening')) {
+          try {
+            const camListeningColl = mongoose.connection.collection('cambridge_listening_v2');
+            const lDoc = await camListeningColl.findOne({
+              book: { $in: bookVariants },
+              $or: [{ testNo }, { testNumber: testNo }]
+            });
+            if (lDoc) {
+              record.listeningTranscript = normalizeV2ListeningTranscripts(lDoc.transcripts || lDoc.transcript);
+              record.listeningExplanations = normalizeV2Explanations(lDoc.explanations, lDoc.traps);
+              record.listeningAnswers = lDoc.answers;
+              record.listeningQuestions = normalizeV2QuestionGroups(lDoc.questionGroups);
+              record.listeningTraps = lDoc.traps;
 
-              if (lDoc) {
-                record.listeningTranscript = normalizeV2ListeningTranscripts(lDoc.transcripts || lDoc.transcript);
-                record.listeningExplanations = normalizeV2Explanations(lDoc.explanations, lDoc.traps);
-                record.listeningAnswers = lDoc.answers;
-                record.listeningQuestions = normalizeV2QuestionGroups(lDoc.questionGroups);
-                record.listeningTraps = lDoc.traps;
-
-                if (!record.mistakes) record.mistakes = {};
-                if (!Array.isArray(record.mistakes.listening) && lDoc.answers) {
-                  const userL = (record.answers && record.answers.listening) ? record.answers.listening : (record.answers || {});
-                  record.mistakes.listening = buildV2QuestionList(lDoc.answers, userL);
-                }
+              if (!record.mistakes) record.mistakes = {};
+              const hasLMist = Array.isArray(record.mistakes.listening) && record.mistakes.listening.length > 0;
+              if (!hasLMist && lDoc.answers) {
+                const userL = (record.answers && record.answers.listening) ? record.answers.listening : (record.answers || {});
+                record.mistakes.listening = buildV2QuestionList(lDoc.answers, userL);
               }
-            } catch (lErr) {
-              console.warn("Cambridge Listening lookup error:", lErr.message);
             }
+          } catch (lErr) {
+            console.warn("Cambridge Listening lookup error:", lErr.message);
           }
+        }
 
-          // 3. Cambridge Writing Lookup
-          if (modCheck.includes('writing') || String(record.testId || '').toLowerCase().includes('writing')) {
-            try {
-              const camWritingColl = mongoose.connection.collection('cambridgewritings');
-              const wQuery = isGT ? {
-                $or: [
-                  { book: `gt-${numBook}`, testNo },
-                  { bookNumber: numBook, testNumber: testNo, testType: "GT" },
-                  { book: numBook, testNo, testType: "GT" }
-                ]
-              } : {
-                $or: [
-                  { book: numBook, testNo, testType: { $ne: "GT" } },
-                  { bookNumber: numBook, testNumber: testNo, testType: { $ne: "GT" } }
-                ]
-              };
-              const wDoc = await camWritingColl.findOne(wQuery);
-              if (wDoc && wDoc.writing) {
-                record.writingQuestions = wDoc.writing.questions;
-                if (wDoc.writing.sampleAnswers) record.writingSampleAnswers = wDoc.writing.sampleAnswers;
-              }
-            } catch (wErr) {
-              console.warn("Cambridge Writing lookup error:", wErr.message);
+        // 3. Cambridge / Recent Writing Lookup
+        if (modCheck.includes('writing') || idLower.includes('writing')) {
+          try {
+            const camWritingColl = mongoose.connection.collection('cambridgewritings');
+            const wQuery = isGT ? {
+              $or: [
+                { book: `gt-${numBook}`, testNo },
+                { bookNumber: numBook, testNumber: testNo, testType: "GT" },
+                { book: numBook, testNo, testType: "GT" }
+              ]
+            } : {
+              $or: [
+                { book: numBook, testNo, testType: { $ne: "GT" } },
+                { bookNumber: numBook, testNumber: testNo, testType: { $ne: "GT" } }
+              ]
+            };
+            const wDoc = await camWritingColl.findOne(wQuery);
+            if (wDoc && wDoc.writing) {
+              record.writingQuestions = wDoc.writing.questions;
+              if (wDoc.writing.sampleAnswers) record.writingSampleAnswers = wDoc.writing.sampleAnswers;
             }
+          } catch (wErr) {
+            console.warn("Cambridge Writing lookup error:", wErr.message);
           }
         }
       }
@@ -2619,96 +2750,59 @@ router.get("/student/test-record/:id", async (req, res) => {
           if (testDoc.writing.questions) record.writingQuestions = testDoc.writing.questions;
         }
 
-        if (!record.mistakes) record.mistakes = {};
+        if (!record.mistakes || Array.isArray(record.mistakes)) record.mistakes = {};
         if (!record.answers) record.answers = {};
 
         // Dynamic evaluate Listening
         const officialL = testDoc.listening && testDoc.listening.answers;
-          const userL = record.answers.listening || {};
-          const hasLMistakes = Array.isArray(record.mistakes.listening) && record.mistakes.listening.length > 0;
-          if (officialL && (!hasLMistakes || record.mistakes.listening.length < 40)) {
-            const listL = [];
-            let correctL = 0;
-            for (let q = 1; q <= 40; q++) {
-              const qStr = String(q);
-              const uRaw = userL[qStr] || userL[q] || [];
-              const uArr = Array.isArray(uRaw) ? uRaw.map(v => String(v).trim()).filter(Boolean) : (uRaw ? [String(uRaw).trim()] : []);
-              const oRaw = officialL[qStr] || officialL[q] || [];
-              const oArr = Array.isArray(oRaw) ? oRaw.map(v => String(v).trim()) : (oRaw ? [String(oRaw).trim()] : []);
-
-              const isCorrect = uArr.some(uVal => {
-                const uNorm = uVal.toLowerCase();
-                return oArr.some(oVal => oVal.toLowerCase() === uNorm);
-              });
-
-              if (isCorrect) correctL++;
-              listL.push({
-                qNum: q,
-                yourAns: uArr.length > 0 ? uArr.join(', ') : '(Not Answered)',
-                officialAns: oArr.join(' / ') || '--',
-                isCorrect
-              });
-            }
-            record.mistakes.listening = listL;
-            if (record.listeningScore === null || record.listeningScore === undefined) {
-              record.listeningScore = correctL;
-              record.listeningBand = calcIeltsBand(correctL);
-            }
+        const userL = record.answers.listening || {};
+        const hasLMistakes = Array.isArray(record.mistakes.listening) && record.mistakes.listening.length === 40;
+        const hasAnyLAttempt = Object.keys(userL).length > 0
+          || (record.mistakes.listening && !Array.isArray(record.mistakes.listening) && Object.keys(record.mistakes.listening).length > 0)
+          || (record.listeningScore !== null && record.listeningScore !== undefined);
+        if (officialL && !hasLMistakes && hasAnyLAttempt) {
+          const evalL = buildModuleQuestionReviewList(officialL, userL, record.mistakes.listening);
+          record.mistakes.listening = evalL.list;
+          if (record.listeningScore === null || record.listeningScore === undefined) {
+            record.listeningScore = evalL.correctCount;
+            record.listeningBand = calcIeltsBand(evalL.correctCount);
           }
-
-          // Dynamic evaluate Reading
-          const officialR = testDoc.reading && testDoc.reading.answers;
-          const userR = record.answers.reading || {};
-          const hasRMistakes = Array.isArray(record.mistakes.reading) && record.mistakes.reading.length > 0;
-          if (officialR && (!hasRMistakes || record.mistakes.reading.length < 40)) {
-            const listR = [];
-            let correctR = 0;
-            for (let q = 1; q <= 40; q++) {
-              const qStr = String(q);
-              const uRaw = userR[qStr] || userR[q] || [];
-              const uArr = Array.isArray(uRaw) ? uRaw.map(v => String(v).trim()).filter(Boolean) : (uRaw ? [String(uRaw).trim()] : []);
-              const oRaw = officialR[qStr] || officialR[q] || [];
-              const oArr = Array.isArray(oRaw) ? oRaw.map(v => String(v).trim()) : (oRaw ? [String(oRaw).trim()] : []);
-
-              const isCorrect = uArr.some(uVal => {
-                const uNorm = uVal.toLowerCase();
-                return oArr.some(oVal => oVal.toLowerCase() === uNorm);
-              });
-
-              if (isCorrect) correctR++;
-              listR.push({
-                qNum: q,
-                yourAns: uArr.length > 0 ? uArr.join(', ') : '(Not Answered)',
-                officialAns: oArr.join(' / ') || '--',
-                isCorrect
-              });
-            }
-            record.mistakes.reading = listR;
-            if (record.readingScore === null || record.readingScore === undefined) {
-              record.readingScore = correctR;
-              record.readingBand = calcIeltsBand(correctR);
-            }
-          }
-
-          // Update overallBand if needed
-          const bands = [record.listeningBand, record.readingBand, record.writingBand, record.speakingBand].filter(b => typeof b === 'number' && b > 0);
-          if (bands.length > 0 && (!record.overallBand || record.overallBand === 0)) {
-            const rawAvg = bands.reduce((a, b) => a + b, 0) / bands.length;
-            record.overallBand = Math.round(rawAvg * 2) / 2;
-          }
-
-          // Persist back to DB so subsequent loads are instant
-          await StudentTestRecord.findByIdAndUpdate(record._id, {
-            mistakes: record.mistakes,
-            answers: record.answers,
-            listeningScore: record.listeningScore,
-            listeningBand: record.listeningBand,
-            readingScore: record.readingScore,
-            readingBand: record.readingBand,
-            overallBand: record.overallBand,
-            status: "completed"
-          });
         }
+
+        // Dynamic evaluate Reading
+        const officialR = testDoc.reading && testDoc.reading.answers;
+        const userR = record.answers.reading || {};
+        const hasRMistakes = Array.isArray(record.mistakes.reading) && record.mistakes.reading.length === 40;
+        const hasAnyRAttempt = Object.keys(userR).length > 0
+          || (record.mistakes.reading && !Array.isArray(record.mistakes.reading) && Object.keys(record.mistakes.reading).length > 0)
+          || (record.readingScore !== null && record.readingScore !== undefined);
+        if (officialR && !hasRMistakes && hasAnyRAttempt) {
+          const evalR = buildModuleQuestionReviewList(officialR, userR, record.mistakes.reading);
+          record.mistakes.reading = evalR.list;
+          if (record.readingScore === null || record.readingScore === undefined) {
+            record.readingScore = evalR.correctCount;
+            record.readingBand = calcIeltsBand(evalR.correctCount);
+          }
+        }
+
+        // Update overallBand if needed
+        const bands = [record.listeningBand, record.readingBand, record.writingBand, record.speakingBand].filter(b => typeof b === 'number' && b > 0);
+        if (bands.length > 0 && (!record.overallBand || record.overallBand === 0)) {
+          const rawAvg = bands.reduce((a, b) => a + b, 0) / bands.length;
+          record.overallBand = Math.round(rawAvg * 2) / 2;
+        }
+
+        // Persist evaluated mistakes back to DB so subsequent loads are instant
+        await StudentTestRecord.findByIdAndUpdate(record._id, {
+          mistakes: record.mistakes,
+          answers: record.answers,
+          listeningScore: record.listeningScore,
+          listeningBand: record.listeningBand,
+          readingScore: record.readingScore,
+          readingBand: record.readingBand,
+          overallBand: record.overallBand
+        });
+      }
     } catch (evalErr) {
       console.warn("Dynamic test record evaluation warning:", evalErr.message);
     }
@@ -2720,13 +2814,36 @@ router.get("/student/test-record/:id", async (req, res) => {
   }
 });
 
+function isNonEmptyData(val) {
+  if (!val) return false;
+  if (Array.isArray(val)) return val.length > 0;
+  if (typeof val === "object") return Object.keys(val).length > 0;
+  return true;
+}
+
+function mergeNonEmptyRecordMaps(existingMap, incomingMap) {
+  const base = (existingMap && !Array.isArray(existingMap) && typeof existingMap === "object") ? Object.assign({}, existingMap) : {};
+  if (!incomingMap || typeof incomingMap !== "object" || Array.isArray(incomingMap)) return base;
+  Object.keys(incomingMap).forEach(k => {
+    if (isNonEmptyData(incomingMap[k])) {
+      base[k] = incomingMap[k];
+    }
+  });
+  return base;
+}
+
 // Record test completion endpoint (Final Submittal & Band Scoring)
 router.post("/student/record-test", async (req, res) => {
   try {
     const sessionUser = req.session.user || req.session.candidate;
-    const userEmail = (sessionUser && sessionUser.email ? sessionUser.email : (req.body.email || 'guest@ieltsmockpoint.com')).toLowerCase().trim();
+    const userEmail = (sessionUser && sessionUser.email ? sessionUser.email : (req.body.email || "")).toLowerCase().trim();
+
+    if (!userEmail || userEmail === "guest@ieltsmockpoint.com") {
+      return res.json({ success: true, savedTo: "local-only", message: "Guest session - not saved to database" });
+    }
 
     const {
+      recordId,
       testType,
       module: modName,
       testId,
@@ -2747,13 +2864,28 @@ router.post("/student/record-test", async (req, res) => {
       answers
     } = req.body;
 
-    const detectedMod = modName || (testType && testType.toLowerCase().includes('reading') ? 'reading' : (testType && testType.toLowerCase().includes('listening') ? 'listening' : (testType && testType.toLowerCase().includes('writing') ? 'writing' : (testType && testType.toLowerCase().includes('speaking') ? 'speaking' : null))));
+    const detectedMod = modName !== undefined ? modName : (testType && testType.toLowerCase().includes('reading') ? 'reading' : (testType && testType.toLowerCase().includes('listening') ? 'listening' : (testType && testType.toLowerCase().includes('writing') ? 'writing' : (testType && testType.toLowerCase().includes('speaking') ? 'speaking' : null))));
     const currentId = testId || 'mock-' + Date.now();
 
-    // Look for an existing in-progress record to update or create fresh
     let record = null;
-    if (userEmail && userEmail !== 'guest@ieltsmockpoint.com' && currentId) {
-      record = await StudentTestRecord.findOne({ userEmail, testId: currentId, status: "in-progress" });
+    if (recordId && mongoose.Types.ObjectId.isValid(String(recordId))) {
+      const existingById = await StudentTestRecord.findById(recordId);
+      if (existingById && existingById.userEmail === userEmail) {
+        record = existingById;
+      }
+    }
+
+    // Look for an existing in-progress record OR a recent same-test session (within 6h) so Full Mock L+R+W stay together
+    if (!record && userEmail && currentId) {
+      record = await StudentTestRecord.findOne({ userEmail, testId: currentId, status: "in-progress" }).sort({ lastSavedAt: -1 });
+      if (!record) {
+        const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000);
+        record = await StudentTestRecord.findOne({
+          userEmail,
+          testId: currentId,
+          lastSavedAt: { $gte: sixHoursAgo }
+        }).sort({ lastSavedAt: -1, createdAt: -1 });
+      }
     }
 
     if (!record) {
@@ -2761,10 +2893,14 @@ router.post("/student/record-test", async (req, res) => {
     }
 
     record.status = "completed";
-    record.testType = testType || 'Full Mock';
-    record.module = detectedMod;
-    record.title = title || currentId.replace(/-UKA-FINAL-/i, " Mock Test ");
-    record.totalQuestions = Number(totalQuestions) || null;
+    if (testType) record.testType = testType;
+    else if (!record.testType) record.testType = 'Full Mock';
+    if (detectedMod !== undefined && detectedMod !== null && !record.module) record.module = detectedMod;
+    else if (!testType || !String(testType).toLowerCase().includes('full')) {
+      if (detectedMod) record.module = detectedMod;
+    }
+    record.title = title || record.title || currentId.replace(/-UKA-FINAL-/i, " Mock Test ");
+    if (totalQuestions !== undefined && totalQuestions !== null) record.totalQuestions = Number(totalQuestions) || record.totalQuestions;
     if (listeningScore !== undefined && listeningScore !== null) record.listeningScore = Number(listeningScore);
     if (readingScore !== undefined && readingScore !== null) record.readingScore = Number(readingScore);
     if (writingScore !== undefined && writingScore !== null) record.writingScore = Number(writingScore);
@@ -2774,12 +2910,20 @@ router.post("/student/record-test", async (req, res) => {
     if (speakingScore !== undefined && speakingScore !== null) record.speakingScore = Number(speakingScore);
     if (speakingBand !== undefined && speakingBand !== null) record.speakingBand = Number(speakingBand);
     if (overallBand !== undefined && overallBand !== null) record.overallBand = Number(overallBand);
-    record.totalWords = Number(totalWords) || record.totalWords || 0;
-    record.feedback = feedback || record.feedback || {};
-    record.mistakes = Object.assign({}, record.mistakes || {}, mistakes || {});
-    record.answers = Object.assign({}, record.answers || {}, answers || {});
-    record.completedAt = new Date();
-    record.lastSavedAt = new Date();
+    if (totalWords !== undefined && totalWords !== null && Number(totalWords) > 0) record.totalWords = Number(totalWords);
+    if (isNonEmptyData(feedback)) record.feedback = mergeNonEmptyRecordMaps(record.feedback, feedback);
+    record.mistakes = mergeNonEmptyRecordMaps(record.mistakes, mistakes);
+    record.answers = mergeNonEmptyRecordMaps(record.answers, answers);
+
+    // Recompute overall band from available modules if needed
+    const finalBands = [record.listeningBand, record.readingBand, record.writingBand, record.speakingBand].filter(b => typeof b === 'number' && b > 0);
+    if (finalBands.length > 0 && (!record.overallBand || overallBand === undefined || overallBand === null)) {
+      record.overallBand = Math.round((finalBands.reduce((a, b) => a + b, 0) / finalBands.length) * 2) / 2;
+    }
+
+    const now = new Date();
+    if (!record.completedAt) record.completedAt = now;
+    record.lastSavedAt = now;
 
     record.markModified("feedback");
     record.markModified("mistakes");

@@ -1511,6 +1511,36 @@ ${studentAnswer}`;
       }
       populateOnPageReview(evalData, isPart1 ? 1 : 2, questionTopic, studentAnswer);
 
+      if (typeof window.mpSyncPracticeRecord === "function") {
+        const qp = new URLSearchParams(window.location.search);
+        const rawType = (qp.get("type") || "Writing Practice").trim();
+        const rawPrac = (qp.get("pracNumber") || qp.get("set") || "1").trim();
+        const cleanType = rawType.replace(/-/g, " ").replace(/\s+/g, " ").trim();
+        const setDigits = rawPrac.replace(/\D/g, "") || rawPrac;
+        const bandVal = Number(evalData.overall_band) || 0;
+        const wWords = studentAnswer ? studentAnswer.trim().split(/\s+/).filter(Boolean).length : 0;
+        const taskKey = isPart1 ? "part-1" : "part-2";
+        window.mpSyncPracticeRecord({
+          testType: "Question Type Writing",
+          module: "writing",
+          testId: `practice-writing-${encodeURIComponent(rawType)}-set-${setDigits}`,
+          title: `${cleanType} Writing Practice (Set ${setDigits})`,
+          writingScore: bandVal,
+          writingBand: bandVal,
+          overallBand: bandVal,
+          totalWords: wWords,
+          feedback: {
+            overallFeedback: evalData.summary_feedback || "Writing Question-Type Practice Evaluation",
+            [isPart1 ? "task1Feedback" : "task2Feedback"]: evalData,
+            taskResponseBand: evalData.task_response?.score || evalData.task_achievement?.score,
+            coherenceBand: evalData.coherence_cohesion?.score,
+            lexicalBand: evalData.lexical_resource?.score,
+            grammarBand: evalData.grammar?.score
+          },
+          answers: { writing: { [taskKey]: studentAnswer } }
+        });
+      }
+
       const strengthsList = Array.isArray(evalData.strengths) ? evalData.strengths.filter(Boolean) : [];
       const correctionsList = Array.isArray(evalData.corrections) ? evalData.corrections.filter(c => c && (c.original || c.improved)) : [];
 

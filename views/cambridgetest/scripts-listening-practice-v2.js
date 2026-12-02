@@ -8,13 +8,20 @@
 
   // URL Parameters
   const urlParams = new URLSearchParams(window.location.search);
+  const isDailyMode = urlParams.get("daily") === "1";
+  const dailyTrack = String(urlParams.get("track") || "").trim();
+  const dailyDate = String(urlParams.get("date") || "").trim();
+  const dailyPracticeParam = String(urlParams.get("mode") || "").trim().toLowerCase();
   const rawBookStr = String(urlParams.get("book") || "21").trim();
   const trackParam = (urlParams.get("track") || urlParams.get("type") || urlParams.get("mode") || "").toLowerCase();
-  const isGT = trackParam === "gt" || rawBookStr.toLowerCase().includes("gt");
+  const isGT = trackParam === "gt" || rawBookStr.toLowerCase().includes("gt") || (isDailyMode && dailyTrack.startsWith("gt-"));
   const bookParam = Number(rawBookStr.replace(/\D/g, "")) || 21;
   const testParam = Number(urlParams.get("test") || 1);
   const partParam = urlParams.get("part") ? Number(urlParams.get("part")) : null;
   const sectionParam = urlParams.get("section") || urlParams.get("group") || urlParams.get("q") || null;
+
+  let dailyMeta = null;
+  let dailySubmitResult = null;
 
   // Practice Modes: 'full', 'part', 'section'
   let practiceMode = "full";
@@ -768,7 +775,7 @@
     if (backBtn) {
       if (isSessionBlocked) {
         backBtn.textContent = isGT ? 'Back to Cambridge GT Tests' : (bookParam >= 2000 ? 'Back to Recent Tests' : 'Back to Cambridge Tests');
-        backBtn.onclick = () => { window.location.href = isGT ? '/cambridge-gt-listening.html' : (bookParam >= 2000 ? '/recent-listening-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading.html' : '/cambridge-listening.html')); };
+        backBtn.onclick = () => { window.location.href = isGT ? '/cambridge-gt-listening.html' : (bookParam >= 2000 ? '/recent-listening-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading' : '/cambridge-listening')); };
       } else {
         backBtn.textContent = 'Cancel / Keep Practicing';
         backBtn.onclick = () => { closeTestUnlockModal(); };
@@ -838,7 +845,7 @@
 
   function closeTestUnlockModal() {
     if (isCurrentSessionLocked()) {
-      window.location.href = isGT ? '/cambridge-gt-listening.html' : (bookParam >= 2000 ? '/recent-listening-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading.html' : '/cambridge-listening.html'));
+      window.location.href = isGT ? '/cambridge-gt-listening.html' : (bookParam >= 2000 ? '/recent-listening-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading' : '/cambridge-listening'));
       return;
     }
     const m = document.getElementById('psUnlockModal');
@@ -885,15 +892,48 @@
   async function initTest() {
     try {
       const fetchBook = isGT ? `gt-${bookParam}` : bookParam;
-      const res = await fetch(`/api/cambridge-listening-v2/${fetchBook}/${testParam}?t=${Date.now()}${isGT ? '&track=gt' : ''}`);
+      const apiUrl = isDailyMode
+        ? `/api/daily-exams/exam?track=${encodeURIComponent(dailyTrack)}&date=${encodeURIComponent(dailyDate)}&mode=${encodeURIComponent(dailyPracticeParam)}&t=${Date.now()}`
+        : `/api/cambridge-listening-v2/${fetchBook}/${testParam}${isGT ? '?track=gt' : ''}`;
+      const [res] = await Promise.all([
+        fetch(apiUrl, { credentials: "same-origin" }),
+        fetchSystemPhase()
+      ]);
       const json = await res.json();
+      if (isDailyMode && ((res.status === 401 && json && json.requireLogin) || (res.status === 403 && json && json.requirePremium))) {
+        const isPremGate = res.status === 403 && json.requirePremium;
+        const redir = encodeURIComponent(window.location.pathname + window.location.search);
+        const ctaHref = isPremGate ? "/pricing" : `/login?redirect=${redir}`;
+        const ctaText = isPremGate ? "Upgrade to VIP Pass &rarr;" : "Sign In / Register Free &rarr;";
+        const gateTitle = isPremGate ? "VIP Pass Required for Daily Exam" : "Sign In Required for Daily Exam";
+        if (partsContainer) {
+          partsContainer.innerHTML = `
+            <div style="text-align:center; padding: 56px 24px; max-width: 520px; margin: 24px auto; background:#fff; border:1.5px solid #e3e9f3; border-radius:20px; box-shadow:0 14px 36px rgba(11,43,82,.08);">
+              <div style="width:56px;height:56px;border-radius:16px;background:${isPremGate ? '#fef3c7' : '#fdecee'};color:${isPremGate ? '#b45309' : '#e0202d'};display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              </div>
+              <h2 style="font-family:'Sora',sans-serif; color:#0b2b52; margin-bottom:10px; font-size:1.3rem;">${gateTitle}</h2>
+              <p style="color:#5d708c; line-height:1.6; margin-bottom:20px;">${escapeHtml(json.message || "Sign in free to compete on today's global UTC leaderboard.")}</p>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <a href="${ctaHref}" style="background:#e0202d;color:#fff;padding:11px 20px;border-radius:10px;font-weight:700;text-decoration:none;">${ctaText}</a>
+                <a href="/daily-exams" style="background:#fff;color:#0b2b52;border:1.5px solid #e3e9f3;padding:11px 18px;border-radius:10px;font-weight:700;text-decoration:none;">Back to Daily Exams</a>
+              </div>
+            </div>
+          `;
+        }
+        return;
+      }
       if (!res.ok || !json.success || !json.data) {
         throw new Error(json.message || "Failed to load test data");
       }
       testData = json.data;
-
-      // Fetch System Phase Settings
-      await fetchSystemPhase();
+      if (isDailyMode && json.meta) {
+        dailyMeta = json.meta;
+        if (dailyMeta.attemptMode === "official" && dailyMeta.officialStartedAtIso && dailyMeta.serverNowIso) {
+          const srvElapsed = Math.round((new Date(dailyMeta.serverNowIso).getTime() - new Date(dailyMeta.officialStartedAtIso).getTime()) / 1000);
+          if (srvElapsed > 0) totalSeconds = srvElapsed;
+        }
+      }
 
       // Determine practice mode (full, part, or section)
       determinePracticeMode();
@@ -924,6 +964,13 @@
 
       // Start Audio for active part
       initPartAudio(activePart);
+
+      if (isDailyMode && dailyMeta && dailyMeta.alreadyAttemptedOfficial && dailyMeta.previousAttempt && partsContainer) {
+        const notice = document.createElement("div");
+        notice.style.cssText = "margin-bottom:14px;padding:12px 16px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:.86rem;font-weight:600;";
+        notice.textContent = `✓ Your official ranked attempt for ${dailyMeta.dateKey} (${dailyMeta.previousAttempt.score}/40 · Band ${Number(dailyMeta.previousAttempt.band).toFixed(1)} · ${dailyMeta.previousAttempt.durationFormatted}) is already recorded. This session is Practice Mode only.`;
+        partsContainer.prepend(notice);
+      }
 
       // Start Timer
       startTimer();
@@ -1051,6 +1098,14 @@
   }
 
   function setupHeaderTitle() {
+    if (isDailyMode && dailyMeta) {
+      const isOfficial = dailyMeta.attemptMode === "official";
+      if (testBookBadge) testBookBadge.textContent = isOfficial ? "DAILY EXAM · OFFICIAL" : "DAILY EXAM · PRACTICE";
+      if (testTitleBadge) testTitleBadge.textContent = `${dailyMeta.trackLabel} (${dailyMeta.dateKey} UTC)`;
+      document.title = `${dailyMeta.trackLabel} (${dailyMeta.dateKey} UTC) | IELTS Mockpoint`;
+      return;
+    }
+
     const isRecent = (bookParam >= 2000);
     if (testBookBadge) {
       testBookBadge.textContent = isGT ? `Cambridge ${bookParam} GT` : (isRecent ? "Recent Real Test" : `Cambridge ${bookParam}`);
@@ -1124,26 +1179,65 @@
     return testData.audioUrl || testData.audioSrc || "";
   }
 
-  function initPartAudio(partNum) {
-    const rawUrl = getAudioUrlForPart(partNum);
-    if (!rawUrl) return;
+  function resolveAudioSrc(rawUrl, forceProxy = false) {
+    if (!rawUrl) return "";
+    if (!rawUrl.startsWith("http")) return rawUrl;
+    if (!forceProxy && /\.(r2\.dev|cloudflarestorage\.com)\b/i.test(rawUrl)) {
+      return rawUrl; // Stream directly from Cloudflare R2 CDN edge to avoid Node proxy bottleneck in labs
+    }
+    return `/api/cambridge-proxy-audio?url=${encodeURIComponent(rawUrl)}`;
+  }
 
-    // Use existing proxy route for CORS & Range requests
-    const audioSrc = rawUrl.startsWith("http")
-      ? `/api/cambridge-proxy-audio?url=${encodeURIComponent(rawUrl)}`
-      : rawUrl;
+  function preloadNextPartAudio(currentPartNum) {
+    if (practiceMode !== "full") return;
+    const nextPart = Number(currentPartNum) + 1;
+    if (nextPart > 4 || audioCache[nextPart]) return;
+    const rawNext = getAudioUrlForPart(nextPart);
+    if (!rawNext || rawNext === getAudioUrlForPart(currentPartNum)) return;
+    createPartAudioInstance(nextPart, false);
+  }
+
+  function createPartAudioInstance(partNum, makeActive) {
+    const rawUrl = getAudioUrlForPart(partNum);
+    if (!rawUrl) return null;
 
     if (audioCache[partNum]) {
-      currentAudio = audioCache[partNum];
-      syncAudioUI();
-      return;
+      if (makeActive) {
+        currentAudio = audioCache[partNum];
+        syncAudioUI();
+        preloadNextPartAudio(partNum);
+      }
+      return audioCache[partNum];
     }
 
-    const audio = new Audio(audioSrc);
-    audio.preload = "metadata";
+    let primarySrc = resolveAudioSrc(rawUrl, false);
+    const proxyFallbackSrc = rawUrl.startsWith("http") ? resolveAudioSrc(rawUrl, true) : null;
+    const audio = new Audio(primarySrc);
+    audio.preload = "auto";
     audioCache[partNum] = audio;
-    currentAudio = audio;
-    syncAudioUI();
+
+    let lastSafeTime = 0;
+    let stallTimer = null;
+    let retryCount = 0;
+    let triedProxyFallback = primarySrc === proxyFallbackSrc;
+
+    if (makeActive) {
+      currentAudio = audio;
+      syncAudioUI();
+    }
+
+    const seekAndPlay = (targetTime, shouldPlay) => {
+      const run = () => {
+        if (targetTime > 0.5) {
+          try { audio.currentTime = targetTime; } catch (e) {}
+        }
+        if (shouldPlay) {
+          audio.play().catch(e => console.warn("Audio resume failed:", e));
+        }
+      };
+      if (audio.readyState >= 1) run();
+      else audio.addEventListener("loadedmetadata", run, { once: true });
+    };
 
     audio.addEventListener("loadedmetadata", () => {
       if (audio !== currentAudio) return;
@@ -1182,24 +1276,36 @@
     });
 
     audio.addEventListener("canplay", () => {
-      if (audio !== currentAudio) return;
-      if ((practiceMode === "section" || practiceMode === "part") && sectionStartTime > 0) {
-        if (Math.abs(audio.currentTime - sectionStartTime) > 0.5) {
-          try { audio.currentTime = sectionStartTime; } catch (e) {}
+      if (audio === currentAudio) {
+        if ((practiceMode === "section" || practiceMode === "part") && sectionStartTime > 0) {
+          if (Math.abs(audio.currentTime - sectionStartTime) > 0.5) {
+            try { audio.currentTime = sectionStartTime; } catch (e) {}
+          }
+        } else if (practiceMode === "full" && bookParam >= 2000 && partNum > 1) {
+          const testKey = `${bookParam}_${testParam}`;
+          const pRange = recentRealTestPartRanges[testKey]?.[partNum];
+          if (pRange && pRange.start > 0 && audio.currentTime < 1) {
+            try { audio.currentTime = pRange.start; } catch (e) {}
+          }
         }
-      } else if (practiceMode === "full" && bookParam >= 2000 && partNum > 1) {
-        const testKey = `${bookParam}_${testParam}`;
-        const pRange = recentRealTestPartRanges[testKey]?.[partNum];
-        if (pRange && pRange.start > 0 && audio.currentTime < 1) {
-          try { audio.currentTime = pRange.start; } catch (e) {}
-        }
+        syncAudioUI();
+        preloadNextPartAudio(partNum);
       }
-      syncAudioUI();
+    }, { once: true });
+
+    audio.addEventListener("canplaythrough", () => {
+      if (audio === currentAudio) preloadNextPartAudio(partNum);
     }, { once: true });
 
     audio.addEventListener("timeupdate", () => {
+      if (!audio.seeking && audio.currentTime > lastSafeTime) {
+        lastSafeTime = audio.currentTime;
+      }
+      if (stallTimer) {
+        clearTimeout(stallTimer);
+        stallTimer = null;
+      }
       if (audio !== currentAudio) return;
-      // Guard: Ensure section or part practice with a positive start time snaps to start position if browser started from 0
       if ((practiceMode === "section" || practiceMode === "part") && sectionStartTime > 0) {
         if (audio.currentTime < sectionStartTime - 2 && !audio.paused && !audio.seeking) {
           try { audio.currentTime = sectionStartTime; } catch (e) {}
@@ -1210,15 +1316,49 @@
         seekSlider.value = Math.floor(audio.currentTime);
         timeLabel.textContent = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`;
       }
-      // Auto-stop at end of section / part in practice mode
       if ((practiceMode === "section" || practiceMode === "part") && sectionEndTime > 0 && audio.currentTime >= sectionEndTime) {
         audio.pause();
         updatePlayPauseIcon(false);
       }
     });
 
+    audio.addEventListener("waiting", () => {
+      if (audio === currentAudio && timeLabel && !audio.paused) {
+        timeLabel.textContent = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)} (Buffering...)`;
+      }
+    });
+
+    audio.addEventListener("stalled", () => {
+      if (audio !== currentAudio || stallTimer || audio.paused || audio.ended) return;
+      stallTimer = setTimeout(() => {
+        stallTimer = null;
+        if (audio !== currentAudio || audio.paused || audio.ended) return;
+        const savedPos = Math.max(lastSafeTime, audio.currentTime || 0);
+        audio.load();
+        seekAndPlay(savedPos, true);
+      }, 6000);
+    });
+
+    audio.addEventListener("error", () => {
+      const savedPos = Math.max(lastSafeTime, audio.currentTime || 0);
+      const wasPlaying = (audio === currentAudio && !audio.paused);
+      if (proxyFallbackSrc && !triedProxyFallback) {
+        triedProxyFallback = true;
+        audio.src = proxyFallbackSrc;
+        audio.load();
+        seekAndPlay(savedPos, wasPlaying);
+        return;
+      }
+      if (retryCount < 3) {
+        retryCount++;
+        setTimeout(() => {
+          audio.load();
+          seekAndPlay(savedPos, audio === currentAudio);
+        }, 1500 * retryCount);
+      }
+    });
+
     audio.addEventListener("play", () => {
-      // Pause other cached audios
       Object.keys(audioCache).forEach((k) => {
         if (Number(k) !== Number(partNum) && !audioCache[k].paused) {
           audioCache[k].pause();
@@ -1229,29 +1369,43 @@
           try { audio.currentTime = sectionStartTime; } catch(e) {}
         }
       }
-      if (audio === currentAudio) updatePlayPauseIcon(true);
+      if (audio === currentAudio) {
+        updatePlayPauseIcon(true);
+        preloadNextPartAudio(partNum);
+      }
     });
 
     audio.addEventListener("playing", () => {
+      retryCount = 0;
+      if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
       if (audio === currentAudio) {
         if ((practiceMode === "section" || practiceMode === "part") && sectionStartTime > 0) {
           if (audio.currentTime < sectionStartTime - 1 || (sectionEndTime > 0 && audio.currentTime >= sectionEndTime)) {
             try { audio.currentTime = sectionStartTime; } catch(e) {}
           }
         }
+        syncAudioUI();
       }
     });
 
     audio.addEventListener("pause", () => {
+      if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
       if (audio === currentAudio) updatePlayPauseIcon(false);
     });
 
     audio.addEventListener("ended", () => {
+      if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
       if (audio === currentAudio) {
         updatePlayPauseIcon(false);
         if (seekSlider) seekSlider.value = 0;
       }
     });
+
+    return audio;
+  }
+
+  function initPartAudio(partNum) {
+    createPartAudioInstance(partNum, true);
   }
 
   function updatePlayPauseIcon(isPlaying) {
@@ -1459,10 +1613,12 @@
     const qEnd = gIds[gIds.length - 1];
 
     let sectionPillHtml = "";
-    if (practiceMode === "section") {
-      sectionPillHtml = `<span class="cl-section-pill active-mode"><i class="bi bi-record-circle"></i> Section Practice Mode</span>`;
-    } else {
-      sectionPillHtml = `<a href="/cambridge-listening-v2?book=${bookParam}&test=${testParam}&section=${qStart}-${qEnd}${isGT ? '&track=gt' : ''}" target="_blank" class="cl-section-pill" title="Practice Questions ${qStart}–${qEnd} in a new tab"><i class="bi bi-box-arrow-up-right"></i> Practice this section only</a>`;
+    if (!isDailyMode) {
+      if (practiceMode === "section") {
+        sectionPillHtml = `<span class="cl-section-pill active-mode"><i class="bi bi-record-circle"></i> Section Practice Mode</span>`;
+      } else {
+        sectionPillHtml = `<a href="/cambridge-listening-v2?book=${bookParam}&test=${testParam}&section=${qStart}-${qEnd}${isGT ? '&track=gt' : ''}" target="_blank" class="cl-section-pill" title="Practice Questions ${qStart}–${qEnd} in a new tab"><i class="bi bi-box-arrow-up-right"></i> Practice this section only</a>`;
+      }
     }
 
     let html = `
@@ -1477,6 +1633,11 @@
     }
     if (group.heading) {
       html += `<div class="cl-group-limit">${escapeHtml(group.heading)}</div>`;
+    }
+    if ((group.imageUrl || group.mapImageUrl) && group.type !== "map-labelling") {
+      const rawImg = group.imageUrl || group.mapImageUrl;
+      const imgSrc = (rawImg.startsWith("http") && !rawImg.includes("r2.dev")) ? `/api/proxy-image?url=${encodeURIComponent(rawImg)}` : rawImg;
+      html += `<div class="cl-map-image-box" style="margin:12px 0 16px;text-align:center;"><img src="${imgSrc}" alt="Diagram" loading="lazy" style="max-width:100%;border-radius:10px;border:1px solid var(--line);"></div>`;
     }
 
     // Render by type
@@ -2518,8 +2679,29 @@
     lastEvaluationResult = { correctCount, totalPossible, bandScore };
     showResultScorecard(correctCount, totalPossible, bandScore);
 
-    // Automatically record student practice in dashboard
+    // Automatically record student practice or Daily Exam submission
     try {
+      if (isDailyMode) {
+        renderListeningDailyRankBanner(null, true);
+        fetch('/api/daily-exams/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            track: dailyTrack,
+            dateKey: (dailyMeta && dailyMeta.dateKey) || dailyDate,
+            mode: (dailyMeta && dailyMeta.attemptMode) || dailyPracticeParam || 'official',
+            answers: userAnswers,
+            clientElapsedSeconds: totalSeconds || 1
+          })
+        })
+          .then(r => r.json())
+          .then(d => {
+            dailySubmitResult = d;
+            renderListeningDailyRankBanner(d, false);
+          })
+          .catch(() => renderListeningDailyRankBanner({ success: false }, false));
+      } else {
       const u = JSON.parse(localStorage.getItem('user') || 'null');
       const seriesPrefix = isGT ? `Cambridge ${bookParam} GT` : ((bookParam >= 2000) ? 'Recent Actual' : `Cambridge ${bookParam}`);
       let testTitle = `${seriesPrefix} Listening Test ${testParam}`;
@@ -2551,6 +2733,7 @@
           mistakes: mistakeDetails
         })
       }).catch(err => console.warn('Listening record sync error:', err));
+      }
     } catch(e) {}
 
     // Hide transcript toggle buttons in split view
@@ -3355,6 +3538,47 @@
     });
   }
 
+  function renderListeningDailyRankBanner(resData, isLoading) {
+    const scModal = document.getElementById("scorecardModal");
+    if (!scModal || !isDailyMode) return;
+    const card = scModal.querySelector(".mp-scorecard-modal");
+    if (!card) return;
+    let banner = document.getElementById("mpDailyRankBanner");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "mpDailyRankBanner";
+      banner.style.cssText = "margin:0 28px 16px;padding:14px 18px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.88rem;";
+      const heroEl = card.querySelector(".mp-scorecard-hero");
+      if (heroEl) card.insertBefore(banner, heroEl);
+      else card.appendChild(banner);
+    }
+    if (isLoading) {
+      banner.style.background = "#eaf2fd";
+      banner.style.border = "1px solid #bfdbfe";
+      banner.style.color = "#0b2b52";
+      banner.innerHTML = '<span><strong>Recording your Daily Exam result...</strong> Checking official leaderboard rank.</span>';
+      return;
+    }
+    if (!resData || !resData.success) {
+      banner.style.background = "#fff7ed";
+      banner.style.border = "1px solid #fed7aa";
+      banner.style.color = "#9a3412";
+      banner.innerHTML = `<span>${escapeHtml((resData && resData.message) || "Completed locally (sign in to save official Daily Leaderboard scores).")}</span><a href="/daily-exams#leaderboards" style="background:#0b2b52;color:#fff;padding:7px 14px;border-radius:8px;font-weight:700;text-decoration:none;font-size:.82rem;">View Leaderboards &rarr;</a>`;
+      return;
+    }
+    if (resData.ranked) {
+      banner.style.background = "linear-gradient(135deg,#ecfdf5,#eaf2fd)";
+      banner.style.border = "1.5px solid #86efac";
+      banner.style.color = "#065f46";
+      banner.innerHTML = `<div><strong>Official Daily Rank: #${resData.rank} of ${resData.totalParticipants}</strong><div style="font-size:.8rem;color:#0f2038;margin-top:2px;">Server verified: ${resData.score}/${resData.totalQuestions} · Band ${Number(resData.band).toFixed(1)} · Time ${escapeHtml(resData.durationFormatted || "")}</div></div><a href="/daily-exams#leaderboards" style="background:#e0202d;color:#fff;padding:8px 15px;border-radius:9px;font-weight:700;text-decoration:none;font-size:.82rem;">View Live Leaderboard &rarr;</a>`;
+    } else {
+      banner.style.background = "#f4f7fb";
+      banner.style.border = "1px solid #cbd5e1";
+      banner.style.color = "#0b2b52";
+      banner.innerHTML = `<span><strong>Practice Mode (Unranked):</strong> ${escapeHtml(resData.message || "Past/repeat practice does not alter the leaderboard.")}</span><a href="/daily-exams#leaderboards" style="background:#0b2b52;color:#fff;padding:7px 14px;border-radius:8px;font-weight:700;text-decoration:none;font-size:.82rem;">Daily Exams &amp; Rank &rarr;</a>`;
+    }
+  }
+
   function showResultScorecard(correct, totalPossible, band) {
     const scModal = document.getElementById("scorecardModal");
     if (!scModal) return;
@@ -3403,8 +3627,13 @@
     }
     const subEl = document.getElementById("mpScorecardSubtitle");
     if (subEl) {
-      const series = isGT ? `Cambridge ${bookParam} GT Test ${testParam}` : ((bookParam >= 2000) ? `Recent Actual Test ${testParam}` : `Cambridge ${bookParam} Test ${testParam}`);
+      const series = (isDailyMode && dailyMeta)
+        ? `${dailyMeta.trackLabel} (${dailyMeta.dateKey} UTC)`
+        : (isGT ? `Cambridge ${bookParam} GT Test ${testParam}` : ((bookParam >= 2000) ? `Recent Actual Test ${testParam}` : `Cambridge ${bookParam} Test ${testParam}`));
       subEl.textContent = `${series} • Official Evaluation Breakdown (${totalPossible} Questions)`;
+    }
+    if (isDailyMode && dailySubmitResult) {
+      renderListeningDailyRankBanner(dailySubmitResult, false);
     }
 
     // 5. Populate Detailed Table
@@ -3907,7 +4136,7 @@
 
   // Auto-Save in-progress answers (periodic 60s & on exit)
   function autoSaveCambridgeListening(isExit = false) {
-    if (isSubmitted) return;
+    if (isSubmitted || isDailyMode) return;
     try {
       if (!userAnswers || Object.keys(userAnswers).length === 0) return;
       const u = JSON.parse(localStorage.getItem("user") || "null");

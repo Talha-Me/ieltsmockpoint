@@ -5,7 +5,7 @@ const nextButton = document.getElementById("next-button");
 const prevButton = document.getElementById("previous-button");
 
 // "Finish & Back to Home" বাটন এখানে যাবে (দরকার হলে শুধু এই লাইন বদলাও)
-const HOME_URL = "/mocks.html";
+const HOME_URL = "/mocks";
 
 // Test lock / double-submit guard
 let isSubmitting = false;
@@ -1261,15 +1261,17 @@ function showFinalComprehensiveResultModal(writingData, reason) {
       try {
         const uObj = JSON.parse(localStorage.getItem("user") || "null");
         const uEmail = uObj && uObj.email ? uObj.email : "";
-        const mId = (parsedQuestions && parsedQuestions.mockNumber) || (typeof currentMockId !== 'undefined' ? currentMockId : 'Full-Mock');
+        const mId = (parsedQuestions && parsedQuestions.mockNumber) || (typeof currentMockId !== 'undefined' ? currentMockId : '') || sessionStorage.getItem("currentMockId") || localStorage.getItem("currentMockId") || 'Full-Mock';
         const isPrem = mId.includes("Premium");
+        const isGen = mId.includes("General");
         const mTitle = isPrem ? mId.replace(/-UKA-FINAL-/i, " Premium Mock ") : mId.replace(/-UKA-FINAL-/i, " Academic Mock ");
 
         fetch('/api/student/record-test', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            testType: isPrem ? 'Premium Full Mock' : 'Academic Full Mock',
+            recordId: window._fullMockRecordId || null,
+            testType: isPrem ? 'Premium Full Mock' : (isGen ? 'General Full Mock' : 'Academic Full Mock'),
             testId: mId,
             title: mTitle,
             email: uEmail,
@@ -1486,11 +1488,18 @@ async function submitTest(reason) {
   lockExam();
 
   try {
-    await fetch('/api/update-mock-info', {
+    const activeMockId = (typeof parsedQuestions !== "undefined" && parsedQuestions && parsedQuestions.mockNumber)
+      || (typeof currentMockId !== "undefined" ? currentMockId : "")
+      || sessionStorage.getItem("currentMockId")
+      || localStorage.getItem("currentMockId")
+      || "";
+    const updRes = await fetch('/api/update-mock-info', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ writingInputs: writingInputToSend, mod: "writing" })
+      body: JSON.stringify({ writingInputs: writingInputToSend, mod: "writing", testId: activeMockId })
     });
+    const updData = await updRes.json().catch(() => null);
+    if (updData && updData.recordId) window._fullMockRecordId = updData.recordId;
   } catch (err) {
     console.error("Writing submission error:", err);
   }

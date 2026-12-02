@@ -214,7 +214,24 @@ if (submitStayButton) {
 // ==========================================
 // 5. AUDIO & INSTRUCTION POPUP LOGIC
 // ==========================================
+let preloadedAudio = null;
+let preloadedAudioKey = "";
+
+function preloadMockAudio() {
+  const audioFile = parsedQuestionData?.mockNumber;
+  const directAudioUrl = parsedQuestionData?.listening?.audioUrl;
+  const primarySrc = directAudioUrl || (audioFile ? `/audio/${encodeURIComponent(audioFile)}` : "");
+  if (!primarySrc || (preloadedAudio && preloadedAudioKey === primarySrc)) return;
+
+  preloadedAudioKey = primarySrc;
+  const audioEl = new Audio(primarySrc);
+  audioEl.preload = "auto";
+  try { audioEl.load(); } catch (e) {}
+  preloadedAudio = audioEl;
+}
+
 function openListeningPopup() {
+  preloadMockAudio();
   if (window.location.search.includes('nopopup=1')) return;
   const overlay = document.getElementById("listeningOverlay");
   if (overlay) overlay.style.display = "flex";
@@ -231,59 +248,112 @@ function closeListeningPopup() {
     elem.requestFullscreen().catch(err => console.warn("Fullscreen blocked:", err));
   }
 
-  // Purono audio instance cleanup
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio.onended = null;
-    currentAudio.onerror = null;
-    currentAudio.src = "";
-    currentAudio.load();
-  }
-
   // অডিও সোর্স: old code er moto /audio/<mockNumber>, kono extension nai
   // (server er AUDIO_ROUTES key diye local file khuje ber kore)
   const audioFile = parsedQuestionData?.mockNumber;
   const directAudioUrl = parsedQuestionData?.listening?.audioUrl;
 
   if (directAudioUrl || audioFile) {
-    const finalSrc = directAudioUrl || `/audio/${encodeURIComponent(audioFile)}`;
+    const primarySrc = directAudioUrl || `/audio/${encodeURIComponent(audioFile)}`;
+    const fallbackSrc = (directAudioUrl && audioFile) ? `/audio/${encodeURIComponent(audioFile)}` : null;
 
-    currentAudio = new Audio(finalSrc);
-    currentAudio.preload = "auto";
+    if (currentAudio && currentAudio !== preloadedAudio) {
+      currentAudio.pause();
+      currentAudio.onended = null;
+      currentAudio.onerror = null;
+      currentAudio.src = "";
+      currentAudio.load();
+    }
+
+    if (preloadedAudio && preloadedAudioKey === primarySrc) {
+      currentAudio = preloadedAudio;
+      preloadedAudio = null;
+    } else {
+      currentAudio = new Audio(primarySrc);
+      currentAudio.preload = "auto";
+    }
+    let lastSafeTime = 0;
+    let stallRecoveryTimer = null;
+    let usedFallback = false;
+
+    const resumeAtSavedTime = (audioEl, seekTo) => {
+      if (!audioEl) return;
+      const doSeekAndPlay = () => {
+        if (seekTo > 0.5) {
+          try { audioEl.currentTime = seekTo; } catch (e) {}
+        }
+        audioEl.play().catch(e => console.warn("Resume failed:", e));
+      };
+      if (audioEl.readyState >= 1) {
+        doSeekAndPlay();
+      } else {
+        audioEl.addEventListener("loadedmetadata", doSeekAndPlay, { once: true });
+      }
+    };
+
+    currentAudio.ontimeupdate = () => {
+      if (currentAudio && !currentAudio.seeking && currentAudio.currentTime > lastSafeTime) {
+        lastSafeTime = currentAudio.currentTime;
+      }
+      if (stallRecoveryTimer) {
+        clearTimeout(stallRecoveryTimer);
+        stallRecoveryTimer = null;
+      }
+    };
 
     currentAudio.onerror = function () {
       const err = currentAudio.error;
-      console.error("Audio error detected:", finalSrc, err);
+      console.error("Audio error detected:", currentAudio.src, err);
 
-      // File/ID na paile (404 / unsupported source) retry kore lav nai
-      if (err && err.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) {
+      if (err && err.code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED && !fallbackSrc) {
         console.error("Audio source not found or not supported. Check AUDIO_ROUTES key:", audioFile);
         return;
       }
 
-      // Network error hole retry
-      const lastPosition = currentAudio.currentTime;
+      const savedPos = Math.max(lastSafeTime, currentAudio.currentTime || 0);
+      if (fallbackSrc && !usedFallback) {
+        usedFallback = true;
+        currentAudio.src = fallbackSrc;
+        currentAudio.load();
+        resumeAtSavedTime(currentAudio, savedPos);
+        return;
+      }
+
       if (retryCount < 5) {
         retryCount++;
+        const delayMs = Math.min(1500 * retryCount, 6000);
         setTimeout(() => {
           currentAudio.load();
-          currentAudio.currentTime = lastPosition;
-          currentAudio.play().catch(e => console.error("Resume failed:", e));
-        }, 2000);
+          resumeAtSavedTime(currentAudio, savedPos);
+        }, delayMs);
       } else {
-        alert("Connection lost. Please refresh the page and continue.");
+        console.warn("Audio network error after retries.");
       }
     };
 
     currentAudio.onwaiting = () => console.warn("Audio is buffering... please wait.");
 
+    // Do NOT call load() immediately on stalled — Chrome fires stalled temporarily on chunked CDN streams;
+    // wiping the buffer restarts at 0:00. Wait 6s and only recover cleanly at lastSafeTime if still stuck.
     currentAudio.onstalled = () => {
-      console.warn("Network is too slow. Attempting to kickstart...");
-      currentAudio.load();
-      currentAudio.play().catch(() => {});
+      if (stallRecoveryTimer || !currentAudio || currentAudio.paused || currentAudio.ended) return;
+      stallRecoveryTimer = setTimeout(() => {
+        stallRecoveryTimer = null;
+        if (!currentAudio || currentAudio.paused || currentAudio.ended) return;
+        const savedPos = Math.max(lastSafeTime, currentAudio.currentTime || 0);
+        console.warn("Audio remained stalled for 6s; resuming cleanly at", savedPos);
+        currentAudio.load();
+        resumeAtSavedTime(currentAudio, savedPos);
+      }, 6000);
     };
 
-    currentAudio.onplaying = () => { retryCount = 0; };
+    currentAudio.onplaying = () => {
+      retryCount = 0;
+      if (stallRecoveryTimer) {
+        clearTimeout(stallRecoveryTimer);
+        stallRecoveryTimer = null;
+      }
+    };
     currentAudio.play().catch(err => console.warn("Autoplay notice:", err));
   } else {
     console.error("mockNumber not found in data, audio cannot be loaded.");
@@ -1797,7 +1867,7 @@ function showPreviewResult(opts = {}) {
         ${isFinishedFullTest ? `
           <p>You have finished your mock test without completing Reading, Writing and Speaking. Your Listening score has been saved.</p>
           <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
-            <a href="/mocks.html" class="bc-btn bc-btn-red" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">Back to Mocks &rarr;</a>
+            <a href="/mocks" class="bc-btn bc-btn-red" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">Back to Mocks &rarr;</a>
             <a href="/candidate-dashboard" class="bc-btn bc-btn-blue" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">Go to Dashboard</a>
           </div>
         ` : `

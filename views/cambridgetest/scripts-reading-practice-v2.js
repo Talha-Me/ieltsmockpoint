@@ -105,7 +105,7 @@
     if (backBtn) {
       if (isSessionBlocked) {
         backBtn.textContent = isGT ? 'Back to Cambridge GT Tests' : (bookParam >= 2000 ? 'Back to Recent Tests' : 'Back to Cambridge Tests');
-        backBtn.onclick = () => { window.location.href = isGT ? '/cambridge-gt-reading.html' : (bookParam >= 2000 ? '/recent-reading-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading.html' : '/cambridge-listening.html')); };
+        backBtn.onclick = () => { window.location.href = isGT ? '/cambridge-gt-reading.html' : (bookParam >= 2000 ? '/recent-reading-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading' : '/cambridge-listening')); };
       } else {
         backBtn.textContent = 'Cancel / Keep Practicing';
         backBtn.onclick = () => { closeTestUnlockModal(); };
@@ -175,7 +175,7 @@
 
   function closeTestUnlockModal() {
     if (isCurrentSessionLocked()) {
-      window.location.href = isGT ? '/cambridge-gt-reading.html' : (bookParam >= 2000 ? '/recent-reading-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading.html' : '/cambridge-listening.html'));
+      window.location.href = isGT ? '/cambridge-gt-reading.html' : (bookParam >= 2000 ? '/recent-reading-tests' : (window.location.pathname.includes('reading') ? '/cambridge-reading' : '/cambridge-listening'));
       return;
     }
     const m = document.getElementById('psUnlockModal');
@@ -191,15 +191,22 @@
   let currentFocusedQ = 1;
 
   const urlParams = new URLSearchParams(window.location.search);
+  const isDailyMode = urlParams.get("daily") === "1";
+  const dailyTrack = String(urlParams.get("track") || "").trim();
+  const dailyDate = String(urlParams.get("date") || "").trim();
+  const dailyPracticeParam = String(urlParams.get("mode") || "").trim().toLowerCase();
   const rawBookParam = String(urlParams.get("book") || "21").trim();
-  const isGT = urlParams.get("type") === "gt" || urlParams.get("mode") === "gt" || rawBookParam.toLowerCase().includes("gt");
+  const isGT = urlParams.get("type") === "gt" || urlParams.get("mode") === "gt" || rawBookParam.toLowerCase().includes("gt") || (isDailyMode && dailyTrack.startsWith("gt-"));
   const cleanBook = rawBookParam.replace(/\D/g, '') || "21";
-  const bookParam = isGT ? `gt-${cleanBook}` : (isNaN(Number(rawBookParam)) ? rawBookParam : Number(rawBookParam));
+  const bookParam = isDailyMode ? 0 : (isGT ? `gt-${cleanBook}` : (isNaN(Number(rawBookParam)) ? rawBookParam : Number(rawBookParam)));
   const testParam = Number(urlParams.get("test") || 1);
   const passageParam = (urlParams.get("passage") || urlParams.get("part"))
     ? Number(urlParams.get("passage") || urlParams.get("part"))
     : null;
   const sectionParam = urlParams.get("section") || urlParams.get("sec") || urlParams.get("group") || urlParams.get("q") || null;
+
+  let dailyMeta = null;
+  let dailySubmitResult = null;
 
   let practiceMode = "full"; // "full", "passage", or "section"
   let targetPassage = 1;
@@ -331,26 +338,66 @@
   // -------------------------------------------------------------
   async function initTest() {
     try {
-      const isPracticeBank = urlParams.get("practice") === "bank" || urlParams.has("set") || urlParams.has("pracNumber");
+      const isPracticeBank = !isDailyMode && (urlParams.get("practice") === "bank" || urlParams.has("set") || urlParams.has("pracNumber"));
       let apiUrl = `/api/cambridge-reading-v2/${bookParam}/${testParam}${isGT ? '?type=gt' : ''}`;
-      if (isPracticeBank) {
+      if (isDailyMode) {
+        apiUrl = `/api/daily-exams/exam?track=${encodeURIComponent(dailyTrack)}&date=${encodeURIComponent(dailyDate)}&mode=${encodeURIComponent(dailyPracticeParam)}`;
+      } else if (isPracticeBank) {
         const pType = urlParams.get("type") || urlParams.get("pracType") || "Summary Completion";
         const pSet = (urlParams.get("set") || urlParams.get("pracNumber") || "1").replace(/\D/g, "") || "1";
         apiUrl = `/api/reading-practice-v2/${encodeURIComponent(pType)}/${pSet}`;
       }
 
-      const res = await fetch(apiUrl);
+      const res = await fetch(apiUrl, { credentials: "same-origin" });
       const json = await res.json();
+      if (isDailyMode && ((res.status === 401 && json && json.requireLogin) || (res.status === 403 && json && json.requirePremium))) {
+        const isPremGate = res.status === 403 && json.requirePremium;
+        const redir = encodeURIComponent(window.location.pathname + window.location.search);
+        const ctaHref = isPremGate ? "/pricing" : `/login?redirect=${redir}`;
+        const ctaText = isPremGate ? "Upgrade to VIP Pass &rarr;" : "Sign In / Register Free &rarr;";
+        const gateTitle = isPremGate ? "VIP Pass Required for Daily Exam" : "Sign In Required for Daily Exam";
+        if (passageCol) {
+          passageCol.innerHTML = `
+            <div style="text-align:center; padding: 56px 24px; max-width: 520px; margin: 24px auto; background:#fff; border:1.5px solid #e3e9f3; border-radius:20px; box-shadow:0 14px 36px rgba(11,43,82,.08);">
+              <div style="width:56px;height:56px;border-radius:16px;background:${isPremGate ? '#fef3c7' : '#fdecee'};color:${isPremGate ? '#b45309' : '#e0202d'};display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              </div>
+              <h2 style="font-family:'Sora',sans-serif; color:#0b2b52; margin-bottom:10px; font-size:1.3rem;">${gateTitle}</h2>
+              <p style="color:#5d708c; line-height:1.6; margin-bottom:20px;">${escapeHtml(json.message || "Sign in free to compete on today's global UTC leaderboard.")}</p>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <a href="${ctaHref}" style="background:#e0202d;color:#fff;padding:11px 20px;border-radius:10px;font-weight:700;text-decoration:none;">${ctaText}</a>
+                <a href="/daily-exams" style="background:#fff;color:#0b2b52;border:1.5px solid #e3e9f3;padding:11px 18px;border-radius:10px;font-weight:700;text-decoration:none;">Back to Daily Exams</a>
+              </div>
+            </div>
+          `;
+        }
+        if (questionsCol) questionsCol.innerHTML = "";
+        return;
+      }
       if (!res.ok || !json.success || !json.data) {
         throw new Error(json.message || "Failed to load reading test data");
       }
       testData = json.data;
+      if (isDailyMode && json.meta) {
+        dailyMeta = json.meta;
+        if (dailyMeta.attemptMode === "official" && dailyMeta.officialStartedAtIso && dailyMeta.serverNowIso) {
+          const srvElapsed = Math.round((new Date(dailyMeta.serverNowIso).getTime() - new Date(dailyMeta.officialStartedAtIso).getTime()) / 1000);
+          if (srvElapsed > 0) elapsedSeconds = srvElapsed;
+        }
+      }
 
       determinePracticeMode();
       setupHeaderTitle();
 
       renderBottomNavigation();
       switchPassage(activePassage);
+
+      if (isDailyMode && dailyMeta && dailyMeta.alreadyAttemptedOfficial && dailyMeta.previousAttempt && passageCol) {
+        const notice = document.createElement("div");
+        notice.style.cssText = "margin-bottom:14px;padding:12px 16px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:.86rem;font-weight:600;";
+        notice.textContent = `✓ Your official ranked attempt for ${dailyMeta.dateKey} (${dailyMeta.previousAttempt.score}/40 · Band ${Number(dailyMeta.previousAttempt.band).toFixed(1)} · ${dailyMeta.previousAttempt.durationFormatted}) is already recorded. This session is Practice Mode only.`;
+        passageCol.prepend(notice);
+      }
 
       startTimer();
       initSplitResizer();
@@ -518,6 +565,15 @@
       return;
     }
 
+    if (isDailyMode && dailyMeta) {
+      const isOfficial = dailyMeta.attemptMode === "official";
+      if (testBookBadge) testBookBadge.textContent = isOfficial ? "DAILY EXAM · OFFICIAL" : "DAILY EXAM · PRACTICE";
+      if (testTitleBadge) testTitleBadge.textContent = `${dailyMeta.trackLabel} (${dailyMeta.dateKey} UTC)`;
+      if (readingModeText) readingModeText.textContent = isOfficial ? "Daily Ranked" : "Practice Mode";
+      document.title = `${dailyMeta.trackLabel} (${dailyMeta.dateKey} UTC) | IELTS Mockpoint`;
+      return;
+    }
+
     const isRecent = (bookParam >= 2000);
     const isGTTest = isGT || (testData && (testData.testType === "GT" || testData.isGeneralTraining));
     const displayBook = isRecent ? "Recent Real Test" : (isGTTest ? `Cambridge ${cleanBook} (GT)` : `Cambridge ${cleanBook}`);
@@ -675,12 +731,14 @@
     const pLetterUpper = String(paraLetter).toUpperCase();
     const allItems = headingGroup.items || headingGroup.questions || [];
     if (Array.isArray(allItems) && allItems.length) {
+      const hasExplicitPara = allItems.some(it => it.paragraph || /\bParagraph\s+[A-Z]\b/i.test(String(it.text || it.name || '')));
       const item = allItems.find(it => {
         const txt = String(it.text || it.name || it.statement || '').toUpperCase();
         return txt.endsWith(' ' + pLetterUpper) || txt.endsWith(pLetterUpper) || txt === pLetterUpper || (it.paragraph && String(it.paragraph).toUpperCase() === pLetterUpper);
       });
       if (item) return Number(item.id || item.questionNumber || item.qNo);
-      if (allItems[paraIndex]) return Number(allItems[paraIndex].id || allItems[paraIndex].questionNumber || allItems[paraIndex].qNo);
+      if (!hasExplicitPara && allItems[paraIndex]) return Number(allItems[paraIndex].id || allItems[paraIndex].questionNumber || allItems[paraIndex].qNo);
+      return null;
     }
     if (Array.isArray(headingGroup.paragraphsMap) && headingGroup.paragraphsMap.length) {
       const pm = headingGroup.paragraphsMap.find(m => {
@@ -1021,8 +1079,8 @@
 
     const groupTitle = g.title ? g.title : `Questions ${qStart}–${qEnd}`;
 
-    // "Practice this section only" pill (hidden for Practice Bank sets, which have no book/test)
-    const isBankSet = urlParams.get("practice") === "bank" || urlParams.has("set") || urlParams.has("pracNumber") || (testData && testData.source === "Practice Bank");
+    // "Practice this section only" pill (hidden for Practice Bank sets & Daily Exams)
+    const isBankSet = isDailyMode || urlParams.get("practice") === "bank" || urlParams.has("set") || urlParams.has("pracNumber") || (testData && testData.source === "Practice Bank");
     let sectionPillHtml = "";
     if (!isBankSet) {
       if (practiceMode === "section") {
@@ -2870,8 +2928,29 @@
     // Update bottom navigation bar with green/red states
     updateAllButtons();
 
-    // Automatically record student practice in dashboard
+    // Automatically record student practice or Daily Exam submission
     try {
+      if (isDailyMode) {
+        renderDailyRankBanner(null, true);
+        fetch('/api/daily-exams/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            track: dailyTrack,
+            dateKey: (dailyMeta && dailyMeta.dateKey) || dailyDate,
+            mode: (dailyMeta && dailyMeta.attemptMode) || dailyPracticeParam || 'official',
+            answers: userAnswers,
+            clientElapsedSeconds: elapsedSeconds || 1
+          })
+        })
+          .then(r => r.json())
+          .then(d => {
+            dailySubmitResult = d;
+            renderDailyRankBanner(d, false);
+          })
+          .catch(() => renderDailyRankBanner({ success: false }, false));
+      } else {
       const u = JSON.parse(localStorage.getItem('user') || 'null');
       const isPracticeBank = urlParams.get("practice") === "bank" || urlParams.has("set") || urlParams.has("pracNumber");
       const pType = urlParams.get("type") || urlParams.get("pracType") || "Question Type Practice";
@@ -2917,6 +2996,7 @@
           answers: userAnswers
         })
       }).catch(err => console.warn('Record sync error:', err));
+      }
     } catch(e) {}
 
     if (finishBtn) {
@@ -3107,6 +3187,47 @@
     });
   }
 
+  function renderDailyRankBanner(resData, isLoading) {
+    const scModal = document.getElementById("scorecardModal");
+    if (!scModal || !isDailyMode) return;
+    const card = scModal.querySelector(".mp-scorecard-modal");
+    if (!card) return;
+    let banner = document.getElementById("mpDailyRankBanner");
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.id = "mpDailyRankBanner";
+      banner.style.cssText = "margin:0 28px 16px;padding:14px 18px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.88rem;";
+      const heroEl = card.querySelector(".mp-scorecard-hero");
+      if (heroEl) card.insertBefore(banner, heroEl);
+      else card.appendChild(banner);
+    }
+    if (isLoading) {
+      banner.style.background = "#eaf2fd";
+      banner.style.border = "1px solid #bfdbfe";
+      banner.style.color = "#0b2b52";
+      banner.innerHTML = '<span><strong>Recording your Daily Exam result...</strong> Checking official leaderboard rank.</span>';
+      return;
+    }
+    if (!resData || !resData.success) {
+      banner.style.background = "#fff7ed";
+      banner.style.border = "1px solid #fed7aa";
+      banner.style.color = "#9a3412";
+      banner.innerHTML = `<span>${escapeHtml((resData && resData.message) || "Completed locally (sign in to save official Daily Leaderboard scores).")}</span><a href="/daily-exams#leaderboards" style="background:#0b2b52;color:#fff;padding:7px 14px;border-radius:8px;font-weight:700;text-decoration:none;font-size:.82rem;">View Leaderboards &rarr;</a>`;
+      return;
+    }
+    if (resData.ranked) {
+      banner.style.background = "linear-gradient(135deg,#ecfdf5,#eaf2fd)";
+      banner.style.border = "1.5px solid #86efac";
+      banner.style.color = "#065f46";
+      banner.innerHTML = `<div><strong>Official Daily Rank: #${resData.rank} of ${resData.totalParticipants}</strong><div style="font-size:.8rem;color:#0f2038;margin-top:2px;">Server verified: ${resData.score}/${resData.totalQuestions} · Band ${Number(resData.band).toFixed(1)} · Time ${escapeHtml(resData.durationFormatted || "")}</div></div><a href="/daily-exams#leaderboards" style="background:#e0202d;color:#fff;padding:8px 15px;border-radius:9px;font-weight:700;text-decoration:none;font-size:.82rem;">View Live Leaderboard &rarr;</a>`;
+    } else {
+      banner.style.background = "#f4f7fb";
+      banner.style.border = "1px solid #cbd5e1";
+      banner.style.color = "#0b2b52";
+      banner.innerHTML = `<span><strong>Practice Mode (Unranked):</strong> ${escapeHtml(resData.message || "Past/repeat practice does not alter the leaderboard.")}</span><a href="/daily-exams#leaderboards" style="background:#0b2b52;color:#fff;padding:7px 14px;border-radius:8px;font-weight:700;text-decoration:none;font-size:.82rem;">Daily Exams &amp; Rank &rarr;</a>`;
+    }
+  }
+
   function showScorecard(correct, total, band) {
     const scModal = document.getElementById("scorecardModal");
     if (!scModal) return;
@@ -3165,8 +3286,13 @@
     }
     const subEl = document.getElementById("mpScorecardSubtitle");
     if (subEl) {
-      const series = (bookParam >= 2000) ? `Recent Actual Test ${testParam}` : `Cambridge ${bookParam} Test ${testParam}`;
+      const series = (isDailyMode && dailyMeta)
+        ? `${dailyMeta.trackLabel} (${dailyMeta.dateKey} UTC)`
+        : ((bookParam >= 2000) ? `Recent Actual Test ${testParam}` : `Cambridge ${bookParam} Test ${testParam}`);
       subEl.textContent = `${series} • Official Evaluation Breakdown (${total} Questions)`;
+    }
+    if (isDailyMode && dailySubmitResult) {
+      renderDailyRankBanner(dailySubmitResult, false);
     }
 
     // 5. Populate Detailed Question-by-Question Table
@@ -3303,11 +3429,11 @@
       const isGTTest = isGT || (testData && (testData.testType === "GT" || testData.isGeneralTraining));
       const explanationText = (testData.answerExplanations && (testData.answerExplanations[q] || testData.answerExplanations[String(q)]))
         || (testData.explanations && (testData.explanations[q] || testData.explanations[String(q)]))
-        || (!isGTTest && bookParam === 21 && testParam === 1 ? c21Explanations[q] : '')
+        || (!isDailyMode && !isGTTest && bookParam === 21 && testParam === 1 ? c21Explanations[q] : '')
         || '';
 
       const trapText = (testData.traps && (testData.traps[q] || testData.traps[String(q)]))
-        || (!isGTTest && bookParam === 21 && testParam === 1 ? c21Traps[q] : '')
+        || (!isDailyMode && !isGTTest && bookParam === 21 && testParam === 1 ? c21Traps[q] : '')
         || '';
       const cleanTrapText = String(trapText).replace(/^Trap Alert:\s*/i, '');
 
@@ -3359,7 +3485,6 @@
       .replace(/[\u2018\u2019\u201B']/g, "'")
       .replace(/[\u201C\u201D\u201F"]/g, '"')
       .replace(/[\u2013\u2014–—]/g, "-")
-      .replace(/\s*-\s*/g, "-")
       .replace(/\s+/g, " ")
       .trim();
   }
@@ -3608,7 +3733,11 @@
         const item = bestParaForQ[qId];
         if (item && item.pIndex === pIndex) {
           const match = item.match;
-          const expanded = expandToSentenceBoundary(normPara, match.start, match.start + match.len);
+          // Use exact quote span when a full verbatim clause (>=35 chars) already matched, avoiding adjacent-sentence merge chains
+          const useExactSpan = (match.score >= 500 && match.len >= 35);
+          const expanded = useExactSpan
+            ? { start: match.start, end: Math.min(normPara.length, match.start + match.len) }
+            : expandToSentenceBoundary(normPara, match.start, match.start + match.len);
           matchedSpans.push({
             qId,
             start: expanded.start,
@@ -3779,7 +3908,7 @@
 
   // Auto-Save in-progress answers (periodic 60s & on exit)
   function autoSaveCambridgeReading(isExit = false) {
-    if (isSubmitted) return;
+    if (isSubmitted || isDailyMode) return;
     try {
       if (!userAnswers || Object.keys(userAnswers).length === 0) return;
       const u = JSON.parse(localStorage.getItem("user") || "null");

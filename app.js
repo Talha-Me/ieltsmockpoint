@@ -1004,22 +1004,45 @@ app.use(
   })
 );
   app.use(userAuthRoutes);
+  app.use(require("./routes/dailyExams"));
 
   // ==========================================
-  // REDIRECT: /page.html  ->  /page  (URL e .html dekhabe na)
+  // ROBOTS / NOINDEX FOR PRIVATE AUTH & ADMIN ROUTES + .html -> CLEAN 301 REDIRECT
   // ==========================================
-     // এই পুরো ব্লকটি মুছে ফেলুন:
-app.use((req, res, next) => {
-  if (req.method !== "GET") return next();
+  const NOINDEX_PATHS = new Set([
+    "/login", "/register", "/forgot", "/reset-password", "/dashboard",
+    "/student-dashboard", "/candidate-dashboard", "/profile", "/result",
+    "/view_results", "/test_completed", "/test-completed", "/passcode",
+    "/passcodes", "/authority_login", "/mock_test_generator", "/placement_test",
+    "/404", "/fullscreen"
+  ]);
+  app.use((req, res, next) => {
+    const cleanCheck = req.path.replace(/\.html$/i, "").toLowerCase();
+    if (NOINDEX_PATHS.has(cleanCheck) || /^\/(admin|auth|api|reset)/i.test(cleanCheck)) {
+      res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    }
 
-  // ইউআরএলের শেষে .html থাকলে সেটি কেটে ক্লিন রুটে রিডাইরেক্ট করবে
-  if (req.path.endsWith(".html")) {
-    const cleanPath = req.path.replace(/\.html$/i, "");
-    const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
-    return res.redirect(301, cleanPath + query); // SEO: permanent 301 so Google consolidates /page.html into /page
-  }
-  next();
-});
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    if (req.path === "/navbar.html" || req.path === "/footer.html") return next();
+
+    if (req.path === "/home" || req.path === "/home.html") {
+      const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+      return res.redirect(301, "/" + query);
+    }
+
+    if (req.path.length > 1 && req.path.endsWith("/") && !/^\/(admin|api|auth)\b/i.test(req.path)) {
+      const cleanPath = req.path.replace(/\/+$/, "") || "/";
+      const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+      return res.redirect(301, cleanPath + query);
+    }
+
+    if (req.path.endsWith(".html")) {
+      const cleanPath = req.path.replace(/\.html$/i, "") || "/";
+      const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+      return res.redirect(301, cleanPath + query);
+    }
+    next();
+  });
   // ==========================================
   // STATIC ASSETS ROUTES (ALL FOLDERS INCLUDED)
   // ==========================================
@@ -1072,7 +1095,7 @@ app.use((req, res, next) => {
     const book = Number(req.query.book);
     if (book >= 12 && book <= 21) {
       const q = new URLSearchParams(req.query).toString();
-      return res.redirect(`/cambridge-listening-v2?${q}`);
+      return res.redirect(301, `/cambridge-listening-v2?${q}`);
     }
     return authRoutes.cambridge_listening_test(req, res, next);
   });
@@ -1082,7 +1105,7 @@ app.use((req, res, next) => {
     const isGT = req.query.type === 'gt' || req.query.mode === 'gt' || rawBook.toLowerCase().includes('gt');
     if ((book >= 12 && book <= 21) || isGT) {
       const q = new URLSearchParams(req.query).toString();
-      return res.redirect(`/cambridge-reading-v2?${q}`);
+      return res.redirect(301, `/cambridge-reading-v2?${q}`);
     }
     return authRoutes.cambridge_reading_test(req, res, next);
   });
@@ -1094,7 +1117,9 @@ app.use((req, res, next) => {
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
-  function sendTestHtmlWithSeo(res, filePath, { title, description, canonical }) {
+  const ssrTestSeo = require("./utils/ssrTestSeo");
+
+  function sendTestHtmlWithSeo(res, filePath, { title, description, canonical, h1, robots, jsonLd, ssrReplacements }) {
     try {
       const nodeFs = require("fs");
       const mtimeMs = nodeFs.statSync(filePath).mtimeMs;
@@ -1113,6 +1138,9 @@ app.use((req, res, next) => {
         } else {
           out = out.replace(/<\/head>/i, `  <meta property="og:title" content="${safeTitle}">\n</head>`);
         }
+        if (/<meta[^>]+name=["']twitter:title["'][^>]*>/i.test(out)) {
+          out = out.replace(/(<meta[^>]+name=["']twitter:title["'][^>]+content=["'])[^"']*(["'][^>]*>)/i, `$1${safeTitle}$2`);
+        }
       }
       if (description) {
         const safeDesc = escapeHtmlAttr(description);
@@ -1126,6 +1154,9 @@ app.use((req, res, next) => {
           out = out.replace(/(<meta[^>]+property=["']og:description["'][^>]+content=["'])[^"']*(["'][^>]*>)/i, `$1${safeDesc}$2`);
         } else {
           out = out.replace(/<\/head>/i, `  <meta property="og:description" content="${safeDesc}">\n</head>`);
+        }
+        if (/<meta[^>]+name=["']twitter:description["'][^>]*>/i.test(out)) {
+          out = out.replace(/(<meta[^>]+name=["']twitter:description["'][^>]+content=["'])[^"']*(["'][^>]*>)/i, `$1${safeDesc}$2`);
         }
       }
       if (canonical) {
@@ -1141,6 +1172,28 @@ app.use((req, res, next) => {
           out = out.replace(/<\/head>/i, `  <meta property="og:url" content="${safeCanon}">\n</head>`);
         }
       }
+      const robotsVal = robots || "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+      if (/<meta[^>]+name=["']robots["'][^>]*>/i.test(out)) {
+        if (robots) {
+          out = out.replace(/(<meta[^>]+name=["']robots["'][^>]+content=["'])[^"']*(["'][^>]*>)/i, `$1${escapeHtmlAttr(robots)}$2`);
+        }
+      } else {
+        out = out.replace(/<\/head>/i, `  <meta name="robots" content="${escapeHtmlAttr(robotsVal)}">\n</head>`);
+      }
+      if (h1) {
+        out = out.replace(/(<h1\b[^>]*>)[\s\S]*?(<\/h1>)/i, `$1${escapeHtmlAttr(h1)}$2`);
+      }
+      if (Array.isArray(ssrReplacements)) {
+        for (const item of ssrReplacements) {
+          if (item && item.regex && item.replacement !== undefined) {
+            out = out.replace(item.regex, item.replacement);
+          }
+        }
+      }
+      if (jsonLd) {
+        const safeLd = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+        out = out.replace(/<\/head>/i, `  <script type="application/ld+json">${safeLd}</script>\n</head>`);
+      }
       res.set("Content-Type", "text/html; charset=utf-8");
       return res.status(200).send(out);
     } catch (e) {
@@ -1151,35 +1204,85 @@ app.use((req, res, next) => {
   }
 
   app.get("/cambridge-writing-test", authRoutes.cambridge_writing_test);
-  app.get("/cambridge/writing/:book/:testNo", (req, res) => {
+  app.get("/cambridge/writing/:book/:testNo", async (req, res) => {
     const book = String(req.params.book || "").trim();
     const testNo = String(req.params.testNo || "").trim();
     const isRecent = book === "2026" || book.toLowerCase().includes("recent");
+    const pageUrl = `https://ieltsmockpoint.com/cambridge/writing/${encodeURIComponent(book)}/${encodeURIComponent(testNo)}`;
+    const h1Text = isRecent
+      ? `Recent Actual IELTS Writing Test ${testNo}`
+      : `Cambridge ${book} Academic Writing Test ${testNo}`;
+    const ssr = await ssrTestSeo.getWritingSsrSeo(mongoose.connection && mongoose.connection.db, book, testNo, false);
+    const baseDesc = isRecent
+      ? `Practise Recent IELTS Writing Test ${testNo} (Task 1 & 2) free online with 60-min timer, word count & Band 9 model answers.`
+      : `Practise Cambridge ${book} Writing Test ${testNo} (Task 1 & 2) free online with 60-min timer, word count & Band 9 model answers.`;
+    const ssrReplacements = [];
+    if (ssr && ssr.task1Html) {
+      ssrReplacements.push({ regex: /<div id="info-panel-1" class="cw-prompt-col info-panel"><\/div>/i, replacement: `<div id="info-panel-1" class="cw-prompt-col info-panel">${ssr.task1Html}</div>` });
+    }
+    if (ssr && ssr.task2Html) {
+      ssrReplacements.push({ regex: /<div id="info-panel-2" class="cw-prompt-col info-panel"><\/div>/i, replacement: `<div id="info-panel-2" class="cw-prompt-col info-panel">${ssr.task2Html}</div>` });
+    }
     return sendTestHtmlWithSeo(
       res,
       path.join(__dirname, "views", "cambridgetest", "cambridge-writing-test.html"),
       {
         title: isRecent
-          ? `Recent Actual IELTS Writing Test ${testNo} (Task 1 & 2 Band 9 Answers) | IELTS Mockpoint`
-          : `Cambridge IELTS ${book} Writing Test ${testNo} (Task 1 & 2 Band 9 Answers) | IELTS Mockpoint`,
-        description: isRecent
-          ? `Practise Recent Actual IELTS Writing Test ${testNo} (Task 1 & Task 2) free online with 60-minute exam timer, live word counter & Band 9 model answers on IELTS Mockpoint.`
-          : `Practise Cambridge IELTS ${book} Writing Test ${testNo} (Task 1 & Task 2) online free with real 60-minute exam timer, live word counter & Band 9 model answers on IELTS Mockpoint.`,
-        canonical: `https://ieltsmockpoint.com/cambridge/writing/${encodeURIComponent(book)}/${encodeURIComponent(testNo)}`
+          ? `Recent IELTS Writing Test ${testNo} – Free Practice | IELTS Mockpoint`
+          : `Cambridge ${book} Writing Test ${testNo} – Free Practice | IELTS Mockpoint`,
+        description: ssr && ssr.topicSnippet ? ssrTestSeo.truncate(`${h1Text}: ${ssr.topicSnippet}`, 156) : baseDesc,
+        canonical: pageUrl,
+        h1: h1Text,
+        ssrReplacements,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "LearningResource",
+          name: h1Text,
+          learningResourceType: "Writing Practice Test",
+          isAccessibleForFree: true,
+          url: pageUrl,
+          hasPart: ssr && ssr.schemaParts && ssr.schemaParts.length ? ssr.schemaParts : undefined,
+          provider: { "@type": "Organization", name: "IELTS Mockpoint", url: "https://ieltsmockpoint.com/" }
+        }
       }
     );
   });
 
-  app.get(["/cambridge/gt-writing/:book/:testNo"], (req, res) => {
-    const book = String(req.params.book || "").trim();
+  app.get(["/cambridge/gt-writing/:book/:testNo"], async (req, res) => {
+    const rawBook = String(req.params.book || "").trim();
+    const cleanBook = rawBook.replace(/\D/g, "") || rawBook;
     const testNo = String(req.params.testNo || "").trim();
+    const pageUrl = `https://ieltsmockpoint.com/cambridge/gt-writing/${encodeURIComponent(cleanBook)}/${encodeURIComponent(testNo)}`;
+    const h1Text = `Cambridge ${cleanBook} GT Writing Test ${testNo}`;
+    const ssr = await ssrTestSeo.getWritingSsrSeo(mongoose.connection && mongoose.connection.db, cleanBook, testNo, true);
+    const ssrReplacements = [];
+    if (ssr && ssr.task1Html) {
+      ssrReplacements.push({ regex: /<div id="info-panel-1" class="cw-prompt-col info-panel"><\/div>/i, replacement: `<div id="info-panel-1" class="cw-prompt-col info-panel">${ssr.task1Html}</div>` });
+    }
+    if (ssr && ssr.task2Html) {
+      ssrReplacements.push({ regex: /<div id="info-panel-2" class="cw-prompt-col info-panel"><\/div>/i, replacement: `<div id="info-panel-2" class="cw-prompt-col info-panel">${ssr.task2Html}</div>` });
+    }
     return sendTestHtmlWithSeo(
       res,
       path.join(__dirname, "views", "cambridgetest", "cambridge-writing-test.html"),
       {
-        title: `Cambridge IELTS ${book} General Training Writing Test ${testNo} (Task 1 Letter & Task 2 Essay) | IELTS Mockpoint`,
-        description: `Practise Cambridge IELTS ${book} GT Writing Test ${testNo} (Task 1 Letter & Task 2 Essay) online free with real 60-minute exam timer, live word counter & AI Band evaluation on IELTS Mockpoint.`,
-        canonical: `https://ieltsmockpoint.com/cambridge/gt-writing/${encodeURIComponent(book)}/${encodeURIComponent(testNo)}`
+        title: `Cambridge ${cleanBook} GT Writing Test ${testNo} – Letter & Essay | IELTS Mockpoint`,
+        description: ssr && ssr.topicSnippet
+          ? ssrTestSeo.truncate(`${h1Text} (Letter & Essay): ${ssr.topicSnippet}`, 156)
+          : `Practise Cambridge ${cleanBook} GT Writing Test ${testNo} (Task 1 Letter & Task 2 Essay) free online with timer & AI band score.`,
+        canonical: pageUrl,
+        h1: h1Text,
+        ssrReplacements,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "LearningResource",
+          name: h1Text,
+          learningResourceType: "General Training Writing Practice Test",
+          isAccessibleForFree: true,
+          url: pageUrl,
+          hasPart: ssr && ssr.schemaParts && ssr.schemaParts.length ? ssr.schemaParts : undefined,
+          provider: { "@type": "Organization", name: "IELTS Mockpoint", url: "https://ieltsmockpoint.com/" }
+        }
       }
     );
   });
@@ -1187,9 +1290,29 @@ app.use((req, res, next) => {
   // ==========================================
   // PRACTICE BY QUESTION TYPE PAGES
   // ==========================================
-  app.get("/listening-practice", authRoutes.listening_practice);
-  app.get("/reading-practice", authRoutes.reading_practice);
-  app.get("/writing-practice", authRoutes.writing_practice);
+  function sendPracticeRunnerWithSeo(req, res, fileRelPath, skillLabel, fallbackCanonical) {
+    const rawType = String(req.query.type || "").trim();
+    const pracNum = String(req.query.pracNumber || "").trim();
+    const cleanType = rawType.replace(/-/g, " ").replace(/\s+/g, " ").trim();
+    const query = [];
+    if (pracNum) query.push(`pracNumber=${encodeURIComponent(pracNum)}`);
+    if (rawType) query.push(`type=${encodeURIComponent(rawType)}`);
+    const canonical = query.length
+      ? `https://ieltsmockpoint.com${req.path}?${query.join("&")}`
+      : fallbackCanonical;
+    return sendTestHtmlWithSeo(res, path.join(__dirname, ...fileRelPath), {
+      title: cleanType
+        ? `IELTS ${cleanType} ${skillLabel} Practice ${pracNum ? pracNum + " " : ""}| IELTS Mockpoint`.trim()
+        : `IELTS ${skillLabel} Practice by Question Type | IELTS Mockpoint`,
+      description: cleanType
+        ? `Practise IELTS ${skillLabel} ${cleanType} exercises free online with exam timer, interactive questions & instant answers on IELTS Mockpoint.`
+        : `Practise IELTS ${skillLabel} question types free online with exam timer & instant answers on IELTS Mockpoint.`,
+      canonical
+    });
+  }
+  app.get("/listening-practice", (req, res) => sendPracticeRunnerWithSeo(req, res, ["views", "practice_pages", "listening", "listening-prac.html"], "Listening", "https://ieltsmockpoint.com/listening-exercises"));
+  app.get("/reading-practice", (req, res) => sendPracticeRunnerWithSeo(req, res, ["views", "practice_pages", "reading", "reading-prac.html"], "Reading", "https://ieltsmockpoint.com/reading-exercises"));
+  app.get("/writing-practice", (req, res) => sendPracticeRunnerWithSeo(req, res, ["views", "practice_pages", "writing", "writing-prac.html"], "Writing", "https://ieltsmockpoint.com/writing-exercises"));
 
   // API and Admin Routes
   app.use("/api", apiRoutes);
@@ -1198,28 +1321,61 @@ app.use((req, res, next) => {
   // ==========================================
   // CAMBRIDGE LISTENING V2 (WITH TRANSCRIPTS & EXPLANATIONS)
   // ==========================================
-  app.get(["/cambridge-listening-v2", "/cambridge-listening-test-v2"], (req, res) => {
+  app.get(["/cambridge-listening-v2", "/cambridge-listening-test-v2"], async (req, res) => {
     const book = String(req.query.book || "").trim();
     const testNo = String(req.query.test || "").trim();
     const isGT = req.query.track === 'gt' || req.query.type === 'gt' || req.query.mode === 'gt' || book.toLowerCase().includes('gt');
     const isRecent = book === "2026" || book.toLowerCase().includes("recent");
     const cleanBook = book.replace(/\D/g, '') || book;
+    const canonicalBook = isGT ? `gt-${cleanBook}` : book;
+    const pageUrl = (book && testNo)
+      ? (isGT
+        ? `https://ieltsmockpoint.com/cambridge-listening-v2?book=${encodeURIComponent(canonicalBook)}&test=${encodeURIComponent(testNo)}&track=gt`
+        : `https://ieltsmockpoint.com/cambridge-listening-v2?book=${encodeURIComponent(book)}&test=${encodeURIComponent(testNo)}`)
+      : (isGT ? "https://ieltsmockpoint.com/cambridge-gt-listening" : "https://ieltsmockpoint.com/cambridge-listening");
+    const h1Text = (book && testNo)
+      ? (isGT
+        ? `Cambridge ${cleanBook} GT Listening Test ${testNo}`
+        : (isRecent
+          ? `Recent Actual IELTS Listening Test ${testNo}`
+          : `Cambridge ${book} Academic Listening Test ${testNo}`))
+      : undefined;
+    const ssr = (book && testNo)
+      ? await ssrTestSeo.getListeningV2SsrSeo(mongoose.connection && mongoose.connection.db, book, testNo, isGT)
+      : null;
+    const ssrReplacements = [];
+    if (ssr && ssr.ssrHtml) {
+      ssrReplacements.push({
+        regex: /(<p[^>]*>Loading Cambridge IELTS Listening Test\.\.\.<\/p>)/i,
+        replacement: `$1\n${ssr.ssrHtml}`
+      });
+    }
     const seo = (book && testNo) ? {
       title: isGT
-        ? `Cambridge IELTS ${cleanBook} General Training Listening Test ${testNo} with Audio, Answers & Transcripts | IELTS Mockpoint`
+        ? `Cambridge ${cleanBook} GT Listening Test ${testNo} – Audio | IELTS Mockpoint`
         : (isRecent
-          ? `Recent Actual IELTS Listening Test ${testNo} with Audio, Answers & Transcripts | IELTS Mockpoint`
-          : `Cambridge IELTS ${book} Academic Listening Test ${testNo} with Audio, Answers & Transcripts | IELTS Mockpoint`),
+          ? `Recent IELTS Listening Test ${testNo} – Audio & Answers | IELTS Mockpoint`
+          : `Cambridge ${book} Listening Test ${testNo} – Audio & Answers | IELTS Mockpoint`),
       description: isGT
-        ? `Take Cambridge IELTS ${cleanBook} General Training Listening Test ${testNo} free online with authentic HD audio, 40-question exam timer, interactive answer sheet, transcripts & instant band score on IELTS Mockpoint.`
+        ? `Practise Cambridge ${cleanBook} GT Listening Test ${testNo} free online with HD audio, 40 questions, full transcripts & instant band score.`
         : (isRecent
-          ? `Practise Recent Actual IELTS Listening Test ${testNo} free online with authentic audio, 40 questions, full transcripts & instant band score on IELTS Mockpoint.`
-          : `Take Cambridge IELTS ${book} Listening Test ${testNo} free online with authentic HD audio, 40-question exam timer, interactive answer sheet, transcripts & instant band score on IELTS Mockpoint.`),
-      canonical: isGT
-        ? `https://ieltsmockpoint.com/cambridge-listening-v2?book=${encodeURIComponent(book)}&test=${encodeURIComponent(testNo)}&track=gt`
-        : `https://ieltsmockpoint.com/cambridge-listening-v2?book=${encodeURIComponent(book)}&test=${encodeURIComponent(testNo)}`
+          ? `Practise Recent IELTS Listening Test ${testNo} free online with studio audio, 40 questions, transcripts & instant band score.`
+          : `Practise Cambridge ${book} Listening Test ${testNo} free online with HD audio, 40-question timer, transcripts & instant band score.`),
+      canonical: pageUrl,
+      h1: h1Text,
+      ssrReplacements,
+      jsonLd: ssr && ssr.schemaParts && ssr.schemaParts.length ? {
+        "@context": "https://schema.org",
+        "@type": "LearningResource",
+        name: h1Text,
+        learningResourceType: "Listening Practice Test",
+        isAccessibleForFree: true,
+        url: pageUrl,
+        hasPart: ssr.schemaParts,
+        provider: { "@type": "Organization", name: "IELTS Mockpoint", url: "https://ieltsmockpoint.com/" }
+      } : undefined
     } : {
-      canonical: isGT ? "https://ieltsmockpoint.com/cambridge-gt-listening" : "https://ieltsmockpoint.com/cambridge-listening"
+      canonical: pageUrl
     };
     return sendTestHtmlWithSeo(
       res,
@@ -1315,29 +1471,77 @@ app.use((req, res, next) => {
   // ==========================================
   // CAMBRIDGE READING V2 (WITH EVIDENCE HIGHLIGHTS & EXPLANATIONS)
   // ==========================================
-  app.get(["/cambridge-reading-v2", "/cambridge-reading-test-v2"], (req, res) => {
+  app.get(["/cambridge-reading-v2", "/cambridge-reading-test-v2"], async (req, res) => {
     const book = String(req.query.book || "").trim();
     const testNo = String(req.query.test || "").trim();
+    const pMode = String(req.query.practice || "").trim();
+    const pType = String(req.query.type || "").trim();
+    const pSet = String(req.query.set || "").trim();
     const isGT = req.query.type === 'gt' || req.query.mode === 'gt' || book.toLowerCase().includes('gt');
     const isRecent = book === "2026" || book.toLowerCase().includes("recent");
     const cleanBook = book.replace(/\D/g, '') || book;
-    const seo = (book && testNo) ? {
-      title: isGT
-        ? `Cambridge IELTS ${cleanBook} General Training Reading Test ${testNo} with Answers | IELTS Mockpoint`
+    const canonicalBook = isGT ? `gt-${cleanBook}` : book;
+
+    let seo;
+    if (pMode && pType) {
+      const cleanType = pType.replace(/-/g, " ").replace(/\s+/g, " ").trim();
+      const setLabel = pSet ? ` Set ${pSet}` : "";
+      const qParts = [`practice=${encodeURIComponent(pMode)}`, `type=${encodeURIComponent(pType)}`];
+      if (pSet) qParts.push(`set=${encodeURIComponent(pSet)}`);
+      seo = {
+        title: `IELTS ${cleanType} Reading${setLabel} – Free | IELTS Mockpoint`,
+        description: `Practise IELTS Reading ${cleanType}${setLabel} free online with split-screen passages, timer & verbatim answer evidence.`,
+        canonical: `https://ieltsmockpoint.com/cambridge-reading-v2?${qParts.join("&")}`,
+        h1: `${cleanType} Reading Practice${setLabel}`
+      };
+    } else if (book && testNo) {
+      const pageUrl = isGT
+        ? `https://ieltsmockpoint.com/cambridge-reading-v2?book=${encodeURIComponent(canonicalBook)}&test=${encodeURIComponent(testNo)}&type=gt`
+        : `https://ieltsmockpoint.com/cambridge-reading-v2?book=${encodeURIComponent(book)}&test=${encodeURIComponent(testNo)}`;
+      const h1Text = isGT
+        ? `Cambridge ${cleanBook} GT Reading Test ${testNo}`
         : (isRecent
-          ? `Recent Actual IELTS Reading Test ${testNo} with Answers & Evidence | IELTS Mockpoint`
-          : `Cambridge IELTS ${book} Academic Reading Test ${testNo} with Answers & Explanations | IELTS Mockpoint`),
-      description: isGT
-        ? `Take Cambridge IELTS ${cleanBook} General Training Reading Test ${testNo} free online with authentic split-screen interface, 60-minute timer, answers & instant band score on IELTS Mockpoint.`
-        : (isRecent
-          ? `Practise Recent Actual IELTS Reading Test ${testNo} free online with authentic split-screen passages, 60-minute timer, verbatim evidence highlights & instant score on IELTS Mockpoint.`
-          : `Take Cambridge IELTS ${book} Academic Reading Test ${testNo} free online with authentic split-screen interface, 60-minute timer, verbatim evidence highlights & instant band score on IELTS Mockpoint.`),
-      canonical: isGT
-        ? `https://ieltsmockpoint.com/cambridge-reading-v2?book=${encodeURIComponent(book)}&test=${encodeURIComponent(testNo)}&type=gt`
-        : `https://ieltsmockpoint.com/cambridge-reading-v2?book=${encodeURIComponent(book)}&test=${encodeURIComponent(testNo)}`
-    } : {
-      canonical: "https://ieltsmockpoint.com/cambridge-reading"
-    };
+          ? `Recent Actual IELTS Reading Test ${testNo}`
+          : `Cambridge ${book} Academic Reading Test ${testNo}`);
+      const ssr = await ssrTestSeo.getReadingV2SsrSeo(mongoose.connection && mongoose.connection.db, book, testNo, isGT);
+      const ssrReplacements = [];
+      if (ssr && ssr.ssrHtml) {
+        ssrReplacements.push({
+          regex: /(<p[^>]*>Loading Cambridge IELTS Reading Passage\.\.\.<\/p>)/i,
+          replacement: `$1\n${ssr.ssrHtml}`
+        });
+      }
+      const dynamicDesc = ssr && ssr.titleSummary
+        ? ssrTestSeo.truncate(`${h1Text} passages: ${ssr.titleSummary}. Practise free online with answers & evidence.`, 156)
+        : (isGT
+          ? `Practise Cambridge ${cleanBook} GT Reading Test ${testNo} free online with split-screen passages, 60-min timer, answers & band score.`
+          : (isRecent
+            ? `Practise Recent IELTS Reading Test ${testNo} free online with split-screen passages, 60-min timer, evidence & instant band score.`
+            : `Practise Cambridge ${book} Academic Reading Test ${testNo} free online with split-screen passages, timer, answers & explanations.`));
+      seo = {
+        title: isGT
+          ? `Cambridge ${cleanBook} GT Reading Test ${testNo} – Answers | IELTS Mockpoint`
+          : (isRecent
+            ? `Recent IELTS Reading Test ${testNo} – Free Practice | IELTS Mockpoint`
+            : `Cambridge ${book} Reading Test ${testNo} – Answers | IELTS Mockpoint`),
+        description: dynamicDesc,
+        canonical: pageUrl,
+        h1: h1Text,
+        ssrReplacements,
+        jsonLd: ssr && ssr.schemaParts && ssr.schemaParts.length ? {
+          "@context": "https://schema.org",
+          "@type": "LearningResource",
+          name: h1Text,
+          learningResourceType: "Reading Practice Test",
+          isAccessibleForFree: true,
+          url: pageUrl,
+          hasPart: ssr.schemaParts,
+          provider: { "@type": "Organization", name: "IELTS Mockpoint", url: "https://ieltsmockpoint.com/" }
+        } : undefined
+      };
+    } else {
+      seo = { canonical: isGT ? "https://ieltsmockpoint.com/cambridge-gt-reading" : "https://ieltsmockpoint.com/cambridge-reading" };
+    }
     return sendTestHtmlWithSeo(
       res,
       path.join(__dirname, "views", "cambridgetest", "reading-practice-v2.html"),
@@ -1352,7 +1556,7 @@ app.use((req, res, next) => {
       const isGT = req.query.type === 'gt' || req.query.mode === 'gt' || bookParam.toLowerCase().includes('gt');
       const bookNum = Number(bookParam.replace(/\D/g, '')) || 21;
       const cacheKey = `cr_v2_${bookParam}_${testNo}_${isGT ? 'gt' : 'ac'}`;
-      res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+      res.set("Cache-Control", "public, max-age=0, must-revalidate");
       const cached = getCachedTestData(cacheKey);
       if (cached) return res.json({ success: true, data: cached });
 
@@ -1400,7 +1604,7 @@ app.use((req, res, next) => {
       const isGT = req.query.track === 'gt' || req.query.type === 'gt' || req.query.mode === 'gt' || bookParam.toLowerCase().includes('gt');
       const book = Number(bookParam.replace(/\D/g, '')) || 21;
       const cacheKey = `cw_${bookParam}_${testNo}_${isGT ? 'gt' : 'ac'}`;
-      res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+      res.set("Cache-Control", "public, max-age=0, must-revalidate");
       const cached = getCachedTestData(cacheKey);
       if (cached) return res.json({ success: true, data: cached });
 
@@ -1866,7 +2070,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
       const typeParam = req.params.type;
       const setParam = Number(req.params.setNumber) || 1;
       const cacheKey = `rp_v2_${encodeURIComponent(typeParam)}_${setParam}`;
-      res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+      res.set("Cache-Control", "public, max-age=0, must-revalidate");
       const cached = getCachedTestData(cacheKey);
       if (cached) return res.json({ success: true, data: cached });
 
@@ -1905,7 +2109,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
 
   app.get("/api/reading-exercises", async (req, res) => {
     try {
-      res.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
+      res.set("Cache-Control", "public, max-age=0, must-revalidate");
       const typeParam = req.query.type || "Summary Completion";
       const sourceFilter = (req.query.source || "all").toLowerCase(); // 'all', 'cambridge', 'practice_bank'
       const normalizedKey = typeParam.toLowerCase().trim().replace(/[-_]+/g, ' ');
@@ -1940,6 +2144,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
             projection: {
               book: 1,
               testNo: 1,
+              isGT: 1,
               "passages.passageNumber": 1,
               "passages.title": 1,
               "questionGroups.part": 1,
@@ -1953,7 +2158,8 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
               "questionGroups.items": 1,
               "questionGroups.features": 1,
               "questionGroups.statements": 1,
-              "questionGroups.sentences": 1
+              "questionGroups.sentences": 1,
+              "questionGroups.tableData": 1
             }
           }).sort({ book: -1, testNo: 1 }).toArray(),
           colBank.find({}, {
@@ -2014,7 +2220,29 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
             matches.forEach(m => ids.push(Number(m.replace(/\D/g, ''))));
           });
         }
-        return ids.filter(x => x > 0);
+        if (g.paragraphs) {
+          g.paragraphs.forEach(s => {
+            const matches = String(s).match(/\[(?:blank|drop):(\d+)\]/g) || [];
+            matches.forEach(m => ids.push(Number(m.replace(/\D/g, ''))));
+          });
+        }
+        if (g.steps) {
+          g.steps.forEach(s => {
+            const matches = String(s).match(/\[(?:blank|drop):(\d+)\]/g) || [];
+            matches.forEach(m => ids.push(Number(m.replace(/\D/g, ''))));
+          });
+        }
+        if (g.sections) {
+          g.sections.forEach(sec => (sec.points || []).forEach(p => {
+            const matches = String(p).match(/\[(?:blank|drop):(\d+)\]/g) || [];
+            matches.forEach(m => ids.push(Number(m.replace(/\D/g, ''))));
+          }));
+        }
+        if (g.tableData) {
+          const matches = JSON.stringify(g.tableData).match(/\[(?:blank|drop):(\d+)\]/g) || [];
+          matches.forEach(m => ids.push(Number(m.replace(/\D/g, ''))));
+        }
+        return Array.from(new Set(ids.filter(x => x > 0))).sort((a, b) => a - b);
       }
 
       // 1. Process Cambridge Tests
@@ -2032,20 +2260,27 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
 
           if (!categoryMap[cat]) categoryMap[cat] = [];
           const exNum = categoryMap[cat].length + 1;
-          const isGT = doc.isGT || String(doc.book || "").toLowerCase().includes("gt");
+          const isRecentActual = Number(doc.book) >= 2000 || String(doc.book || "").toLowerCase() === "2026";
+          const isGT = !isRecentActual && (doc.isGT || String(doc.book || "").toLowerCase().includes("gt"));
           const gtBookNum = doc.bookNumber || String(doc.book || "").replace(/\D/g, "") || "21";
-          const sourceText = isGT
-            ? `from Cambridge IELTS ${gtBookNum} General Training Reading Test ${doc.testNo}`
-            : `from Cambridge IELTS ${doc.book} Academic Reading Test ${doc.testNo}`;
-          const badgeText = isGT
-            ? `CAMBRIDGE ${gtBookNum} (GT) • TEST ${doc.testNo}`
-            : `CAMBRIDGE ${doc.book} • TEST ${doc.testNo}`;
+          const sourceType = isRecentActual ? "recent_actual" : (isGT ? "cambridge_gt" : "cambridge");
+          const sourceLabel = isRecentActual ? "Recent Actual" : (isGT ? "Cambridge GT" : "Cambridge Official");
+          const sourceText = isRecentActual
+            ? `from Recent Actual Reading Test ${doc.testNo}`
+            : (isGT
+              ? `from Cambridge IELTS ${gtBookNum} General Training Reading Test ${doc.testNo}`
+              : `from Cambridge IELTS ${doc.book} Academic Reading Test ${doc.testNo}`);
+          const badgeText = isRecentActual
+            ? `RECENT ACTUAL • TEST ${doc.testNo}`
+            : (isGT
+              ? `CAMBRIDGE ${gtBookNum} (GT) • TEST ${doc.testNo}`
+              : `CAMBRIDGE ${doc.book} • TEST ${doc.testNo}`);
           const link = `/cambridge-reading-v2?book=${doc.book}&test=${doc.testNo}&section=${qIds[0]}-${qIds[qIds.length - 1]}${isGT ? '&type=gt' : ''}`;
 
           categoryMap[cat].push({
             exerciseNumber: exNum,
-            sourceType: isGT ? "cambridge_gt" : "cambridge",
-            sourceLabel: isGT ? "Cambridge GT" : "Cambridge Official",
+            sourceType,
+            sourceLabel,
             isGT: isGT,
             badgeText,
             title: `Exercise ${exNum}`,
@@ -2126,6 +2361,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
 
       let exercises = categoryMap[matchedCat] || [];
       const cambridgeCount = exercises.filter(x => x.sourceType === "cambridge" || x.sourceType === "cambridge_gt").length;
+      const recentCount = exercises.filter(x => x.sourceType === "recent_actual").length;
       const bankCount = exercises.filter(x => x.sourceType === "practice_bank").length;
 
       // Apply source filter if specified
@@ -2135,6 +2371,8 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
         exercises = exercises.filter(x => x.sourceType === "cambridge");
       } else if (sourceFilter === "cambridge_gt" || sourceFilter === "gt") {
         exercises = exercises.filter(x => x.sourceType === "cambridge_gt" || x.isGT);
+      } else if (sourceFilter === "recent_actual") {
+        exercises = exercises.filter(x => x.sourceType === "recent_actual");
       } else if (sourceFilter === "bank" || sourceFilter === "practice_bank") {
         exercises = exercises.filter(x => x.sourceType === "practice_bank");
       }
@@ -2145,6 +2383,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
         typeName: matchedCat,
         totalExercises: exercises.length,
         cambridgeCount,
+        recentCount,
         bankCount,
         categoryCounts: allCounts,
         exercises
@@ -2155,8 +2394,26 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
     }
   });
 
+  /**
+   * Serves question-type exercise pages with dynamic per-type SEO title, description, and canonical URL.
+   */
+  function sendExercisePageWithSeo(req, res, fileName, skillLabel, routePath) {
+    const rawType = String(req.query.type || "").trim();
+    if (!rawType) {
+      return res.sendFile(path.join(__dirname, "public", fileName));
+    }
+    const cleanLabel = rawType.replace(/-/g, " ").replace(/\s+/g, " ").trim();
+    const canonical = `https://ieltsmockpoint.com${routePath}?type=${encodeURIComponent(rawType)}`;
+    return sendTestHtmlWithSeo(res, path.join(__dirname, "public", fileName), {
+      title: `IELTS ${cleanLabel} ${skillLabel} Practice | IELTS Mockpoint`,
+      description: `Practise IELTS ${skillLabel} ${cleanLabel} questions free online with Cambridge & Recent 2026 exercises and instant scoring.`,
+      canonical,
+      h1: `IELTS ${cleanLabel} ${skillLabel} Practice Exercises`
+    });
+  }
+
   app.get(["/reading-exercises", "/reading-exercises.html"], (req, res) => {
-    res.sendFile(path.join(__dirname, "public", "reading-exercises.html"));
+    return sendExercisePageWithSeo(req, res, "reading-exercises.html", "Reading", "/reading-exercises");
   });
 
   // ==========================================
@@ -2167,7 +2424,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
 
   app.get("/api/listening-exercises", async (req, res) => {
     try {
-      res.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
+      res.set("Cache-Control", "public, max-age=0, must-revalidate");
       const typeParam = req.query.type || "Note-Completion";
       const sourceFilter = (req.query.source || "all").toLowerCase(); // 'all', 'cambridge', 'practice_bank'
       const normalizedKey = typeParam.toLowerCase().trim().replace(/[-_]+/g, ' ');
@@ -2362,7 +2619,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
   });
 
   app.get(["/listening-exercises", "/listening-exercises.html"], (req, res) => {
-    res.sendFile(path.join(__dirname, "public", "listening-exercises.html"));
+    return sendExercisePageWithSeo(req, res, "listening-exercises.html", "Listening", "/listening-exercises");
   });
 
   // Cambridge GT Listening Test Hub
@@ -2400,14 +2657,49 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
     res.sendFile(path.join(__dirname, "public", "essential-links.html"));
   });
 
+  // Daily IELTS Exam Events & Live Leaderboards
+  app.get(["/daily-exams", "/daily-exams.html", "/daily-exam", "/leaderboards", "/leaderboards.html"], (req, res) => {
+    res.sendFile(path.join(__dirname, "public", "daily-exams.html"));
+  });
+
   // ==========================================
   // WRITING EXERCISES BY QUESTION TYPE
   // ==========================================
+  function classifyCambridgeWritingTask(part, text) {
+    const s = String(text || "").toLowerCase();
+    if (Number(part) === 1) {
+      const hasLine = /line graph|\bgraph\b/.test(s);
+      const hasBar = /bar chart|bar graph/.test(s);
+      const hasPie = /pie chart/.test(s);
+      const hasTable = /\btable\b/.test(s);
+      const chartKinds = [hasLine, hasBar, hasPie, hasTable].filter(Boolean).length;
+      if (/(?:graph|chart|table|diagram).*?\band\b.*?(?:graph|chart|table|diagram)/.test(s) || chartKinds >= 2 || /two charts|two graphs|chart and table|graph and table/.test(s)) return "Mixed-Charts";
+      if (/\bmap\b|\bmaps\b|floor plan|\bplan [ab]\b|layout of|town of|island|village|redevelopment|changes that took place/.test(s)) return "Map";
+      if (/process|diagram|cycle|how .* (?:is|are) (?:made|produced|manufactured|recycled|generated)|stages/.test(s)) return "Process-Diagram";
+      if (hasBar) return "Bar-Chart";
+      if (hasPie) return "Pie-Chart";
+      if (hasTable) return "Table";
+      if (hasLine) return "Line-Graph";
+      return "Mixed-Charts";
+    }
+    if (/positive or negative development|positive or a negative/.test(s)) return "Positive-Negative";
+    if (/advantages.*disadvantages|outweigh the disadvantages|benefits.*drawbacks/.test(s)) return "Advantages-Disadvantages";
+    if (/discuss both (?:these )?views|discuss both sides/.test(s)) return "Discussion-Essay";
+    if (/problems?.*solutions?|causes?.*solutions?|measures can be taken|reasons.*how can/.test(s) || (/what are the causes|what problems/.test(s) && /solve|address|tackle|solutions?|measures/.test(s))) return "Problem-Solution";
+    if (/\?.*\?/.test(s.split("give reasons for your answer")[0]) && !/agree or disagree/.test(s)) return "Two-Part-Question";
+    if (/agree or disagree|to what extent do you agree/.test(s)) return "Opinion-Essay";
+    return "Opinion-Essay";
+  }
+
+  let cachedWritingIndex = null;
+  let cachedWritingTime = 0;
+
   app.get("/api/writing-exercises", async (req, res) => {
     try {
-      res.set("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
+      res.set("Cache-Control", "public, max-age=0, must-revalidate");
       const db = mongoose.connection.db || req.app.locals.db;
       const type = req.query.type || "Bar-Chart";
+      const sourceFilter = String(req.query.source || "all").toLowerCase();
       const typeMap = {
         "Line-Graph": "Line Graph", "Bar-Chart": "Bar Chart", "Pie-Chart": "Pie Chart",
         "Table": "Table", "Process-Diagram": "Process Diagram", "Map": "Map Comparison",
@@ -2418,29 +2710,109 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
       };
       const decoded = decodeURIComponent(type).replace(/[-_\s]+/g, "").toLowerCase();
       const matchedKey = Object.keys(typeMap).find(k => k.replace(/[-_\s]+/g, "").toLowerCase() === decoded) || type;
-      const docs = await db.collection("writing-practices")
-        .find({ type: matchedKey, pracNumber: /^Set-\d+$/ })
-        .sort({ pracNumber: 1 }).toArray();
-      const categoryCounts = {};
-      for (const key of Object.keys(typeMap)) {
-        const cnt = await db.collection("writing-practices").countDocuments({ type: key, pracNumber: /^Set-\d+$/ });
-        if (cnt > 0) categoryCounts[key] = cnt;
+
+      const now = Date.now();
+      if (!cachedWritingIndex || (now - cachedWritingTime >= 5 * 60 * 1000)) {
+        const [bankDocs, recentDocs] = await Promise.all([
+          db.collection("writing-practices").find({ pracNumber: /^Set-\d+$/ }).toArray(),
+          db.collection("cambridgewritings")
+            .find({ $or: [{ book: 2026 }, { book: "2026" }, { bookNumber: 2026 }] })
+            .sort({ testNo: 1, testNumber: 1 })
+            .toArray()
+        ]);
+
+        const byType = {};
+        const categoryCounts = {};
+        Object.keys(typeMap).forEach(k => { byType[k] = []; categoryCounts[k] = 0; });
+
+        // 1. Practice Bank sets (sorted numerically by Set-N)
+        bankDocs.sort((a, b) => {
+          const na = parseInt(String(a.pracNumber || "").replace(/\D/g, ""), 10) || 0;
+          const nb = parseInt(String(b.pracNumber || "").replace(/\D/g, ""), 10) || 0;
+          return na - nb;
+        });
+        bankDocs.forEach((doc, idx) => {
+          const key = Object.keys(typeMap).find(k => k === doc.type);
+          if (!key) return;
+          const setNum = parseInt(String(doc.pracNumber || "Set-1").replace(/\D/g, ""), 10) || idx + 1;
+          const q = doc.writing && doc.writing.questions && doc.writing.questions[0];
+          const part = q ? Number(q.part) : 1;
+          const source = doc.source || `Practice Bank Set ${setNum}`;
+          const image = q && q.image && q.image.length > 0 ? q.image[0] : null;
+          byType[key].push({
+            setNumber: setNum,
+            pracNumber: doc.pracNumber,
+            type: key,
+            typeName: typeMap[key],
+            part,
+            task: part === 1 ? "Task 1" : "Task 2",
+            sourceType: "practice_bank",
+            sourceLabel: "Practice Bank",
+            badgeText: `PRACTICE BANK • TASK ${part} • SET ${setNum}`,
+            source,
+            image,
+            title: `${typeMap[key]} – Set ${setNum}`,
+            link: `/writing-practice?pracNumber=${encodeURIComponent(doc.pracNumber)}&type=${encodeURIComponent(key)}`
+          });
+        });
+
+        // 2. Recent Actual 2026 Writing Tests (1-30, Task 1 & Task 2)
+        recentDocs.sort((a, b) => (Number(a.testNo || a.testNumber) || 0) - (Number(b.testNo || b.testNumber) || 0));
+        recentDocs.forEach(doc => {
+          const tNo = Number(doc.testNo || doc.testNumber);
+          if (!tNo) return;
+          const qs = (doc.writing && Array.isArray(doc.writing.questions)) ? doc.writing.questions : [];
+          qs.forEach(q => {
+            const part = Number(q.part) || 1;
+            const cat = classifyCambridgeWritingTask(part, q.question || q.prompt || "");
+            if (!byType[cat]) return;
+            const image = q.image && q.image.length > 0 ? q.image[0] : null;
+            byType[cat].push({
+              setNumber: tNo,
+              testNo: tNo,
+              book: 2026,
+              pracNumber: `Recent-2026-T${tNo}-P${part}`,
+              type: cat,
+              typeName: typeMap[cat],
+              part,
+              task: part === 1 ? "Task 1" : "Task 2",
+              sourceType: "recent_actual",
+              sourceLabel: "Recent Actual",
+              badgeText: `RECENT ACTUAL • TEST ${tNo}`,
+              source: `from Recent Actual Writing Test ${tNo} (Task ${part})`,
+              image,
+              title: `${typeMap[cat]} – Recent Test ${tNo}`,
+              link: `/cambridge/writing/2026/${tNo}?task=${part}`
+            });
+          });
+        });
+
+        Object.keys(typeMap).forEach(k => { categoryCounts[k] = byType[k].length; });
+        cachedWritingIndex = { byType, categoryCounts };
+        cachedWritingTime = now;
       }
-      const exercises = docs.map((doc, idx) => {
-        const setNum = parseInt((doc.pracNumber || "Set-1").replace("Set-", "")) || idx + 1;
-        const q = doc.writing && doc.writing.questions && doc.writing.questions[0];
-        const part = q ? q.part : 1;
-        const source = doc.source || `Set ${setNum}`;
-        const image = q && q.image && q.image.length > 0 ? q.image[0] : null;
-        return { setNumber: setNum, pracNumber: doc.pracNumber, type: matchedKey,
-          typeName: typeMap[matchedKey] || matchedKey, part,
-          task: part === 1 ? "Task 1" : "Task 2", source, image,
-          title: `${typeMap[matchedKey] || matchedKey} – ${source}`,
-          link: `/writing-practice?pracNumber=${encodeURIComponent(doc.pracNumber)}&type=${encodeURIComponent(matchedKey)}`
-        };
+
+      const allTypeExercises = cachedWritingIndex.byType[matchedKey] || [];
+      const recentCount = allTypeExercises.filter(x => x.sourceType === "recent_actual").length;
+      const bankCount = allTypeExercises.filter(x => x.sourceType === "practice_bank").length;
+
+      let exercises = allTypeExercises;
+      if (sourceFilter === "recent_actual") {
+        exercises = allTypeExercises.filter(x => x.sourceType === "recent_actual");
+      } else if (sourceFilter === "practice_bank" || sourceFilter === "bank") {
+        exercises = allTypeExercises.filter(x => x.sourceType === "practice_bank");
+      }
+
+      res.json({
+        success: true,
+        type: matchedKey,
+        typeName: typeMap[matchedKey] || matchedKey,
+        totalExercises: exercises.length,
+        recentCount,
+        bankCount,
+        exercises,
+        categoryCounts: cachedWritingIndex.categoryCounts
       });
-      res.json({ success: true, type: matchedKey, typeName: typeMap[matchedKey] || matchedKey,
-        totalExercises: exercises.length, exercises, categoryCounts });
     } catch (err) {
       console.error("Error fetching writing exercises:", err);
       res.status(500).json({ error: "Failed to fetch writing exercises" });
@@ -2448,25 +2820,34 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
   });
 
   app.get(["/writing-exercises", "/writing-exercises.html"], (req, res) => {
-    res.sendFile(path.join(__dirname, "public", "writing-exercises.html"));
+    return sendExercisePageWithSeo(req, res, "writing-exercises.html", "Writing", "/writing-exercises");
   });
 
   // ==========================================
-  // CAMBRIDGE AUDIO STREAM PROXY & HUB
+  // CAMBRIDGE AUDIO STREAM PROXY & HUB (Keep-Alive + Timeout + Cache-Friendly)
   // ==========================================
+  const audioHttpAgent = new http.Agent({ keepAlive: true, maxSockets: 100 });
+  const audioHttpsAgent = new https.Agent({ keepAlive: true, maxSockets: 100 });
+
   app.get("/api/cambridge-proxy-audio", (req, res) => {
     const { url } = req.query;
     if (!url) return res.status(400).send("Audio URL required");
 
     try {
       const parsedUrl = new URL(url);
-      const client = parsedUrl.protocol === "https:" ? https : http;
+      if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
+        return res.status(400).send("Invalid Audio URL");
+      }
+      const isHttps = parsedUrl.protocol === "https:";
+      const client = isHttps ? https : http;
+      const agent = isHttps ? audioHttpsAgent : audioHttpAgent;
 
       const requestHeaders = {};
       if (req.headers.range) requestHeaders["range"] = req.headers.range;
 
-      client.get(url, { headers: requestHeaders }, (remoteRes) => {
+      const remoteReq = client.get(url, { headers: requestHeaders, agent }, (remoteRes) => {
         if (remoteRes.statusCode >= 300 && remoteRes.statusCode < 400 && remoteRes.headers.location) {
+          remoteRes.resume();
           return res.redirect(`/api/cambridge-proxy-audio?url=${encodeURIComponent(remoteRes.headers.location)}`);
         }
         res.status(remoteRes.statusCode);
@@ -2475,10 +2856,22 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
           if (remoteRes.headers[h]) res.setHeader(h, remoteRes.headers[h]);
         });
         res.setHeader("Accept-Ranges", "bytes");
+        res.setHeader("Cache-Control", "public, max-age=86400");
         remoteRes.pipe(res);
-      }).on("error", (err) => {
+      });
+
+      remoteReq.setTimeout(15000, () => {
+        remoteReq.destroy(new Error("Upstream audio request timed out"));
+      });
+
+      // Prevent socket leaks if student closes tab or seeks to another part
+      res.on("close", () => {
+        if (!remoteReq.destroyed) remoteReq.destroy();
+      });
+
+      remoteReq.on("error", (err) => {
         console.error("Audio proxy streaming error:", err.message);
-        if (!res.headersSent) res.status(500).send("Failed to stream audio");
+        if (!res.headersSent) res.status(502).send("Failed to stream audio");
       });
     } catch (err) {
       res.status(400).send("Invalid Audio URL");
@@ -2664,7 +3057,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
       }
 
       if (!blog) {
-        return res.redirect(302, "/blog.html");
+        return res.redirect(302, "/blog");
       }
 
       res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -2697,7 +3090,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
       }
 
       if (!lesson) {
-        return res.redirect(302, "/learn.html");
+        return res.redirect(302, "/learn");
       }
 
       res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -2838,6 +3231,7 @@ app.get('/sitemap.xml', async (req, res) => {
       { url: '/recent-writing-tests', priority: '0.95', changefreq: 'daily', lastmod: today },
       { url: '/speaking', priority: '0.98', changefreq: 'daily', lastmod: today },
       { url: '/practice-hub', priority: '0.95', changefreq: 'daily', lastmod: today },
+      { url: '/daily-exams', priority: '0.95', changefreq: 'daily', lastmod: today },
       { url: '/band-calculator', priority: '0.90', changefreq: 'weekly', lastmod: today },
       { url: '/listening-spelling-game', priority: '0.90', changefreq: 'weekly', lastmod: today },
       { url: '/writing-samples', priority: '0.92', changefreq: 'weekly', lastmod: today },
@@ -2852,9 +3246,10 @@ app.get('/sitemap.xml', async (req, res) => {
       { url: '/contact', priority: '0.75', changefreq: 'monthly', lastmod: today },
       { url: '/institutes', priority: '0.75', changefreq: 'weekly', lastmod: today },
       { url: '/faq', priority: '0.80', changefreq: 'monthly', lastmod: today },
-      { url: '/privacy-policy', priority: '0.60', changefreq: 'monthly' },
-      { url: '/terms-of-service', priority: '0.60', changefreq: 'monthly' },
-      { url: '/disclaimer', priority: '0.60', changefreq: 'monthly' }
+      { url: '/privacy-policy', priority: '0.60', changefreq: 'monthly', lastmod: today },
+      { url: '/terms-of-service', priority: '0.60', changefreq: 'monthly', lastmod: today },
+      { url: '/disclaimer', priority: '0.60', changefreq: 'monthly', lastmod: today },
+      { url: '/cookie-policy', priority: '0.60', changefreq: 'monthly', lastmod: today }
     ];
 
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
@@ -2884,6 +3279,18 @@ app.get('/sitemap.xml', async (req, res) => {
     // (A3) Individual IELTS Speaking Cue Card Pages (Auto-added to sitemap)
     SPEAKING_CUE_CARDS.forEach(cc => {
       pushUrl('https://ieltsmockpoint.com/speaking-cue-cards/' + cc.slug, { lastmod: today, changefreq: 'weekly', priority: '0.88' });
+    });
+
+    // (A4) Question-Type Practice Exercise Category Pages
+    const exerciseCategories = [
+      { base: '/reading-exercises', types: ['Summary Completion', 'True-False-NotGiven', 'Yes-No-NotGiven', 'Matching-Headings', 'Note-Completion', 'Multiple Choice', 'Multiple Choice (Two Choices)', 'Matching Information', 'Sentence Completion', 'Matching Features', 'Table-Completion'] },
+      { base: '/listening-exercises', types: ['Note-Completion', 'Form-Completion', 'Table-Completion', 'Multiple Choice', 'Multiple Choice (Two Choices)', 'Matching', 'Map-Labelling', 'Flow-chart Completion'] },
+      { base: '/writing-exercises', types: ['Bar-Chart', 'Line-Graph', 'Pie-Chart', 'Table', 'Process-Diagram', 'Map', 'Mixed-Charts', 'Opinion-Essay', 'Discussion-Essay', 'Advantages-Disadvantages', 'Two-Part-Question', 'Problem-Solution', 'Positive-Negative'] }
+    ];
+    exerciseCategories.forEach(({ base, types }) => {
+      types.forEach(typeSlug => {
+        pushUrl('https://ieltsmockpoint.com' + base + '?type=' + escapeXml(encodeURIComponent(typeSlug)), { lastmod: today, changefreq: 'weekly', priority: '0.85' });
+      });
     });
 
     // (B) Authentic IELTS Speaking Mock Tests
@@ -2923,7 +3330,8 @@ app.get('/sitemap.xml', async (req, res) => {
       const t = item.testNo || item.testNumber;
       if (b && t) {
         listeningV2Keys.add(`${b}:${t}`);
-        pushUrl('https://ieltsmockpoint.com/cambridge-listening-v2?book=' + escapeXml(b) + '&amp;test=' + escapeXml(t), { lastmod: today, changefreq: 'monthly', priority: '0.88' });
+        const isGT = String(b).toLowerCase().includes('gt');
+        pushUrl('https://ieltsmockpoint.com/cambridge-listening-v2?book=' + escapeXml(b) + '&amp;test=' + escapeXml(t) + (isGT ? '&amp;track=gt' : ''), { lastmod: today, changefreq: 'monthly', priority: '0.88' });
       }
     });
     cambridgeListeningDocs.forEach(item => {
@@ -2955,12 +3363,18 @@ app.get('/sitemap.xml', async (req, res) => {
       }
     });
 
-    // (H) Cambridge Writing Tests
+    // (H) Cambridge Writing Tests (Academic, Recent 2026 & GT canonical URLs)
     cambridgeWritingDocs.forEach(item => {
       const b = item.book || item.bookNumber;
       const t = item.testNo || item.testNumber;
       if (b && t) {
-        pushUrl('https://ieltsmockpoint.com/cambridge/writing/' + escapeXml(b) + '/' + escapeXml(t), { lastmod: today, changefreq: 'monthly', priority: '0.85' });
+        const bStr = String(b).trim();
+        if (bStr.toLowerCase().includes('gt')) {
+          const cleanBook = bStr.replace(/\D/g, '') || bStr;
+          pushUrl('https://ieltsmockpoint.com/cambridge/gt-writing/' + escapeXml(cleanBook) + '/' + escapeXml(t), { lastmod: today, changefreq: 'monthly', priority: '0.85' });
+        } else {
+          pushUrl('https://ieltsmockpoint.com/cambridge/writing/' + escapeXml(bStr) + '/' + escapeXml(t), { lastmod: today, changefreq: 'monthly', priority: '0.85' });
+        }
       }
     });
 
@@ -2992,12 +3406,42 @@ app.get(["/speaking", "/speaking.html"], (req, res) => {
 
 app.get(["/speaking-test", "/speaking-practice"], (req, res) => {
   const sId = String(req.query.id || "").trim();
+  const pageUrl = sId ? `https://ieltsmockpoint.com/speaking-test?id=${encodeURIComponent(sId)}` : "https://ieltsmockpoint.com/speaking";
+  let ssr = null;
+  if (sId) {
+    try {
+      ssr = ssrTestSeo.getSpeakingSsrSeo(require("./data/speakingTests"), sId);
+    } catch (e) {}
+  }
+  const ssrReplacements = [];
+  if (ssr && ssr.ssrHtml) {
+    ssrReplacements.push({
+      regex: /(<span>Start Speaking Practice<\/span>\s*<i class="bi bi-arrow-right"><\/i>\s*<\/button>)/i,
+      replacement: `$1\n      ${ssr.ssrHtml}`
+    });
+  }
   const seo = sId ? {
-    title: `IELTS Speaking Mock Test ${sId} Free Online (3D AI Examiner & Score) | IELTS Mockpoint`,
-    description: `Take IELTS Speaking Mock Test ${sId} free online with our interactive 3D AI Voice Examiner covering Part 1 interview, Part 2 cue card timer & Part 3 discussion with instant band score on IELTS Mockpoint.`,
-    canonical: `https://ieltsmockpoint.com/speaking-test?id=${encodeURIComponent(sId)}`
+    title: ssr && ssr.titleLabel
+      ? `${ssr.titleLabel} – AI Examiner | IELTS Mockpoint`
+      : `IELTS Speaking Mock Test ${sId} – AI Examiner | IELTS Mockpoint`,
+    description: ssr && ssr.topicSummary
+      ? ssrTestSeo.truncate(`IELTS Speaking Mock Test ${sId} (${ssr.topicSummary}). Practise Part 1, 2 & 3 free with 3D AI Examiner & score.`, 156)
+      : `Take IELTS Speaking Mock Test ${sId} free online with 3D British AI Voice Examiner (Part 1, Part 2 cue card & Part 3) and instant band score.`,
+    canonical: pageUrl,
+    h1: `IELTS Speaking Mock Test ${sId}`,
+    ssrReplacements,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "LearningResource",
+      name: ssr && ssr.titleLabel ? ssr.titleLabel : `IELTS Speaking Mock Test ${sId}`,
+      learningResourceType: "Speaking Mock Test",
+      isAccessibleForFree: true,
+      url: pageUrl,
+      hasPart: ssr && ssr.schemaParts && ssr.schemaParts.length ? ssr.schemaParts : undefined,
+      provider: { "@type": "Organization", name: "IELTS Mockpoint", url: "https://ieltsmockpoint.com/" }
+    }
   } : {
-    canonical: "https://ieltsmockpoint.com/speaking"
+    canonical: pageUrl
   };
   return sendTestHtmlWithSeo(
     res,
@@ -3010,18 +3454,29 @@ app.get(["/test3", "/test3.html"], (req, res) => {
   const m = String(req.query.mockNumber || "").trim();
   let label = "IELTS Full Mock Test";
   if (m) {
-    if (/^Academic-UKA-FINAL-/i.test(m)) label = `Academic IELTS Full Mock Test ${m.replace(/^Academic-UKA-FINAL-/i, "")}`;
-    else if (/^Premium-UKA-FINAL-/i.test(m)) label = `Premium Academic IELTS Mock Test ${m.replace(/^Premium-UKA-FINAL-/i, "")}`;
-    else if (/^General-UKA-FINAL-/i.test(m)) label = `General Training IELTS Full Mock Test ${m.replace(/^General-UKA-FINAL-/i, "")}`;
-    else if (/^cambridge-/i.test(m)) label = `Cambridge IELTS Full Mock Test ${m.replace(/^cambridge-/i, "")}`;
+    if (/^Academic-UKA-FINAL-/i.test(m)) label = `Academic IELTS Mock Test ${m.replace(/^Academic-UKA-FINAL-/i, "")}`;
+    else if (/^Premium-UKA-FINAL-/i.test(m)) label = `Premium IELTS Mock Test ${m.replace(/^Premium-UKA-FINAL-/i, "")}`;
+    else if (/^General-UKA-FINAL-/i.test(m)) label = `GT IELTS Full Mock Test ${m.replace(/^General-UKA-FINAL-/i, "")}`;
+    else if (/^cambridge-/i.test(m)) label = `Cambridge IELTS Full Mock ${m.replace(/^cambridge-/i, "")}`;
     else label = `IELTS Full Mock Test ${m}`;
   }
+  const pageUrl = m ? `https://ieltsmockpoint.com/test3?mockNumber=${encodeURIComponent(m)}` : "https://ieltsmockpoint.com/mocks";
   const seo = m ? {
-    title: `${label} - Free Online IELTS Exam Simulator | IELTS Mockpoint`,
-    description: `Take ${label} free online on our authentic Computer-Delivered IELTS Exam Simulator. Practice Listening, Reading & Writing with real exam countdown timer, auto-scoring & instant band score on IELTS Mockpoint.`,
-    canonical: `https://ieltsmockpoint.com/test3?mockNumber=${encodeURIComponent(m)}`
+    title: `${label} – Free Online Exam Simulator | IELTS Mockpoint`,
+    description: `Take ${label} free online in the authentic Computer-Delivered IELTS Exam Simulator (Listening, Reading & Writing) with instant band score.`,
+    canonical: pageUrl,
+    h1: label,
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "LearningResource",
+      name: label,
+      learningResourceType: "Full IELTS Mock Exam",
+      isAccessibleForFree: true,
+      url: pageUrl,
+      provider: { "@type": "Organization", name: "IELTS Mockpoint", url: "https://ieltsmockpoint.com/" }
+    }
   } : {
-    canonical: "https://ieltsmockpoint.com/mocks"
+    canonical: pageUrl
   };
   return sendTestHtmlWithSeo(
     res,
@@ -3042,6 +3497,15 @@ app.get("/robots.txt", (req, res) => {
   res.type("text/plain");
   res.send(`User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin_orgs
+Disallow: /admin_superAdmin
+Disallow: /authority_login
+Disallow: /api/
+Disallow: /auth/
+Disallow: /passcode
+Disallow: /passcodes
+Disallow: /mock_test_generator
 
 Sitemap: https://ieltsmockpoint.com/sitemap.xml
 `);

@@ -1345,6 +1345,25 @@ function showScore(score, total) {
   if (totalDiv) totalDiv.textContent = total;
   const scoreContainer = document.getElementById("score-container");
   if (scoreContainer) scoreContainer.style.display = "block";
+
+  if (typeof window.mpSyncPracticeRecord === "function" && total > 0) {
+    const qp = new URLSearchParams(window.location.search);
+    const rawType = (qp.get("type") || "Question Type Practice").trim();
+    const rawPrac = (qp.get("pracNumber") || qp.get("set") || "1").trim();
+    const cleanType = rawType.replace(/-/g, " ").replace(/\s+/g, " ").trim();
+    const setDigits = rawPrac.replace(/\D/g, "") || rawPrac;
+    const scaledBand = Math.max(1.0, Math.min(9.0, Math.round((score / total) * 9 * 2) / 2));
+    window.mpSyncPracticeRecord({
+      testType: "Question Type Practice",
+      module: "reading",
+      testId: `practice-reading-${encodeURIComponent(rawType)}-set-${setDigits}`,
+      title: `${cleanType} Practice (Set ${setDigits})`,
+      totalQuestions: total,
+      readingScore: score,
+      readingBand: scaledBand,
+      overallBand: scaledBand
+    });
+  }
 }
 
 // Answer Evaluation & Review Renderer

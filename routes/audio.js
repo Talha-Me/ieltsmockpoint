@@ -235,7 +235,7 @@ router.get("/:mockID", async (req, res) => {
         "Accept-Ranges": "bytes",
         "Content-Length": chunksize,
         "Content-Type": "audio/mpeg",
-        "Cache-Control": "no-cache"
+        "Cache-Control": "public, max-age=86400"
       });
 
       file.pipe(res);
@@ -244,7 +244,7 @@ router.get("/:mockID", async (req, res) => {
         "Content-Length": fileSize,
         "Content-Type": "audio/mpeg",
         "Accept-Ranges": "bytes",
-        "Cache-Control": "no-cache"
+        "Cache-Control": "public, max-age=86400"
       });
       fs.createReadStream(filePath).pipe(res);
     }

@@ -5,7 +5,7 @@ const nextButton = document.getElementById("next-button");
 const prevButton = document.getElementById("previous-button");
 
 // "Back Home" button এখানে যাবে (দরকার হলে শুধু এই লাইন বদলাও)
-const HOME_URL = "/mocks.html";
+const HOME_URL = "/mocks";
 
 // Test lock / double-submit guard
 let isSubmitting = false;

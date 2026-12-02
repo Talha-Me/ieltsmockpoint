@@ -114,13 +114,13 @@ main{position:relative;z-index:1;}
 .stats strong{display:block;font-family:'Sora',sans-serif;font-size:1.45rem;color:var(--blue);}
 .stats span{font-size:.78rem;color:var(--muted);}
 .fwrap{position:relative;}
-.obj{position:absolute;z-index:3;}
+.obj{position:absolute;z-index:3;pointer-events:none;}
 .obj>div{width:54px;height:54px;border-radius:16px;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--blue);box-shadow:0 14px 30px rgba(21,101,201,.18);animation:bob 5s ease-in-out infinite;}
 .obj.red>div{color:var(--red);}.obj svg{width:24px;height:24px;}
 .o1{left:-28px;top:-22px;}.o2{right:-20px;top:26%;}.o2>div{animation-delay:-2s;}.o3{left:-30px;bottom:12%;}.o3>div{animation-delay:-3s;}.o4{right:-12px;bottom:-22px;}.o4>div{animation-delay:-1.2s;}
-.chip{position:absolute;z-index:3;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font-family:'Sora',sans-serif;font-weight:700;font-size:.78rem;color:var(--navy);box-shadow:0 10px 24px rgba(11,43,82,.12);animation:bob 6s ease-in-out infinite;white-space:nowrap;}
+.chip{position:absolute;z-index:3;pointer-events:none;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font-family:'Sora',sans-serif;font-weight:700;font-size:.78rem;color:var(--navy);box-shadow:0 10px 24px rgba(11,43,82,.12);animation:bob 6s ease-in-out infinite;white-space:nowrap;}
 .chip i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:7px;}
-.ch1{right:10%;top:-28px;animation-delay:-3s;}.ch1 i{background:var(--blue);}.ch2{left:-36px;top:50%;animation-delay:-1s;}
+.ch1{right:10%;top:-26px;animation-delay:-3s;}.ch1 i{background:var(--blue);}.ch2{right:18px;bottom:-18px;left:auto;top:auto;animation-delay:-1s;}
 .finder{position:relative;z-index:2;background:var(--navy);color:#fff;border-radius:22px;padding:28px;box-shadow:0 30px 60px rgba(11,43,82,.25);overflow:hidden;animation:hcard 6s ease-in-out infinite;}
 @keyframes hcard{50%{transform:translateY(-8px);}}
 .finder::after{content:'';position:absolute;bottom:-50px;right:-50px;width:170px;height:170px;border-radius:50%;background:rgba(224,32,45,.28);pointer-events:none;}
@@ -131,9 +131,9 @@ main{position:relative;z-index:1;}
 .fopt{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);color:#fff;border-radius:11px;padding:11px 12px;font-family:inherit;font-weight:600;font-size:.84rem;cursor:pointer;text-align:left;transition:background .2s,border-color .2s,transform .15s;}
 .fopt:hover{background:rgba(255,255,255,.16);transform:translateY(-2px);}
 .fopt[aria-pressed=true]{background:var(--red);border-color:var(--red);}
-.fres{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:16px;min-height:96px;font-size:.88rem;}
+.fres{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:16px;min-height:96px;font-size:.88rem;color:rgba(255,255,255,.92);}
 .fres.swap{animation:pop .4s;}
-.fres b{display:block;font-family:'Sora',sans-serif;font-size:1rem;margin-bottom:4px;}
+.fres b{display:block;font-family:'Sora',sans-serif;font-size:1rem;margin-bottom:4px;color:#fff;}
 .fres a{display:inline-block;margin-top:10px;color:#fff;font-weight:700;text-underline-offset:3px;}
 @media(max-width:900px){.hero-in{grid-template-columns:1fr;}.obj,.chip{display:none;}}
 
@@ -633,7 +633,7 @@ footer {
   border: 1.5px solid var(--line) !important;
   border-radius: 999px !important;
   background: var(--surface, #f8fafc) !important;
-  width: 240px !important;
+  width: 280px !important;
   color: var(--text) !important;
   transition: all 0.25s ease !important;
   outline: none !important;
@@ -642,7 +642,7 @@ footer {
   background: #ffffff !important;
   border-color: var(--blue) !important;
   box-shadow: 0 0 0 3px rgba(21, 101, 201, 0.14) !important;
-  width: 270px !important;
+  width: 300px !important;
 }
 .search svg {
   position: absolute !important;
@@ -748,18 +748,18 @@ footer {
     </a>
     <div class="nav-links">
       <div class="nav-dd">
-        <a href="/mocks.html" class="nav-dd-trigger">Full Mock Tests<svg class="nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+        <a href="/mocks" class="nav-dd-trigger">Full Mock Tests<svg class="nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
         <div class="nav-dd-menu">
           <div class="nav-dd-card">
-            <a href="/premium-academic-full-mock.html" class="nav-dd-item">
+            <a href="/premium-academic-full-mock" class="nav-dd-item">
               <span class="nav-dd-ico ico-gold" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
               <span>Premium Academic Full Mock</span>
             </a>
-            <a href="/regular-academic-full-mock.html" class="nav-dd-item">
+            <a href="/regular-academic-full-mock" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/></svg></span>
               <span>Regular Academic Full Mock</span>
             </a>
-            <a href="/general-academic-full-mock.html" class="nav-dd-item">
+            <a href="/general-academic-full-mock" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
               <span>General Academic Full Mock</span>
             </a>
@@ -767,18 +767,18 @@ footer {
         </div>
       </div>
       <div class="nav-dd">
-        <a href="/cambridge-listening.html" class="nav-dd-trigger">Listening<svg class="nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+        <a href="/cambridge-listening" class="nav-dd-trigger">Listening<svg class="nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
         <div class="nav-dd-menu">
           <div class="nav-dd-card">
-            <a href="/recent-listening-tests.html" class="nav-dd-item" style="background:#fef2f2; border:1px solid #fee2e2; margin-bottom:4px;">
+            <a href="/recent-listening-tests" class="nav-dd-item" style="background:#fef2f2; border:1px solid #fee2e2; margin-bottom:4px;">
               <span class="nav-dd-ico" aria-hidden="true" style="color:#e0202d;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></span>
               <span>Recent Listening Real Tests <span style="background:#e0202d; color:#fff; font-size:9.5px; font-weight:800; padding:1.5px 6px; border-radius:10px; margin-left:6px; letter-spacing:0.4px;">NEW</span></span>
             </a>
-            <a href="/cambridge-listening.html" class="nav-dd-item">
+            <a href="/cambridge-listening" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
               <span>Cambridge Academic Listening</span>
             </a>
-            <a href="/cambridge-gt-listening.html" class="nav-dd-item">
+            <a href="/cambridge-gt-listening" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
               <span>Cambridge GT Listening</span>
             </a>
@@ -786,7 +786,7 @@ footer {
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
               <span>Practice by Question Type</span>
             </a>
-            <a href="/cambridge-listening.html#tests" class="nav-dd-item">
+            <a href="/cambridge-listening#tests" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
               <span>Practice by Part</span>
             </a>
@@ -798,14 +798,14 @@ footer {
         </div>
       </div>
       <div class="nav-dd">
-        <a href="/cambridge-reading.html" class="nav-dd-trigger">Reading<svg class="nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+        <a href="/cambridge-reading" class="nav-dd-trigger">Reading<svg class="nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
         <div class="nav-dd-menu">
           <div class="nav-dd-card">
-            <a href="/recent-reading-tests.html" class="nav-dd-item" style="background:#f0f9ff; border:1px solid #e0f2fe; margin-bottom:4px;">
+            <a href="/recent-reading-tests" class="nav-dd-item" style="background:#f0f9ff; border:1px solid #e0f2fe; margin-bottom:4px;">
               <span class="nav-dd-ico" aria-hidden="true" style="color:#0284c7;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></span>
               <span>Recent Reading Real Tests <span style="font-size:0.65rem; background:#0284c7; color:#fff; padding:2px 6px; border-radius:10px; font-weight:700; margin-left:4px;">NEW</span></span>
             </a>
-            <a href="/cambridge-reading.html" class="nav-dd-item">
+            <a href="/cambridge-reading" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
               <span>Cambridge Reading Test</span>
             </a>
@@ -813,7 +813,7 @@ footer {
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
               <span>Practice by Question Type</span>
             </a>
-            <a href="/cambridge-reading.html#tests" class="nav-dd-item">
+            <a href="/cambridge-reading#tests" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
               <span>Practice by Part</span>
             </a>
@@ -821,18 +821,18 @@ footer {
         </div>
       </div>
       <div class="nav-dd">
-        <a href="/cambridge-writing.html" class="nav-dd-trigger">Writing<svg class="nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+        <a href="/cambridge-writing" class="nav-dd-trigger">Writing<svg class="nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
         <div class="nav-dd-menu">
           <div class="nav-dd-card">
             <a href="/recent-writing-tests" class="nav-dd-item" style="background:#fef2f2; border:1px solid #fee2e2; margin-bottom:4px;">
               <span class="nav-dd-ico" aria-hidden="true" style="color:#e0202d;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></span>
               <span>Recent Writing Real Tests <span style="background:#e0202d; color:#fff; font-size:9.5px; font-weight:800; padding:1.5px 6px; border-radius:10px; margin-left:6px; letter-spacing:0.4px;">NEW</span></span>
             </a>
-            <a href="/cambridge-writing.html" class="nav-dd-item">
+            <a href="/cambridge-writing" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
               <span>Cambridge Academic Writing</span>
             </a>
-            <a href="/cambridge-gt-writing.html" class="nav-dd-item">
+            <a href="/cambridge-gt-writing" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
               <span>Cambridge GT Writing</span>
             </a>
@@ -840,7 +840,7 @@ footer {
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
               <span>Practice by Question Type</span>
             </a>
-            <a href="/cambridge-writing.html#part" class="nav-dd-item">
+            <a href="/cambridge-writing#part" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
               <span>Practice by Part</span>
             </a>
@@ -848,7 +848,7 @@ footer {
         </div>
       </div>
       <div class="nav-dd">
-        <a href="/speaking.html" class="nav-dd-trigger">Speaking<svg class="nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+        <a href="/speaking" class="nav-dd-trigger">Speaking<svg class="nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
         <div class="nav-dd-menu">
           <div class="nav-dd-card">
             <a href="/practice-hub?skill=speaking#sp-Part-1" class="nav-dd-item">
@@ -890,30 +890,30 @@ footer {
         </div>
       </div>
       <div class="nav-dd">
-        <a href="/blog.html" class="nav-dd-trigger">Blog<svg class="nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+        <a href="/blog" class="nav-dd-trigger">Blog<svg class="nav-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
         <div class="nav-dd-menu">
           <div class="nav-dd-card">
-            <a href="/blog.html?cat=tips#articles" class="nav-dd-item">
+            <a href="/blog?cat=tips#articles" class="nav-dd-item">
               <span class="nav-dd-ico ico-gold" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.75c.64.54 1 1.33 1 2.17V18h6v-1.08c0-.84.36-1.63 1-2.17A7 7 0 0 0 12 2z"/></svg></span>
               <span>Tips &amp; Tricks</span>
             </a>
-            <a href="/blog.html?cat=listening#articles" class="nav-dd-item">
+            <a href="/blog?cat=listening#articles" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
               <span>Listening</span>
             </a>
-            <a href="/blog.html?cat=reading#articles" class="nav-dd-item">
+            <a href="/blog?cat=reading#articles" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
               <span>Reading</span>
             </a>
-            <a href="/blog.html?cat=writing#articles" class="nav-dd-item">
+            <a href="/blog?cat=writing#articles" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
               <span>Writing</span>
             </a>
-            <a href="/blog.html?cat=speaking#articles" class="nav-dd-item">
+            <a href="/blog?cat=speaking#articles" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></span>
               <span>Speaking</span>
             </a>
-            <a href="/blog.html?cat=vocabulary#articles" class="nav-dd-item">
+            <a href="/blog?cat=vocabulary#articles" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="m9 10 2-4 2 4"/><path d="M9.5 9h3"/></svg></span>
               <span>Vocabulary</span>
             </a>
@@ -922,8 +922,8 @@ footer {
       </div>
     </div>
     <div class="nav-actions">
-      <a href="/login.html" class="btn btn-outline">Sign in</a>
-      <a href="/register.html" class="btn btn-red">Start free</a>
+      <a href="/login" class="btn btn-outline">Sign in</a>
+      <a href="/register" class="btn btn-red">Start free</a>
     </div>
     <button class="menu-btn" id="openMenu" type="button" aria-label="Open menu">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
@@ -948,65 +948,65 @@ footer {
   <nav class="sb-links" aria-label="Mobile navigation">
     <div class="sb-dd">
       <div class="sb-dd-head">
-        <a href="/mocks.html" class="sb-dd-link">Full Mock Tests</a>
+        <a href="/mocks" class="sb-dd-link">Full Mock Tests</a>
         <button type="button" class="sb-dd-btn" aria-expanded="false" aria-label="Toggle Full Mock Tests options">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
       </div>
       <div class="sb-dd-sub">
-        <a href="/premium-academic-full-mock.html">Premium Academic Full Mock</a>
-        <a href="/regular-academic-full-mock.html">Regular Academic Full Mock</a>
-        <a href="/general-academic-full-mock.html">General Academic Full Mock</a>
+        <a href="/premium-academic-full-mock">Premium Academic Full Mock</a>
+        <a href="/regular-academic-full-mock">Regular Academic Full Mock</a>
+        <a href="/general-academic-full-mock">General Academic Full Mock</a>
       </div>
     </div>
     <div class="sb-dd">
       <div class="sb-dd-head">
-        <a href="/cambridge-listening.html" class="sb-dd-link">Listening</a>
+        <a href="/cambridge-listening" class="sb-dd-link">Listening</a>
         <button type="button" class="sb-dd-btn" aria-expanded="false" aria-label="Toggle Listening options">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
       </div>
       <div class="sb-dd-sub">
-        <a href="/recent-listening-tests.html" style="color:var(--red)!important;font-weight:700!important;">Recent Listening Real Tests (NEW)</a>
-        <a href="/cambridge-listening.html">Cambridge Academic Listening</a>
-        <a href="/cambridge-gt-listening.html">Cambridge GT Listening</a>
+        <a href="/recent-listening-tests" style="color:var(--red)!important;font-weight:700!important;">Recent Listening Real Tests (NEW)</a>
+        <a href="/cambridge-listening">Cambridge Academic Listening</a>
+        <a href="/cambridge-gt-listening">Cambridge GT Listening</a>
         <a href="/listening-exercises">Practice by Question Type</a>
-        <a href="/cambridge-listening.html#tests">Practice by Part</a>
+        <a href="/cambridge-listening#tests">Practice by Part</a>
         <a href="/listening-spelling-game" style="color:var(--blue)!important;font-weight:700!important;">Spelling Practice Game (GAME)</a>
       </div>
     </div>
     <div class="sb-dd">
       <div class="sb-dd-head">
-        <a href="/cambridge-reading.html" class="sb-dd-link">Reading</a>
+        <a href="/cambridge-reading" class="sb-dd-link">Reading</a>
         <button type="button" class="sb-dd-btn" aria-expanded="false" aria-label="Toggle Reading options">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
       </div>
       <div class="sb-dd-sub">
-        <a href="/recent-reading-tests.html" style="color:var(--red)!important;font-weight:700!important;">Recent Reading Real Tests (NEW)</a>
-        <a href="/cambridge-reading.html">Cambridge Reading Test</a>
+        <a href="/recent-reading-tests" style="color:var(--red)!important;font-weight:700!important;">Recent Reading Real Tests (NEW)</a>
+        <a href="/cambridge-reading">Cambridge Reading Test</a>
         <a href="/reading-exercises">Practice by Question Type</a>
-        <a href="/cambridge-reading.html#tests">Practice by Part</a>
+        <a href="/cambridge-reading#tests">Practice by Part</a>
       </div>
     </div>
     <div class="sb-dd">
       <div class="sb-dd-head">
-        <a href="/cambridge-writing.html" class="sb-dd-link">Writing</a>
+        <a href="/cambridge-writing" class="sb-dd-link">Writing</a>
         <button type="button" class="sb-dd-btn" aria-expanded="false" aria-label="Toggle Writing options">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
       </div>
       <div class="sb-dd-sub">
         <a href="/recent-writing-tests" style="color:var(--red)!important;font-weight:700!important;">Recent Writing Real Tests (NEW)</a>
-        <a href="/cambridge-writing.html">Cambridge Academic Writing</a>
-        <a href="/cambridge-gt-writing.html">Cambridge GT Writing</a>
+        <a href="/cambridge-writing">Cambridge Academic Writing</a>
+        <a href="/cambridge-gt-writing">Cambridge GT Writing</a>
         <a href="/writing-exercises">Practice by Question Type</a>
-        <a href="/cambridge-writing.html#part">Practice by Part</a>
+        <a href="/cambridge-writing#part">Practice by Part</a>
       </div>
     </div>
     <div class="sb-dd">
       <div class="sb-dd-head">
-        <a href="/speaking.html" class="sb-dd-link">Speaking</a>
+        <a href="/speaking" class="sb-dd-link">Speaking</a>
         <button type="button" class="sb-dd-btn" aria-expanded="false" aria-label="Toggle Speaking options">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
@@ -1031,27 +1031,27 @@ footer {
         <a href="/practice-hub?skill=speaking#hub">Speaking</a>
       </div>
     </div>
-    <a href="/learn.html">Learn</a>
+    <a href="/learn">Learn</a>
     <div class="sb-dd">
       <div class="sb-dd-head">
-        <a href="/blog.html" class="sb-dd-link">Blog</a>
+        <a href="/blog" class="sb-dd-link">Blog</a>
         <button type="button" class="sb-dd-btn" aria-expanded="false" aria-label="Toggle Blog options">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
       </div>
       <div class="sb-dd-sub">
-        <a href="/blog.html?cat=tips#articles">Tips &amp; Tricks</a>
-        <a href="/blog.html?cat=listening#articles">Listening</a>
-        <a href="/blog.html?cat=reading#articles">Reading</a>
-        <a href="/blog.html?cat=writing#articles">Writing</a>
-        <a href="/blog.html?cat=speaking#articles">Speaking</a>
-        <a href="/blog.html?cat=vocabulary#articles">Vocabulary</a>
+        <a href="/blog?cat=tips#articles">Tips &amp; Tricks</a>
+        <a href="/blog?cat=listening#articles">Listening</a>
+        <a href="/blog?cat=reading#articles">Reading</a>
+        <a href="/blog?cat=writing#articles">Writing</a>
+        <a href="/blog?cat=speaking#articles">Speaking</a>
+        <a href="/blog?cat=vocabulary#articles">Vocabulary</a>
       </div>
     </div>
   </nav>
   <div class="sb-actions">
-    <a href="/login.html" class="btn btn-outline">Sign in</a>
-    <a href="/register.html" class="btn btn-red">Start free</a>
+    <a href="/login" class="btn btn-outline">Sign in</a>
+    <a href="/register" class="btn btn-red">Start free</a>
   </div>
 </aside>
 
@@ -1062,10 +1062,10 @@ footer {
   <div class="shape a"></div><div class="shape b"></div><div class="shape c"></div>
   <div class="wrap hero-in">
     <div class="reveal">
-      <div class="kicker">Practice Hub · Free IELTS practice, no card required</div>
+      <div class="kicker">Practice Hub · Academic &amp; General Training (GT) · Free</div>
       <h1>Free IELTS practice by question type, then a <span class="accent">free IELTS mock test</span></h1>
-      <p class="lead">Train every Reading, Listening and Writing question type in the real exam interface with Cambridge-style timing. Fix one weak spot at a time, then check your band with a full mock.</p>
-      <div class="cta-row"><a href="#hub" class="btn btn-red">Start free practice</a><a href="/mocks.html" class="btn btn-outline">Try free full mock test</a></div>
+      <p class="lead">Train every Academic &amp; General Training (GT) question type across Reading, Listening, Writing and Speaking in the real exam interface. Fix one weak spot at a time, then check your band with a full mock.</p>
+      <div class="cta-row"><a href="#hub" class="btn btn-red">Start free practice</a><a href="/mocks" class="btn btn-outline">Try free full mock test</a></div>
       <div class="stats">
         <div><strong id="stS">4</strong><span>Skills</span></div>
         <div><strong id="stT">32</strong><span>Question types</span></div>
@@ -1099,12 +1099,12 @@ footer {
   <div class="wrap">
     <div class="toolbar-left-group">
       <div id="tabs" role="group" aria-label="Filter by skill" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
-      <a class="mocklink" href="/mocks.html" style="white-space:nowrap;">Try free full mock test →</a>
+      <a class="mocklink" href="/mocks" style="white-space:nowrap;">Try free full mock test →</a>
     </div>
     <div class="toolbar-right-group">
       <label class="search" style="margin:0;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search e.g. map, essay, headings" aria-label="Search IELTS question types">
+        <input id="q" type="search" placeholder="Search map, essay, headings..." aria-label="Search IELTS question types">
       </label>
     </div>
   </div>
@@ -1118,14 +1118,17 @@ footer {
       <button type="button" class="tax-pill" onclick="applyHubTaxonomy('headings', 'reading', this)">Matching Headings</button>
       <button type="button" class="tax-pill" onclick="applyHubTaxonomy('true false', 'reading', this)">True / False / Not Given</button>
       <button type="button" class="tax-pill" onclick="applyHubTaxonomy('map', 'listening', this)">Map Labelling</button>
-      <button type="button" class="tax-pill" onclick="applyHubTaxonomy('completion', 'listening', this)">Form &amp; Note Completion</button>
+      <button type="button" class="tax-pill" onclick="applyHubTaxonomy('completion', 'all', this)">Form &amp; Note Completion</button>
       <button type="button" class="tax-pill" onclick="applyHubTaxonomy('multiple choice', 'all', this)">Multiple Choice (MCQ)</button>
       <button type="button" class="tax-pill" onclick="applyHubTaxonomy('task 1', 'writing', this)">Writing Task 1 Graphs</button>
       <button type="button" class="tax-pill" onclick="applyHubTaxonomy('task 2', 'writing', this)">Writing Task 2 Essays</button>
       <button type="button" class="tax-pill" onclick="applyHubTaxonomy('cue card', 'speaking', this)">Speaking Cue Cards</button>
+      <a href="/daily-exams" class="tax-pill tax-pill-link" style="background:var(--red);color:#fff;border-color:var(--red);" title="Daily Ranked IELTS Exams &amp; Leaderboard">Daily Exams &amp; Leaderboard ↗</a>
       <a href="/listening-spelling-game" class="tax-pill tax-pill-link" title="Listening Spelling Game">Spelling Game ↗</a>
-      <a href="/mocks.html" class="tax-pill tax-pill-link" title="Full Mock Tests">Full Mock Tests ↗</a>
-      <a href="/speaking.html" class="tax-pill tax-pill-link" title="Speaking Simulator">AI Speaking ↗</a>
+      <a href="/mocks" class="tax-pill tax-pill-link" title="Full Mock Tests">Full Mock Tests ↗</a>
+      <a href="/speaking" class="tax-pill tax-pill-link" title="Speaking Simulator">AI Speaking (50) ↗</a>
+      <a href="/cambridge-gt-reading" class="tax-pill tax-pill-link" title="Cambridge General Training Reading">GT Reading ↗</a>
+      <a href="/cambridge-gt-writing" class="tax-pill tax-pill-link" title="Cambridge General Training Letters &amp; Writing">GT Writing (Letters) ↗</a>
     </div>
   </div>
 </div>
@@ -1134,13 +1137,13 @@ footer {
 
 <div class="wrap" id="hub"></div>
 <div class="wrap"><div class="empty" id="empty"><b>No question types found</b>Try a different keyword, such as "map", "essay" or "headings".</div>
-  <div class="progress"><span id="ptxt">0 practice sets completed</span><div class="track"><i id="pbar"></i></div><button id="reset" type="button">Reset</button></div>
+  <div class="progress"><span id="ptxt">0 of 32 question types explored</span><div class="track"><i id="pbar"></i></div><button id="reset" type="button">Reset</button></div>
 </div>
 
 <div class="wrap" id="mock">
   <div class="promo reveal">
-    <div><h2>Free IELTS Mock Test</h2><p>Practised your weak question types? Sit a full timed IELTS mock test for Listening, Reading and Writing in the real exam interface and see your band score for free.</p></div>
-    <a href="/mocks.html" class="btn btn-red">Try free full mock test →</a>
+    <div><h2>Free IELTS Mock Test</h2><p>Practised your weak question types? Sit a full timed IELTS mock test for Listening, Reading, Writing and Speaking in the real exam interface and see your band score for free.</p></div>
+    <a href="/mocks" class="btn btn-red">Try free full mock test →</a>
   </div>
   <div class="sec-title reveal"><h2>How IELTS practice by question type works</h2><p>A simple loop that lifts your band score.</p></div>
   <div class="steps">
@@ -1160,16 +1163,16 @@ footer {
 <section class="seo">
   <div class="wrap seo-grid">
     <article class="reveal">
-      <h2>Free IELTS Practice by Question Type: Reading, Listening and Writing</h2>
+      <h2>Free IELTS Practice by Question Type: Reading, Listening, Writing &amp; Speaking</h2>
       <p>A full IELTS mock test shows your overall level, but <strong>practising by question type is what raises your band score</strong>. IELTS Mockpoint lets you train each question type separately, in the same interface you will meet on test day, with Cambridge-style timing and format. It is free IELTS practice with no sign-up.</p>
       <h3>IELTS Reading question types</h3>
-      <p>Practise note completion, True/False/Not Given, matching headings, multiple choice, summary completion, matching information, sentence completion, sentence endings and matching people. Reading gives 60 minutes for 3 passages and 40 questions, so aim for about 20 minutes each. Try our <a href="/cambridge-reading.html">Cambridge IELTS Reading practice</a> for full passages.</p>
+      <p>Practise note completion, True/False/Not Given, matching headings, multiple choice, summary completion, matching information, sentence completion, sentence endings and matching people. Reading gives 60 minutes for 3 passages and 40 questions, so aim for about 20 minutes each. Try our <a href="/cambridge-reading">Cambridge IELTS Reading practice</a> for full passages.</p>
       <h3>IELTS Listening question types</h3>
-      <p>Train form, note, table and sentence completion, multiple choice, matching, map labelling, plan and diagram labelling and short answer questions. You hear the audio once, so predicting answers, following signpost words and accurate spelling all matter. Continue with <a href="/cambridge-listening.html">Cambridge IELTS Listening practice</a>.</p>
+      <p>Train form, note, table and sentence completion, multiple choice, matching, map labelling, plan and diagram labelling and short answer questions. You hear the audio once, so predicting answers, following signpost words and accurate spelling all matter. Continue with <a href="/cambridge-listening">Cambridge IELTS Listening practice</a>.</p>
       <h3>IELTS Writing task types</h3>
-      <p>Cover Task 1 line graphs, bar charts, pie charts, tables, processes, maps and letters, plus every Task 2 essay type: opinion, discussion, problem and solution, advantages and disadvantages, and two-part questions. See <a href="/cambridge-writing.html">Cambridge IELTS Writing practice</a> and our <a href="/writing-samples.html">writing samples</a>.</p>
+      <p>Cover Task 1 line graphs, bar charts, pie charts, tables, processes, maps and letters, plus every Task 2 essay type: opinion, discussion, problem and solution, advantages and disadvantages, and two-part questions. See <a href="/cambridge-writing">Cambridge IELTS Writing practice</a> and our <a href="/writing-samples">writing samples</a>.</p>
       <h3>Practise question types, then take a free IELTS mock test</h3>
-      <p>Use question-type practice for three to four days, review every error, then take a <a href="/mocks.html">free IELTS mock test</a> to check timing and stamina. Repeat the loop and track how each skill improves with our <a href="/band-calculator.html">band score calculator</a>
+      <p>Use question-type practice for three to four days, review every error, then take a <a href="/mocks">free IELTS mock test</a> or compete on <a href="/daily-exams">Daily IELTS Exams &amp; Leaderboards</a> to check timing and stamina. Track how each skill improves with our <a href="/band-calculator">band score calculator</a> and <a href="/listening-spelling-game">Listening Spelling Game</a>.</p>
  <a href="/listening-spelling-game">Listening Spelling Game</a>.</p>
     </article>
     <aside class="facts reveal">
@@ -1218,11 +1221,11 @@ footer {
       <!-- Practice Modules -->
       <div>
         <h4>Practice</h4>
-        <a href="/mocks.html">Full Tests</a>
-        <a href="/cambridge-listening.html">Listening</a>
-        <a href="/cambridge-reading.html">Reading</a>
-        <a href="/cambridge-writing.html">Writing</a>
-        <a href="/speaking.html">Speaking</a>
+        <a href="/mocks">Full Tests</a>
+        <a href="/cambridge-listening">Listening</a>
+        <a href="/cambridge-reading">Reading</a>
+        <a href="/cambridge-writing">Writing</a>
+        <a href="/speaking">Speaking</a>
         <a href="/practice-hub">Practice Hub</a>
         <a href="/listening-exercises">Listening Exercises</a>
         <a href="/reading-exercises">Reading Exercises</a>
@@ -1231,28 +1234,28 @@ footer {
       <!-- Resources & Blog -->
       <div>
         <h4>Resources</h4>
-        <a href="/blog.html">Blog & Tips</a>
-        <a href="/learn.html">Free lessons</a>
-        <a href="/band-calculator.html">Band score calculator</a>
-        <a href="/writing-samples.html">Writing samples</a>
+        <a href="/blog">Blog & Tips</a>
+        <a href="/learn">Free lessons</a>
+        <a href="/band-calculator">Band score calculator</a>
+        <a href="/writing-samples">Writing samples</a>
         <a href="/faq">Frequently Asked Questions</a>
       </div>
 
       <!-- Company & Support -->
       <div>
         <h4>Company</h4>
-        <a href="/about.html">About Us</a>
-        <a href="/contact.html">Contact Us</a>
-        <a href="/institutes.html">For institutes</a>
+        <a href="/about">About Us</a>
+        <a href="/contact">Contact Us</a>
+        <a href="/institutes">For institutes</a>
       </div>
 
       <!-- Legal & AdSense Compliance -->
       <div>
         <h4>Legal & Policy</h4>
-        <a href="/privacy-policy.html">Privacy Policy</a>
-        <a href="/terms-of-service.html">Terms of Service</a>
-        <a href="/disclaimer.html">Disclaimer</a>
-        <a href="/cookie-policy.html">Cookie Policy</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/terms-of-service">Terms of Service</a>
+        <a href="/disclaimer">Disclaimer</a>
+        <a href="/cookie-policy">Cookie Policy</a>
       </div>
     </div>
 
@@ -1345,25 +1348,25 @@ function getSvgIcon(t, fallbackKey) {
 }
 
 const mods=[
- {id:'reading',name:'Reading',ic:'',title:'IELTS Reading Practice by Question Type',d:'Improve skimming, scanning and paraphrase spotting. 3 passages, 40 questions, 60 minutes in the real exam.',all:'/cambridge-reading.html',meta:'20 min per passage',items:[
+ {id:'reading',name:'Reading',ic:'',title:'IELTS Reading Practice by Question Type (Academic & GT)',d:'Improve skimming, scanning and paraphrase spotting across Academic and General Training passages. 3 passages, 40 questions, 60 minutes.',all:'/cambridge-reading',meta:'20 min per passage',items:[
   {t:"Note-Completion",n:"Note Completion",i:'',d:"Fill the gaps in notes using words from the passage."},
   {t:"True-False-NotGiven",n:"True / False / Not Given",i:'',d:"Decide if statements agree, contradict or are not mentioned."},
   {t:"Matching-Headings",n:"Matching Headings",i:'',d:"Match the best heading to each paragraph or section."},
-  {t:"Multiple-Choice",n:"Multiple Choice",i:'',d:"Choose the correct answer from the options given."},
+  {t:"Multiple Choice",n:"Multiple Choice",i:'',d:"Choose the correct answer from the options given."},
   {t:"Summary Completion",n:"Summary Completion",i:'',d:"Complete a summary using words from the text or a list."},
   {t:"Matching Information",n:"Matching Information",i:'',d:"Find which paragraph contains specific information."},
   {t:"Sentence Completion",n:"Sentence Completion",i:'',d:"Finish each sentence with words taken from the passage."},
   {t:"Matching Features",n:"Matching Features (People)",i:'',d:"Match statements or opinions to the right person."}]},
- {id:'listening',name:'Listening',ic:'',title:'IELTS Listening Practice by Question Type',d:'Train with authentic accents across all 4 parts. Practice by specific question type with interactive audio player and detailed explanations.',all:'/cambridge-listening.html',meta:'Audio & script sync',items:[
+ {id:'listening',name:'Listening',ic:'',title:'IELTS Listening Practice by Question Type (Academic & GT)',d:'Shared format for both Academic and General Training. Train with authentic accents across all 4 parts with interactive audio and script sync.',all:'/cambridge-listening',meta:'Audio & script sync',items:[
   {t:"Note-Completion",n:"Note Completion",i:'',d:"Fill the gaps in notes with key facts, names and numbers you hear."},
   {t:"Form-Completion",n:"Form Completion",i:'',d:"Complete order forms, booking records and customer registrations."},
   {t:"Table-Completion",n:"Table Completion",i:'',d:"Complete categorical tables and schedules using details from the audio."},
-  {t:"Multiple-Choice",n:"Multiple Choice",i:'',d:"Choose the single correct answer from options A, B, or C."},
+  {t:"Multiple Choice",n:"Multiple Choice",i:'',d:"Choose the single correct answer from options A, B, or C."},
   {t:"Multiple Choice (Two Choices)",n:"Multiple Choice (Two Choices)",i:'',d:"Pick two correct answers from five options based on conversations or talks."},
   {t:"Matching",n:"Matching Information",i:'',d:"Match numbered items or people to choices from a categorized box."},
   {t:"Map-Labelling",n:"Plan, Map & Diagram Labelling",i:'',d:"Label locations, rooms, trails or features on visual maps and layouts."},
   {t:"Flow-chart Completion",n:"Flow-chart Completion",i:'',d:"Follow sequential steps, processes or stages and complete each phase."}]},
- {id:'writing',name:'Writing',ic:'',title:'IELTS Writing Practice by Task Type',d:'Master Task 1 (about 20 min, 150+ words) and Task 2 (about 40 min, 250+ words) with timed practice and a live word count.',all:'/cambridge-writing.html',meta:'Live word count',items:[
+ {id:'writing',name:'Writing',ic:'',title:'IELTS Writing Practice by Task Type (Academic & GT)',d:'Master Academic Task 1 charts, General Training Task 1 letters (via GT Writing), and shared Task 2 essays with timed practice and live word count.',all:'/cambridge-writing',meta:'Live word count',items:[
   { g: "Task 1 · Academic" },
   { t: "Line-Graph", n: "Line Graph", i:'', d: "Describe trends and changes over time." },
   { t: "Bar-Chart", n: "Bar Chart", i:'', d: "Compare categories and highlight key figures." },
@@ -1379,7 +1382,7 @@ const mods=[
   { t: "Advantages-Disadvantages", n: "Advantages & Disadvantages", i:'', d: "Weigh up the pros and cons of a topic." },
   { t: "Two-Part-Question", n: "Two-Part Question", i:'', d: "Answer two linked questions in one essay." },
   { t: "Positive-Negative", n: "Positive or Negative", i:'', d: "Evaluate whether a development is overall positive or negative." }]},
-  {id:'speaking',name:'Speaking',ic:'',title:'IELTS Speaking Practice by Part',d:'Practise with a 3D AI examiner and a natural British voice. Choose Part 1, Part 2 or Part 3, then pick any of the 30 tests (Set 1 to 30) for an instant band score.',all:'/speaking.html',meta:'3D AI examiner · voice',items:[
+  {id:'speaking',name:'Speaking',ic:'',title:'IELTS Speaking Practice by Part (Academic & GT)',d:'Official format shared by Academic and General Training. Practise Part 1, Part 2 or Part 3 across 50 tests with a 3D British voice examiner.',all:'/speaking',meta:'3D AI examiner · voice',items:[
    { t: "Part-1", n: "Part 1 · Interview", i:'', d: "Answer everyday questions about yourself, your home, work and studies." },
    { t: "Part-2", n: "Part 2 · Cue Card", i:'', d: "One minute to prepare, then speak for up to two minutes on a topic card." },
    { t: "Part-3", n: "Part 3 · Discussion", i:'', d: "Discuss abstract ideas in depth and justify your opinions." }]}
@@ -1399,8 +1402,8 @@ function norm(v){
 }
 function normalise(raw){
   const out={};
-  mods.forEach(m=>{out[m.id]={};const src=(raw&&raw[m.id])||{};Object.keys(src).forEach(t=>out[m.id][t]=norm(src[t]));});
-  out.speaking={'Part-1':norm(30),'Part-2':norm(30),'Part-3':norm(30)};
+  mods.forEach(m=>{out[m.id]={};const src=(raw&&raw[m.id])||{};Object.keys(src).forEach(t=>{if(/^\d+$/.test(String(t).trim()))return;out[m.id][t]=norm(src[t]);});});if(out.listening&&out.listening['MCQ-Two-Choice']){const merged=new Set([...(out.listening['Multiple Choice (Two Choices)']||[]),...out.listening['MCQ-Two-Choice']]);out.listening['Multiple Choice (Two Choices)']=Array.from(merged).sort((a,b)=>a-b);delete out.listening['MCQ-Two-Choice'];}
+  out.speaking={'Part-1':norm(50),'Part-2':norm(50),'Part-3':norm(50)};
   return out;
 }
 function fallback(){
@@ -1418,13 +1421,18 @@ async function loadCounts(){
 }
 async function fetchFresh(){
   try{
-    const [r, rList] = await Promise.all([
+    const [r, rList, rWrit] = await Promise.all([
       fetch(API_URL,{cache:'no-store',headers:{Accept:'application/json'}}),
-      fetch('/api/listening-exercises?type=Note-Completion',{cache:'no-store',headers:{Accept:'application/json'}}).catch(()=>null)
+      fetch('/api/listening-exercises?type=Note-Completion',{cache:'no-store',headers:{Accept:'application/json'}}).catch(()=>null),
+      fetch('/api/writing-exercises?type=Opinion-Essay',{cache:'no-store',headers:{Accept:'application/json'}}).catch(()=>null)
     ]);
     if(rList && rList.ok){
       const lj = await rList.json().catch(()=>null);
       if(lj && lj.categoryCounts) window.__listeningCategoryCounts = lj.categoryCounts;
+    }
+    if(rWrit && rWrit.ok){
+      const wj = await rWrit.json().catch(()=>null);
+      if(wj && wj.categoryCounts) window.__writingCategoryCounts = wj.categoryCounts;
     }
     if(!r.ok)throw new Error(r.status);
     const raw=await r.json();
@@ -1432,7 +1440,7 @@ async function fetchFresh(){
     return normalise(raw);
   }catch(e){console.warn('Practice API unavailable, using default set counts.',e);return fallback();}
 }
-async function refresh(){const d=await fetchFresh();if(JSON.stringify(d)!==JSON.stringify(DATA)){DATA=d;build();}}
+async function refresh(){const pw=JSON.stringify(window.__writingCategoryCounts||{});const pl=JSON.stringify(window.__listeningCategoryCounts||{});const d=await fetchFresh();if(JSON.stringify(d)!==JSON.stringify(DATA)||JSON.stringify(window.__writingCategoryCounts||{})!==pw||JSON.stringify(window.__listeningCategoryCounts||{})!==pl){DATA=d;build();}}
 
 /* ---------- build ---------- */
 const hub=$('hub');
@@ -1454,20 +1462,20 @@ function build(){
     const items=[...m.items];
     const extras=Object.keys(DATA[m.id]||{}).filter(t=>!known.has(t));
     if(extras.length){items.push({g:'More question types'});extras.forEach(t=>items.push({t,n:prettify(t),i:'',d:'More free IELTS practice for this question type.'}));}
-    let g=`<div class="mod-h reveal"><div><h2>${m.title}</h2><p>${m.d}</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${m.id==='reading'?'<a class="btn btn-red" href="/reading-exercises">Practice by Question Type →</a><a class="btn btn-outline" href="/cambridge-gt-reading.html">General Training (GT) →</a>':''}${m.id==='listening'?'<a class="btn btn-red" href="/listening-exercises">Practice by Question Type →</a><a class="btn btn-outline" href="/recent-listening-tests">Recent Actual Tests (20) →</a>':''}${m.id==='writing'?'<a class="btn btn-red" href="/writing-exercises">Practice by Question Type →</a><a class="btn btn-outline" href="/recent-writing-tests">Recent Actual Tests (20) →</a>':''}${m.id==='speaking'?'<a class="btn btn-red" href="/speaking.html#speaking-tests">Practice by Part →</a>':''}<a class="btn btn-outline" href="${m.all}">Only ${m.name} tests →</a></div></div>`;
+    let g=`<div class="mod-h reveal"><div><h2>${m.title}</h2><p>${m.d}</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${m.id==='reading'?'<a class="btn btn-red" href="/reading-exercises">Practice by Question Type →</a><a class="btn btn-outline" href="/cambridge-gt-reading">General Training (GT) →</a><a class="btn btn-outline" href="/recent-reading-tests">Recent Actual Tests (30) →</a>':''}${m.id==='listening'?'<a class="btn btn-red" href="/listening-exercises">Practice by Question Type →</a><a class="btn btn-outline" href="/cambridge-gt-listening">General Training (GT) →</a><a class="btn btn-outline" href="/recent-listening-tests">Recent Actual Tests (30) →</a>':''}${m.id==='writing'?'<a class="btn btn-red" href="/writing-exercises">Practice by Question Type →</a><a class="btn btn-outline" href="/cambridge-gt-writing">GT Writing (Letters) →</a><a class="btn btn-outline" href="/recent-writing-tests">Recent Actual Tests (30) →</a>':''}${m.id==='speaking'?'<a class="btn btn-red" href="/speaking#speaking-tests">Practice by Part →</a>':''}<a class="btn btn-outline" href="${m.all}">Only ${m.name} tests →</a></div></div>`;
     if(m.id==='reading'){
       g+=`
         <div class="reading-feature-banner reveal">
           <div class="rf-content">
             <span class="rf-badge">NEW • EXAM MODE</span>
             <h3>Practice IELTS Reading by Question Type</h3>
-            <p>Master every question type with authentic exercises from Cambridge 12–21 (Academic & General Training GT) & Academic Practice Bank, featuring instant evidence highlighting, isolated relevant paragraphs, and accurate band scores.</p>
+            <p>Master every question type with authentic exercises from Cambridge 12–21 (Academic &amp; GT), Recent Actual Tests 1–30 &amp; Academic Practice Bank, featuring instant evidence highlighting and accurate band scores.</p>
             <div class="rf-chips">
               <span>✓ Summary Completion</span>
               <span>✓ True / False / Not Given</span>
               <span>✓ Matching Headings</span>
               <span>✓ Multiple Choice</span>
-              <span>✓ 11 Question Types</span>
+              <span>✓ 8 Question Types</span>
             </div>
           </div>
           <a href="/reading-exercises" class="btn-banner">
@@ -1481,7 +1489,7 @@ function build(){
           <div class="rf-content">
             <span class="rf-badge">NEW • EXAM MODE</span>
             <h3>Practice IELTS Listening by Question Type</h3>
-            <p>Master every listening question type with authentic audio tracks from Cambridge 12–21, Recent Actual Tests 1–20 & Practice Bank, featuring interactive player, smart options placement, instant evidence locators, and detailed explanations.</p>
+            <p>Master every listening question type with authentic audio tracks from Cambridge 12–21, Recent Actual Tests 1–30 & Practice Bank, featuring interactive player, smart options placement, instant evidence locators, and detailed explanations.</p>
             <div class="rf-chips">
               <span>✓ Note & Form Completion</span>
               <span>✓ Table Completion</span>
@@ -1512,11 +1520,11 @@ function build(){
               <span>✓ Part 2 Cue Card + Timer</span>
               <span>✓ Part 3 Discussion</span>
               <span>✓ Live Speech Recognition</span>
-              <span>✓ 5 Full Tests</span>
+              <span>✓ 50 Full Tests</span>
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0;">
-            <a href="/speaking.html#speaking-tests" class="btn-banner">
+            <a href="/speaking#speaking-tests" class="btn-banner">
               Explore All Speaking Tests →
             </a>
             <a href="/speaking-cue-cards" class="btn-banner" style="background:#0b2b52;color:#fff;">
@@ -1529,20 +1537,18 @@ function build(){
       g+=`
         <div class="reading-feature-banner reveal">
           <div class="rf-content">
-            <span class="rf-badge">CAMBRIDGE 12–21 • TIMED PRACTICE</span>
+            <span class="rf-badge">CAMBRIDGE &amp; RECENT 2026 • TIMED PRACTICE</span>
             <h3>Practice IELTS Writing by Task Type</h3>
-            <p>Master every Task 1 visual type and every Task 2 essay type with a live word count, timed interface, and AI band score evaluation. Authentic questions from Cambridge IELTS Books 12 to 21.</p>
+            <p>Master every Task 1 visual type (Academic charts, maps &amp; processes), General Training Task 1 letters, and every Task 2 essay type (shared by Academic &amp; GT) with live word count and AI band scoring.</p>
             <div class="rf-chips">
               <span>✓ Bar Chart &amp; Line Graph</span>
               <span>✓ Maps &amp; Process Diagrams</span>
               <span>✓ Opinion &amp; Discussion Essays</span>
               <span>✓ Live Word Count</span>
-              <span>✓ AI Band Score</span>
+              <span>✓ GT Letters (via GT Writing)</span>
             </div>
           </div>
-          <a href="/writing-exercises" class="btn-banner">
-            Explore All Writing Exercises →
-          </a>
+          <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0;"><a href="/writing-exercises" class="btn-banner">Explore All Writing Exercises →</a><a href="/cambridge-gt-writing" class="btn-banner" style="background:#0b2b52;color:#fff;">Practice GT Letters (Task 1) →</a></div>
         </div>
       `;
     }
@@ -1561,23 +1567,24 @@ function build(){
       const isExercisesMode = isReading || isListening || isSpeaking || isWriting;
       const exercisesBaseUrl = isReading ? '/reading-exercises' : '/listening-exercises';
       const exercisesHref = isSpeaking
-        ? `/speaking.html?part=${String(o.t).replace('Part-','')}#speaking-tests`
+        ? `/speaking?part=${String(o.t).replace('Part-','')}#speaking-tests`
         : isWriting
           ? `/writing-exercises?type=${encodeURIComponent(o.t)}`
           : `${exercisesBaseUrl}?type=${encodeURIComponent(o.t)}`;
       const listeningCount = window.__listeningCategoryCounts && (window.__listeningCategoryCounts[o.t] ?? window.__listeningCategoryCounts[o.t.replace('Multiple-Choice', 'Multiple Choice')]);
-      const setsCount = isReading ? '100+ exercises' : (isListening ? `${listeningCount || 85}+ exercises` : (isSpeaking ? '5 tests' : (isWriting ? `${list.length} set${list.length===1?'':'s'}` : `${list.length} set${list.length===1?'':'s'}`)));
+      const writingCount = window.__writingCategoryCounts && window.__writingCategoryCounts[o.t];
+      const setsCount = isReading ? '100+ exercises' : (isListening ? `${listeningCount || 85}+ exercises` : (isSpeaking ? '50 tests' : (isWriting ? `${writingCount || list.length} exercise${(writingCount || list.length)===1?'':'s'}` : `${list.length} set${list.length===1?'':'s'}`)));
       totalTypes += 1;
-      totalSets += (isReading ? 100 : (isListening ? (listeningCount || 85) : list.length));
+      totalSets += (isReading ? 100 : (isListening ? (listeningCount || 85) : (isWriting ? (writingCount || list.length) : list.length)));
       const body = isExercisesMode
         ? `<div class="reading-card-cta">
-            <a href="${exercisesHref}" class="btn-card-reading">
+            <a href="${exercisesHref}" class="btn-card-reading" data-k="${esc(m.id + ':' + o.t)}">
               <span>Practice ${esc(o.n)}</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>
            </div>`
         : (list.length ? `<div class="sets">${setsHTML(m,o.t,list)}</div>` : `<div class="soon">Coming soon</div>`);
-      g+=`<article class="card reveal"${m.id==='speaking'?` id="sp-${o.t}"`:''} data-s="${esc((m.name+' '+o.n+' '+grp+' '+o.d+' ielts practice').toLowerCase())}"><span class="bignum">${String(k).padStart(2,'0')}</span><div class="ico" aria-hidden="true">${getSvgIcon(o.t, m.id)}</div><h3>${esc(o.n)}</h3><p>${esc(o.d)}</p><div class="meta"><span>${m.name}${grp?' · '+grp.replace('Task 1 · ','T1 ').replace('Task 2 · ','T2 '):''}</span><span>${m.meta}</span><span class="cnt">${setsCount}</span><span class="ok">Free</span></div>${body}</article>`;
+      const searchNorm=(m.name+' '+o.n+' '+grp+' '+o.d+' ielts practice').toLowerCase().replace(/[^a-z0-9]+/g,' ');g+=`<article class="card reveal"${m.id==='speaking'?` id="sp-${o.t}"`:''} data-s="${esc(searchNorm)}"><span class="bignum">${String(k).padStart(2,'0')}</span><div class="ico" aria-hidden="true">${getSvgIcon(o.t, m.id)}</div><h3>${esc(o.n)}</h3><p>${esc(o.d)}</p><div class="meta"><span>${m.name}${grp?' · '+grp.replace('Task 1 · ','T1 ').replace('Task 2 · ','T2 '):''}</span><span>${m.meta}</span><span class="cnt">${setsCount}</span><span class="ok">Free</span></div>${body}</article>`;
     });
     s.innerHTML=g+'</div>';hub.appendChild(s);
   });
@@ -1594,11 +1601,11 @@ function countTo(el,end){
 const tabs=$('tabs');const __skillParam=(new URLSearchParams(location.search).get('skill')||'').toLowerCase();let cur=['reading','listening','writing','speaking'].includes(__skillParam)?__skillParam:'all';
 function buildTabs(){
   tabs.innerHTML='';
-  const cnt=id=>{
-    if(id==='reading') return 8;
-    if(id==='listening') return 8;
-    return Object.values(DATA[id]||{}).filter(a=>a.length).length;
-  };
+  const cnt=id=>{const m=mods.find(x=>x.id===id);if(!m)return 0;const known=new Set(m.items.filter(x=>x.t).map(x=>x.t));const extras=Object.keys(DATA[id]||{}).filter(t=>!known.has(t)&&(DATA[id][t]||[]).length);return m.items.filter(x=>x.t).length+extras.length;};
+  // handled inside cnt above
+
+
+  // cnt defined cleanly above
   [{id:'all',name:'All skills',c:mods.reduce((a,m)=>a+cnt(m.id),0)},...mods.map(m=>({id:m.id,name:m.name,icon:ICONS[m.id],c:cnt(m.id)}))].forEach(t=>{
     const b=document.createElement('button');b.className='tab'+(t.id===cur?' on':'');b.type='button';b.dataset.id=t.id;b.innerHTML=`${t.icon ? t.icon + ' ' : ''}${t.name} <em>${t.c}</em>`;
     b.onclick=()=>{cur=t.id;tabs.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));filter(true);};
@@ -1606,15 +1613,15 @@ function buildTabs(){
   });
 }
 function filter(anim){
-  const v=$('q').value.trim().toLowerCase();let n=0;
+  const v=$('q').value.trim().toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();let n=0;
   document.querySelectorAll('.mod').forEach(s=>{
-    const show=cur==='all'||cur===s.id;s.classList.toggle('hidden',!show);
-    let i=0;
+    // empty mod hide applied below
+    let i=0,modVisible=0;const show=cur==='all'||cur===s.id;
     s.querySelectorAll('.card').forEach(c=>{
       const ok=!v||c.dataset.s.includes(v);c.classList.toggle('hidden',!ok);
-      if(ok&&show){n++;if(anim){c.classList.remove('pop');void c.offsetWidth;c.style.animationDelay=(i++%12)*45+'ms';c.classList.add('pop');c.classList.add('in');}}
+      if(ok&&show){n++;modVisible++;if(anim){c.classList.remove('pop');void c.offsetWidth;c.style.animationDelay=(i++%12)*45+'ms';c.classList.add('pop');c.classList.add('in');}}
     });
-    s.querySelectorAll('.grp').forEach(x=>x.classList.toggle('hidden',!!v));
+    s.classList.toggle('hidden',!show||modVisible===0);s.querySelectorAll('.grp').forEach(x=>x.classList.toggle('hidden',!!v));
   });
   $('empty').style.display=n?'none':'block';
 }
@@ -1627,13 +1634,13 @@ function buildTicker(){
 
 /* ---------- progress ---------- */
 function paint(){
-  let d=0;const total=window.__total||0;
-  document.querySelectorAll('.sets a').forEach(a=>{const on=!!store[a.dataset.k];a.classList.toggle('done',on);if(on)d++;});
-  $('ptxt').textContent=`${d} of ${total} practice sets opened`;
+  let d=0;const targets=document.querySelectorAll('.btn-card-reading[data-k], .sets a');const total=targets.length;
+  targets.forEach(a=>{const on=!!store[a.dataset.k];a.classList.toggle('done',on);if(a.classList.contains('btn-card-reading')){const sp=a.querySelector('span');if(sp){if(!a.dataset.origLabel)a.dataset.origLabel=sp.textContent;sp.textContent=on?'✓ '+a.dataset.origLabel:a.dataset.origLabel;}}if(on)d++;});
+  $('ptxt').textContent=`${d} of ${total} question types explored`;
   $('pbar').style.width=(total?d/total*100:0)+'%';
 }
 hub.addEventListener('click',e=>{
-  const a=e.target.closest('.sets a');if(a){store[a.dataset.k]=1;save();paint();return;}
+  const a=e.target.closest('.btn-card-reading[data-k], .sets a');if(a){store[a.dataset.k]=1;save();paint();return;}
   const b=e.target.closest('.more');
   if(b){const ex=b.previousElementSibling,open=ex.classList.toggle('open');b.textContent=open?'Less':b.dataset.more;b.setAttribute('aria-expanded',open);}
 });
@@ -1651,7 +1658,7 @@ $('fopts').addEventListener('click',e=>{
   document.querySelectorAll('.fopt').forEach(x=>x.setAttribute('aria-pressed',x===b));
   const r=recs[+b.dataset.k];
   const first=r.m==='mock'?0:((DATA[r.m]&&DATA[r.m][r.t]&&DATA[r.m][r.t][0])||1);
-  let href='/mocks.html';
+  let href='/mocks';
   let linkText='Open the free mock test →';
   if(r.m==='reading'){
     href=`/reading-exercises?type=${encodeURIComponent(r.t)}`;
@@ -1660,7 +1667,7 @@ $('fopts').addEventListener('click',e=>{
     href=`/listening-exercises?type=${encodeURIComponent(r.t)}`;
     linkText=`Practice ${r.n} Exercises →`;
   }else if(r.m==='writing'){
-    href=url.writing(r.t,first);
+    href=`/writing-exercises?type=${encodeURIComponent(r.t)}`;
     linkText=`Open practice set ${first} →`;
   }
   const box=$('fres');box.innerHTML=`<b>Try: ${r.n}</b>${r.w}<br><a href="${href}">${linkText}</a>`;
@@ -1708,7 +1715,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/practi
 </script>
 <script>
 // LINK STYLE: set to true if your server uses clean URLs (e.g. /mocks instead of /mocks.html)
-const CLEAN_URLS=false;
+const CLEAN_URLS=true;
 document.querySelectorAll('a[href]').forEach(a=>{
   let h=a.getAttribute('href');
   if(CLEAN_URLS&&/^\/[\w-]+\.html$/.test(h))a.setAttribute('href',h.replace('.html',''));

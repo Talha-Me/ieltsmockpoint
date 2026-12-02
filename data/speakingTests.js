@@ -928,5 +928,625 @@ module.exports = [
         "What role can tidal, offshore wind, and solar energy play in reducing global reliance on fossil fuels?"
       ]
     }
+  },
+  {
+    "id": 31,
+    "title": "Speaking Test 31: Sleep, Morning Routines & Daily Productivity",
+    "part1": {
+      "topic": "Sleep, Mornings & Daily Energy",
+      "questions": [
+        "How many hours of sleep do you usually get on a typical weekday night?",
+        "Do you consider yourself a morning person or someone who works better late at night?",
+        "What is the very first thing you usually do after waking up in the morning?",
+        "Has your sleeping routine changed much since you were a child?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe an early morning experience or daily habit that made your day unusually productive.",
+      "cueCard": [
+        "What you did that morning",
+        "Why you decided to wake up early or follow that habit",
+        "How it affected the rest of your day",
+        "And explain whether you would recommend this routine to others."
+      ]
+    },
+    "part3": {
+      "topic": "Rest, Circadian Rhythms & 24/7 Work Culture",
+      "questions": [
+        "Why do many modern workers and university students sacrifice sleep despite knowing its health risks?",
+        "How does constant evening screen exposure affect sleep quality across different age groups?",
+        "Should workplaces and schools start later in the morning to match natural human energy cycles?",
+        "In a 24-hour global economy, can governments regulate after-hours work emails to protect rest?"
+      ]
+    }
+  },
+  {
+    "id": 32,
+    "title": "Speaking Test 32: Neighbours, Community Life & Urban Trust",
+    "part1": {
+      "topic": "Neighbours, Neighbourhoods & Local Shops",
+      "questions": [
+        "Do you know your neighbours well, or do people mostly keep to themselves where you live?",
+        "What kind of local shops or facilities are within walking distance of your home?",
+        "Have you ever helped a neighbour with an everyday task or favour?",
+        "What makes a residential street or apartment building pleasant to live in?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a helpful neighbour or local person who made a positive difference in your community.",
+      "cueCard": [
+        "Who this person is and how you know them",
+        "What kind of person they are",
+        "What they did to help you or your neighbourhood",
+        "And explain why you appreciate them so much."
+      ]
+    },
+    "part3": {
+      "topic": "Neighbourhood Cohesion, High-Rise Living & Civic Trust",
+      "questions": [
+        "Why do people living in dense apartment cities often know fewer neighbours than residents in small towns?",
+        "How can urban planners design shared courtyards or community spaces that naturally encourage social contact?",
+        "Do online neighbourhood groups strengthen local trust or sometimes amplify unnecessary suspicion?",
+        "What responsibilities do ordinary citizens share for keeping their local neighbourhood safe and welcoming?"
+      ]
+    }
+  },
+  {
+    "id": 33,
+    "title": "Speaking Test 33: Promises, Honesty & Keeping Commitments",
+    "part1": {
+      "topic": "Punctuality, Plans & Everyday Reliability",
+      "questions": [
+        "Is it important to you to always arrive on time when meeting friends?",
+        "How do you usually remind yourself of important appointments or commitments?",
+        "Have you ever had to cancel plans at the last moment, and how did you handle it?",
+        "Do you prefer making detailed schedules in advance or keeping your weekends spontaneous?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a promise you made to someone that required real effort to keep.",
+      "cueCard": [
+        "Whom you made the promise to",
+        "What the promise involved",
+        "Why keeping it was challenging at the time",
+        "And explain how both of you felt once you fulfilled your word."
+      ]
+    },
+    "part3": {
+      "topic": "Trust, Accountability & Ethics in Public Life",
+      "questions": [
+        "Why do children learn about honesty and keeping promises so early in their upbringing?",
+        "Is it ever ethically acceptable to break a promise if circumstances change unexpectedly?",
+        "Why has public trust in advertising and corporate promises declined in recent decades?",
+        "What makes an apology feel sincere when a leader or organization fails to keep a commitment?"
+      ]
+    }
+  },
+  {
+    "id": 34,
+    "title": "Speaking Test 34: Handmade Crafts, DIY & Repair Culture",
+    "part1": {
+      "topic": "Handmade Items, Crafts & Fixing Things",
+      "questions": [
+        "Have you ever made something useful or decorative with your own hands?",
+        "Do people in your country still value handmade gifts more than store-bought products?",
+        "When an everyday item breaks at home, do you try to repair it or replace it immediately?",
+        "Did you enjoy arts, drawing, or craft classes when you were at primary school?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe something interesting you made by hand or repaired yourself.",
+      "cueCard": [
+        "What the item was and what materials you used",
+        "Why you decided to make or repair it yourself",
+        "How long it took and any difficulties you faced",
+        "And explain how you felt when it was finished."
+      ]
+    },
+    "part3": {
+      "topic": "Craftsmanship, Mass Production & Right to Repair",
+      "questions": [
+        "Why are traditional handmade skills becoming harder to pass down to younger generations?",
+        "How does teaching practical craft and repair skills benefit students alongside academic subjects?",
+        "Do modern electronics companies deliberately design products to be difficult to repair?",
+        "Why are consumers increasingly willing to pay higher prices for artisanal or locally crafted goods?"
+      ]
+    }
+  },
+  {
+    "id": 35,
+    "title": "Speaking Test 35: Maps, Navigation & Exploring New Places",
+    "part1": {
+      "topic": "Maps, Directions & Getting Around",
+      "questions": [
+        "Do you use digital map apps on your phone often when travelling around your city?",
+        "Are you generally good at remembering routes after visiting a place once?",
+        "Have you ever helped a tourist or stranger find directions on the street?",
+        "Do you prefer looking at a full map first or following turn-by-turn voice instructions?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a time when you lost your way or explored an unfamiliar area without normal navigation.",
+      "cueCard": [
+        "Where you were trying to go",
+        "How you realized you were off course",
+        "What steps you took to find the right direction",
+        "And explain what you learned or discovered from that experience."
+      ]
+    },
+    "part3": {
+      "topic": "GPS Dependence, Spatial Memory & Urban Wayfinding",
+      "questions": [
+        "Has heavy reliance on smartphone GPS weakened people's natural sense of direction?",
+        "Why are clear street signs and bilingual transit maps still essential in modern smart cities?",
+        "Do paper maps and travel guidebooks still offer advantages over interactive digital apps?",
+        "How does exploring a city on foot change the way travellers perceive local culture compared to taking taxis?"
+      ]
+    }
+  },
+  {
+    "id": 36,
+    "title": "Speaking Test 36: Public Parks, Urban Trees & Green Cities",
+    "part1": {
+      "topic": "Parks, Gardens & Outdoor Relaxation",
+      "questions": [
+        "Are there many public parks or green spaces near where you live?",
+        "How often do you go to a park to walk, exercise, or just sit outdoors?",
+        "Did you spend a lot of time playing in parks or gardens when you were younger?",
+        "What features make a city park attractive for families and elderly visitors alike?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a public park, botanical garden, or green space in your city that people enjoy visiting.",
+      "cueCard": [
+        "Where it is located and what it looks like",
+        "What kinds of people visit it and what activities take place there",
+        "When you last went there",
+        "And explain why this green space is valuable to your city."
+      ]
+    },
+    "part3": {
+      "topic": "Urban Green Infrastructure, Biodiversity & Heat Islands",
+      "questions": [
+        "Why do fast-growing megacities often struggle to protect parks from real estate development?",
+        "How do urban trees and rooftop gardens reduce summer heat and improve public mental health?",
+        "Should municipal governments invest more in free public parks or indoor sports complexes?",
+        "How can local communities be encouraged to take pride in maintaining shared green spaces?"
+      ]
+    }
+  },
+  {
+    "id": 37,
+    "title": "Speaking Test 37: Cooking, Food Traditions & Shared Meals",
+    "part1": {
+      "topic": "Home Cooking, Kitchen Skills & Meals",
+      "questions": [
+        "Do you enjoy cooking meals at home, or do you mostly rely on others or takeout?",
+        "Who taught you the basics of preparing food or making your favourite dish?",
+        "Is dinner usually a shared family meal in your household?",
+        "What kind of dish from your hometown would you love to introduce to an international visitor?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a special meal you cooked or shared with family or friends on an important occasion.",
+      "cueCard": [
+        "What the occasion was and who was there",
+        "What dishes were served and how they were prepared",
+        "What the atmosphere around the table was like",
+        "And explain why that shared meal remains memorable to you."
+      ]
+    },
+    "part3": {
+      "topic": "Culinary Heritage, Food Delivery & Nutrition Education",
+      "questions": [
+        "How has the rise of instant food delivery apps changed family eating habits in recent years?",
+        "Why are traditional regional recipes considered an important part of national cultural heritage?",
+        "Should practical cooking and nutrition lessons be mandatory in secondary schools?",
+        "What drives the growing popularity of plant-based diets and sustainable food sourcing globally?"
+      ]
+    }
+  },
+  {
+    "id": 38,
+    "title": "Speaking Test 38: Podcasts, Storytelling & Digital Audio Culture",
+    "part1": {
+      "topic": "Radio, Podcasts & Listening Habits",
+      "questions": [
+        "Do you listen to podcasts, audiobooks, or talk radio while commuting or doing chores?",
+        "What topics or genres of spoken audio do you find most entertaining or informative?",
+        "Do you prefer learning complex ideas by reading articles or listening to interviews?",
+        "Has listening to English audio helped improve your vocabulary or listening confidence?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe an engaging podcast episode, talk, or audio story you listened to recently.",
+      "cueCard": [
+        "What it was about and who the speaker was",
+        "When and where you listened to it",
+        "What specific point or story stood out to you",
+        "And explain why you would recommend it to a friend."
+      ]
+    },
+    "part3": {
+      "topic": "Audio Media, Attention Spans & Independent Voices",
+      "questions": [
+        "Why have long-form podcasts grown so rapidly even in an era of 30-second video clips?",
+        "How does audio storytelling engage the listener's imagination differently from television or film?",
+        "What responsibilities do podcast hosts and online commentators have when discussing factual topics?",
+        "Could traditional broadcast radio eventually disappear, or will it adapt alongside streaming platforms?"
+      ]
+    }
+  },
+  {
+    "id": 39,
+    "title": "Speaking Test 39: Noise, Silence & Finding Calm in Cities",
+    "part1": {
+      "topic": "Quiet Places, Noise & Concentration",
+      "questions": [
+        "Do you live in a relatively quiet neighbourhood or a lively, noisy area?",
+        "What kinds of everyday noises bother you the most when you are trying to sleep or study?",
+        "Do you prefer complete silence when studying, or do you listen to soft background music?",
+        "Where do you usually go when you want a peaceful hour away from crowds?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a quiet place you like to visit when you want to relax, read, or focus.",
+      "cueCard": [
+        "Where this place is and how often you go there",
+        "What makes it calm and peaceful",
+        "What you normally do while you are there",
+        "And explain how visiting this place affects your mood and focus."
+      ]
+    },
+    "part3": {
+      "topic": "Urban Noise Pollution, Acoustic Design & Mental Wellbeing",
+      "questions": [
+        "Why is chronic traffic and construction noise increasingly treated as a serious public health issue?",
+        "What practical policies can city authorities enforce to reduce urban noise without slowing commerce?",
+        "Why do some people actually feel uncomfortable when surrounded by complete silence?",
+        "How do quiet libraries, museums, and sanctuaries benefit high-stress urban communities?"
+      ]
+    }
+  },
+  {
+    "id": 40,
+    "title": "Speaking Test 40: Risk-Taking, Career Pivots & Curiosity",
+    "part1": {
+      "topic": "Trying New Things, Decisions & Curiosity",
+      "questions": [
+        "Do you enjoy trying unfamiliar activities, or do you prefer sticking with things you know well?",
+        "What is something new you learned or tried for the first time over the past year?",
+        "When facing a major personal decision, do you trust your instincts or ask others for advice?",
+        "What subject outside your main work or studies are you most curious to learn more about?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe an important decision or positive risk you took that taught you something valuable.",
+      "cueCard": [
+        "What the decision or risk was",
+        "Why it felt uncertain at the moment you made it",
+        "What the outcome turned out to be",
+        "And explain what valuable lesson you carried forward from it."
+      ]
+    },
+    "part3": {
+      "topic": "Calculated Risk, Innovation & Career Adaptability",
+      "questions": [
+        "Why do people often become more cautious about taking career risks as they get older?",
+        "What separates smart, calculated risk-taking from reckless decision-making in business?",
+        "How can education systems encourage curiosity and experimentation without punishing honest failure?",
+        "In rapidly changing job markets, why is career adaptability becoming more valuable than a single lifelong skill?"
+      ]
+    }
+  },
+  {
+    "id": 41,
+    "title": "Speaking Test 41: Libraries, Museums & Public Knowledge",
+    "part1": {
+      "topic": "Libraries, Study Spaces & Borrowing",
+      "questions": [
+        "Do you often visit public or university libraries to read or study?",
+        "What do you prefer about studying in a library compared with studying at home?",
+        "Did you borrow books regularly from a school library when you were a child?",
+        "Do you think libraries in your town or city offer useful modern services?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a library, museum, or public exhibition space you visited and found inspiring.",
+      "cueCard": [
+        "Where this place is located and when you visited it",
+        "What exhibits or collections you saw there",
+        "What made the atmosphere memorable",
+        "And explain why it inspired you."
+      ]
+    },
+    "part3": {
+      "topic": "Digital Archives, Cultural Access & Lifelong Learning",
+      "questions": [
+        "How can traditional libraries and museums stay attractive to younger generations raised on smartphones?",
+        "Should national museums and public libraries always remain free for every citizen to enter?",
+        "Do digital archives preserve historical knowledge better than physical paper collections?",
+        "What role do community cultural centres play in encouraging lifelong learning among adults?"
+      ]
+    }
+  },
+  {
+    "id": 42,
+    "title": "Speaking Test 42: Smartphones, Focus & Digital Detox",
+    "part1": {
+      "topic": "Notifications, Apps & Screen Habits",
+      "questions": [
+        "Which apps or tools on your smartphone do you rely on most during the day?",
+        "Do you keep phone notifications switched on all the time, or do you silence them?",
+        "Has your daily screen time increased or decreased over the past year?",
+        "Could you comfortably spend an entire weekend without checking social media?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a time when you deliberately took a break from your phone or digital screens.",
+      "cueCard": [
+        "When and why you decided to unplug",
+        "How long the break lasted",
+        "What activities replaced your usual screen time",
+        "And explain how the experience affected your mood and concentration."
+      ]
+    },
+    "part3": {
+      "topic": "Attention Economy, Digital Minimalism & Work Boundaries",
+      "questions": [
+        "Why do modern social apps make it so difficult for users to disconnect voluntarily?",
+        "How does constant multitasking between messages and tasks affect deep intellectual concentration?",
+        "Should schools ban personal smartphones during classrooms and lunch breaks?",
+        "In the future, will quiet offline experiences become a new form of luxury?"
+      ]
+    }
+  },
+  {
+    "id": 43,
+    "title": "Speaking Test 43: Gardens, Indoor Plants & Botanical Calm",
+    "part1": {
+      "topic": "Plants, Flowers & Green Corners",
+      "questions": [
+        "Do you have any indoor plants or flowers in your home or study space?",
+        "Have you ever tried growing vegetables, herbs, or flowers yourself?",
+        "Are fresh flowers commonly given on special occasions in your culture?",
+        "Do you prefer looking at tidy landscaped gardens or wild natural scenery?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a plant, tree, or garden you have seen or grown that left a lasting impression on you.",
+      "cueCard": [
+        "What kind of plant, tree, or garden it was",
+        "Where and when you saw or grew it",
+        "What made it unusual or special",
+        "And explain why you remember it so fondly."
+      ]
+    },
+    "part3": {
+      "topic": "Home Gardening, Agricultural Heritage & Green Cities",
+      "questions": [
+        "Why has keeping indoor plants and balcony gardens become so popular among young city residents?",
+        "What practical lessons can children learn from helping to plant and care for a school garden?",
+        "How can urban agriculture and rooftop farms help reduce food transport emissions?",
+        "Why is preserving native tree species essential when expanding modern cities?"
+      ]
+    }
+  },
+  {
+    "id": 44,
+    "title": "Speaking Test 44: Borrowing, Sharing Economy & Community Resources",
+    "part1": {
+      "topic": "Sharing Items, Borrowing & Practicality",
+      "questions": [
+        "Do you mind lending personal items like books or electronics to close friends?",
+        "Have you ever borrowed equipment, books, or tools instead of buying your own?",
+        "What items do people in your household commonly share with one another?",
+        "Do you prefer owning things permanently or renting them when needed?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe an important time when you borrowed something useful or lent something valuable to someone.",
+      "cueCard": [
+        "What the item was and who was involved",
+        "Why borrowing or lending it was necessary",
+        "How carefully the item was looked after",
+        "And explain how that exchange helped strengthen trust."
+      ]
+    },
+    "part3": {
+      "topic": "Collaborative Consumption, Rental Culture & Ownership",
+      "questions": [
+        "Why are younger generations more comfortable with shared services like bike rentals and co-working spaces?",
+        "What environmental benefits come from neighbourhoods sharing seldom-used tools and appliances?",
+        "Why can borrowing money or expensive items between friends sometimes cause awkwardness?",
+        "Will traditional private ownership of cars decline sharply in major cities over the next twenty years?"
+      ]
+    }
+  },
+  {
+    "id": 45,
+    "title": "Speaking Test 45: Childhood Toys, Games & Nostalgia",
+    "part1": {
+      "topic": "Childhood Games, Toys & Outdoor Play",
+      "questions": [
+        "What kinds of games or toys did you enjoy playing with most as a young child?",
+        "Did you usually play indoors at home or outdoors with neighbourhood children?",
+        "Do you still keep any childhood toys, photos, or souvenirs for sentimental reasons?",
+        "Were your favourite childhood games simple or expensive?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a favourite toy or childhood game you loved playing when you were growing up.",
+      "cueCard": [
+        "What the toy or game was and who gave or taught it to you",
+        "Who you used to play it with",
+        "How the game or toy worked",
+        "And explain why it brought you so much joy at the time."
+      ]
+    },
+    "part3": {
+      "topic": "Unstructured Play, Screen Toys & Child Development",
+      "questions": [
+        "How do modern electronic toys and tablet games differ from the traditional games of thirty years ago?",
+        "Why do child psychologists emphasize the importance of unstructured outdoor play for creativity?",
+        "Does commercial toy advertising encourage unhealthy competition among young schoolchildren?",
+        "Why do many adults feel strong nostalgia for the simple games and routines of childhood?"
+      ]
+    }
+  },
+  {
+    "id": 46,
+    "title": "Speaking Test 46: Punctuality, Alarms & Organizing Time",
+    "part1": {
+      "topic": "Mornings, Alarms & Reminders",
+      "questions": [
+        "How do you usually wake up in the morning without oversleeping?",
+        "Do you write daily to-do lists on paper or use a calendar app on your phone?",
+        "How do you feel when someone arrives twenty or thirty minutes late for a meeting?",
+        "Have you ever missed a bus, train, or important event because of poor timing?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe an occasion when arriving early or organizing a tight schedule helped you succeed.",
+      "cueCard": [
+        "What the occasion or deadline was",
+        "How you planned your schedule carefully beforehand",
+        "What challenges could have delayed you",
+        "And explain why good time management made all the difference."
+      ]
+    },
+    "part3": {
+      "topic": "Cultural Attitudes to Time, Deep Work & Flexibility",
+      "questions": [
+        "Why are attitudes toward strict punctuality noticeably different across different cultures and professions?",
+        "Do rigid hourly schedules boost productivity, or can flexible hours yield better creative results?",
+        "Why do many smart students still procrastinate until right before an assignment deadline?",
+        "How can employers help staff manage heavy workloads without causing chronic burnout?"
+      ]
+    }
+  },
+  {
+    "id": 47,
+    "title": "Speaking Test 47: Weather, Seasons & Seasonal Moods",
+    "part1": {
+      "topic": "Seasons, Rain & Everyday Clothing",
+      "questions": [
+        "Which season of the year do you enjoy most in your country, and why?",
+        "How does heavy rain or extreme heat change your normal weekend plans?",
+        "Do you usually check the weather forecast every morning before leaving home?",
+        "Has the seasonal weather pattern in your hometown changed noticeably in recent years?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a memorable change in weather or a season you particularly enjoy experiencing.",
+      "cueCard": [
+        "What the weather or season is like",
+        "Where you were when you experienced it vividly",
+        "What sights, sounds, or activities are linked with it",
+        "And explain why it affects your mood so positively."
+      ]
+    },
+    "part3": {
+      "topic": "Extreme Weather Preparedness, Seasonal Economies & Architecture",
+      "questions": [
+        "How do sudden heatwaves and unpredictable monsoons disrupt agriculture and local food prices?",
+        "Why must modern architects adapt building materials and ventilation to extreme local climates?",
+        "How does sunny versus overcast weather influence consumer spending and public mood?",
+        "What role should local governments play in warning citizens early about severe weather events?"
+      ]
+    }
+  },
+  {
+    "id": 48,
+    "title": "Speaking Test 48: Handwriting, Notebooks & Tactile Learning",
+    "part1": {
+      "topic": "Pens, Notebooks & Writing by Hand",
+      "questions": [
+        "Do you still write notes with a pen and paper, or do you type almost everything?",
+        "Have you ever received a handwritten card or letter that meant a great deal to you?",
+        "Do you care much about neat handwriting, or only about writing quickly?",
+        "In what situations do people in your country still sign or write documents by hand?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe an important letter, postcard, or handwritten note you wrote or received.",
+      "cueCard": [
+        "Who sent or received the message",
+        "When and why it was written",
+        "What was said inside it",
+        "And explain why you still treasure or remember it."
+      ]
+    },
+    "part3": {
+      "topic": "Memory Retention, Penmanship & Preserving Written Heritage",
+      "questions": [
+        "Why do educational researchers say writing notes by hand often helps students remember concepts better than typing?",
+        "Should primary schools continue devoting hours to neat cursive handwriting in a digital age?",
+        "Why do physical greeting cards and handwritten invitations feel more personal than instant text messages?",
+        "How do old personal letters and diaries help historians understand ordinary daily life in the past?"
+      ]
+    }
+  },
+  {
+    "id": 49,
+    "title": "Speaking Test 49: Street Markets, Craftsmen & Local Commerce",
+    "part1": {
+      "topic": "Markets, Shopping & Fresh Produce",
+      "questions": [
+        "Do you enjoy shopping at bustling outdoor street markets or quiet modern supermarkets?",
+        "Are traditional weekend markets still popular in your city or town?",
+        "Do you feel comfortable bargaining for lower prices at small stalls?",
+        "What kinds of fresh food or local goods are best bought from small neighbourhood vendors?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a lively outdoor market or local street fair you visited that left a strong impression.",
+      "cueCard": [
+        "Where the market was held and when you visited it",
+        "What stalls, scents, and products caught your attention",
+        "What you bought or tasted while you were there",
+        "And explain why visiting that market was such an enjoyable experience."
+      ]
+    },
+    "part3": {
+      "topic": "Small Businesses, Supermarkets & Neighbourhood Trade",
+      "questions": [
+        "How have huge online retailers and chain supermarkets affected independent neighbourhood shops?",
+        "Why are farmers' markets and local artisan fairs making a comeback in many modern cities?",
+        "What advantages do small family-run businesses bring to community identity and local employment?",
+        "How can city councils support street vendors while keeping pedestrian streets clean and organized?"
+      ]
+    }
+  },
+  {
+    "id": 50,
+    "title": "Speaking Test 50: Long-Term Dreams, Mentorship & Social Impact",
+    "part1": {
+      "topic": "Personal Goals, Motivation & Inspiration",
+      "questions": [
+        "Are you the kind of person who sets clear yearly goals, or do you prefer taking life step by step?",
+        "What motivates you to stay disciplined when working toward a challenging target?",
+        "Who is someone in your life whose advice you genuinely trust when making big plans?",
+        "What small habit would you most like to improve in your daily life over the next six months?"
+      ]
+    },
+    "part2": {
+      "topic": "Describe a long-term personal or professional goal you hope to accomplish in the coming years.",
+      "cueCard": [
+        "What this long-term goal is",
+        "When and why you first set this ambition for yourself",
+        "What skills, preparation, or support you need to achieve it",
+        "And explain how achieving it would benefit your life or community."
+      ]
+    },
+    "part3": {
+      "topic": "Defining Success, Generational Ambitions & Giving Back",
+      "questions": [
+        "How has the definition of personal success shifted between your parents' generation and young adults today?",
+        "Why do people often discover greater fulfilment in mentoring or helping others than in chasing income alone?",
+        "What obstacles prevent talented young people from turning bold social ideas into real projects?",
+        "Should universities focus purely on career training, or also teach ethics and civic responsibility?"
+      ]
+    }
   }
 ];

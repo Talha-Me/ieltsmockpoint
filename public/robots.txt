@@ -1,4 +1,13 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin_orgs
+Disallow: /admin_superAdmin
+Disallow: /authority_login
+Disallow: /api/
+Disallow: /auth/
+Disallow: /passcode
+Disallow: /passcodes
+Disallow: /mock_test_generator
 
 Sitemap: https://ieltsmockpoint.com/sitemap.xml

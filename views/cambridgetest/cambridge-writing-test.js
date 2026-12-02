@@ -5,6 +5,38 @@ let currentPart = 1;
 let elapsedSeconds = 0;
 let timerInterval = null;
 let singleTaskMode = null;
+let currentBook = null;
+let currentTestNo = null;
+let lastWritingRecordId = null;
+
+function getWritingSessionMeta() {
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
+  const urlParams = new URLSearchParams(window.location.search);
+  let b = currentBook || urlParams.get("book");
+  let t = currentTestNo || urlParams.get("test") || urlParams.get("testNo");
+  if ((!b || !t) && (pathParts.includes("writing") || pathParts.includes("gt-writing"))) {
+    const idx = pathParts.includes("gt-writing") ? pathParts.indexOf("gt-writing") : pathParts.indexOf("writing");
+    if (!b && pathParts[idx + 1]) b = pathParts[idx + 1];
+    if (!t && pathParts[idx + 2]) t = pathParts[idx + 2];
+  }
+  const isGT = window.location.pathname.includes("gt-writing") ||
+               window.location.search.includes("track=gt") ||
+               window.location.search.includes("type=gt") ||
+               window.location.search.includes("mode=gt") ||
+               (b && String(b).toLowerCase().includes("gt"));
+  const isRecent = !isGT && Number(b) >= 2000;
+  const suffix = (singleTaskMode === 1 || singleTaskMode === 2) ? `-p${singleTaskMode}` : "";
+  const modeLabel = singleTaskMode === 1 ? " (Task 1)" : (singleTaskMode === 2 ? " (Task 2)" : "");
+  const testId = (isGT ? `cambridge-gt-writing-${b}-${t}` : `cambridge-writing-${b}-${t}`) + suffix;
+  const testType = (isRecent ? "Recent Writing Actual Test" : (isGT ? "Cambridge GT Writing" : "Cambridge Writing")) + modeLabel;
+  const baseTitle = isRecent
+    ? `Recent Writing Test ${t}`
+    : (isGT ? `Cambridge ${b} GT Writing Test ${t}` : `Cambridge ${b} Academic Writing Test ${t}`);
+  const title = singleTaskMode === 1
+    ? `${baseTitle} Task 1${isGT ? " (Letter)" : " (Report)"}`
+    : (singleTaskMode === 2 ? `${baseTitle} Task 2 (Essay)` : baseTitle);
+  return { book: b, testNo: t, isGT, isRecent, testId, testType, title };
+}
 
 // ==========================================
 // PHASE & ACCESS CONTROL ENGINE (Phase 2 & Phase 3)
@@ -45,6 +77,11 @@ function isCurrentSessionLocked(bookNum, testNum, taskMode) {
   const user = getUserAccessState();
   if (appPhase === 2 && user.isLoggedIn) return false;
   if (appPhase === 3 && user.isPremium) return false;
+
+  if (Number(bookNum) >= 2000) {
+    const freeQuota = appSettings.freeRecentTestsCount !== undefined ? Number(appSettings.freeRecentTestsCount) : 2;
+    if (Number(testNum) > freeQuota) return true;
+  }
 
   const freePartsAllowed = appSettings.freePartsPerTest !== undefined ? Number(appSettings.freePartsPerTest) : 1;
 
@@ -133,11 +170,21 @@ function closeTestUnlockModal() {
                    window.location.search.includes("track=gt") ||
                    window.location.search.includes("type=gt") ||
                    window.location.search.includes("mode=gt");
+  const pathParts = window.location.pathname.split("/").filter(Boolean);
   const urlParams = new URLSearchParams(window.location.search);
+  let bNum = urlParams.get("book");
+  let tNum = urlParams.get("test") || urlParams.get("testNo");
+  if (pathParts.includes("writing") || pathParts.includes("gt-writing")) {
+    const idx = pathParts.includes("gt-writing") ? pathParts.indexOf("gt-writing") : pathParts.indexOf("writing");
+    if (pathParts[idx + 1]) bNum = pathParts[idx + 1];
+    if (pathParts[idx + 2]) tNum = pathParts[idx + 2];
+  }
   const tp = urlParams.get("task") || urlParams.get("part");
   const tm = (tp === "1" || tp === "2") ? parseInt(tp) : null;
-  if (isCurrentSessionLocked(null, null, tm)) {
-    window.location.href = isGTPage ? "/cambridge-gt-writing" : "/cambridge-writing.html";
+  if (isCurrentSessionLocked(bNum, tNum, tm)) {
+    window.location.href = Number(bNum) >= 2000
+      ? "/recent-writing-tests"
+      : (isGTPage ? "/cambridge-gt-writing" : "/cambridge-writing");
     return;
   }
   const m = document.getElementById('psUnlockModal');
@@ -209,6 +256,8 @@ async function loadQuestions() {
       if (pathParts[idx + 1]) book = pathParts[idx + 1];
       if (pathParts[idx + 2]) testNo = pathParts[idx + 2];
     }
+    currentBook = book;
+    currentTestNo = testNo;
 
     const modeTextEl = document.getElementById("writingModeText");
     if (modeTextEl) {
@@ -218,29 +267,36 @@ async function loadQuestions() {
     }
 
     // Dynamic SEO Browser Title
+    const isRecent = !isGT && Number(book) >= 2000;
     try {
       const bVal = book || "12";
       const tVal = testNo || "1";
       if (singleTaskMode === 1) {
-        document.title = isGT
-          ? `Cambridge IELTS ${bVal} GT Writing Task 1 Practice (Letter Writing) | IELTS Mockpoint`
-          : `Cambridge IELTS ${bVal} Writing Task 1 Practice (Model Answers) | IELTS Mockpoint`;
+        document.title = isRecent
+          ? `Recent Actual Writing Test ${tVal} Task 1 Practice | IELTS Mockpoint`
+          : (isGT
+            ? `Cambridge IELTS ${bVal} GT Writing Task 1 Practice (Letter Writing) | IELTS Mockpoint`
+            : `Cambridge IELTS ${bVal} Writing Task 1 Practice (Model Answers) | IELTS Mockpoint`);
       } else if (singleTaskMode === 2) {
-        document.title = isGT
-          ? `Cambridge IELTS ${bVal} GT Writing Task 2 Practice (Essay) | IELTS Mockpoint`
-          : `Cambridge IELTS ${bVal} Writing Task 2 Practice (Band 9 Sample Answers) | IELTS Mockpoint`;
+        document.title = isRecent
+          ? `Recent Actual Writing Test ${tVal} Task 2 Essay Practice | IELTS Mockpoint`
+          : (isGT
+            ? `Cambridge IELTS ${bVal} GT Writing Task 2 Practice (Essay) | IELTS Mockpoint`
+            : `Cambridge IELTS ${bVal} Writing Task 2 Practice (Band 9 Sample Answers) | IELTS Mockpoint`);
       } else {
-        document.title = isGT
-          ? `Cambridge IELTS ${bVal} General Training Writing Test ${tVal} | IELTS Mockpoint`
-          : `Cambridge IELTS ${bVal} Writing Test ${tVal} (Sample Answers & Band Feedback) | IELTS Mockpoint`;
+        document.title = isRecent
+          ? `Recent Actual IELTS Writing Test ${tVal} | IELTS Mockpoint`
+          : (isGT
+            ? `Cambridge IELTS ${bVal} General Training Writing Test ${tVal} | IELTS Mockpoint`
+            : `Cambridge IELTS ${bVal} Writing Test ${tVal} (Sample Answers & Band Feedback) | IELTS Mockpoint`);
       }
     } catch(e) {}
 
     if (book && testNo) {
       const bookBadgeEl = document.getElementById("testBookBadge");
       const titleBadgeEl = document.getElementById("testTitleBadge");
-      if (bookBadgeEl) bookBadgeEl.textContent = isGT ? `Cambridge ${book} GT` : `Cambridge ${book}`;
-      if (titleBadgeEl) titleBadgeEl.textContent = isGT ? `General Training Writing Test ${testNo}` : `Academic Writing Test ${testNo}`;
+      if (bookBadgeEl) bookBadgeEl.textContent = isRecent ? `Recent ${book}` : (isGT ? `Cambridge ${book} GT` : `Cambridge ${book}`);
+      if (titleBadgeEl) titleBadgeEl.textContent = isRecent ? `Recent Actual Writing Test ${testNo}` : (isGT ? `General Training Writing Test ${testNo}` : `Academic Writing Test ${testNo}`);
 
       await fetchSystemPhase();
       if (isCurrentSessionLocked(book, testNo, singleTaskMode)) {
@@ -944,22 +1000,14 @@ function autoSaveCambridgeWriting(isExit = false) {
 
     const u = JSON.parse(localStorage.getItem("user") || "null");
     const email = u && u.email ? u.email : "";
-
-    const isGTAuto = window.location.pathname.includes("gt-writing") || 
-                     window.location.search.includes("track=gt") || 
-                     window.location.search.includes("type=gt") || 
-                     window.location.search.includes("mode=gt");
-    const taskSuffix = (singleTaskMode === 1 || singleTaskMode === 2) ? `-p${singleTaskMode}` : "";
-    const modeLabel = singleTaskMode ? ` (Task ${singleTaskMode})` : "";
+    const meta = getWritingSessionMeta();
 
     const payload = JSON.stringify({
       email,
-      testType: (isGTAuto ? 'Cambridge GT Writing' : 'Cambridge Writing') + modeLabel,
+      testType: meta.testType,
       module: 'writing',
-      testId: (isGTAuto ? `cambridge-gt-writing-${book}-${testNo}` : `cambridge-writing-${book}-${testNo}`) + taskSuffix,
-      title: isGTAuto
-        ? (singleTaskMode ? `Cambridge ${book} GT Writing Task ${singleTaskMode}` : `Cambridge ${book} GT Writing Test ${testNo}`)
-        : (singleTaskMode ? `Cambridge ${book} Academic Writing Task ${singleTaskMode}` : `Cambridge ${book} Academic Writing Test ${testNo}`),
+      testId: meta.testId,
+      title: meta.title,
       answers: { "part-1": t1, "part-2": t2 }
     });
 
@@ -996,12 +1044,29 @@ async function submitTest() {
     submittedAt: new Date().toISOString()
   };
 
+  // Immediately persist completed submission to Student Dashboard before AI runs
   try {
-    await fetch("/api/update-mock-info", {
+    const u = JSON.parse(localStorage.getItem("user") || "null");
+    const meta = getWritingSessionMeta();
+    const w1 = task1Input ? task1Input.split(/\s+/).filter(Boolean).length : 0;
+    const w2 = task2Input ? task2Input.split(/\s+/).filter(Boolean).length : 0;
+    const recRes = await fetch("/api/student/record-test", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ writingInputs: submissionPayload, mod: "writing" })
+      body: JSON.stringify({
+        email: u ? u.email : "",
+        testType: meta.testType,
+        module: "writing",
+        testId: meta.testId,
+        title: meta.title,
+        totalWords: w1 + w2,
+        answers: {
+          writing: singleTaskMode === 1 ? { "part-1": task1Input } : (singleTaskMode === 2 ? { "part-2": task2Input } : { "part-1": task1Input, "part-2": task2Input })
+        }
+      })
     });
+    const recData = await recRes.json().catch(() => null);
+    if (recData && recData.recordId) lastWritingRecordId = recData.recordId;
   } catch (err) {
     console.error("Submission API error:", err);
   }
@@ -1492,16 +1557,18 @@ ${task2Text}`;
         // Automatically save Task 1 Practice to Student Dashboard
         try {
           const u = JSON.parse(localStorage.getItem('user') || 'null');
+          const meta = getWritingSessionMeta();
           const t1Words = task1Text ? task1Text.trim().split(/\s+/).filter(Boolean).length : 0;
           fetch('/api/student/record-test', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+              recordId: lastWritingRecordId || null,
               email: u ? u.email : '',
-              testType: isGTTest ? 'Cambridge GT Writing (Task 1)' : 'Cambridge Writing (Task 1)',
+              testType: meta.testType,
               module: 'writing',
-              testId: isGTTest ? `cambridge-gt-writing-${book}-${testNo}-p1` : `cambridge-writing-${book}-${testNo}-p1`,
-              title: isGTTest ? `Cambridge ${book} GT Writing Task 1 (Letter)` : `Cambridge ${book} Academic Writing Task 1 (Report)`,
+              testId: meta.testId,
+              title: meta.title,
               writingScore: Number(json.data.overall_band) || 0,
               writingBand: Number(json.data.overall_band) || 0,
               overallBand: Number(json.data.overall_band) || 0,
@@ -1548,16 +1615,18 @@ ${task2Text}`;
         // Automatically save Task 2 Practice to Student Dashboard
         try {
           const u = JSON.parse(localStorage.getItem('user') || 'null');
+          const meta = getWritingSessionMeta();
           const t2Words = task2Text ? task2Text.trim().split(/\s+/).filter(Boolean).length : 0;
           fetch('/api/student/record-test', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+              recordId: lastWritingRecordId || null,
               email: u ? u.email : '',
-              testType: isGTTest ? 'Cambridge GT Writing (Task 2)' : 'Cambridge Writing (Task 2)',
+              testType: meta.testType,
               module: 'writing',
-              testId: isGTTest ? `cambridge-gt-writing-${book}-${testNo}-p2` : `cambridge-writing-${book}-${testNo}-p2`,
-              title: isGTTest ? `Cambridge ${book} GT Writing Task 2 (Essay)` : `Cambridge ${book} Academic Writing Task 2 (Essay)`,
+              testId: meta.testId,
+              title: meta.title,
               writingScore: Number(json.data.overall_band) || 0,
               writingBand: Number(json.data.overall_band) || 0,
               overallBand: Number(json.data.overall_band) || 0,
@@ -1616,17 +1685,19 @@ ${task2Text}`;
         // Automatically save to Student Dashboard
         try {
           const u = JSON.parse(localStorage.getItem('user') || 'null');
+          const meta = getWritingSessionMeta();
           const t1Words = task1Text ? task1Text.trim().split(/\s+/).filter(Boolean).length : 0;
           const t2Words = task2Text ? task2Text.trim().split(/\s+/).filter(Boolean).length : 0;
           fetch('/api/student/record-test', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+              recordId: lastWritingRecordId || null,
               email: u ? u.email : '',
-              testType: isGTTest ? 'Cambridge GT Writing' : 'Cambridge Writing',
+              testType: meta.testType,
               module: 'writing',
-              testId: isGTTest ? `cambridge-gt-writing-${book}-${testNo}` : `cambridge-writing-${book}-${testNo}`,
-              title: isGTTest ? `Cambridge ${book} GT Writing Test ${testNo}` : `Cambridge ${book} Academic Writing Test ${testNo}`,
+              testId: meta.testId,
+              title: meta.title,
               writingScore: Number(final_band) || 0,
               writingBand: Number(final_band) || 0,
               overallBand: Number(final_band) || 0,
@@ -1676,7 +1747,7 @@ ${task2Text}`;
 
   // Return to Practice Button
   document.getElementById("finish-home-btn").addEventListener("click", () => {
-    window.location.href = isGTTest ? "/cambridge-gt-writing" : "/cambridge-writing.html";
+    window.location.href = isGTTest ? "/cambridge-gt-writing" : "/cambridge-writing";
   });
 }
   // ==========================================

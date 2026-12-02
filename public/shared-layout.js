@@ -6,7 +6,7 @@
   if (window.__sharedLayoutLoaded) return;
   window.__sharedLayoutLoaded = true;
 
-  var NAV_CACHE_KEY = 'mp_shared_nav_v22';
+  var NAV_CACHE_KEY = 'mp_shared_nav_v25';
   
   function syncUserSessionFromServer() {
     fetch('/auth/me', { credentials: 'same-origin' })
@@ -362,10 +362,19 @@
       '/writing-exercises': '/cambridge-writing',
       '/reading-practice': '/cambridge-reading',
       '/listening-practice': '/cambridge-listening',
-      '/writing-practice': '/cambridge-writing'
+      '/writing-practice': '/cambridge-writing',
+      '/daily-exams': '/practice-hub',
+      '/daily-exam': '/practice-hub',
+      '/leaderboards': '/practice-hub',
+      '/speaking-cue-cards': '/speaking',
+      '/speaking-test': '/speaking',
+      '/speaking-practice': '/speaking'
     };
     if (navAliases[rawPath]) {
       return navAliases[rawPath];
+    }
+    if (rawPath.indexOf('/speaking-cue-cards/') === 0) {
+      return '/speaking';
     }
     if (rawPath.indexOf('/blog/') === 0) {
       return '/blog';
