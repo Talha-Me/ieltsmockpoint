@@ -899,6 +899,7 @@ footer {
   text-decoration: underline;
 }
 
+.seo,#ft{content-visibility:auto;contain-intrinsic-size:auto none auto 520px;}
 </style>
 <script src="/shared-layout.js"></script>
 <script src="/auth-nav.js"></script>
@@ -1680,7 +1681,7 @@ sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false
 addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);});
 matchMedia('(min-width:921px)').addEventListener('change',e=>{if(e.matches)setMenu(false);});
 
-const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target);}}),{threshold:.12});
+const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target);}}),{threshold:.01,rootMargin:'0px 0px 100px 0px'});
 document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%4)*70+'ms';rio.observe(el);});
 
 const cio=new IntersectionObserver(es=>es.forEach(e=>{

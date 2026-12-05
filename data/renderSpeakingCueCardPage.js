@@ -68,6 +68,11 @@ function renderSpeakingCueCardPage(card, allCards) {
     ]
   };
 
+  const shortTitle = card.title.length > 42 ? card.title.slice(0, 39).replace(/\s+\S*$/, '') + '...' : card.title;
+  const seoTitle = `${shortTitle} | IELTS Cue Card (${card.band})`;
+  const rawDesc = `Read a ${card.band} IELTS Speaking Part 2 sample answer for ${card.title} with cue card bullets, Band 9 vocabulary, 2-minute timer and Part 3 answers.`;
+  const seoDesc = rawDesc.length > 160 ? rawDesc.slice(0, 157).replace(/\s+\S*$/, '') + '...' : rawDesc;
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -80,8 +85,8 @@ function renderSpeakingCueCardPage(card, allCards) {
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${esc(card.title)} | IELTS Speaking Cue Card (${esc(card.band)})</title>
-  <meta name="description" content="Read a ${esc(card.band)} IELTS Speaking Part 2 sample answer for '${esc(card.title)}' with cue card bullets, Band 9 vocabulary, 2-minute practice timer, and Part 3 answers.">
+  <title>${esc(seoTitle)}</title>
+  <meta name="description" content="${esc(seoDesc)}">
   <link rel="canonical" href="${canonical}">
   <meta property="og:title" content="${esc(card.title)} — ${esc(card.band)} Sample Answer | IELTS Mockpoint">
   <meta property="og:description" content="Official-style IELTS Part 2 cue card, ${esc(card.band)} monologue, Band 9 phrases, and Part 3 follow-up answers.">

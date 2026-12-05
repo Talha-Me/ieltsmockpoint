@@ -9,6 +9,7 @@
 
   var css = [
     'html.an-cached-auth #hd .nav-actions > a.btn, html.an-cached-auth #sb .sb-actions > a.btn { visibility: hidden; }',
+    '@media(min-width:993px){html.an-logged-in #hd .nav-actions{min-width:0!important}html.an-logged-in #hd .nav-links{flex:1 1 auto!important;justify-content:space-evenly!important;gap:16px!important;padding:0 10px!important}}',
     '.an-wrap{position:relative;display:inline-flex;align-items:center;margin:0;padding:0}',
     '.an-btn{display:inline-flex;align-items:center;gap:10px;height:42px;box-sizing:border-box;background:#fff;border:1.5px solid var(--line,#e3e9f3);border-radius:999px;padding:3px 14px 3px 3px;margin:0;cursor:pointer;font-family:"Inter",system-ui,-apple-system,sans-serif;color:var(--navy,#0b2b52);font-weight:700;font-size:.9rem;line-height:1;white-space:nowrap;transition:border-color .2s,box-shadow .2s}',
     '.an-btn:hover{border-color:var(--blue,#1565c9);box-shadow:0 6px 16px rgba(21,101,201,.14)}',
@@ -99,6 +100,7 @@
     var sbBoxes = document.querySelectorAll('.sb-actions');
 
     // Desktop navbar (idempotent: skip if already rendered with identical user signature)
+    document.documentElement.classList.add('an-logged-in');
     navBoxes.forEach(function (box) {
       if (box.getAttribute('data-an-sig') === sig && box.querySelector('.an-wrap')) return;
       box.setAttribute('data-an-sig', sig);
@@ -162,7 +164,7 @@
   var initialCached = getCachedUser();
   if (initialCached) {
     activeUser = initialCached;
-    document.documentElement.classList.add('an-cached-auth');
+    document.documentElement.classList.add('an-cached-auth', 'an-logged-in');
 
     if (document.readyState === 'loading' && typeof MutationObserver !== 'undefined') {
       var mo = new MutationObserver(function () {

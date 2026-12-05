@@ -24,10 +24,15 @@ public/audio/premium/
 public/audio/cambridge/
 public/audio/speaking/*.mp3
 public/images/cambridge/
+public/images/writing/
+public/images/recent-writing/
+public/images/listening/
+public/Image/
 
 # GT Reference PDFs
 GT Reading Question PDF/
 GT Writing test pdf/
+*.pdf
 
 # Archive & Office Document Backups
 *.rar

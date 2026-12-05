@@ -69,6 +69,11 @@ function renderWritingSamplePage(sample, allSamples) {
     ]
   };
 
+  const rawSeoTitle = String(sample.seoTitle || sample.title || 'IELTS Writing Sample');
+  const clampedSeoTitle = rawSeoTitle.length > 70
+    ? rawSeoTitle.replace(/\s*\|\s*IELTS Mockpoint$/i, '').slice(0, 50).replace(/\s+\S*$/, '') + ' | IELTS Mockpoint'
+    : rawSeoTitle;
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -81,7 +86,7 @@ function renderWritingSamplePage(sample, allSamples) {
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>${esc(sample.seoTitle)}</title>
+  <title>${esc(clampedSeoTitle)}</title>
   <meta name="description" content="${esc(sample.seoDesc)}">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#0b2b52">

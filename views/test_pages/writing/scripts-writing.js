@@ -22,365 +22,216 @@ function escapeHtml(str) {
   }[c]));
 }
 
+function getCefrLevel(band) {
+  const b = parseFloat(band);
+  if (isNaN(b) || b <= 0) return "";
+  if (b >= 8.5) return "CEFR C2 · Expert";
+  if (b >= 7.0) return "CEFR C1 · Advanced";
+  if (b >= 5.5) return "CEFR B2 · Upper-Int";
+  if (b >= 4.0) return "CEFR B1 · Intermediate";
+  return "CEFR A2 · Elementary";
+}
+
 function injectBcStyles() {
   if (document.getElementById("bc-writing-styles")) return;
   const style = document.createElement("style");
   style.id = "bc-writing-styles";
   style.textContent = `
-    .bc-btn { flex: 1; min-width: 170px; padding: 13px 18px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; border: 2px solid transparent; transition: all .2s; font-family: inherit; }
-    .bc-btn-blue { background: #fff; color: #0a2a6e; border-color: #0a2a6e; }
-    .bc-btn-blue:hover { background: #0a2a6e; color: #fff; }
-    .bc-btn-red { background: #d52b1e; color: #fff; border-color: #d52b1e; }
-    .bc-btn-red:hover { background: #b01f14; border-color: #b01f14; }
-    .bc-btn:disabled { opacity: .6; cursor: not-allowed; }
+    .bc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; border: 1.5px solid transparent; transition: all .18s ease; font-family: inherit; text-decoration: none; white-space: nowrap; }
+    .bc-btn-blue { background: #ffffff; color: #0f294d; border-color: #cbd5e1; }
+    .bc-btn-blue:hover { background: #f1f5f9; border-color: #94a3b8; color: #0b2b52; }
+    .bc-btn-navy { background: #0b2b52; color: #ffffff; border-color: #0b2b52; }
+    .bc-btn-navy:hover { background: #1565c9; border-color: #1565c9; }
+    .bc-btn-red { background: #d52b1e; color: #ffffff; border-color: #d52b1e; }
+    .bc-btn-red:hover { background: #b91c1c; border-color: #b91c1c; }
+    .bc-btn:disabled { opacity: .55; cursor: not-allowed; }
 
-    .bc-result { position: fixed; inset: 0; z-index: 100001; background: #eef2f9; overflow-y: auto; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: #1f2a44; }
-    .bc-result-header { background: linear-gradient(135deg, #071d4f, #0a2a6e 55%, #1b4fb3); color: #fff; padding: 30px 20px 90px; text-align: center; border-bottom: 6px solid #d52b1e; }
-    .bc-result-header h1 { margin: 0; font-size: 28px; letter-spacing: .4px; }
-    .bc-result-header p { margin: 8px 0 0; opacity: .85; font-size: 14px; }
-    .bc-total-pill { display: inline-block; margin-top: 14px; background: #d52b1e; color: #fff; font-weight: 800; font-size: 16px; padding: 7px 20px; border-radius: 30px; }
-    .bc-result-wrap { max-width: 960px; margin: -64px auto 30px; padding: 0 16px; }
+    .bc-result { position: fixed; inset: 0; z-index: 100001; background: #f4f7fb; overflow-y: auto; font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; color: #0f172a; -webkit-font-smoothing: antialiased; }
 
-    .bc-score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .bc-score-card { background: #fff; border-radius: 16px; box-shadow: 0 12px 32px rgba(10,42,110,.18); padding: 22px; display: flex; gap: 20px; align-items: center; justify-content: center; flex-wrap: wrap; border-top: 4px solid #d52b1e; }
-    .bc-score-card h3 { margin: 0 0 4px; font-size: 18px; color: #0a2a6e; }
-    .bc-ring { width: 130px; height: 130px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .bc-ring-inner { width: 98px; height: 98px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .bc-ring-score { font-size: 32px; font-weight: 800; color: #0a2a6e; line-height: 1; }
-    .bc-ring-total { font-size: 12px; font-weight: 700; color: #d52b1e; margin-top: 4px; }
-    .bc-score-info { flex: 1; min-width: 150px; }
-    .bc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
-    .bc-stat { border-radius: 10px; padding: 9px 4px; text-align: center; }
-    .bc-stat b { display: block; font-size: 20px; line-height: 1.1; }
-    .bc-stat span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; }
-    .bc-stat-ok { background: #e8efff; color: #0a2a6e; }
-    .bc-stat-bad { background: #fdeceb; color: #d52b1e; }
-    .bc-stat-skip { background: #f0f2f7; color: #5b6783; }
+    /* Sticky Glass Topbar */
+    .bc-topbar { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid #e2e8f0; }
+    .bc-topbar-inner { max-width: 1040px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .bc-topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .bc-brand-logo { height: 34px; width: auto; object-fit: contain; display: block; flex-shrink: 0; }
+    .bc-topbar-divider { width: 1px; height: 26px; background: #e2e8f0; flex-shrink: 0; }
+    .bc-topbar-title { margin: 0; font-size: 15.5px; font-weight: 800; color: #0b2b52; letter-spacing: -0.2px; line-height: 1.2; }
+    .bc-topbar-sub { font-size: 12px; color: #64748b; margin-top: 2px; font-weight: 500; }
+    .bc-topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .bc-writing-card { grid-column: 1 / -1; background: #fff; border-radius: 16px; box-shadow: 0 12px 32px rgba(10,42,110,.18); padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 4px solid #d52b1e; }
-    .bc-wc-left { display: flex; align-items: center; gap: 14px; }
-    .bc-wc-icon { width: 52px; height: 52px; border-radius: 50%; background: #e8efff; color: #0a2a6e; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .bc-writing-card h3 { margin: 0 0 3px; font-size: 18px; color: #0a2a6e; }
-    .bc-writing-card p { margin: 0; font-size: 13.5px; color: #5b6783; }
-    .bc-writing-card .bc-btn { flex: none; min-width: 210px; }
+    .bc-result-wrap { max-width: 1040px; margin: 24px auto 48px; padding: 0 20px; }
 
-    .bc-module-tabs { display: flex; gap: 0; margin: 26px 0 14px; border-radius: 10px; overflow: hidden; border: 2px solid #0a2a6e; background: #fff; }
-    .bc-module-tab { flex: 1; padding: 13px 10px; font-size: 15px; font-weight: 800; cursor: pointer; border: none; background: #fff; color: #0a2a6e; transition: all .2s; font-family: inherit; }
-    .bc-module-tab.active { background: #0a2a6e; color: #fff; box-shadow: inset 0 -4px 0 #d52b1e; }
+    /* Unified TRF-Style Hero Card */
+    .bc-hero-card { background: #ffffff; border-radius: 20px; border: 1px solid #e2e8f0; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05); padding: 20px 24px 22px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 16px; }
+    .bc-trf-brand-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9; }
+    .bc-trf-brand-left { display: flex; align-items: center; gap: 10px; }
+    .bc-trf-logo { height: 28px; width: auto; object-fit: contain; display: block; }
+    .bc-trf-tag { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: #0b2b52; background: #eff6ff; border: 1px solid #dbeafe; padding: 3px 10px; border-radius: 999px; }
+    .bc-trf-url { font-size: 12px; font-weight: 700; color: #64748b; letter-spacing: 0.2px; }
 
-    .bc-review-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 8px 0 12px; }
-    .bc-review-title h3 { margin: 0; font-size: 20px; color: #0a2a6e; border-left: 5px solid #d52b1e; padding-left: 10px; }
-    .bc-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .bc-tab { padding: 7px 14px; border-radius: 20px; border: 2px solid #0a2a6e; background: #fff; color: #0a2a6e; font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
-    .bc-tab.active { background: #0a2a6e; color: #fff; }
+    /* Sign-In Required Popup */
+    .bc-auth-popup-backdrop { position: fixed; inset: 0; z-index: 100020; background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; animation: bcFadeIn 0.2s ease; }
+    .bc-auth-popup { background: #ffffff; border-radius: 18px; max-width: 440px; width: 100%; padding: 26px 24px 22px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28); border: 1px solid #e2e8f0; text-align: center; font-family: inherit; }
+    .bc-auth-popup-icon { width: 52px; height: 52px; border-radius: 14px; background: #eff6ff; color: #1565c9; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px; border: 1px solid #dbeafe; }
+    .bc-auth-popup h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: #0b2b52; letter-spacing: -0.2px; }
+    .bc-auth-popup p { margin: 0 0 14px; font-size: 13.5px; color: #475569; line-height: 1.6; }
+    .bc-auth-popup-note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: #92400e; line-height: 1.5; margin-bottom: 18px; text-align: left; }
+    .bc-auth-popup-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .bc-auth-popup-actions .bc-btn { flex: 1; min-width: 140px; }
+    .bc-hero-top { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: stretch; }
+    .bc-overall-box { background: linear-gradient(155deg, #071c4c 0%, #0b2b52 55%, #1565c9 100%); color: #ffffff !important; border-radius: 16px; padding: 22px 18px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; overflow: hidden; box-shadow: 0 10px 24px rgba(11, 43, 82, 0.22); }
+    .bc-overall-box *, .bc-overall-score, .bc-overall-score * { color: #ffffff !important; }
+    .bc-overall-box::after { content: ""; position: absolute; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 70%); top: -55px; right: -45px; pointer-events: none; }
+    .bc-overall-label { font-size: 11px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; opacity: 0.85; }
+    .bc-overall-score { font-size: 52px; font-weight: 900; line-height: 1.05; letter-spacing: -1px; margin: 8px 0 6px; min-height: 54px; display: flex; align-items: center; justify-content: center; }
+    .bc-cefr-pill { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); font-size: 11px; font-weight: 700; letter-spacing: 0.3px; margin-bottom: 6px; }
+    .bc-overall-sub { font-size: 11.5px; opacity: 0.78; font-weight: 500; }
 
-    .bc-review-item { display: flex; align-items: center; gap: 14px; background: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; border-left: 5px solid #0a2a6e; box-shadow: 0 2px 8px rgba(10,42,110,.07); }
-    .bc-review-item.bad { border-left-color: #d52b1e; background: #fffafa; }
-    .bc-q-num { width: 38px; height: 38px; border-radius: 50%; background: #0a2a6e; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; flex-shrink: 0; }
-    .bc-review-item.bad .bc-q-num { background: #d52b1e; }
-    .bc-review-body { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; font-size: 14px; min-width: 0; }
-    .bc-lbl { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #7a86a3; }
-    .bc-val { font-weight: 700; word-break: break-word; }
-    .bc-val.wrong { color: #d52b1e; }
-    .bc-val.right { color: #0a2a6e; }
-    .bc-val.empty { color: #9aa3b8; font-style: italic; font-weight: 600; }
-    .bc-mark { font-size: 22px; font-weight: 800; flex-shrink: 0; color: #0a2a6e; }
-    .bc-review-item.bad .bc-mark { color: #d52b1e; }
-    .bc-empty-note { background: #fff; border-radius: 10px; padding: 18px; text-align: center; color: #5b6783; border: 2px dashed #c9d3ea; }
-
-    .bc-ai-intro { background: #fff; border-radius: 14px; box-shadow: 0 4px 14px rgba(10,42,110,.10); padding: 18px 20px; margin-bottom: 16px; border-left: 5px solid #d52b1e; }
-    .bc-ai-intro h3 { margin: 0 0 6px; font-size: 19px; color: #0a2a6e; }
-    .bc-ai-intro p { margin: 0 0 14px; font-size: 13.5px; color: #5b6783; line-height: 1.6; }
-    .bc-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .bc-step { display: flex; align-items: center; gap: 10px; background: #f5f8ff; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 600; color: #0a2a6e; }
-    .bc-step-num { width: 28px; height: 28px; border-radius: 50%; background: #0a2a6e; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
-
-    .bc-both-bar { background: linear-gradient(135deg, #071d4f, #0a2a6e 60%, #1b4fb3); color: #fff; border-radius: 14px; padding: 16px 20px; margin-bottom: 16px; border-bottom: 4px solid #d52b1e; }
-    .bc-both-bar h4 { margin: 0 0 4px; font-size: 16px; }
-    .bc-both-bar p { margin: 0 0 12px; font-size: 13px; opacity: .85; }
-    .bc-both-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .bc-task-card { background: #fff; border-radius: 14px; box-shadow: 0 4px 14px rgba(10,42,110,.10); margin-bottom: 16px; border-left: 5px solid #0a2a6e; overflow: hidden; }
-    .bc-task-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px 16px; background: #f5f8ff; }
-    .bc-task-head h4 { margin: 0; font-size: 17px; color: #0a2a6e; }
-    .bc-wc { padding: 5px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 800; }
-    .bc-wc.ok { background: #e8efff; color: #0a2a6e; }
-    .bc-wc.low { background: #fdeceb; color: #d52b1e; }
-    .bc-task-q { margin: 12px 16px 0; font-size: 13.5px; color: #5b6783; }
-    .bc-task-q summary { cursor: pointer; font-weight: 700; color: #0a2a6e; }
-    .bc-task-q div { margin-top: 8px; padding: 10px 12px; background: #fafbff; border: 1px dashed #c9d3ea; border-radius: 8px; white-space: pre-wrap; line-height: 1.6; }
-    .bc-essay { margin: 12px 16px; padding: 12px 14px; background: #f8faff; border: 1px solid #d9e2f5; border-radius: 10px; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow-y: auto; font-size: 14.5px; line-height: 1.7; color: #1f2a44; }
-    .bc-essay.empty { color: #9aa3b8; font-style: italic; }
-    .bc-task-actions { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 16px 16px; }
-
-    .bc-act { padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: 2px solid #0a2a6e; background: #fff; color: #0a2a6e; transition: all .2s; font-family: inherit; }
-    .bc-act:hover { background: #0a2a6e; color: #fff; }
-    .bc-act.primary { background: #d52b1e; border-color: #d52b1e; color: #fff; }
-    .bc-act.primary:hover { background: #b01f14; border-color: #b01f14; }
-    .bc-both-bar .bc-act { background: transparent; border-color: rgba(255,255,255,.7); color: #fff; }
-    .bc-both-bar .bc-act:hover { background: #fff; color: #0a2a6e; }
-    .bc-both-bar .bc-act.primary { background: #d52b1e; border-color: #d52b1e; color: #fff; }
-    .bc-both-bar .bc-act.primary:hover { background: #b01f14; border-color: #b01f14; }
-    .bc-act:disabled { opacity: .5; cursor: not-allowed; }
-    /* AI Score & Feedback Card */
-    .bc-ai-loading {
-      text-align: center;
-      padding: 32px 20px;
-      background: #f8fafc;
-      border: 1.5px solid #dbeafe;
-      border-radius: 14px;
-      margin-top: 15px;
-      color: #0a2a6e;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      box-shadow: 0 4px 16px rgba(10,42,110,.05);
-    }
-    .bc-ai-spinner {
-      width: 42px;
-      height: 42px;
-      border: 3.5px solid rgba(10, 42, 110, 0.12);
-      border-top-color: #0a2a6e;
-      border-right-color: #d52b1e;
-      border-radius: 50%;
-      animation: bcAiSpin 0.9s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
-    }
-    .bc-mini-spinner {
-      display: inline-block;
-      width: 14px;
-      height: 14px;
-      border: 2px solid rgba(213, 43, 30, 0.25);
-      border-top-color: #d52b1e;
-      border-radius: 50%;
-      animation: bcAiSpin 0.8s linear infinite;
-      vertical-align: middle;
-      margin-right: 6px;
-    }
-    @keyframes bcAiSpin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    .bc-ai-loading-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #0a2a6e;
-      margin: 0;
-      letter-spacing: -0.2px;
-    }
-    .bc-ai-loading-sub {
-      font-size: 12.5px;
-      color: #64748b;
-      margin: 0;
-      max-width: 460px;
-      line-height: 1.5;
-    }
-    .bc-ai-card { background: #fff; border-radius: 14px; box-shadow: 0 4px 14px rgba(10,42,110,.10); margin-top: 16px; border-top: 4px solid #d52b1e; padding: 20px; }
-    .bc-ai-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #eef2f9; padding-bottom: 12px; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
-    .bc-ai-score-pill { background: #d52b1e; color: #fff; font-size: 18px; font-weight: 800; padding: 6px 16px; border-radius: 20px; }
-    .bc-ai-criteria { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .bc-crit-box { background: #f8faff; border: 1px solid #d9e2f5; border-radius: 8px; padding: 12px; }
-    .bc-crit-box b { color: #0a2a6e; font-size: 14px; }
-    .bc-crit-box span.score { float: right; color: #d52b1e; font-weight: 800; }
-    .bc-crit-box p { margin: 6px 0 0; font-size: 13px; color: #5b6783; line-height: 1.5; }
-    .bc-ai-tips { background: #fffafa; border: 1px dashed #d52b1e; border-radius: 8px; padding: 12px 16px; }
-    .bc-ai-tips h5 { margin: 0 0 6px; color: #d52b1e; font-size: 14px; }
-    .bc-ai-tips ul { margin: 0; padding-left: 18px; font-size: 13px; color: #333; line-height: 1.6; }
-
-    .bc-result-footer { position: sticky; bottom: 0; background: #fff; border-top: 3px solid #d52b1e; padding: 14px 16px; text-align: center; box-shadow: 0 -6px 18px rgba(0,0,0,.08); }
-    .bc-result-footer .bc-btn { flex: none; min-width: 260px; }
-
-    
-    /* Hero Overall Band Showcase */
-    .bc-hero-card {
-      background: #ffffff;
-      border-radius: 20px;
-      box-shadow: 0 16px 40px rgba(10, 42, 110, 0.12);
-      padding: 24px;
-      margin-bottom: 22px;
-      border: 1px solid #e2e8f0;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .bc-hero-top {
-      display: flex;
-      align-items: stretch;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-    .bc-overall-box {
-      background: linear-gradient(145deg, #071c4c 0%, #0d2c6e 52%, #19469d 100%);
-      color: #ffffff !important;
-      border-radius: 18px;
-      padding: 20px 24px;
-      text-align: center;
-      min-width: 170px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      box-shadow: 0 10px 26px rgba(10, 42, 110, 0.25);
-      border-bottom: 4px solid #d52b1e;
-      position: relative;
-      overflow: hidden;
-    }
-    .bc-overall-box *, .bc-overall-score, .bc-overall-score * {
-      color: #ffffff !important;
-    }
-    .bc-overall-box::before {
-      content: "";
-      position: absolute;
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%);
-      top: -50px;
-      right: -30px;
-      pointer-events: none;
-    }
-    .bc-overall-label {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      opacity: 0.85;
-      margin-bottom: 4px;
-    }
-    .bc-overall-score {
-      font-size: 46px;
-      font-weight: 900;
-      line-height: 1;
-      letter-spacing: -0.5px;
-      color: #ffffff;
-      margin: 4px 0;
-    }
-    .bc-overall-sub {
-      font-size: 11.5px;
-      opacity: 0.8;
-      font-weight: 600;
-    }
-    .bc-module-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      flex: 1;
-      min-width: 280px;
-    }
-    .bc-mod-mini-card {
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      border: 1.5px solid transparent;
-      transition: transform 0.2s;
-    }
-    .bc-mod-mini-card:hover {
-      transform: translateY(-2px);
-    }
-    .bc-mod-listening {
-      background: #f0f6ff;
-      border-color: #bfdbfe;
-    }
-    .bc-mod-reading {
-      background: #f0fdf4;
-      border-color: #bbf7d0;
-    }
-    .bc-mod-writing {
-      background: #fef2f2;
-      border-color: #fecaca;
-    }
-    .bc-mod-mini-head {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-    .bc-mod-name {
-      font-size: 13px;
-      font-weight: 700;
-      color: #334155;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-    }
-    .bc-mod-band {
-      font-size: 24px;
-      font-weight: 800;
-      line-height: 1.1;
-      margin-bottom: 4px;
-    }
-    .bc-mod-listening .bc-mod-band { color: #1e40af; }
+    /* 3 Module Cards inside Hero */
+    .bc-module-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .bc-mod-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; cursor: pointer; transition: all .18s ease; }
+    .bc-mod-card:hover { background: #ffffff; border-color: #93c5fd; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06); }
+    .bc-mod-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .bc-mod-title { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; }
+    .bc-mod-icon { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .bc-mod-listening .bc-mod-icon { background: #dbeafe; color: #1d4ed8; }
+    .bc-mod-reading .bc-mod-icon { background: #dcfce7; color: #15803d; }
+    .bc-mod-writing .bc-mod-icon { background: #fee2e2; color: #b91c1c; }
+    .bc-mod-band-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .bc-mod-band { font-size: 28px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.1; }
+    .bc-mod-listening .bc-mod-band { color: #1d4ed8; }
     .bc-mod-reading .bc-mod-band { color: #15803d; }
     .bc-mod-writing .bc-mod-band { color: #b91c1c; }
-    .bc-mod-raw {
-      font-size: 12px;
-      color: #64748b;
-      font-weight: 600;
-    }
-    .bc-band-badge {
-      display: inline-block;
-      background: #0a2a6e;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 800;
-      padding: 4px 12px;
-      border-radius: 14px;
-      letter-spacing: 0.3px;
-    }
-    .bc-module-note-banner {
-      background: #fffbeb;
-      border: 1px solid #fef3c7;
-      border-left: 4px solid #f59e0b;
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 13px;
-      color: #92400e;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      line-height: 1.5;
-    }
-    .bc-pulse-text {
-      animation: bcPulse 1.5s infinite ease-in-out;
-    }
-    @keyframes bcPulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-    .bc-fade-in {
-      animation: bcFadeIn 0.4s ease;
-    }
-    @keyframes bcFadeIn {
-      from { opacity: 0; transform: scale(0.85); }
-      to { opacity: 1; transform: scale(1); }
-    }
+    .bc-mod-raw { font-size: 12.5px; font-weight: 700; color: #475569; }
+    .bc-progress-track { width: 100%; height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .bc-progress-fill { height: 100%; border-radius: 999px; transition: width 0.6s ease; }
+    .bc-mod-listening .bc-progress-fill { background: linear-gradient(90deg, #2563eb, #3b82f6); }
+    .bc-mod-reading .bc-progress-fill { background: linear-gradient(90deg, #16a34a, #22c55e); }
+    .bc-mod-writing .bc-progress-fill { background: linear-gradient(90deg, #dc2626, #ef4444); }
+    .bc-mod-meta { display: flex; align-items: center; gap: 10px; font-size: 11.5px; font-weight: 600; color: #64748b; flex-wrap: wrap; }
+    .bc-meta-ok { color: #15803d; }
+    .bc-meta-bad { color: #dc2626; }
 
-    @media (max-width: 700px) {
-      .bc-result-header { padding: 22px 14px 76px; }
-      .bc-result-header h1 { font-size: 22px; }
-      .bc-result-wrap { padding: 0 10px; margin: -56px auto 24px; }
-      .bc-hero-card { padding: 14px; border-radius: 16px; gap: 14px; }
-      .bc-hero-top { flex-direction: column; gap: 12px; }
-      .bc-overall-box { width: 100%; min-width: 0; padding: 16px; box-sizing: border-box; }
-      .bc-module-grid { grid-template-columns: 1fr; min-width: 0; width: 100%; gap: 10px; }
-      .bc-mod-mini-card { padding: 12px 14px; }
-      .bc-score-grid { grid-template-columns: 1fr; }
-      .bc-score-card { padding: 16px; gap: 14px; }
-      .bc-score-info { width: 100%; min-width: 0; }
-      .bc-writing-card { padding: 16px; flex-direction: column; align-items: stretch; }
-      .bc-wc-left { width: 100%; }
-      .bc-writing-card > div:last-child { width: 100%; flex-direction: column; align-items: stretch !important; gap: 10px !important; }
-      .bc-writing-card .bc-total-pill { width: 100%; text-align: center; box-sizing: border-box; }
-      .bc-writing-card .bc-btn { width: 100%; min-width: 0 !important; }
-      .bc-module-tabs { flex-direction: column; }
-      .bc-module-tab { font-size: 13.5px; padding: 11px 10px; border-bottom: 1px solid #e2e8f0; }
-      .bc-module-tab:last-child { border-bottom: none; }
-      .bc-review-body { grid-template-columns: 1fr; }
-      .bc-steps { grid-template-columns: 1fr; }
+    .bc-hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid #f1f5f9; font-size: 12.5px; color: #64748b; }
+    .bc-hero-note { display: flex; align-items: center; gap: 8px; line-height: 1.45; }
+
+    /* Slim Live AI Status Bar */
+    .bc-eval-strip { background: #ffffff; border: 1px solid #bfdbfe; border-left: 4px solid #1565c9; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 10px rgba(21, 101, 201, 0.05); transition: all 0.25s ease; }
+    .bc-eval-strip.done { background: #f0fdf4; border-color: #86efac; border-left-color: #16a34a; }
+    .bc-eval-strip.error { background: #fef2f2; border-color: #fca5a5; border-left-color: #dc2626; }
+
+    /* Dashboard Full Review Callout */
+    .bc-dash-banner { background: linear-gradient(135deg, #0b2b52 0%, #1565c9 100%); color: #ffffff; border-radius: 14px; padding: 14px 20px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; box-shadow: 0 6px 20px rgba(11, 43, 82, 0.14); }
+    .bc-dash-banner-txt { display: flex; align-items: center; gap: 12px; }
+    .bc-dash-banner h4 { margin: 0; font-size: 14px; font-weight: 800; color: #ffffff; }
+    .bc-dash-banner p { margin: 2px 0 0; font-size: 12px; color: rgba(255,255,255,0.86); }
+    .bc-dash-cta { background: #ffffff; color: #0b2b52; border: none; padding: 9px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: transform 0.18s ease, box-shadow 0.18s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.14); white-space: nowrap; font-family: inherit; }
+    .bc-dash-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+
+    /* Modern Segmented Pill Tabs */
+    .bc-module-tabs { display: inline-flex; gap: 6px; padding: 5px; background: #e2e8f0; border-radius: 12px; margin: 0 0 18px; width: 100%; box-sizing: border-box; }
+    .bc-module-tab { flex: 1; padding: 10px 14px; font-size: 13.5px; font-weight: 700; cursor: pointer; border: none; border-radius: 8px; background: transparent; color: #475569; transition: all .18s ease; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .bc-module-tab:hover { color: #0f172a; }
+    .bc-module-tab.active { background: #ffffff; color: #0b2b52; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
+    .bc-tab-count { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #e2e8f0; color: #334155; }
+    .bc-module-tab.active .bc-tab-count { background: #dbeafe; color: #1d4ed8; }
+
+    /* Answer Review Header & 2-Column Grid */
+    .bc-review-title { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+    .bc-review-title h3 { margin: 0; font-size: 16px; font-weight: 800; color: #0b2b52; }
+    .bc-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .bc-tab { padding: 6px 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; font-weight: 700; font-size: 12.5px; cursor: pointer; font-family: inherit; transition: all 0.15s ease; }
+    .bc-tab:hover { border-color: #94a3b8; color: #0f172a; }
+    .bc-tab.active { background: #0b2b52; border-color: #0b2b52; color: #ffffff; }
+
+    #bc-review-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .bc-review-item { display: flex; align-items: center; gap: 12px; background: #ffffff; border-radius: 12px; padding: 11px 14px; border: 1px solid #e2e8f0; border-left: 4px solid #16a34a; transition: box-shadow 0.15s ease; }
+    .bc-review-item:hover { box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); }
+    .bc-review-item.bad { border-left-color: #dc2626; background: #fffcfc; }
+    .bc-q-num { width: 32px; height: 32px; border-radius: 8px; background: #ecfdf5; color: #15803d; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+    .bc-review-item.bad .bc-q-num { background: #fef2f2; color: #dc2626; }
+    .bc-review-body { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 13px; min-width: 0; }
+    .bc-lbl { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #94a3b8; margin-bottom: 1px; }
+    .bc-val { font-weight: 700; word-break: break-word; }
+    .bc-val.wrong { color: #dc2626; }
+    .bc-val.right { color: #0f172a; }
+    .bc-val.empty { color: #94a3b8; font-style: italic; font-weight: 500; }
+    .bc-mark { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; flex-shrink: 0; background: #dcfce7; color: #15803d; }
+    .bc-review-item.bad .bc-mark { background: #fee2e2; color: #dc2626; }
+    .bc-empty-note { grid-column: 1 / -1; background: #ffffff; border-radius: 12px; padding: 20px; text-align: center; color: #64748b; border: 1.5px dashed #cbd5e1; font-size: 13.5px; }
+
+    /* Writing Task Cards */
+    .bc-task-card { background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); margin-bottom: 18px; overflow: hidden; }
+    .bc-task-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 14px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+    .bc-task-head h4 { margin: 0; font-size: 15.5px; font-weight: 800; color: #0b2b52; }
+    .bc-wc { padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .bc-wc.ok { background: #dcfce7; color: #15803d; }
+    .bc-wc.low { background: #fee2e2; color: #dc2626; }
+    .bc-task-q { margin: 14px 18px 0; font-size: 13px; color: #475569; }
+    .bc-task-q summary { cursor: pointer; font-weight: 700; color: #1565c9; list-style: none; display: inline-flex; align-items: center; gap: 5px; }
+    .bc-task-q div { margin-top: 8px; padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; white-space: pre-wrap; line-height: 1.6; }
+    .bc-essay { margin: 12px 18px; padding: 14px 16px; background: #fbfdff; border: 1px solid #e2e8f0; border-radius: 12px; white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow-y: auto; font-size: 14px; line-height: 1.7; color: #1e293b; }
+    .bc-essay.empty { color: #94a3b8; font-style: italic; }
+    .bc-task-actions { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 18px 16px; }
+    .bc-task-ai-slot { padding: 0 18px 18px; }
+    .bc-task-ai-slot:empty { display: none; }
+
+    .bc-act { padding: 7px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; transition: all .15s ease; font-family: inherit; }
+    .bc-act:hover { background: #f1f5f9; border-color: #94a3b8; color: #0f172a; }
+    .bc-act.primary { background: #0b2b52; border-color: #0b2b52; color: #ffffff; }
+    .bc-act.primary:hover { background: #1565c9; border-color: #1565c9; }
+    .bc-act:disabled { opacity: .45; cursor: not-allowed; }
+
+    /* Collapsible External AI Prompt Bar */
+    .bc-ext-ai { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 18px; margin-top: 6px; }
+    .bc-ext-ai summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: #334155; display: flex; align-items: center; justify-content: space-between; list-style: none; }
+    .bc-ext-ai summary::-webkit-details-marker { display: none; }
+    .bc-ext-ai-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid #f1f5f9; }
+    .bc-ext-ai-body p { margin: 0 0 12px; font-size: 13px; color: #64748b; line-height: 1.55; }
+    .bc-both-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* AI Score & Feedback Card */
+    .bc-ai-loading { text-align: center; padding: 26px 20px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; color: #0b2b52; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+    .bc-ai-spinner { width: 28px; height: 28px; border: 3px solid rgba(11, 43, 82, 0.14); border-top-color: #1565c9; border-right-color: #d52b1e; border-radius: 50%; animation: bcAiSpin 0.85s linear infinite; flex-shrink: 0; }
+    @keyframes bcAiSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .bc-ai-loading-title { font-size: 14px; font-weight: 700; color: #0b2b52; margin: 0; }
+    .bc-ai-loading-sub { font-size: 12px; color: #64748b; margin: 0; max-width: 460px; line-height: 1.5; }
+
+    .bc-ai-card { background: #fbfdff; border-radius: 14px; border: 1px solid #dbeafe; padding: 18px; }
+    .bc-ai-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    .bc-ai-score-pill { background: linear-gradient(135deg, #0b2b52, #1565c9); color: #ffffff; font-size: 14px; font-weight: 800; padding: 5px 14px; border-radius: 999px; }
+    .bc-ai-criteria { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .bc-crit-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; }
+    .bc-crit-box b { color: #0b2b52; font-size: 13px; }
+    .bc-crit-box span.score { float: right; color: #1565c9; font-weight: 800; font-size: 13.5px; background: #eff6ff; padding: 1px 8px; border-radius: 999px; }
+    .bc-crit-box p { margin: 6px 0 0; font-size: 12.5px; color: #475569; line-height: 1.5; }
+    .bc-ai-tips { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 12px 16px; }
+    .bc-ai-tips h5 { margin: 0 0 6px; color: #92400e; font-size: 13px; font-weight: 800; }
+    .bc-ai-tips ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: #78350f; line-height: 1.55; }
+
+    .bc-pulse-text { animation: bcPulse 1.5s infinite ease-in-out; }
+    @keyframes bcPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .bc-fade-in { animation: bcFadeIn 0.35s ease; }
+    @keyframes bcFadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+    @media (max-width: 820px) {
+      .bc-hero-top { grid-template-columns: 1fr; }
+      .bc-module-grid { grid-template-columns: 1fr; }
+      #bc-review-list { grid-template-columns: 1fr; }
       .bc-ai-criteria { grid-template-columns: 1fr; }
-      .bc-result-footer .bc-btn { width: 100%; min-width: 0; }
+    }
+    @media (max-width: 600px) {
+      .bc-topbar-inner { padding: 10px 14px; }
+      .bc-topbar-actions { width: 100%; }
+      .bc-topbar-actions .bc-btn { flex: 1; padding: 8px 10px; font-size: 12px; }
+      .bc-result-wrap { padding: 0 12px; margin: 16px auto 32px; }
+      .bc-hero-card { padding: 16px; border-radius: 16px; }
+      .bc-module-tabs { flex-direction: column; }
+      .bc-review-body { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .bc-topbar-actions, .bc-dash-banner, .bc-module-tabs, .bc-task-actions, .bc-ext-ai, .bc-tabs { display: none !important; }
+      .bc-result { position: static; background: #ffffff; overflow: visible; }
+      .bc-hero-card, .bc-task-card, .bc-review-item { box-shadow: none !important; break-inside: avoid; }
     }
   `;
   document.head.appendChild(style);
@@ -495,8 +346,24 @@ function calculateListeningBand(correct) {
   return 2.5;
 }
 
-function calculateReadingBand(correct) {
+function calculateReadingBand(correct, isGT = false) {
   const c = Number(correct) || 0;
+  if (isGT) {
+    if (c >= 40) return 9.0;
+    if (c >= 39) return 8.5;
+    if (c >= 37) return 8.0;
+    if (c >= 36) return 7.5;
+    if (c >= 34) return 7.0;
+    if (c >= 32) return 6.5;
+    if (c >= 30) return 6.0;
+    if (c >= 27) return 5.5;
+    if (c >= 23) return 5.0;
+    if (c >= 19) return 4.5;
+    if (c >= 15) return 4.0;
+    if (c >= 12) return 3.5;
+    if (c >= 9) return 3.0;
+    return 2.5;
+  }
   if (c >= 39) return 9.0;
   if (c >= 37) return 8.5;
   if (c >= 35) return 8.0;
@@ -692,7 +559,7 @@ function buildTaskCardHtml(t) {
     ? `<div class="bc-essay">${escapeHtml(t.essay)}</div>`
     : `<div class="bc-essay empty">No answer was written for this task.</div>`;
   const questionHtml = t.question
-    ? `<details class="bc-task-q"><summary>View task question</summary><div>${escapeHtml(t.question)}</div></details>`
+    ? `<details class="bc-task-q"><summary>▸ View task prompt</summary><div>${escapeHtml(t.question)}</div></details>`
     : "";
   const dis = hasText ? "" : "disabled";
 
@@ -700,18 +567,16 @@ function buildTaskCardHtml(t) {
     <div class="bc-task-card" id="task-card-${t.no}">
       <div class="bc-task-head">
         <h4>Writing Task ${t.no}</h4>
-        <span class="bc-wc ${low ? "low" : "ok"}">${t.words} words &middot; min ${t.min}</span>
+        <span class="bc-wc ${low ? "low" : "ok"}">${t.words} words · min ${t.min}</span>
       </div>
       ${questionHtml}
       ${essayHtml}
       <div class="bc-task-actions">
-        <button type="button" class="bc-act primary" data-act="auto-ai" data-task="${t.no}" ${dis}>Evaluate with AI Now &rarr;</button>
-        <button type="button" class="bc-act" data-act="prompt" data-task="${t.no}" ${dis}>Copy Prompt + Essay</button>
-        <button type="button" class="bc-act" data-act="essay" data-task="${t.no}" ${dis}>Copy Essay Only</button>
-        <button type="button" class="bc-act" data-act="chatgpt" data-task="${t.no}" ${dis}>ChatGPT</button>
-        <button type="button" class="bc-act" data-act="gemini" data-task="${t.no}" ${dis}>Gemini</button>
+        <button type="button" class="bc-act primary" data-act="auto-ai" data-task="${t.no}" ${dis}>Re-Evaluate with AI</button>
+        <button type="button" class="bc-act" data-act="essay" data-task="${t.no}" ${dis}>Copy Essay</button>
+        <button type="button" class="bc-act" data-act="prompt" data-task="${t.no}" ${dis}>Copy Prompt</button>
       </div>
-      <div id="ai-result-task-${t.no}"></div>
+      <div class="bc-task-ai-slot" id="ai-result-task-${t.no}"></div>
     </div>`;
 }
 
@@ -719,27 +584,22 @@ function buildWritingPanelHtml(tasks) {
   const anyText = tasks.some((t) => t.essay !== "");
   const dis = anyText ? "" : "disabled";
   return `
-    <div class="bc-ai-intro">
-      <h3>Evaluate Your Writing with AI</h3>
-      <p>নিচের বাটনে ক্লিক করলে রেডি প্রম্পটসহ আপনার লেখা কপি হয়ে যাবে। শুধু ChatGPT বা Gemini তে পেস্ট করুন, আপনার ব্যান্ড স্কোর, ভুলগুলো আর একটা Band 8+ মডেল উত্তর পেয়ে যাবেন।</p>
-      <div class="bc-steps">
-        <div class="bc-step"><span class="bc-step-num">1</span><span>Copy the ready-made prompt</span></div>
-        <div class="bc-step"><span class="bc-step-num">2</span><span>Paste it in ChatGPT or Gemini</span></div>
-        <div class="bc-step"><span class="bc-step-num">3</span><span>Get band score, mistakes &amp; model answer</span></div>
-      </div>
-    </div>
-
-    <div class="bc-both-bar">
-      <h4>Both Tasks Together</h4>
-      <p>Get one overall Writing band (Task 2 counts double) with feedback on both tasks.</p>
-      <div class="bc-both-actions">
-        <button type="button" class="bc-act primary" data-act="prompt" data-task="both" ${dis}>Copy Both with Prompt</button>
-        <button type="button" class="bc-act" data-act="chatgpt" data-task="both" ${dis}>Copy &amp; Open ChatGPT</button>
-        <button type="button" class="bc-act" data-act="gemini" data-task="both" ${dis}>Copy &amp; Open Gemini</button>
-      </div>
-    </div>
-
     ${tasks.map(buildTaskCardHtml).join("")}
+
+    <details class="bc-ext-ai">
+      <summary>
+        <span>External AI Tools (Copy Prompt for ChatGPT / Gemini)</span>
+        <span style="font-size:12px; color:#64748b; font-weight:600;">Optional ▾</span>
+      </summary>
+      <div class="bc-ext-ai-body">
+        <p>Want a second opinion? Copy both tasks together with an examiner prompt and paste directly into ChatGPT or Gemini.</p>
+        <div class="bc-both-actions">
+          <button type="button" class="bc-act primary" data-act="prompt" data-task="both" ${dis}>Copy Both with Prompt</button>
+          <button type="button" class="bc-act" data-act="chatgpt" data-task="both" ${dis}>Copy &amp; Open ChatGPT</button>
+          <button type="button" class="bc-act" data-act="gemini" data-task="both" ${dis}>Copy &amp; Open Gemini</button>
+        </div>
+      </div>
+    </details>
   `;
 }
 
@@ -770,140 +630,206 @@ function showFinalComprehensiveResultModal(writingData, reason) {
     : [];
 
   const listeningCorrect = listeningResults.filter((r) => r.isCorrect).length;
+  const listeningSkipped = listeningResults.filter((r) => !r.answered).length;
+  const listeningWrong = Math.max(0, listeningResults.length - listeningCorrect - listeningSkipped);
+
   const readingCorrect = readingResults.filter((r) => r.isCorrect).length;
-  const totalCorrect = listeningCorrect + readingCorrect;
-  const totalQuestions = (hasListeningData ? TOTAL : 0) + (hasReadingData ? TOTAL : 0);
+  const readingSkipped = readingResults.filter((r) => !r.answered).length;
+  const readingWrong = Math.max(0, readingResults.length - readingCorrect - readingSkipped);
 
   // Compute Module Bands
+  const activeMockIdForBand = (parsedQuestions && parsedQuestions.mockNumber) || (typeof currentMockId !== 'undefined' ? currentMockId : '') || sessionStorage.getItem("currentMockId") || localStorage.getItem("currentMockId") || '';
+  const isGenMockBand = /General/i.test(activeMockIdForBand);
+  const isPremMock = /Premium/i.test(activeMockIdForBand);
+  const mockDisplayTitle = activeMockIdForBand
+    ? (isPremMock
+        ? activeMockIdForBand.replace(/-UKA-FINAL-/i, " Premium Mock ")
+        : (isGenMockBand
+            ? activeMockIdForBand.replace(/^General-UKA-FINAL-/i, "General Training Mock ")
+            : activeMockIdForBand.replace(/-UKA-FINAL-/i, " Academic Mock ")))
+    : "IELTS Full Mock Test";
+
   const listeningBand = hasListeningData ? calculateListeningBand(listeningCorrect) : 0;
-  const readingBand = hasReadingData ? calculateReadingBand(readingCorrect) : 0;
+  const readingBand = hasReadingData ? calculateReadingBand(readingCorrect, isGenMockBand) : 0;
+  const listeningPct = hasListeningData ? Math.round((listeningCorrect / TOTAL) * 100) : 0;
+  const readingPct = hasReadingData ? Math.round((readingCorrect / TOTAL) * 100) : 0;
 
   // ---- Writing data ----
   const tasks = getWritingTasks(writingData);
 
   const username = (document.getElementById("userID") && document.getElementById("userID").textContent.trim()) || "";
+  const dateStr = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   const subtitle = reason === "timeup"
-    ? "Writing time ended &mdash; your answers were submitted automatically"
-    : "Listening, Reading & Writing Performance Report";
-
-  const penIcon = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+    ? "Time ended · Auto-submitted"
+    : `${dateStr}${username ? " · " + username : ""}`;
 
   const html = `
     <div id="instant-result-modal" class="bc-result">
-      <div class="bc-result-header">
-        <h1>Full Mock Test Results</h1>
-        <p>${username ? "Candidate: " + escapeHtml(username) + " &nbsp;|&nbsp; " : ""}${subtitle}</p>
-        <div class="bc-total-pill">Listening + Reading: ${totalCorrect} / ${totalQuestions}</div>
-      </div>
+      <!-- Sticky Glass Topbar -->
+      <header class="bc-topbar">
+        <div class="bc-topbar-inner">
+          <div class="bc-topbar-left">
+            <img src="/Brandlogo.png" alt="IELTS Mockpoint" class="bc-brand-logo">
+            <span class="bc-topbar-divider" aria-hidden="true"></span>
+            <div>
+              <h1 class="bc-topbar-title">${escapeHtml(mockDisplayTitle)} — Score Report</h1>
+              <div class="bc-topbar-sub">${escapeHtml(subtitle)}</div>
+            </div>
+          </div>
+          <div class="bc-topbar-actions">
+            <button id="bc-print-report-btn" class="bc-btn bc-btn-blue" type="button">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Print / PDF
+            </button>
+            <button id="bc-open-dashboard-btn" class="bc-btn bc-btn-navy" type="button">
+              Full Review &amp; Highlights &rarr;
+            </button>
+            <button id="finish-mock-home-btn" class="bc-btn bc-btn-red" type="button">
+              Back to Mocks
+            </button>
+          </div>
+        </div>
+      </header>
 
       <div class="bc-result-wrap">
-        <!-- TOP HERO: OVERALL BAND SCORE & 3-MODULE BREAKDOWN -->
-        <div class="bc-hero-card">
+        <!-- UNIFIED TRF HERO CARD -->
+        <section class="bc-hero-card">
+          <div class="bc-trf-brand-bar">
+            <div class="bc-trf-brand-left">
+              <img src="/Brandlogo.png" alt="IELTS Mockpoint" class="bc-trf-logo">
+              <span class="bc-trf-tag">Official Mock Score Report</span>
+            </div>
+            <span class="bc-trf-url">ieltsmockpoint.com</span>
+          </div>
           <div class="bc-hero-top">
             <!-- Overall Band -->
             <div class="bc-overall-box">
               <div class="bc-overall-label">OVERALL BAND</div>
-              <div id="bc-hero-overall-score" class="bc-overall-score" style="display:flex; align-items:center; justify-content:center; gap:8px;">
-                <div class="bc-ai-spinner" style="width:24px; height:24px; border-width:3px; flex-shrink:0;"></div>
-                <span class="bc-pulse-text" style="font-size:18px;">Calculating...</span>
+              <div id="bc-hero-overall-score" class="bc-overall-score">
+                <div class="bc-ai-spinner" style="width:26px; height:26px; border-width:3px; border-color:rgba(255,255,255,0.25); border-top-color:#ffffff;"></div>
               </div>
-              <div class="bc-overall-sub">Based on 3 Modules</div>
+              <div id="bc-hero-cefr-pill" class="bc-cefr-pill">Calculating AI Band…</div>
+              <div class="bc-overall-sub">3-Module Average (L · R · W)</div>
             </div>
 
-            <!-- 3 Modules Individual Bands -->
+            <!-- 3 Module Score Cards (clickable to switch tab) -->
             <div class="bc-module-grid">
-              <!-- Listening Module -->
-              <div class="bc-mod-mini-card bc-mod-listening">
-                <div class="bc-mod-mini-head">
-                  <span class="bc-mod-icon" style="display:inline-flex; align-items:center;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg></span>
-                  <span class="bc-mod-name">Listening</span>
+              <!-- Listening -->
+              <div class="bc-mod-card bc-mod-listening" data-jump-module="listening" role="button" tabindex="0">
+                <div class="bc-mod-head">
+                  <span class="bc-mod-title">
+                    <span class="bc-mod-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
+                    Listening
+                  </span>
+                  <span class="bc-mod-raw">${hasListeningData ? `${listeningCorrect}/${TOTAL}` : "—"}</span>
                 </div>
-                <div class="bc-mod-band">Band ${hasListeningData ? listeningBand.toFixed(1) : "N/A"}</div>
-                <div class="bc-mod-raw">${hasListeningData ? `${listeningCorrect} / 40 correct` : "No data"}</div>
+                <div class="bc-mod-band-row">
+                  <div class="bc-mod-band">${hasListeningData ? listeningBand.toFixed(1) : "N/A"}</div>
+                  <span style="font-size:11.5px; color:#64748b; font-weight:700;">${listeningPct}%</span>
+                </div>
+                <div class="bc-progress-track"><div class="bc-progress-fill" style="width:${listeningPct}%;"></div></div>
+                <div class="bc-mod-meta">
+                  <span class="bc-meta-ok">✓ ${listeningCorrect}</span>
+                  <span class="bc-meta-bad">✕ ${listeningWrong}</span>
+                  <span>– ${listeningSkipped}</span>
+                </div>
               </div>
 
-              <!-- Reading Module -->
-              <div class="bc-mod-mini-card bc-mod-reading">
-                <div class="bc-mod-mini-head">
-                  <span class="bc-mod-icon" style="display:inline-flex; align-items:center;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>
-                  <span class="bc-mod-name">Reading</span>
+              <!-- Reading -->
+              <div class="bc-mod-card bc-mod-reading" data-jump-module="reading" role="button" tabindex="0">
+                <div class="bc-mod-head">
+                  <span class="bc-mod-title">
+                    <span class="bc-mod-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+                    Reading
+                  </span>
+                  <span class="bc-mod-raw">${hasReadingData ? `${readingCorrect}/${TOTAL}` : "—"}</span>
                 </div>
-                <div class="bc-mod-band">Band ${hasReadingData ? readingBand.toFixed(1) : "N/A"}</div>
-                <div class="bc-mod-raw">${hasReadingData ? `${readingCorrect} / 40 correct` : "No data"}</div>
+                <div class="bc-mod-band-row">
+                  <div class="bc-mod-band">${hasReadingData ? readingBand.toFixed(1) : "N/A"}</div>
+                  <span style="font-size:11.5px; color:#64748b; font-weight:700;">${readingPct}%</span>
+                </div>
+                <div class="bc-progress-track"><div class="bc-progress-fill" style="width:${readingPct}%;"></div></div>
+                <div class="bc-mod-meta">
+                  <span class="bc-meta-ok">✓ ${readingCorrect}</span>
+                  <span class="bc-meta-bad">✕ ${readingWrong}</span>
+                  <span>– ${readingSkipped}</span>
+                </div>
               </div>
 
-              <!-- Writing Module -->
-              <div class="bc-mod-mini-card bc-mod-writing">
-                <div class="bc-mod-mini-head">
-                  <span class="bc-mod-icon" style="display:inline-flex; align-items:center;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></span>
-                  <span class="bc-mod-name">Writing</span>
+              <!-- Writing -->
+              <div class="bc-mod-card bc-mod-writing" data-jump-module="writing" role="button" tabindex="0">
+                <div class="bc-mod-head">
+                  <span class="bc-mod-title">
+                    <span class="bc-mod-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+                    Writing
+                  </span>
+                  <span id="bc-writing-band-pill" class="bc-mod-raw">AI</span>
                 </div>
-                <div id="bc-hero-writing-band" class="bc-mod-band" style="font-size:16px; display:inline-flex; align-items:center; justify-content:center; gap:6px;">
-                  <div class="bc-ai-spinner" style="width:16px; height:16px; border-width:2.5px; flex-shrink:0;"></div>
-                  <span class="bc-pulse-text">AI Evaluating...</span>
+                <div class="bc-mod-band-row">
+                  <div id="bc-hero-writing-band" class="bc-mod-band" style="font-size:16px; display:inline-flex; align-items:center; gap:7px;">
+                    <div class="bc-ai-spinner" style="width:16px; height:16px; border-width:2.5px;"></div>
+                    <span class="bc-pulse-text">Scoring…</span>
+                  </div>
                 </div>
-                <div class="bc-mod-raw">${tasks[0].words + tasks[1].words} total words</div>
+                <div class="bc-progress-track"><div id="bc-writing-progress-fill" class="bc-progress-fill" style="width:20%;"></div></div>
+                <div class="bc-mod-meta">
+                  <span>T1: ${tasks[0].words}w</span>
+                  <span>·</span>
+                  <span>T2: ${tasks[1].words}w</span>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Note: 3 modules only (no speaking) -->
-          <div class="bc-module-note-banner">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; color:#d97706;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <div class="bc-hero-foot">
+            <div class="bc-hero-note">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#d97706" stroke-width="2.2" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span>Overall Band averages Listening, Reading &amp; Writing (Speaking is assessed separately). Click any module card to jump to its detailed report.</span>
+            </div>
+            <span style="font-weight:700; color:#0b2b52; white-space:nowrap;">L + R Raw: ${listeningCorrect + readingCorrect} / ${(hasListeningData ? TOTAL : 0) + (hasReadingData ? TOTAL : 0)}</span>
+          </div>
+        </section>
+
+        <!-- Slim Live AI Evaluation Status Strip -->
+        <div id="bc-eval-status-banner" class="bc-eval-strip">
+          <div class="bc-ai-spinner" style="width:22px; height:22px; border-width:2.5px;"></div>
+          <div style="flex:1; font-size:13px; color:#334155; line-height:1.45;">
+            <strong style="color:#0b2b52;">AI Examiner Assessment in Progress…</strong>
+            Scoring Task 1 &amp; Task 2 against official IELTS band descriptors (typically 12–20 seconds).
+          </div>
+        </div>
+
+        <!-- Direct Bridge to Dashboard Full Passage/Transcript Review -->
+        <div class="bc-dash-banner">
+          <div class="bc-dash-banner-txt">
+            <div style="width:38px; height:38px; border-radius:10px; background:rgba(255,255,255,0.16); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ffffff" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
             <div>
-              <strong>Exam Note:</strong> This overall band score is calculated strictly across the <strong>3 completed modules (Listening, Reading, and Writing)</strong>. The Speaking interview module is not included in this Computer-Delivered mock test.
+              <h4>Want Passage Highlights, Transcript Evidence &amp; Explanations?</h4>
+              <p>Your attempt is auto-saved to your Dashboard with Q1–Q40 highlighted passages, trap alerts &amp; full examiner feedback.</p>
             </div>
           </div>
+          <button id="bc-dash-banner-btn" type="button" class="bc-dash-cta">Open Full Dashboard Review &rarr;</button>
         </div>
 
-        <!-- Eye-Level Live AI Evaluation Status Banner -->
-        <div id="bc-eval-status-banner" style="background:#ffffff; border:1.5px solid #bcd9fb; border-left:5px solid #0a2a6e; border-radius:14px; padding:18px 22px; margin-bottom:22px; display:flex; align-items:center; gap:16px; box-shadow:0 6px 20px rgba(10,42,110,0.06);">
-          <div class="bc-ai-spinner" style="width:40px; height:40px; flex-shrink:0;"></div>
-          <div style="flex:1;">
-            <div style="font-family:'Sora',sans-serif; font-size:15px; font-weight:800; color:#0a2a6e; margin-bottom:4px;">
-              Official IELTS Examiner AI Assessment in Progress...
-            </div>
-            <div style="font-size:12.5px; color:#64748b; line-height:1.5;">
-              Analyzing Task 1 &amp; Task 2 coherence, lexical resource &amp; grammar against official IDP/British Council band descriptors. Your band score and detailed examiner diagnostics will appear below in 12-20 seconds.
-            </div>
-          </div>
-        </div>
-
-        <!-- MODULE DETAIL SCORE CARDS -->
-        <div class="bc-score-grid">
-          ${buildScoreCardHtml("Listening", listeningResults, TOTAL, listeningBand, '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>')}
-          ${buildScoreCardHtml("Reading", readingResults, TOTAL, readingBand, '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>')}
-          
-          <div class="bc-writing-card">
-            <div class="bc-wc-left">
-              <div class="bc-wc-icon">${penIcon}</div>
-              <div>
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <h3 style="margin:0; display:inline-flex; align-items:center; gap:6px;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg> Writing Assessment</h3>
-                  <span id="bc-writing-band-pill" class="bc-band-badge" style="background:#d52b1e;">Evaluating...</span>
-                </div>
-                <p style="margin-top:4px;">Task 1: ${tasks[0].words} words &nbsp;&middot;&nbsp; Task 2: ${tasks[1].words} words</p>
-              </div>
-            </div>
-            <div style="display:flex; align-items:center; gap:12px;">
-              <span id="bc-writing-total-badge" class="bc-total-pill" style="margin-top:0; background:#0a2a6e; font-size:16px;">
-                AI Band: Calculating...
-              </span>
-              <button id="bc-goto-writing" class="bc-btn bc-btn-red" type="button" style="min-width:140px;">View Feedback &darr;</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="bc-module-tabs">
-          <button type="button" class="bc-module-tab" data-module="listening">Listening Answers</button>
-          <button type="button" class="bc-module-tab" data-module="reading">Reading Answers</button>
-          <button type="button" class="bc-module-tab active" data-module="writing">Writing &amp; AI Feedback</button>
+        <!-- Segmented Pill Tabs -->
+        <div class="bc-module-tabs" role="tablist">
+          <button type="button" class="bc-module-tab active" data-module="writing" role="tab">
+            Writing &amp; AI Feedback
+          </button>
+          <button type="button" class="bc-module-tab" data-module="listening" role="tab">
+            Listening Answers <span class="bc-tab-count">${listeningCorrect}/${TOTAL}</span>
+          </button>
+          <button type="button" class="bc-module-tab" data-module="reading" role="tab">
+            Reading Answers <span class="bc-tab-count">${readingCorrect}/${TOTAL}</span>
+          </button>
         </div>
 
         <div class="bc-review-title" id="bc-review-title">
-          <h3 id="bc-review-heading">Listening Review</h3>
+          <h3 id="bc-review-heading">Listening Answer Key</h3>
           <div class="bc-tabs">
-            <button type="button" class="bc-tab active" data-filter="all">All</button>
+            <button type="button" class="bc-tab active" data-filter="all">All (${TOTAL})</button>
             <button type="button" class="bc-tab" data-filter="correct">Correct</button>
             <button type="button" class="bc-tab" data-filter="wrong">Wrong</button>
           </div>
@@ -917,10 +843,6 @@ function showFinalComprehensiveResultModal(writingData, reason) {
         <div id="bc-writing-panel">
           ${buildWritingPanelHtml(tasks)}
         </div>
-      </div>
-
-      <div class="bc-result-footer">
-        <button id="finish-mock-home-btn" class="bc-btn bc-btn-red" type="button">Finish &amp; Back to Home</button>
       </div>
     </div>
   `;
@@ -936,8 +858,8 @@ function showFinalComprehensiveResultModal(writingData, reason) {
 
   function applyView() {
     const isWriting = activeModule === "writing";
-    reviewList.style.display = isWriting ? "none" : "";
-    reviewTitle.style.display = isWriting ? "none" : "";
+    reviewList.style.display = isWriting ? "none" : "grid";
+    reviewTitle.style.display = isWriting ? "none" : "flex";
     writingPanel.style.display = isWriting ? "" : "none";
 
     if (!isWriting) {
@@ -956,7 +878,7 @@ function showFinalComprehensiveResultModal(writingData, reason) {
         el.style.display = show ? "" : "none";
       });
       const heading = document.getElementById("bc-review-heading");
-      if (heading) heading.textContent = activeModule === "listening" ? "Listening Review" : "Reading Review";
+      if (heading) heading.textContent = activeModule === "listening" ? "Listening Answer Key (1–40)" : "Reading Answer Key (1–40)";
     }
   }
 
@@ -972,6 +894,15 @@ function showFinalComprehensiveResultModal(writingData, reason) {
     tab.addEventListener("click", () => setModule(tab.getAttribute("data-module")));
   });
 
+  root.querySelectorAll("[data-jump-module]").forEach((card) => {
+    card.addEventListener("click", () => {
+      const mod = card.getAttribute("data-jump-module");
+      setModule(mod);
+      const targetEl = mod === "writing" ? writingPanel : reviewTitle;
+      if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
   root.querySelectorAll(".bc-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       root.querySelectorAll(".bc-tab").forEach((t) => t.classList.remove("active"));
@@ -983,11 +914,71 @@ function showFinalComprehensiveResultModal(writingData, reason) {
 
   applyView();
 
-  // Writing summary card এর বাটন -> Writing tab এ নিয়ে যাবে
-  document.getElementById("bc-goto-writing").addEventListener("click", () => {
-    setModule("writing");
-    writingPanel.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+  // Print / Save PDF
+  const printBtn = document.getElementById("bc-print-report-btn");
+  if (printBtn) {
+    printBtn.addEventListener("click", () => window.print());
+  }
+
+  // Sign-In Required Popup helper for guest review clicks
+  function showSignInReviewPopup() {
+    const existing = document.getElementById("bc-signin-review-popup");
+    if (existing) existing.remove();
+    const popupHtml = `
+      <div id="bc-signin-review-popup" class="bc-auth-popup-backdrop" role="dialog" aria-modal="true" aria-labelledby="bc-auth-popup-title">
+        <div class="bc-auth-popup">
+          <div class="bc-auth-popup-icon">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3 id="bc-auth-popup-title">Sign In Required for Full Review</h3>
+          <p>
+            You completed this exam without signing in. Without signing in before taking the exam, detailed <strong>Passage &amp; Transcript Highlights</strong>, <strong>Explanations</strong>, and <strong>Dashboard Review</strong> cannot be saved or viewed.
+          </p>
+          <div class="bc-auth-popup-note">
+            <strong>Tip:</strong> Sign in or create a free <strong>IELTS Mockpoint</strong> account before your next mock test to save your full Q1–Q40 review and track band progress.
+          </div>
+          <div class="bc-auth-popup-actions">
+            <button type="button" id="bc-auth-popup-close" class="bc-btn bc-btn-blue">Stay on Result</button>
+            <a href="/login" class="bc-btn bc-btn-navy">Sign In / Register &rarr;</a>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML("beforeend", popupHtml);
+    const backdrop = document.getElementById("bc-signin-review-popup");
+    const closeBtn = document.getElementById("bc-auth-popup-close");
+    if (closeBtn) closeBtn.addEventListener("click", () => backdrop && backdrop.remove());
+    if (backdrop) {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.remove();
+      });
+    }
+  }
+
+  // Open Full Review in Dashboard (with Sign-In check)
+  const openDash = () => {
+    let signedIn = false;
+    try {
+      const u = JSON.parse(localStorage.getItem("user") || "null");
+      signedIn = !!(u && (u.email || u.name));
+    } catch (e) {}
+    if (!signedIn) {
+      showSignInReviewPopup();
+      return;
+    }
+    sessionStorage.clear();
+    localStorage.removeItem("listeningScore");
+    localStorage.removeItem("listeningMistakes");
+    localStorage.removeItem("listeningAnswers");
+    localStorage.removeItem("readingScore");
+    localStorage.removeItem("readingMistakes");
+    localStorage.removeItem("readingAnswers");
+    window.location.href = "/candidate-dashboard";
+  };
+  const topDashBtn = document.getElementById("bc-open-dashboard-btn");
+  const bannerDashBtn = document.getElementById("bc-dash-banner-btn");
+  if (topDashBtn) topDashBtn.addEventListener("click", openDash);
+  if (bannerDashBtn) bannerDashBtn.addEventListener("click", openDash);
 
 // AI Evaluation এবং Copy বাটন হ্যান্ডলার
   writingPanel.addEventListener("click", async (ev) => {
@@ -1180,6 +1171,69 @@ function showFinalComprehensiveResultModal(writingData, reason) {
     localStorage.removeItem("readingAnswers");
     window.location.href = HOME_URL;
   });
+  function syncFullMockToDashboardRecord(evalPayload) {
+    try {
+      const uObj = JSON.parse(localStorage.getItem("user") || "null");
+      const uEmail = uObj && uObj.email ? uObj.email : "";
+      const mId = (parsedQuestions && parsedQuestions.mockNumber) || (typeof currentMockId !== "undefined" ? currentMockId : "") || sessionStorage.getItem("currentMockId") || localStorage.getItem("currentMockId") || "Full-Mock";
+      const isPrem = mId.includes("Premium");
+      const isGen = mId.includes("General");
+      const mTitle = isPrem
+        ? mId.replace(/-UKA-FINAL-/i, " Premium Mock ")
+        : (isGen ? mId.replace(/^General-UKA-FINAL-/i, "General IELTS Mock ") : mId.replace(/-UKA-FINAL-/i, " Academic Mock "));
+
+      const lBand = typeof listeningBand !== "undefined" ? listeningBand : (typeof calculateListeningBand === "function" ? calculateListeningBand(listeningCorrect) : 6.0);
+      const rBand = typeof readingBand !== "undefined" ? readingBand : (typeof calculateReadingBand === "function" ? calculateReadingBand(readingCorrect, isGenMockBand) : 6.0);
+      const hasEval = evalPayload && evalPayload.final_band !== undefined && evalPayload.final_band !== null;
+      const parsedEvalW = hasEval ? parseFloat(evalPayload.final_band) : NaN;
+      const wBandNum = Number.isFinite(parsedEvalW) ? parsedEvalW : null;
+      const overallVal = wBandNum !== null ? (parseFloat(calculateOverallBand(lBand, rBand, wBandNum)) || 0) : null;
+
+      fetch("/api/student/record-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recordId: window._fullMockRecordId || null,
+          testType: isPrem ? "Premium Full Mock" : (isGen ? "General Full Mock" : "Academic Full Mock"),
+          testId: mId,
+          title: mTitle,
+          email: uEmail,
+          totalQuestions: 80,
+          listeningScore: typeof listeningCorrect !== "undefined" ? listeningCorrect : null,
+          readingScore: typeof readingCorrect !== "undefined" ? readingCorrect : null,
+          writingScore: wBandNum,
+          listeningBand: lBand,
+          readingBand: rBand,
+          writingBand: wBandNum,
+          overallBand: overallVal,
+          totalWords: (tasks[0]?.words || 0) + (tasks[1]?.words || 0),
+          feedback: hasEval ? {
+            task1: evalPayload.task1 || null,
+            task2: evalPayload.task2 || null,
+            final_band: evalPayload.final_band || wBandNum,
+            tasksData: tasks
+          } : { tasksData: tasks },
+          mistakes: {
+            listening: listeningResults || [],
+            reading: readingResults || []
+          },
+          answers: {
+            listening: listeningAnswers || {},
+            reading: readingAnswers || {},
+            writing: writingData || {}
+          }
+        })
+      }).then(() => {
+        try {
+          localStorage.removeItem("writingDraftAnswers");
+          sessionStorage.removeItem("writingDraftAnswers");
+        } catch (e) {}
+      }).catch((err) => console.warn("Dashboard sync error:", err));
+    } catch (e) {
+      console.warn("Record test error:", e);
+    }
+  }
+
   (async function triggerAutoEvaluation() {
     const badge = document.getElementById("bc-writing-total-badge");
     const container1 = document.getElementById("ai-result-task-1");
@@ -1209,21 +1263,26 @@ function showFinalComprehensiveResultModal(writingData, reason) {
       if (!json.success) throw new Error(json.message);
 
       const { final_band, task1, task2 } = json.data;
+      const parsedW = parseFloat(final_band);
+      const wBandNum = Number.isFinite(parsedW) ? parsedW : 0;
 
-      // ১. উপরের ব্যাজে মূল ব্যান্ড স্কোর আপডেট
       if (badge) {
         badge.textContent = `Writing Band: ${final_band}`;
-      const wBandNum = parseFloat(final_band) || 6.0;
+        badge.style.background = "#d52b1e";
+      }
 
       // Hero Card Writing Band
       const heroWritingBandEl = document.getElementById("bc-hero-writing-band");
       if (heroWritingBandEl) {
-        heroWritingBandEl.textContent = `Band ${final_band}`;
-        heroWritingBandEl.classList.remove("bc-pulse-text");
-        heroWritingBandEl.style.fontSize = "24px";
+        heroWritingBandEl.innerHTML = `<span class="bc-fade-in">${wBandNum.toFixed(1)}</span>`;
+        heroWritingBandEl.style.fontSize = "28px";
       }
 
-      // Writing Card Band Badge
+      // Writing Card Progress & Pill
+      const writingProgEl = document.getElementById("bc-writing-progress-fill");
+      if (writingProgEl) {
+        writingProgEl.style.width = `${Math.min(100, Math.round((wBandNum / 9) * 100))}%`;
+      }
       const writingCardBandEl = document.getElementById("bc-writing-band-pill");
       if (writingCardBandEl) {
         writingCardBandEl.textContent = `Band ${final_band}`;
@@ -1231,86 +1290,31 @@ function showFinalComprehensiveResultModal(writingData, reason) {
 
       // Calculate & update Overall Band Score across 3 modules
       const lBand = typeof listeningBand !== "undefined" ? listeningBand : (typeof calculateListeningBand === "function" ? calculateListeningBand(listeningCorrect) : 6.0);
-      const rBand = typeof readingBand !== "undefined" ? readingBand : (typeof calculateReadingBand === "function" ? calculateReadingBand(readingCorrect) : 6.0);
+      const rBand = typeof readingBand !== "undefined" ? readingBand : (typeof calculateReadingBand === "function" ? calculateReadingBand(readingCorrect, isGenMockBand) : 6.0);
       const overall = calculateOverallBand(lBand, rBand, wBandNum);
       const overallEl = document.getElementById("bc-hero-overall-score");
       if (overallEl) {
         overallEl.innerHTML = `<span class="bc-fade-in">${overall}</span>`;
       }
+      const cefrEl = document.getElementById("bc-hero-cefr-pill");
+      if (cefrEl) {
+        cefrEl.textContent = getCefrLevel(overall) || `Band ${overall}`;
+      }
 
-      // Update Top Status Banner on evaluation completion
+      // Update Slim Top Status Strip on completion
       const evalBanner = document.getElementById("bc-eval-status-banner");
       if (evalBanner) {
-        evalBanner.style.borderLeftColor = "#16a34a";
-        evalBanner.style.borderColor = "#86efac";
-        evalBanner.style.background = "#f0fdf4";
+        evalBanner.classList.add("done");
         evalBanner.innerHTML = `
-          <div style="width:38px; height:38px; border-radius:50%; background:#dcfce7; color:#16a34a; display:inline-flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; flex-shrink:0;">✓</div>
-          <div>
-            <div style="font-family:'Sora',sans-serif; font-size:15px; font-weight:800; color:#15803d; margin-bottom:2px;">
-              Official IELTS AI Assessment Complete &amp; Verified!
-            </div>
-            <div style="font-size:12.5px; color:#166534; line-height:1.45;">
-              Writing Band: <b>Band ${final_band}</b> &middot; Overall Full Mock Band: <b>Band ${overall}</b>. Detailed examiner diagnostics, error corrections, and Band 9 model rewrite are loaded below.
-            </div>
+          <div style="width:26px; height:26px; border-radius:50%; background:#dcfce7; color:#15803d; display:inline-flex; align-items:center; justify-content:center; font-size:14px; font-weight:900; flex-shrink:0;">✓</div>
+          <div style="flex:1; font-size:13px; color:#166534; line-height:1.45;">
+            <strong style="color:#15803d;">AI Examiner Evaluation Complete</strong> — Writing <b>Band ${final_band}</b> · Overall <b>Band ${overall}</b>. Detailed criteria, corrections &amp; Band 9 model answers are ready below.
           </div>
         `;
       }
 
       // Auto-record full test results with 1-40 review & AI evaluation to student dashboard
-      try {
-        const uObj = JSON.parse(localStorage.getItem("user") || "null");
-        const uEmail = uObj && uObj.email ? uObj.email : "";
-        const mId = (parsedQuestions && parsedQuestions.mockNumber) || (typeof currentMockId !== 'undefined' ? currentMockId : '') || sessionStorage.getItem("currentMockId") || localStorage.getItem("currentMockId") || 'Full-Mock';
-        const isPrem = mId.includes("Premium");
-        const isGen = mId.includes("General");
-        const mTitle = isPrem ? mId.replace(/-UKA-FINAL-/i, " Premium Mock ") : mId.replace(/-UKA-FINAL-/i, " Academic Mock ");
-
-        fetch('/api/student/record-test', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            recordId: window._fullMockRecordId || null,
-            testType: isPrem ? 'Premium Full Mock' : (isGen ? 'General Full Mock' : 'Academic Full Mock'),
-            testId: mId,
-            title: mTitle,
-            email: uEmail,
-            totalQuestions: 80,
-            listeningScore: typeof listeningCorrect !== 'undefined' ? listeningCorrect : null,
-            readingScore: typeof readingCorrect !== 'undefined' ? readingCorrect : null,
-            writingScore: wBandNum,
-            listeningBand: lBand,
-            readingBand: rBand,
-            writingBand: wBandNum,
-            overallBand: parseFloat(overall) || null,
-            totalWords: (tasks[0]?.words || 0) + (tasks[1]?.words || 0),
-            feedback: {
-              task1: task1 || null,
-              task2: task2 || null,
-              final_band: final_band || wBandNum,
-              tasksData: tasks
-            },
-            mistakes: {
-              listening: listeningResults || [],
-              reading: readingResults || []
-            },
-            answers: {
-              listening: listeningAnswers || {},
-              reading: readingAnswers || {},
-              writing: writingData || {}
-            }
-          })
-        }).then(() => {
-          try {
-            localStorage.removeItem("writingDraftAnswers");
-            sessionStorage.removeItem("writingDraftAnswers");
-          } catch(e) {}
-        }).catch(err => console.warn("Dashboard sync error:", err));
-      } catch (e) {
-        console.warn("Record test error:", e);
-      }
-        badge.style.background = "#d52b1e";
-      }
+      syncFullMockToDashboardRecord({ final_band, task1, task2 });
 
       // ২. নিচের টাস্ক কার্ডে বিস্তারিত ফলাফল
       const renderTaskResult = (container, data, taskNo) => {
@@ -1423,6 +1427,8 @@ function showFinalComprehensiveResultModal(writingData, reason) {
             </div>
             ${strengthsHtml}
             ${correctionsHtml}
+            ${band9Html}
+            ${lexicalHtml}
             <div class="bc-ai-tips">
               <h5>Priority Improvement Tips:</h5>
               <ul>
@@ -1438,22 +1444,30 @@ function showFinalComprehensiveResultModal(writingData, reason) {
 
     } catch (err) {
       console.error("Auto AI eval error:", err);
-      if (badge) badge.textContent = "Writing Band: Error";
+      const heroWritingBandEl = document.getElementById("bc-hero-writing-band");
+      if (heroWritingBandEl) {
+        heroWritingBandEl.textContent = "—";
+        heroWritingBandEl.style.fontSize = "28px";
+      }
+      const overallEl = document.getElementById("bc-hero-overall-score");
+      if (overallEl) {
+        overallEl.textContent = "—";
+      }
+      const cefrEl = document.getElementById("bc-hero-cefr-pill");
+      if (cefrEl) cefrEl.textContent = "Retry AI Writing Below";
       const evalBanner = document.getElementById("bc-eval-status-banner");
       if (evalBanner) {
-        evalBanner.style.borderLeftColor = "#dc2626";
-        evalBanner.style.borderColor = "#fca5a5";
-        evalBanner.style.background = "#fef2f2";
+        evalBanner.classList.add("error");
         evalBanner.innerHTML = `
-          <div style="width:38px; height:38px; border-radius:50%; background:#fee2e2; color:#dc2626; display:inline-flex; align-items:center; justify-content:center; font-size:18px; font-weight:800; flex-shrink:0;">!</div>
-          <div>
-            <div style="font-family:'Sora',sans-serif; font-size:14.5px; font-weight:800; color:#b91c1c; margin-bottom:2px;">Evaluation Request Paused</div>
-            <div style="font-size:12px; color:#991b1b;">Could not reach evaluation service. You can click "Evaluate with AI Now" on each task card below to retry.</div>
+          <div style="width:26px; height:26px; border-radius:50%; background:#fee2e2; color:#dc2626; display:inline-flex; align-items:center; justify-content:center; font-size:14px; font-weight:900; flex-shrink:0;">!</div>
+          <div style="flex:1; font-size:13px; color:#991b1b; line-height:1.45;">
+            <strong style="color:#b91c1c;">AI Evaluation Paused</strong> — Click <b>Re-Evaluate with AI</b> on each task card below to retry.
           </div>
         `;
       }
-      if (container1) container1.innerHTML = `<div class="bc-empty-note">Task 1 evaluation failed.</div>`;
-      if (container2) container2.innerHTML = `<div class="bc-empty-note">Task 2 evaluation failed.</div>`;
+      if (container1) container1.innerHTML = `<div class="bc-empty-note">Task 1 evaluation paused — click "Re-Evaluate with AI" above to retry.</div>`;
+      if (container2) container2.innerHTML = `<div class="bc-empty-note">Task 2 evaluation paused — click "Re-Evaluate with AI" above to retry.</div>`;
+      syncFullMockToDashboardRecord(null);
     }
   })();
 }
@@ -1793,6 +1807,12 @@ if (needsWritingRefresh) {
   }
 }
 
+const activeMockNum = (parsedQuestions && parsedQuestions.mockNumber) || mockID || "";
+if (String(activeMockNum).toLowerCase().includes("general")) {
+  const navTitleEl = document.querySelector(".cr-test-title-text");
+  if (navTitleEl) navTitleEl.textContent = "General Training Writing Test";
+}
+
 const questions = (parsedQuestions && parsedQuestions.writing && parsedQuestions.writing.questions) || [];
 
 
@@ -1801,19 +1821,24 @@ questions.forEach((q, index)=>{
     if(q.part == 1){
         const infoPanel = document.getElementById("info-panel-1");
         if (!infoPanel) return;
-        const imageContainer = document.createElement("div");
-        imageContainer.classList.add("image-container");
 
         const rawImg = q.image;
-        const imgList = Array.isArray(rawImg) ? rawImg : (rawImg ? [rawImg] : []);
-        imgList.forEach((img, idx)=>{
-            imageContainer.innerHTML += `<img src="${img}">`
-        })
+        const imgList = (Array.isArray(rawImg) ? rawImg : (rawImg ? [rawImg] : []))
+          .map(img => String(img || "").trim())
+          .filter(Boolean);
+
         const qText = q.question || q.prompt || "";
         infoPanel.innerHTML += `
                             <p>${qText}</p>
-        `
-        infoPanel.appendChild(imageContainer);
+        `;
+        if (imgList.length > 0) {
+          const imageContainer = document.createElement("div");
+          imageContainer.classList.add("image-container");
+          imgList.forEach((img)=>{
+              imageContainer.innerHTML += `<img src="${img}">`;
+          });
+          infoPanel.appendChild(imageContainer);
+        }
     }
 
     if(q.part == 2){
@@ -1866,6 +1891,9 @@ function getWritingTestId() {
 
 function autoSaveWritingDraft(isExit = false) {
   try {
+    if ((typeof examLocked !== "undefined" && examLocked) || (typeof isSubmitting !== "undefined" && isSubmitting) || sessionStorage.getItem("writingIsCompleted") === "true") {
+      return;
+    }
     const testId = getWritingTestId();
     if (!testId) return;
 
@@ -1875,9 +1903,9 @@ function autoSaveWritingDraft(isExit = false) {
 
     const payload = JSON.stringify({
       testId,
-      testType: testId.includes("Premium") ? "Premium Full Mock" : "Academic Full Mock",
+      testType: testId.includes("Premium") ? "Premium Full Mock" : (testId.includes("General") ? "General Full Mock" : "Academic Full Mock"),
       module: "writing",
-      title: testId.replace(/-UKA-FINAL-/i, " Mock Test ").replace(/[-_]/g, " "),
+      title: testId.includes("General") ? testId.replace(/^General-UKA-FINAL-/i, "General IELTS Mock ") : testId.replace(/-UKA-FINAL-/i, " Mock Test ").replace(/[-_]/g, " "),
       answers: writingInputs,
       email
     });

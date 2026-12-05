@@ -343,8 +343,12 @@ h1, h2, h3, h4, .brand-font {
     <span>IELTS Point</span>
   </a>
 
-  <div class="nav-group-title">Main Panel</div>
-  <a href="/admin" class="sidebar-link active"><i class="fa fa-th-large"></i> <span>Builders Hub</span></a>
+  <div class="nav-group-title">Dashboard Sections</div>
+  <a href="#overview" data-sec="overview" onclick="return switchAdminSection('overview')" class="sidebar-link active"><i class="fa fa-chart-line"></i> <span>Overview &amp; Metrics</span></a>
+  <a href="#access" data-sec="access" onclick="return switchAdminSection('access')" class="sidebar-link"><i class="fa fa-sliders"></i> <span>Access &amp; Quotas</span></a>
+  <a href="#builders" data-sec="builders" onclick="return switchAdminSection('builders')" class="sidebar-link"><i class="fa fa-toolbox"></i> <span>Content &amp; Builders</span></a>
+  <a href="#candidates" data-sec="candidates" onclick="return switchAdminSection('candidates')" class="sidebar-link"><i class="fa fa-users-gear"></i> <span>Candidate Accounts</span></a>
+  <a href="/admin/qa-monitor" class="sidebar-link"><i class="fa fa-shield-halved"></i> <span>System QA Monitor</span></a>
   <a href="/" target="_blank" class="sidebar-link"><i class="fa fa-globe"></i> <span>Live Website</span></a>
 
   <div class="nav-group-title">Content Engines</div>
@@ -355,6 +359,7 @@ h1, h2, h3, h4, .brand-font {
   <a href="/writing-builder" class="sidebar-link"><i class="fa fa-keyboard"></i> <span>Writing Sets</span></a>
 
   <div class="nav-group-title">Cambridge Simulators</div>
+  <a href="/admin/full-mock-builder" class="sidebar-link"><i class="fa fa-layer-group"></i> <span>Full Mock Tests</span></a>
   <a href="/admin/cambridge-listening-builder" class="sidebar-link"><i class="fa fa-microphone"></i> <span>Full Listening</span></a>
   <a href="/admin/cambridge-reading-builder" class="sidebar-link"><i class="fa fa-book-reader"></i> <span>Full Reading</span></a>
   <a href="/admin/cambridge-writing-builder" class="sidebar-link"><i class="fa fa-align-left"></i> <span>Full Writing</span></a>
@@ -383,49 +388,33 @@ h1, h2, h3, h4, .brand-font {
     </div>
   </div>
 
-  <!-- Live Metrics Row -->
-  <div class="row g-3 mb-5">
-    <div class="col-md-3">
-      <div class="stat-card">
-        <div>
-          <span class="text-muted small fw-bold text-uppercase">Published Blogs</span>
-          <h3 class="fw-extrabold mb-0 mt-1" id="statBlogs">--</h3>
-        </div>
-        <div class="stat-icon bg-primary-subtle text-primary"><i class="fa fa-newspaper"></i></div>
+    <!-- SECTION 1: OVERVIEW & LIVE METRICS -->
+  <section id="sec-overview" class="admin-sec">
+    <div class="row g-3 mb-4">
+      <div class="col-md-3 col-6">
+        <div class="stat-card"><div><span class="text-muted small fw-bold text-uppercase">Published Blogs</span><h3 class="fw-extrabold mb-0 mt-1" id="statBlogs">--</h3></div><div class="stat-icon bg-primary-subtle text-primary"><i class="fa fa-newspaper"></i></div></div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card"><div><span class="text-muted small fw-bold text-uppercase">Active Lessons</span><h3 class="fw-extrabold mb-0 mt-1" id="statLessons">--</h3></div><div class="stat-icon bg-success-subtle text-success"><i class="fa fa-graduation-cap"></i></div></div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card"><div><span class="text-muted small fw-bold text-uppercase">Candidates</span><h3 class="fw-extrabold mb-0 mt-1" id="statCandidates">--</h3></div><div class="stat-icon bg-warning-subtle text-warning"><i class="fa fa-users"></i></div></div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card"><div><span class="text-muted small fw-bold text-uppercase">Active Phase</span><h3 class="fw-extrabold mb-0 mt-1 text-primary" id="statPhase">--</h3></div><div class="stat-icon bg-danger-subtle text-danger"><i class="fa fa-sliders"></i></div></div>
       </div>
     </div>
-    <div class="col-md-3">
-      <div class="stat-card">
-        <div>
-          <span class="text-muted small fw-bold text-uppercase">Active Lessons</span>
-          <h3 class="fw-extrabold mb-0 mt-1" id="statLessons">--</h3>
-        </div>
-        <div class="stat-icon bg-success-subtle text-success"><i class="fa fa-graduation-cap"></i></div>
-      </div>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-3"><div class="builder-card h-100"><div class="builder-icon bg-primary text-white"><i class="fa fa-sliders"></i></div><h5>Access &amp; Quotas</h5><p class="small">Switch Phase 1–3 &amp; guest trial limits.</p><button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-bold mt-auto" onclick="switchAdminSection('access')">Open Section &rarr;</button></div></div>
+      <div class="col-md-6 col-xl-3"><div class="builder-card h-100"><div class="builder-icon bg-success text-white"><i class="fa fa-toolbox"></i></div><h5>Content &amp; Builders</h5><p class="small">Publish blogs, lessons &amp; exam sets.</p><button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-bold mt-auto" onclick="switchAdminSection('builders')">Open Section &rarr;</button></div></div>
+      <div class="col-md-6 col-xl-3"><div class="builder-card h-100"><div class="builder-icon bg-warning text-dark"><i class="fa fa-users-gear"></i></div><h5>Candidate Accounts</h5><p class="small">Manage users &amp; manual Premium passes.</p><button type="button" class="btn btn-outline-dark btn-sm rounded-pill fw-bold mt-auto" onclick="switchAdminSection('candidates')">Open Section &rarr;</button></div></div>
+      <div class="col-md-6 col-xl-3"><div class="builder-card h-100"><div class="builder-icon bg-danger text-white"><i class="fa fa-shield-halved"></i></div><h5>System QA Monitor</h5><p class="small">1-click check for 32 mocks, routes &amp; SEO.</p><a href="/admin/qa-monitor" class="btn btn-danger btn-sm rounded-pill fw-bold mt-auto">Open QA Monitor &rarr;</a></div></div>
     </div>
-    <div class="col-md-3">
-      <div class="stat-card">
-        <div>
-          <span class="text-muted small fw-bold text-uppercase">Practice Question Types</span>
-          <h3 class="fw-extrabold mb-0 mt-1">20+</h3>
-        </div>
-        <div class="stat-icon bg-warning-subtle text-warning"><i class="fa fa-dumbbell"></i></div>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="stat-card">
-        <div>
-          <span class="text-muted small fw-bold text-uppercase">Cloud Audio Engine</span>
-          <h3 class="fw-extrabold mb-0 mt-1 text-success">Active</h3>
-        </div>
-        <div class="stat-icon bg-danger-subtle text-danger"><i class="fa fa-cloud"></i></div>
-      </div>
-    </div>
-  </div>
+  </section>
 
-  
-  <!-- ========================================== -->
-  <!-- ACCESS & MONETIZATION 3-PHASE CONTROLLER   -->
+  <!-- SECTION 2: ACCESS & MONETIZATION -->
+  <section id="sec-access" class="admin-sec d-none">
+<!-- ACCESS & MONETIZATION 3-PHASE CONTROLLER   -->
   <!-- ========================================== -->
   <div class="phase-control-panel">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
@@ -554,7 +543,11 @@ h1, h2, h3, h4, .brand-font {
     </div>
   </div>
 
-  <!-- Builders Launcher Grid -->
+    </section>
+
+  <!-- SECTION 3: CONTENT & EXAM BUILDERS -->
+  <section id="sec-builders" class="admin-sec d-none">
+<!-- Builders Launcher Grid -->
   <h4 class="fw-bold mb-4" style="color: var(--navy);"><i class="fa fa-toolbox text-primary me-2"></i> Content &amp; Exam Builders</h4>
   
   <div class="row g-4 mb-5">
@@ -636,6 +629,8 @@ h1, h2, h3, h4, .brand-font {
             Launch Cambridge Suite
           </button>
           <ul class="dropdown-menu shadow-lg border-0 rounded-3 p-2 w-100">
+            <li><a class="dropdown-item py-2 fw-semibold" href="/admin/full-mock-builder"><i class="fa fa-layer-group me-2 text-primary"></i> Full Mock Builder (40L+40R+2W)</a></li>
+            <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item py-2 fw-semibold" href="/admin/cambridge-listening-builder"><i class="fa fa-headphones me-2 text-danger"></i> Cambridge Listening</a></li>
             <li><a class="dropdown-item py-2 fw-semibold" href="/admin/cambridge-reading-builder"><i class="fa fa-book me-2 text-danger"></i> Cambridge Reading</a></li>
             <li><a class="dropdown-item py-2 fw-semibold" href="/admin/cambridge-writing-builder"><i class="fa fa-pen me-2 text-danger"></i> Cambridge Writing</a></li>
@@ -646,7 +641,11 @@ h1, h2, h3, h4, .brand-font {
 
   </div>
 
-  <!-- Candidate Accounts & Premium Subscription Manager -->
+    </section>
+
+  <!-- SECTION 4: CANDIDATE ACCOUNTS -->
+  <section id="sec-candidates" class="admin-sec d-none">
+<!-- Candidate Accounts & Premium Subscription Manager -->
   <div class="phase-control-panel mt-4" id="candidatesSection">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
       <div>
@@ -678,6 +677,8 @@ h1, h2, h3, h4, .brand-font {
       </table>
     </div>
   </div>
+
+  </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -747,6 +748,7 @@ async function loadCandidateAccounts() {
     }
     const data = await res.json();
     const accounts = (data && data.accounts) || [];
+    const statCand = document.getElementById('statCandidates'); if (statCand) statCand.textContent = accounts.length;
     if (!accounts.length) {
       tbody.innerHTML = '<tr><td colspan="6" class="text-muted text-center py-3">No registered candidates found.</td></tr>';
       return;
@@ -835,6 +837,7 @@ async function loadSystemSettings() {
     if (data && data.success && data.settings) {
       const s = data.settings;
       selectPhase(s.currentPhase || 1);
+      const sp = document.getElementById('statPhase'); if (sp) sp.textContent = 'Phase ' + (s.currentPhase || 1);
       if (document.getElementById('cfgAcademicMocks')) document.getElementById('cfgAcademicMocks').value = s.freeAcademicMocksCount ?? s.freeFullMocksCount ?? 1;
       if (document.getElementById('cfgPremiumMocks')) document.getElementById('cfgPremiumMocks').value = s.freePremiumMocksCount ?? 1;
       if (document.getElementById('cfgPartsPerTest')) document.getElementById('cfgPartsPerTest').value = s.freePartsPerTest ?? 1;
@@ -904,13 +907,66 @@ async function saveSystemSettings() {
   }
 }
 
+function switchAdminSection(sec) {
+  const valid = ['overview', 'access', 'builders', 'candidates'];
+  const target = valid.includes(sec) ? sec : 'overview';
+  document.querySelectorAll('.admin-sec').forEach(el => el.classList.add('d-none'));
+  const activeEl = document.getElementById('sec-' + target);
+  if (activeEl) activeEl.classList.remove('d-none');
+  document.querySelectorAll('.sidebar-link[data-sec]').forEach(a => a.classList.toggle('active', a.getAttribute('data-sec') === target));
+  try { history.replaceState(null, '', '#' + target); } catch (e) {}
+  return false;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  const hashSec = (location.hash || '').replace('#', '').trim();
+  if (hashSec) switchAdminSection(hashSec);
   checkAuthStatus();
   document.getElementById('accSearchInput')?.addEventListener('input', () => {
     clearTimeout(window.__accSearchTimer);
     window.__accSearchTimer = setTimeout(loadCandidateAccounts, 300);
   });
 });
+
+async function runAdminQaCheck() {
+  const btn = document.getElementById('runQaBtn');
+  const box = document.getElementById('qaResultsBox');
+  const badge = document.getElementById('qaLastBadge');
+  if (!btn || !box) return;
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i> Checking...';
+  if (badge) { badge.className = 'badge bg-primary-subtle text-primary'; badge.textContent = 'Running...'; }
+  try {
+    const res = await fetch('/api/admin/qa-check', { credentials: 'same-origin' });
+    if (res.status === 401) { alert('Admin session expired. Please sign in again.'); location.reload(); return; }
+    const data = await res.json();
+    const checks = Array.isArray(data.checks) ? data.checks : [];
+    if (badge) {
+      const sec = ((data.durationMs || 0) / 1000).toFixed(1);
+      badge.className = data.success ? 'badge bg-success-subtle text-success fw-bold' : 'badge bg-danger-subtle text-danger fw-bold';
+      badge.textContent = data.success ? ('All Passed (' + sec + 's)') : (data.failures + ' Issue(s) (' + sec + 's)');
+    }
+    box.innerHTML = checks.map(c => {
+      const border = c.ok ? '#bbf7d0' : '#fecaca';
+      const bg = c.ok ? '#f0fdf4' : '#fef2f2';
+      const ico = c.ok ? '<i class="fa fa-circle-check text-success"></i>' : '<i class="fa fa-triangle-exclamation text-danger"></i>';
+      const issHtml = (c.issues && c.issues.length)
+        ? '<ul class="mb-0 mt-2 ps-3 text-danger small">' + c.issues.slice(0, 6).map(x => '<li>' + String(x).replace(/</g, '&lt;') + '</li>').join('') + '</ul>'
+        : '';
+      return '<div class="col-md-6"><div class="p-3 rounded-3 h-100" style="border:1.5px solid ' + border + '; background:' + bg + ';">' +
+        '<div class="d-flex align-items-center justify-content-between gap-2 mb-1">' +
+        '<strong style="font-size:0.9rem; color:#0b2b52;">' + ico + ' <span class="ms-1">' + c.name + '</span></strong>' +
+        '<span class="badge ' + (c.ok ? 'bg-success' : 'bg-danger') + '">' + (c.ok ? 'PASS' : 'FAIL') + '</span></div>' +
+        '<div class="small text-muted">' + c.summary + '</div>' + issHtml + '</div></div>';
+    }).join('');
+  } catch (err) {
+    if (badge) { badge.className = 'badge bg-danger-subtle text-danger'; badge.textContent = 'Error'; }
+    box.innerHTML = '<div class="col-12 text-danger small">QA check failed: ' + err.message + '</div>';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa fa-play me-1"></i> Run Full QA Check';
+  }
+}
 </script>
 </body>
 </html>

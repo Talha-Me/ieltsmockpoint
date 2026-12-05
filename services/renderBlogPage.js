@@ -43,14 +43,23 @@ function renderBlogPage(blog) {
   const slug = blog.slug || '';
   const canonicalUrl = `https://ieltsmockpoint.com/blog/${encodeURIComponent(slug)}`;
   const title = blog.title || 'IELTS Guide';
-  const metaTitle = (blog.metaTitle || `${title} | IELTS Mockpoint`).trim();
+  const rawMetaTitle = (blog.metaTitle || `${title} | IELTS Mockpoint`).trim();
+  const metaTitle = rawMetaTitle.length > 70
+    ? rawMetaTitle.replace(/\s*\|\s*IELTS Mockpoint$/i, '').slice(0, 50).replace(/\s+\S*$/, '') + ' | IELTS Mockpoint'
+    : rawMetaTitle;
   const bodyText = stripHtml(blog.content);
-  const metaDescription = (
+  let metaDescription = (
     blog.metaDescription ||
     blog.excerpt ||
     (bodyText ? bodyText.slice(0, 155).replace(/\s+\S*$/, '') + '...' : '') ||
     'Read expert IELTS tips, strategies, vocabulary and band score guides on IELTS Mockpoint.'
   ).trim();
+  if (metaDescription.length < 85 && bodyText) {
+    metaDescription = bodyText.slice(0, 155).replace(/\s+\S*$/, '') + '...';
+  }
+  if (metaDescription.length > 165) {
+    metaDescription = metaDescription.slice(0, 158).replace(/\s+\S*$/, '') + '...';
+  }
 
   const keywords = Array.isArray(blog.keywords) && blog.keywords.length
     ? blog.keywords.join(', ')

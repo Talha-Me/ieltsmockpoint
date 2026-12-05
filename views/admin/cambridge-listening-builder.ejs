@@ -2,536 +2,537 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title><%= typeof pageTitle !== 'undefined' ? pageTitle : 'Cambridge Listening Builder - IELTS Point' %></title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle : 'Cambridge Listening V2 Builder - IELTS Mockpoint' %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --surface: #f8fafc;
-      --border: #e2e8f0;
-      --border-dark: #cbd5e1;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #d97706;
-      --primary-dark: #b45309;
-      --danger-bg: #fee2e2;
-      --danger: #dc2626;
-      --info-bg: #e0f2fe;
-      --info: #0369a1;
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); margin: 0; padding: 30px 15px; }
-    .builder-wrap { width: 100%; max-width: 1100px; margin: 0 auto; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); padding: 30px; }
-    .header-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 25px; gap: 20px; }
-    .header-bar h2 { margin: 0; color: #18181b; }
-    .header-bar p { margin: 5px 0 0; color: #64748b; font-size: 14px; }
-    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
-    .form-group label { display: block; font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 6px; }
-    .form-control { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 14px; outline: none; background: #ffffff; color: #0f172a; }
-    .form-control:focus { border-color: #d97706; }
-    .tab-bar { display: flex; gap: 8px; border-bottom: 2px solid #e2e8f0; margin-bottom: 20px; }
-    .tab-btn { padding: 10px 20px; border: none; background: #f8fafc; color: #64748b; font-weight: 600; font-size: 14px; cursor: pointer; border-radius: 8px 8px 0 0; }
-    .tab-btn.active { background: #18181b; color: #ffffff; border-bottom: 2px solid #d97706; }
-    .group-card { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
-    .group-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-    .delete-btn { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .dynamic-form-box { background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 15px; margin-top: 15px; }
-    .help-text { font-size: 11px; color: #64748b; margin-top: 4px; display: block; }
-    .add-group-btn { background: #e0f2fe; color: #0369a1; border: 1px dashed #0284c7; padding: 10px 20px; border-radius: 6px; font-weight: 700; width: 100%; cursor: pointer; margin-top: 10px; }
-    .add-group-btn:hover { background: #bae6fd; }
-    .save-btn { background: #d97706; color: #ffffff; border: none; padding: 14px 35px; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; }
-    .save-btn:hover { background: var(--primary-dark); }
-    .save-btn:disabled { opacity: .65; cursor: not-allowed; }
-    .part-panel { min-width: 0; }
-    .status-message { margin-top: 12px; font-size: 13px; font-weight: 600; }
-    .status-message.success { color: #15803d; }
-    .status-message.error { color: #dc2626; }
-    .part-audio-box { background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 8px; padding: 15px; margin-bottom: 20px; }
-    @media (max-width: 760px) {
-      body { padding: 15px 10px; }
-      .builder-wrap { padding: 18px; border-radius: 10px; }
-      .header-bar { flex-direction: column; align-items: stretch; }
-      .meta-grid { grid-template-columns: 1fr; }
-      .tab-bar { overflow-x: auto; padding-bottom: 2px; }
-      .tab-btn { white-space: nowrap; }
-      .group-card { padding: 14px; }
-      .group-card > div[style*="grid-template-columns"] {
-        grid-template-columns: 1fr !important;
-      }
-    }
+    :root { --navy: #0b2b52; --blue: #1565c9; --surface: #f4f7fb; --line: #cbd5e1; }
+    body { background: var(--surface); font-family: 'Sora', sans-serif; padding-bottom: 90px; color: #0f172a; }
+    .top-header { background: var(--navy); color: #fff; padding: 14px 24px; box-shadow: 0 4px 16px rgba(11,43,82,0.2); position: sticky; top: 0; z-index: 100; }
+    .card-builder { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px; box-shadow: 0 4px 18px rgba(0,0,0,0.03); margin-bottom: 20px; }
+    .section-title { font-weight: 700; color: var(--navy); border-left: 4px solid var(--blue); padding-left: 10px; margin-bottom: 16px; font-size: 1.05rem; }
+    .nav-pills .nav-link { font-weight: 600; color: var(--navy); border-radius: 8px; padding: 9px 18px; background: #fff; border: 1px solid var(--line); margin-right: 8px; }
+    .nav-pills .nav-link.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .group-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .stat-pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .stat-pill.ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .stat-pill.warn { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86rem; }
+    .login-overlay { position: fixed; inset: 0; background: rgba(11,43,82,0.86); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .login-card { background: #fff; border-radius: 16px; padding: 28px; max-width: 400px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+    .sticky-save-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--line); padding: 12px 24px; z-index: 99; box-shadow: 0 -4px 18px rgba(0,0,0,0.06); }
   </style>
 </head>
 <body>
 
-<div class="builder-wrap">
-  <div class="header-bar">
-    <div>
-      <h2>🎧 Cambridge Listening Builder</h2>
-      <p>Select question type, enter contents & answers — auto compiles to database.</p>
-    </div>
-    <button type="button" class="save-btn" onclick="saveCambridgeTest()">🚀 Save Active / Full Test</button>
-  </div>
-  <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
-
-  <!-- META GRID -->
-  <div class="meta-grid">
-    <div class="form-group">
-      <label for="bookNo">Book</label>
-      <select id="bookNo" class="form-control">
-        <% for (let i = 1; i <= 21; i++) { %>
-          <option value="<%= i %>">Cambridge <%= i %></option>
-        <% } %>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="testNo">Test Number</label>
-      <select id="testNo" class="form-control">
-        <option value="1">Test 1</option>
-        <option value="2">Test 2</option>
-        <option value="3">Test 3</option>
-        <option value="4">Test 4</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- TAB BAR -->
-  <div class="tab-bar">
-    <button type="button" class="tab-btn active" onclick="showPart(1, this)">Part 1 (Q 1-10)</button>
-    <button type="button" class="tab-btn" onclick="showPart(2, this)">Part 2 (Q 11-20)</button>
-    <button type="button" class="tab-btn" onclick="showPart(3, this)">Part 3 (Q 21-30)</button>
-    <button type="button" class="tab-btn" onclick="showPart(4, this)">Part 4 (Q 31-40)</button>
-  </div>
-
-  <!-- PARTS PANELS -->
-  <% for (let p = 1; p <= 4; p++) { %>
-    <div id="part-panel-<%= p %>" class="part-panel" style="<%= p === 1 ? '' : 'display: none;' %>">
-      
-      <!-- PART-SPECIFIC AUDIO INPUT -->
-      <div class="part-audio-box">
-        <div class="form-group" style="margin: 0;">
-          <label for="audioUrl-<%= p %>" style="color: #0369a1;">🔊 Audio URL for Part <%= p %> (MP3 / CDN link)</label>
-          <input type="url" id="audioUrl-<%= p %>" class="form-control part-audio-input" placeholder="https://example.com/part-<%= p %>-audio.mp3">
-        </div>
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-card">
+    <h5 class="fw-bold mb-1" style="color: var(--navy);"><i class="bi bi-shield-lock me-2"></i>Admin Sign In</h5>
+    <p class="text-muted small mb-3">Sign in with your Admin credentials to load and save Listening V2 tests.</p>
+    <div id="loginError" class="alert alert-danger py-2 small d-none"></div>
+    <form id="adminLoginForm">
+      <div class="mb-3">
+        <label class="form-label small fw-bold">Username</label>
+        <input type="text" id="loginUser" class="form-control" required>
       </div>
-
-      <div id="groups-container-<%= p %>"></div>
-      <button type="button" class="add-group-btn" onclick="appendQuestionGroup(<%= p %>)">
-        ➕ Add Question Group to Part <%= p %>
-      </button>
-    </div>
-  <% } %>
-
-  <div style="margin-top: 30px; text-align: right;">
-    <button type="button" class="save-btn" onclick="saveCambridgeTest()">🚀 Save Active / Full Test to Database</button>
+      <div class="mb-3">
+        <label class="form-label small fw-bold">Password</label>
+        <input type="password" id="loginPass" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 fw-bold">Sign In</button>
+    </form>
   </div>
 </div>
 
+<header class="top-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div class="d-flex align-items-center gap-3">
+    <a href="/admin" class="btn btn-sm btn-outline-light"><i class="bi bi-arrow-left me-1"></i>Admin</a>
+    <div>
+      <h5 class="mb-0 fw-bold">Cambridge Listening V2 Builder</h5>
+      <small class="opacity-75">Saves directly to live <code>cambridge_listening_v2</code></small>
+    </div>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <span id="authStatusBadge" class="badge bg-secondary">Checking session...</span>
+    <a id="liveTestBtn" href="/cambridge-listening-test?book=20&test=1" target="_blank" class="btn btn-sm btn-warning fw-bold">
+      <i class="bi bi-box-arrow-up-right me-1"></i>Open Live Test
+    </a>
+  </div>
+</header>
+
+<div class="container py-4" style="max-width: 1220px;">
+
+  <!-- Test Identity & Load -->
+  <div class="card-builder">
+    <div class="section-title">1. Test Identity & Load from V2 Database</div>
+    <div class="row g-3 align-items-end">
+      <div class="col-md-2">
+        <label class="form-label small fw-bold">Book No.</label>
+        <input type="number" id="metaBook" class="form-control" value="20" min="1">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-bold">Test No.</label>
+        <input type="number" id="metaTestNo" class="form-control" value="1" min="1">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small fw-bold">Test Title</label>
+        <input type="text" id="metaTitle" class="form-control" value="Cambridge IELTS 20 Academic Listening Test 1">
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="button" id="loadFromDbBtn" class="btn btn-outline-primary fw-bold">
+          <i class="bi bi-cloud-download me-1"></i>Load DB
+        </button>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <span class="stat-pill" id="pillAudios">Part Audios: 0/4</span>
+      <span class="stat-pill" id="pillTranscripts">Transcripts: 0/4</span>
+      <span class="stat-pill" id="pillGroups">Groups: 0</span>
+      <span class="stat-pill" id="pillQuestions">Questions: 0/40</span>
+      <span class="stat-pill" id="pillAnswers">Answers: 0/40</span>
+      <span class="stat-pill" id="pillExplanations">Explanations: 0</span>
+      <span class="stat-pill" id="pillTraps">Traps: 0</span>
+      <span class="stat-pill" id="pillEvidence">Evidence Phrases: 0</span>
+    </div>
+  </div>
+
+  <!-- Mode Tabs -->
+  <ul class="nav nav-pills mb-3" role="tablist">
+    <li class="nav-item">
+      <button class="nav-link active" id="tab-json-btn" data-bs-toggle="pill" data-bs-target="#tab-json" type="button">
+        <i class="bi bi-filetype-json me-1"></i>1-Click JSON Import & Editor (Fastest)
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" id="tab-visual-btn" data-bs-toggle="pill" data-bs-target="#tab-visual" type="button">
+        <i class="bi bi-soundwave me-1"></i>Audios, Transcripts & Groups
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" id="tab-answers-btn" data-bs-toggle="pill" data-bs-target="#tab-answers" type="button">
+        <i class="bi bi-check2-circle me-1"></i>Answers, Explanations, Traps & Evidence
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- TAB 1: JSON -->
+    <div class="tab-pane fade show active" id="tab-json">
+      <div class="card-builder">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div class="section-title mb-0">Paste or Edit Full Listening V2 JSON</div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="loadTemplateBtn" class="btn btn-sm btn-outline-secondary fw-bold">
+              <i class="bi bi-file-earmark-code me-1"></i>Load Sample V2 Template
+            </button>
+            <button type="button" id="formatJsonBtn" class="btn btn-sm btn-outline-primary fw-bold">
+              <i class="bi bi-magic me-1"></i>Validate & Sync to Visual Form
+            </button>
+          </div>
+        </div>
+        <p class="text-muted small mb-2">
+          Supports full <code>cambridge_listening_v2</code> format: <code>partAudios</code>, <code>transcripts</code>, <code>questionGroups</code>, <code>answers</code>, <code>explanations</code>, <code>traps</code>, and <code>evidencePhrases</code>.
+        </p>
+        <textarea id="rawJsonArea" class="form-control mono" rows="20" placeholder="Paste full Cambridge Listening V2 JSON here..."></textarea>
+        <div id="jsonValidationMsg" class="mt-2 small"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: AUDIOS, TRANSCRIPTS & GROUPS -->
+    <div class="tab-pane fade" id="tab-visual">
+      <div class="card-builder">
+        <div class="section-title">Part Audios (MP3 / R2 URLs) & Transcripts</div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Part 1 Audio URL</label>
+            <input type="text" id="audio1" class="form-control mb-2" placeholder="https://.../part1.mp3">
+            <label class="form-label small fw-bold">Part 1 Transcript</label>
+            <textarea id="trans1" class="form-control" rows="5"></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Part 2 Audio URL</label>
+            <input type="text" id="audio2" class="form-control mb-2" placeholder="https://.../part2.mp3">
+            <label class="form-label small fw-bold">Part 2 Transcript</label>
+            <textarea id="trans2" class="form-control" rows="5"></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Part 3 Audio URL</label>
+            <input type="text" id="audio3" class="form-control mb-2" placeholder="https://.../part3.mp3">
+            <label class="form-label small fw-bold">Part 3 Transcript</label>
+            <textarea id="trans3" class="form-control" rows="5"></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Part 4 Audio URL</label>
+            <input type="text" id="audio4" class="form-control mb-2" placeholder="https://.../part4.mp3">
+            <label class="form-label small fw-bold">Part 4 Transcript</label>
+            <textarea id="trans4" class="form-control" rows="5"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-builder">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div class="section-title mb-0">Question Groups (V2)</div>
+          <div class="d-flex gap-2">
+            <select id="newGroupType" class="form-select form-select-sm" style="width: auto;">
+              <option value="note-completion">Note Completion</option>
+              <option value="form-completion">Form Completion</option>
+              <option value="table-completion">Table Completion</option>
+              <option value="sentence-completion">Sentence Completion</option>
+              <option value="summary-completion">Summary Completion</option>
+              <option value="flow-chart-completion">Flow Chart Completion</option>
+              <option value="short-answer">Short Answer</option>
+              <option value="mcq-one-choice">MCQ (Single Choice)</option>
+              <option value="two-choice-checkbox">MCQ (Two Choices)</option>
+              <option value="matching">Matching</option>
+              <option value="matching-drag-drop">Matching (Drag & Drop)</option>
+              <option value="map-labelling">Map / Diagram Labelling</option>
+            </select>
+            <button type="button" id="addGroupBtn" class="btn btn-sm btn-primary fw-bold">
+              <i class="bi bi-plus-lg me-1"></i>Add Group
+            </button>
+          </div>
+        </div>
+        <div id="groupsContainer"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ANSWERS & REVIEW -->
+    <div class="tab-pane fade" id="tab-answers">
+      <div class="card-builder">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="section-title mb-0">Q1–Q40 Answers, Explanations, Traps & Evidence Phrases</div>
+          <button type="button" id="applyAnswerTableBtn" class="btn btn-sm btn-outline-primary fw-bold">
+            <i class="bi bi-arrow-repeat me-1"></i>Sync Table to JSON
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered align-middle">
+            <thead class="table-light">
+              <tr>
+                <th style="width:55px;">Q#</th>
+                <th style="width:170px;">Answer(s)</th>
+                <th>Explanation</th>
+                <th>Trap / Distractor</th>
+                <th style="width:260px;">Evidence Phrase (Transcript)</th>
+              </tr>
+            </thead>
+            <tbody id="answersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sticky-save-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div id="saveStatusMsg" class="small fw-semibold text-muted">Ready.</div>
+  <div class="d-flex gap-2">
+    <button type="button" id="syncVisualToJsonBtn" class="btn btn-outline-secondary btn-sm fw-bold">Sync Form &rarr; JSON</button>
+    <button type="button" id="saveV2Btn" class="btn btn-success fw-bold px-4">
+      <i class="bi bi-cloud-upload me-1"></i>Save to cambridge_listening_v2
+    </button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-  let groupUid = 100;
-  let activePartNumber = 1;
-
-  // ---------------------------------------------------------
-  // Book & Test number remember kora (save/refresh korle reset hobe na)
-  // ---------------------------------------------------------
-  const BOOK_TEST_STORAGE_KEY = "cambridgeListeningBuilder:bookTest";
-
-  function restoreBookTest() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(BOOK_TEST_STORAGE_KEY) || "null");
-      if (!saved) return;
-      const bookEl = document.getElementById("bookNo");
-      const testEl = document.getElementById("testNo");
-      if (bookEl && saved.book) bookEl.value = saved.book;
-      if (testEl && saved.test) testEl.value = saved.test;
-    } catch (e) {
-      /* storage unavailable - ignore */
-    }
-  }
-
-  function persistBookTest() {
-    try {
-      localStorage.setItem(BOOK_TEST_STORAGE_KEY, JSON.stringify({
-        book: document.getElementById("bookNo").value,
-        test: document.getElementById("testNo").value
-      }));
-    } catch (e) {
-      /* storage unavailable - ignore */
-    }
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    restoreBookTest();
-    const bookEl = document.getElementById("bookNo");
-    const testEl = document.getElementById("testNo");
-    if (bookEl) bookEl.addEventListener("change", persistBookTest);
-    if (testEl) testEl.addEventListener("change", persistBookTest);
-  });
-
-  // TAB SWITCHER
-  function showPart(partNo, btnElement) {
-    activePartNumber = partNo;
-    document.querySelectorAll('.part-panel').forEach(p => p.style.display = 'none');
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('part-panel-' + partNo).style.display = 'block';
-    if (btnElement) {
-      btnElement.classList.add('active');
-    }
-  }
-
-  // ADD NEW GROUP
-  function appendQuestionGroup(partNo) {
-    groupUid++;
-    const container = document.getElementById('groups-container-' + partNo);
-
-    const card = document.createElement('div');
-    card.className = 'group-card';
-    card.id = 'card-' + groupUid;
-    card.setAttribute('data-part', partNo);
-
-    card.innerHTML = `
-      <div class="group-card-header">
-        <strong style="color: #0f172a; font-size: 15px;">Part ` + partNo + ` - Question Group</strong>
-        <button type="button" class="delete-btn" onclick="document.getElementById('card-` + groupUid + `').remove()">✕ Remove Group</button>
-      </div>
-
-      <div style="margin-bottom: 12px;">
-        <label style="font-size: 13px; font-weight: 600;">Instruction (HTML allowed):</label>
-        <input type="text" class="field-instruction form-control" placeholder="Complete the notes below. Write ONE WORD AND/OR A NUMBER for each answer." />
-      </div>
-
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 12px;">
-        <div>
-          <label style="font-size: 13px; font-weight: 600;">Question Type:</label>
-          <select class="field-type form-control" onchange="renderDynamicFields('` + groupUid + `', this.value)">
-            <option value="">-- Choose Type --</option>
-            <option value="note-completion">Note Completion (Form / Notes)</option>
-            <option value="mcq-updated">Multiple Choice (Single - 3 Choices)</option>
-            <option value="mcq-two-choice-updated">Multiple Choice (Choose Two - 5 Choices)</option>
-            <option value="sentence-completion">Sentence Completion</option>
-            <option value="feature-matching">Feature Matching (Box Matching)</option>
-            <option value="diagram-labelling">Diagram / Map Labelling</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size: 13px; font-weight: 600;">Question Numbers (Comma separated):</label>
-          <input type="text" class="field-ids form-control" placeholder="1, 2, 3, 4, 5, 6, 7, 8, 9, 10" />
-        </div>
-      </div>
-
-      <div id="dynamic-zone-` + groupUid + `" class="dynamic-form-box" style="display: none;"></div>
-
-      <div style="margin-top: 15px;">
-        <label style="font-size: 13px; font-weight: 700; color: #15803d;">Answers (Format: 1: answer1, alt | 2: answer2):</label>
-        <textarea class="field-answers form-control" rows="4" placeholder="1: mountains&#10;2: horse&#10;3: gardens, garden"></textarea>
-      </div>
-    `;
-
-    container.appendChild(card);
-  }
-
-  // DYNAMIC FIELDS RENDERER
-  function renderDynamicFields(uid, type) {
-    const zone = document.getElementById('dynamic-zone-' + uid);
-    if (!type) {
-      zone.style.display = 'none';
-      zone.innerHTML = '';
-      return;
-    }
-    zone.style.display = 'block';
-
-    if (type === 'note-completion') {
-      zone.innerHTML = `
-        <div style="margin-bottom: 10px;">
-          <label style="font-size: 12px; font-weight: 600;">Heading:</label>
-          <input type="text" class="sub-heading form-control" placeholder="FAMILY EXCURSIONS" />
-        </div>
-        <div style="margin-bottom: 10px;">
-          <label style="font-size: 12px; font-weight: 600;">Subheadings (One per line):</label>
-          <textarea class="sub-subheadings form-control" rows="3" placeholder="Cruise on a lake&#10;Farm visit&#10;Cycling trips"></textarea>
-        </div>
-        <div>
-          <label style="font-size: 12px; font-weight: 600;">Paragraphs with [blank] (Separate subheadings with empty blank lines):</label>
-          <textarea class="sub-paragraphs form-control" rows="8" placeholder="Example: Travel on an old steamship&#10;Can take photos of the [blank] that surround the lake&#10;&#10;Children can help feed the sheep&#10;Visit can include a 40-minute ride on a [blank]"></textarea>
-        </div>
-      `;
-    } else if (type === 'mcq-updated') {
-      zone.innerHTML = `
-        <div style="margin-bottom: 10px;">
-          <label style="font-size: 12px; font-weight: 600;">Questions (One per line):</label>
-          <textarea class="sub-mcq-questions form-control" rows="4" placeholder="Question 1...&#10;Question 2..."></textarea>
-        </div>
-        <div>
-          <label style="font-size: 12px; font-weight: 600;">Options (3 options per question, separate questions with blank line):</label>
-          <textarea class="sub-mcq-options form-control" rows="7" placeholder="Option A&#10;Option B&#10;Option C&#10;&#10;Option A&#10;Option B&#10;Option C"></textarea>
-        </div>
-      `;
-    } else if (type === 'mcq-two-choice-updated') {
-      zone.innerHTML = `
-        <div style="margin-bottom: 10px;">
-          <label style="font-size: 12px; font-weight: 600;">Question Prompt (One per line):</label>
-          <textarea class="sub-two-questions form-control" rows="3" placeholder="Which TWO things does David say about...?"></textarea>
-        </div>
-        <div>
-          <label style="font-size: 12px; font-weight: 600;">Options (5 choices per block, separate questions with blank line):</label>
-          <textarea class="sub-two-options form-control" rows="7" placeholder="Option A&#10;Option B&#10;Option C&#10;Option D&#10;Option E"></textarea>
-        </div>
-      `;
-    } else if (type === 'sentence-completion') {
-      zone.innerHTML = `
-        <div>
-          <label style="font-size: 12px; font-weight: 600;">Sentences (One per line with [blank]):</label>
-          <textarea class="sub-sentences form-control" rows="6" placeholder="decide on sample: twelve students from the [blank] department."></textarea>
-        </div>
-      `;
-    } else if (type === 'feature-matching') {
-      zone.innerHTML = `
-        <div style="margin-bottom: 10px;">
-          <label style="font-size: 12px; font-weight: 600;">Features / Categories (One per line):</label>
-          <textarea class="sub-features form-control" rows="4" placeholder="Iceland&#10;Egypt&#10;UK"></textarea>
-        </div>
-        <div>
-          <label style="font-size: 12px; font-weight: 600;">Statements (One per line):</label>
-          <textarea class="sub-match-options form-control" rows="6" placeholder="This country suffered the most severe loss of life."></textarea>
-        </div>
-      `;
-    } else if (type === 'diagram-labelling') {
-      zone.innerHTML = `
-        <div style="margin-bottom: 10px;">
-          <label style="font-size: 12px; font-weight: 600;">Diagram Image URL:</label>
-          <input type="text" class="sub-diagram-img form-control" placeholder="https://example.com/map.jpg" />
-        </div>
-        <div style="margin-bottom: 10px;">
-          <label style="font-size: 12px; font-weight: 600;">Options (One per line):</label>
-          <textarea class="sub-diagram-opts form-control" rows="4" placeholder="A&#10;B&#10;C&#10;D"></textarea>
-        </div>
-        <div>
-          <label style="font-size: 12px; font-weight: 600;">Labels (One per line):</label>
-          <textarea class="sub-diagram-labels form-control" rows="5" placeholder="New traffic lights&#10;Pedestrian crossing"></textarea>
-        </div>
-      `;
-    }
-  }
-
-  // SAVE TO DATABASE
-async function saveCambridgeTest() {
-  const saveButtons = document.querySelectorAll(".save-btn");
-  const statusEl = document.getElementById("statusMessage");
-
-  const setStatus = (message, type = "") => {
-    statusEl.textContent = message;
-    statusEl.className = "status-message" + (type ? " " + type : "");
+(function() {
+  let currentDoc = {
+    book: 20,
+    testNo: 1,
+    title: "Cambridge IELTS 20 Academic Listening Test 1",
+    audioUrl: "",
+    partAudios: { "1": "", "2": "", "3": "", "4": "" },
+    transcripts: { "1": "", "2": "", "3": "", "4": "" },
+    questionGroups: [],
+    answers: {},
+    explanations: {},
+    traps: {},
+    evidencePhrases: {},
+    isPublished: true
   };
+  const $ = (id) => document.getElementById(id);
 
-  const book = document.getElementById("bookNo").value;
-  const testNo = document.getElementById("testNo").value;
-
-  // Save korar age current Book/Test remember kore rakha
-  persistBookTest();
-
-  // 1. ALL PART AUDIOS COLLECT KORA
-  const partAudios = {};
-  for (let p = 1; p <= 4; p++) {
-    const audioInput = document.getElementById(`audioUrl-${p}`);
-    if (audioInput && audioInput.value.trim() !== "") {
-      partAudios[String(p)] = audioInput.value.trim();
-    }
+  async function checkAdminSession() {
+    try {
+      const res = await fetch('/api/admin/session');
+      const data = await res.json();
+      if (data.authenticated) {
+        $('authStatusBadge').className = 'badge bg-success';
+        $('authStatusBadge').textContent = 'Admin: ' + (data.adminUser || 'Active');
+        $('loginOverlay').style.display = 'none';
+      } else {
+        $('authStatusBadge').className = 'badge bg-danger';
+        $('authStatusBadge').textContent = 'Not Signed In';
+        $('loginOverlay').style.display = 'flex';
+      }
+    } catch (e) { $('loginOverlay').style.display = 'flex'; }
   }
 
-  const questions = [];
-  const instructions = [];
-  const answers = {};
-  const usedQuestionIds = new Set();
-  const allCards = document.querySelectorAll(".group-card");
-
-  if (allCards.length === 0) {
-    setStatus("Please add at least one Question Group.", "error");
-    return;
-  }
-
-  let validGroupCount = 0;
-  let hasValidationError = false;
-
-  allCards.forEach((card, index) => {
-    if (hasValidationError) return;
-
-    const part = Number(card.getAttribute("data-part"));
-    const type = card.querySelector(".field-type")?.value || "";
-    const instructionText = card.querySelector(".field-instruction")?.value.trim() || "";
-    const idsRaw = card.querySelector(".field-ids")?.value.trim() || "";
-
-    if (!type) {
-      setStatus(`Please choose a Question Type for Group ${index + 1} in Part ${part}.`, "error");
-      hasValidationError = true;
-      return;
-    }
-
-    const ids = idsRaw
-      .split(",")
-      .map(n => Number(n.trim()))
-      .filter(Number.isInteger);
-
-    if (!ids.length) {
-      setStatus(`Please enter Question Numbers for Group ${index + 1} in Part ${part}.`, "error");
-      hasValidationError = true;
-      return;
-    }
-
-    validGroupCount++;
-    const groupId = Number(`${part}${index + 1}`);
-
-    if (instructionText) {
-      instructions.push({ group: groupId, instruction: instructionText });
-    }
-
-    const qObj = { part, group: groupId, type, id: ids };
-
-    if (type === "note-completion") {
-      const head = card.querySelector(".sub-heading");
-      const subheads = card.querySelector(".sub-subheadings");
-      const rawParas = card.querySelector(".sub-paragraphs");
-
-      qObj.heading = head?.value.trim() || "";
-      qObj.subheadings = subheads
-        ? subheads.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
-        : [];
-      qObj.paragraphs = rawParas
-        ? rawParas.value
-            .split(/\r?\n\s*\r?\n/)
-            .map(block => block.split(/\r?\n/).map(l => l.trim()).filter(Boolean))
-            .filter(block => block.length)
-        : [];
-    } else if (type === "mcq-updated") {
-      const mcqQ = card.querySelector(".sub-mcq-questions");
-      const rawOpts = card.querySelector(".sub-mcq-options");
-
-      qObj.questions = mcqQ
-        ? mcqQ.value.split(/\r?\n/).map(q => q.trim()).filter(Boolean)
-        : [];
-      qObj.options = rawOpts
-        ? rawOpts.value
-            .split(/\r?\n\s*\r?\n/)
-            .map(block => block.split(/\r?\n/).map(o => o.trim()).filter(Boolean))
-            .filter(block => block.length)
-        : [];
-    } else if (type === "mcq-two-choice-updated") {
-      const idPairs = [];
-      for (let i = 0; i < ids.length; i += 2) {
-        idPairs.push(ids[i + 1] !== undefined ? [ids[i], ids[i + 1]] : [ids[i]]);
-      }
-      qObj.id = idPairs;
-
-      const mcq2Q = card.querySelector(".sub-two-questions");
-      const rawOpts2 = card.querySelector(".sub-two-options");
-
-      qObj.questions = mcq2Q
-        ? mcq2Q.value.split(/\r?\n/).map(q => q.trim()).filter(Boolean).map(q => [q])
-        : [];
-      qObj.options = rawOpts2
-        ? rawOpts2.value
-            .split(/\r?\n\s*\r?\n/)
-            .map(block => block.split(/\r?\n/).map(o => o.trim()).filter(Boolean))
-            .filter(block => block.length)
-        : [];
-    } else if (type === "sentence-completion") {
-      const sent = card.querySelector(".sub-sentences");
-      qObj.sentences = sent
-        ? sent.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean)
-        : [];
-    } else if (type === "feature-matching") {
-      const feat = card.querySelector(".sub-features");
-      const opts = card.querySelector(".sub-match-options");
-
-      qObj.features = feat
-        ? feat.value.split(/\r?\n/).map(f => f.trim()).filter(Boolean)
-        : [];
-      qObj.options = opts
-        ? opts.value.split(/\r?\n/).map(o => o.trim()).filter(Boolean)
-        : [];
-    } else if (type === "diagram-labelling") {
-      const img = card.querySelector(".sub-diagram-img");
-      const dOpts = card.querySelector(".sub-diagram-opts");
-      const dLabels = card.querySelector(".sub-diagram-labels");
-
-      qObj.image = img?.value.trim() || "";
-      qObj.options = dOpts
-        ? dOpts.value.split(/\r?\n/).map(o => o.trim()).filter(Boolean)
-        : [];
-      qObj.labels = dLabels
-        ? dLabels.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean)
-        : [];
-    }
-
-    questions.push(qObj);
-
-    const answerField = card.querySelector(".field-answers");
-    const rawAnswers = answerField ? answerField.value.split(/\r?\n/) : [];
-
-    rawAnswers.forEach(line => {
-      const separatorIndex = line.indexOf(":");
-      if (separatorIndex === -1) return;
-
-      const qNum = line.slice(0, separatorIndex).trim();
-      const answerText = line.slice(separatorIndex + 1).trim();
-
-      if (!qNum || !answerText) return;
-
-      const altAnswers = answerText
-        .split(",")
-        .map(a => a.trim().toLowerCase())
-        .filter(Boolean);
-
-      if (altAnswers.length) {
-        answers[qNum] = altAnswers;
-      }
+  $('adminLoginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('loginError').classList.add('d-none');
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: $('loginUser').value.trim(), password: $('loginPass').value })
     });
-  });
-
-  if (hasValidationError) return;
-
-  // 2. MAIN PAYLOAD CONFIGURATION
-  const payload = {
-    bookNumber: Number(book),
-    testNumber: Number(testNo),
-    book: Number(book),
-    testNo: Number(testNo),
-    audioUrl: partAudios["1"] || "",
-    partAudios: partAudios, // Exact mapping for MongoDB
-    questions,
-    instructions,
-    answers
-  };
-
-  saveButtons.forEach(btn => {
-    btn.disabled = true;
-    btn.textContent = "⏳ Saving...";
-  });
-
-  try {
-    const res = await fetch("/api/save-cambridge-listening", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-
     const data = await res.json();
-    if (res.ok && data.success) {
-      // Page reload kora hocche na, tai Book/Test ebong baki form ager moto thakbe
-      setStatus(`🎉 Saved successfully: Cambridge ${book} - Test ${testNo}`, "success");
-    } else {
-      setStatus("❌ Error: " + (data.message || "Failed to save"), "error");
+    if (data.success) checkAdminSession();
+    else {
+      $('loginError').textContent = data.message || 'Login failed';
+      $('loginError').classList.remove('d-none');
     }
-  } catch (err) {
-    setStatus("❌ Server Connection Error!", "error");
-  } finally {
-    saveButtons.forEach(btn => {
-      btn.disabled = false;
-      btn.textContent = "🚀 Save Active / Full Test";
+  });
+
+  function updateLiveLink() {
+    $('liveTestBtn').href = `/cambridge-listening-test?book=${$('metaBook').value || 20}&test=${$('metaTestNo').value || 1}`;
+  }
+  ['metaBook', 'metaTestNo'].forEach(id => $(id).addEventListener('change', updateLiveLink));
+
+  function countQuestionsInGroups(groups) {
+    const ids = new Set();
+    for (const g of (groups || [])) {
+      if (Array.isArray(g.ids)) g.ids.forEach(id => ids.add(Number(id)));
+      if (Array.isArray(g.items)) g.items.forEach(it => { if (it && it.id) ids.add(Number(it.id)); });
+      const str = JSON.stringify(g);
+      for (const m of str.matchAll(/\[(?:blank|drop):(\d+)\]/g)) ids.add(Number(m[1]));
+    }
+    return ids.size;
+  }
+
+  function updateQaPills(doc) {
+    const aCount = [1,2,3,4].filter(n => doc.partAudios?.[String(n)]).length;
+    const tCount = [1,2,3,4].filter(n => doc.transcripts?.[String(n)]).length;
+    const gCount = (doc.questionGroups || []).length;
+    const qCount = countQuestionsInGroups(doc.questionGroups);
+    const ansCount = Object.keys(doc.answers || {}).filter(k => Boolean(doc.answers[k])).length;
+    const expCount = Object.keys(doc.explanations || {}).length;
+    const trapCount = Object.keys(doc.traps || {}).length;
+    const evCount = Object.keys(doc.evidencePhrases || {}).length;
+
+    const setPill = (id, text, ok) => {
+      const el = $(id);
+      el.textContent = text;
+      el.className = 'stat-pill ' + (ok ? 'ok' : 'warn');
+    };
+    setPill('pillAudios', `Part Audios: ${aCount}/4`, aCount === 4);
+    setPill('pillTranscripts', `Transcripts: ${tCount}/4`, tCount === 4);
+    setPill('pillGroups', `Groups: ${gCount}`, gCount > 0);
+    setPill('pillQuestions', `Questions: ${qCount}/40`, qCount === 40);
+    setPill('pillAnswers', `Answers: ${ansCount}/40`, ansCount === 40);
+    setPill('pillExplanations', `Explanations: ${expCount}`, expCount > 0);
+    setPill('pillTraps', `Traps: ${trapCount}`, trapCount > 0);
+    setPill('pillEvidence', `Evidence Phrases: ${evCount}`, evCount > 0);
+  }
+
+  function docToForm(doc) {
+    currentDoc = JSON.parse(JSON.stringify(doc));
+    $('metaBook').value = doc.book || 20;
+    $('metaTestNo').value = doc.testNo || 1;
+    $('metaTitle').value = doc.title || '';
+    updateLiveLink();
+    [1,2,3,4].forEach(n => {
+      $(`audio${n}`).value = doc.partAudios?.[String(n)] || (n === 1 ? (doc.audioUrl || '') : '');
+      $(`trans${n}`).value = doc.transcripts?.[String(n)] || '';
+    });
+    renderGroups();
+    renderAnswersTable();
+    $('rawJsonArea').value = JSON.stringify(currentDoc, null, 2);
+    updateQaPills(currentDoc);
+  }
+
+  function formToDoc() {
+    currentDoc.book = Number($('metaBook').value) || 20;
+    currentDoc.testNo = Number($('metaTestNo').value) || 1;
+    currentDoc.title = $('metaTitle').value.trim() || `Cambridge IELTS ${currentDoc.book} Listening Test ${currentDoc.testNo}`;
+    currentDoc.partAudios = {};
+    currentDoc.transcripts = {};
+    [1,2,3,4].forEach(n => {
+      const a = $(`audio${n}`).value.trim();
+      const t = $(`trans${n}`).value.trim();
+      if (a) currentDoc.partAudios[String(n)] = a;
+      if (t) currentDoc.transcripts[String(n)] = t;
+    });
+    currentDoc.audioUrl = currentDoc.partAudios["1"] || currentDoc.audioUrl || "";
+
+    document.querySelectorAll('.group-json-editor').forEach(ta => {
+      const idx = Number(ta.dataset.idx);
+      try { currentDoc.questionGroups[idx] = JSON.parse(ta.value); } catch (e) {}
+    });
+
+    const answers = {}, explanations = {}, traps = {}, evidencePhrases = {};
+    document.querySelectorAll('.ans-in').forEach(el => { if (el.value.trim()) answers[el.dataset.q] = el.value.trim(); });
+    document.querySelectorAll('.exp-in').forEach(el => { if (el.value.trim()) explanations[el.dataset.q] = el.value.trim(); });
+    document.querySelectorAll('.trap-in').forEach(el => { if (el.value.trim()) traps[el.dataset.q] = el.value.trim(); });
+    document.querySelectorAll('.ev-in').forEach(el => { if (el.value.trim()) evidencePhrases[el.dataset.q] = el.value.trim(); });
+    currentDoc.answers = answers;
+    currentDoc.explanations = explanations;
+    currentDoc.traps = traps;
+    currentDoc.evidencePhrases = evidencePhrases;
+    currentDoc.isPublished = true;
+
+    $('rawJsonArea').value = JSON.stringify(currentDoc, null, 2);
+    updateQaPills(currentDoc);
+    return currentDoc;
+  }
+
+  function renderGroups() {
+    const container = $('groupsContainer');
+    container.innerHTML = '';
+    (currentDoc.questionGroups || []).forEach((g, idx) => {
+      const box = document.createElement('div');
+      box.className = 'group-box';
+      box.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div>
+            <span class="badge bg-primary me-1">Part ${g.part || 1}</span>
+            <span class="badge bg-dark me-1">${g.type || 'unknown'}</span>
+            <strong>${g.title || 'Group ' + (idx + 1)}</strong>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-danger btn-remove-group" data-idx="${idx}"><i class="bi bi-trash"></i></button>
+        </div>
+        <textarea class="form-control mono group-json-editor" data-idx="${idx}" rows="8">${JSON.stringify(g, null, 2)}</textarea>
+      `;
+      container.appendChild(box);
+    });
+    container.querySelectorAll('.btn-remove-group').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentDoc.questionGroups.splice(Number(btn.dataset.idx), 1);
+        renderGroups();
+        $('rawJsonArea').value = JSON.stringify(currentDoc, null, 2);
+        updateQaPills(currentDoc);
+      });
     });
   }
-}
-</script>
 
+  function escapeAttr(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  function renderAnswersTable() {
+    const tbody = $('answersTableBody');
+    tbody.innerHTML = '';
+    for (let q = 1; q <= 40; q++) {
+      const k = String(q);
+      const ansVal = currentDoc.answers?.[k];
+      const ansStr = Array.isArray(ansVal) ? ansVal.join(', ') : (ansVal || '');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="fw-bold text-center">${q}</td>
+        <td><input type="text" class="form-control form-control-sm ans-in" data-q="${k}" value="${escapeAttr(ansStr)}"></td>
+        <td><input type="text" class="form-control form-control-sm exp-in" data-q="${k}" value="${escapeAttr(currentDoc.explanations?.[k] || '')}"></td>
+        <td><input type="text" class="form-control form-control-sm trap-in" data-q="${k}" value="${escapeAttr(currentDoc.traps?.[k] || '')}"></td>
+        <td><input type="text" class="form-control form-control-sm ev-in" data-q="${k}" value="${escapeAttr(currentDoc.evidencePhrases?.[k] || '')}"></td>
+      `;
+      tbody.appendChild(tr);
+    }
+  }
+
+  $('applyAnswerTableBtn').addEventListener('click', () => {
+    formToDoc();
+    $('saveStatusMsg').innerHTML = '<span class="text-success">Synced answers & review data to JSON.</span>';
+  });
+  $('syncVisualToJsonBtn').addEventListener('click', () => {
+    formToDoc();
+    $('saveStatusMsg').innerHTML = '<span class="text-success">Synced form to JSON.</span>';
+  });
+
+  $('addGroupBtn').addEventListener('click', () => {
+    const type = $('newGroupType').value;
+    currentDoc.questionGroups.push({
+      part: 1,
+      groupNumber: (currentDoc.questionGroups?.length || 0) + 1,
+      type,
+      title: "Questions 1-5",
+      instruction: "Complete the questions below.",
+      sections: type.includes('completion') ? [{ title: "Details", points: ["Item [blank:1]"] }] : undefined,
+      items: type.includes('mcq') || type === 'matching' ? [{ id: 1, text: "Question 1", options: [{ letter: "A", text: "Option A" }, { letter: "B", text: "Option B" }, { letter: "C", text: "Option C" }] }] : undefined
+    });
+    renderGroups();
+    $('rawJsonArea').value = JSON.stringify(currentDoc, null, 2);
+    updateQaPills(currentDoc);
+  });
+
+  $('formatJsonBtn').addEventListener('click', () => {
+    try {
+      const parsed = JSON.parse($('rawJsonArea').value);
+      docToForm(parsed);
+      $('jsonValidationMsg').innerHTML = '<span class="text-success fw-bold"><i class="bi bi-check-circle me-1"></i>Valid JSON! Synced to form & QA pills.</span>';
+    } catch (e) {
+      $('jsonValidationMsg').innerHTML = `<span class="text-danger fw-bold"><i class="bi bi-exclamation-triangle me-1"></i>JSON Error: ${e.message}</span>`;
+    }
+  });
+
+  $('loadTemplateBtn').addEventListener('click', () => {
+    docToForm({
+      book: Number($('metaBook').value) || 20,
+      testNo: Number($('metaTestNo').value) || 1,
+      title: `Cambridge IELTS ${$('metaBook').value || 20} Academic Listening Test ${$('metaTestNo').value || 1}`,
+      audioUrl: "https://example.com/part1.mp3",
+      partAudios: { "1": "https://example.com/part1.mp3", "2": "https://example.com/part2.mp3", "3": "https://example.com/part3.mp3", "4": "https://example.com/part4.mp3" },
+      transcripts: { "1": "Part 1\nWOMAN: ...\nMAN: ...", "2": "Part 2...", "3": "Part 3...", "4": "Part 4..." },
+      questionGroups: [{ part: 1, groupNumber: 1, type: "note-completion", title: "Questions 1-10", instruction: "Complete the notes below.", heading: "Write ONE WORD AND/OR A NUMBER for each answer.", sections: [{ title: "Topic", points: ["Sample [blank:1]"] }] }],
+      answers: { "1": "sample" },
+      explanations: { "1": "The speaker says..." },
+      traps: { "1": "Distractor alert..." },
+      evidencePhrases: { "1": "exact phrase from transcript" },
+      isPublished: true
+    });
+  });
+
+  $('loadFromDbBtn').addEventListener('click', async () => {
+    const book = $('metaBook').value;
+    const testNo = $('metaTestNo').value;
+    $('saveStatusMsg').textContent = 'Loading from cambridge_listening_v2...';
+    try {
+      const res = await fetch(`/admin/api/cambridge-listening/load/${book}/${testNo}`);
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.message || 'Not found');
+      docToForm(json.data);
+      $('saveStatusMsg').innerHTML = `<span class="text-success fw-bold">Loaded Book ${book} Test ${testNo} from cambridge_listening_v2.</span>`;
+    } catch (e) {
+      $('saveStatusMsg').innerHTML = `<span class="text-danger fw-bold">Load failed: ${e.message}</span>`;
+    }
+  });
+
+  $('saveV2Btn').addEventListener('click', async () => {
+    let payload;
+    if ($('tab-json').classList.contains('active') && $('rawJsonArea').value.trim()) {
+      try {
+        payload = JSON.parse($('rawJsonArea').value);
+        if (!payload.book) payload.book = Number($('metaBook').value);
+        if (!payload.testNo) payload.testNo = Number($('metaTestNo').value);
+      } catch (e) { alert('Invalid JSON: ' + e.message); return; }
+    } else {
+      payload = formToDoc();
+    }
+    $('saveV2Btn').disabled = true;
+    $('saveStatusMsg').textContent = 'Saving to cambridge_listening_v2...';
+    try {
+      const res = await fetch('/admin/api/cambridge-listening/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || 'Save failed');
+      docToForm(payload);
+      $('saveStatusMsg').innerHTML = `<span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>${data.message}</span>`;
+    } catch (e) {
+      $('saveStatusMsg').innerHTML = `<span class="text-danger fw-bold">Save Error: ${e.message}</span>`;
+    } finally {
+      $('saveV2Btn').disabled = false;
+    }
+  });
+
+  checkAdminSession();
+  updateLiveLink();
+})();
+</script>
 </body>
 </html>

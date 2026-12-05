@@ -165,7 +165,7 @@ const { renderLessonPage } = require("./services/renderLessonPage");
 //   // =========================================================================
 //   // 1. PRACTICE BY QUESTION TYPE SAVE POST APIS (WITH UPSERT & SCHEMA FLEXIBILITY)
 //   // =========================================================================
-//   app.post("/api/practice-questions", async (req, res) => {
+//   app.post("/api/practice-questions", requireAdminSession, async (req, res) => {
 //     try {
 //       const payload = req.body;
 //       const ReadingModel = typeof readingPractice !== "undefined"
@@ -193,7 +193,7 @@ const { renderLessonPage } = require("./services/renderLessonPage");
 //     }
 //   });
 
-//   app.post("/api/listening-practice-questions", async (req, res) => {
+//   app.post("/api/listening-practice-questions", requireAdminSession, async (req, res) => {
 //     try {
 //       const payload = req.body;
 //       const ListeningModel = typeof listeningPractice !== "undefined"
@@ -221,7 +221,7 @@ const { renderLessonPage } = require("./services/renderLessonPage");
 //     }
 //   });
 
-//   app.post("/api/writing-practice-questions", async (req, res) => {
+//   app.post("/api/writing-practice-questions", requireAdminSession, async (req, res) => {
 //     try {
 //       const WritingModel = typeof writingPractice !== "undefined"
 //         ? writingPractice
@@ -653,7 +653,7 @@ const { renderLessonPage } = require("./services/renderLessonPage");
 //   // ==========================================
 //   // BLOG REST APIS (SAVE & RETRIEVE)
 //   // ==========================================
-//   app.post("/api/blogs", async (req, res) => {
+//   app.post("/api/blogs", requireAdminSession, async (req, res) => {
 //     try {
 //       const payload = req.body;
 //       const query = payload._id
@@ -712,7 +712,7 @@ const { renderLessonPage } = require("./services/renderLessonPage");
 //   // ==========================================
 //   // LESSON REST APIS (SAVE & RETRIEVE)
 //   // ==========================================
-//   app.post("/api/lessons", async (req, res) => {
+//   app.post("/api/lessons", requireAdminSession, async (req, res) => {
 //     try {
 //       const payload = req.body;
 //       const query = payload._id
@@ -1046,26 +1046,38 @@ app.use(
   // ==========================================
   // STATIC ASSETS ROUTES (ALL FOLDERS INCLUDED)
   // ==========================================
-  app.use(express.static(path.join(__dirname, "FrontPage", "Frontend", "Practice-hub")));
-  app.use(express.static(path.join(__dirname, "FrontPage", "Frontend")));
-  app.use(express.static(path.join(__dirname, "FrontPage")));
-  app.use(express.static(path.join(__dirname, "views")));
-  app.use(express.static(path.join(__dirname, "public")));
-  app.use(express.static(path.join(__dirname, "audio")));
+  const smartStaticOpts = {
+    etag: true,
+    setHeaders: (res, filePath) => {
+      if (/\.(?:png|jpe?g|webp|avif|svg|ico|woff2?|ttf|mp3|ogg|wav)$/i.test(filePath)) {
+        res.setHeader("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
+      } else if (/\.(?:css|js)$/i.test(filePath)) {
+        res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
+      } else if (/\.html?$/i.test(filePath)) {
+        res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+      }
+    }
+  };
+  app.use(express.static(path.join(__dirname, "FrontPage", "Frontend", "Practice-hub"), smartStaticOpts));
+  app.use(express.static(path.join(__dirname, "FrontPage", "Frontend"), smartStaticOpts));
+  app.use(express.static(path.join(__dirname, "FrontPage"), smartStaticOpts));
+  app.use(express.static(path.join(__dirname, "views"), smartStaticOpts));
+  app.use(express.static(path.join(__dirname, "public"), smartStaticOpts));
+  app.use(express.static(path.join(__dirname, "audio"), smartStaticOpts));
 
   // 1. Cambridge Test Static Files (Cached for 7 days for instant test page loads)
   app.use(express.static(path.join(__dirname, "views", "cambridgetest"), { maxAge: "7d" }));
   app.use("/cambridgetest", express.static(path.join(__dirname, "views", "cambridgetest"), { maxAge: "7d" }));
 
   // 2. Practice by Question Type Static Files
-  app.use(express.static(path.join(__dirname, "views", "practice_pages", "listening")));
-  app.use(express.static(path.join(__dirname, "views", "practice_pages", "reading")));
-  app.use(express.static(path.join(__dirname, "views", "practice_pages", "writing")));
+  app.use(express.static(path.join(__dirname, "views", "practice_pages", "listening"), smartStaticOpts));
+  app.use(express.static(path.join(__dirname, "views", "practice_pages", "reading"), smartStaticOpts));
+  app.use(express.static(path.join(__dirname, "views", "practice_pages", "writing"), smartStaticOpts));
 
   // 3. Full Mock Test Static Files
-  app.use(express.static(path.join(__dirname, "views", "test_pages", "listening")));
-  app.use(express.static(path.join(__dirname, "views", "test_pages", "reading")));
-  app.use(express.static(path.join(__dirname, "views", "test_pages", "writing")));
+  app.use(express.static(path.join(__dirname, "views", "test_pages", "listening"), smartStaticOpts));
+  app.use(express.static(path.join(__dirname, "views", "test_pages", "reading"), smartStaticOpts));
+  app.use(express.static(path.join(__dirname, "views", "test_pages", "writing"), smartStaticOpts));
 
   app.use(
     "/.well-known/acme-challenge",
@@ -1171,6 +1183,9 @@ app.use(
         } else {
           out = out.replace(/<\/head>/i, `  <meta property="og:url" content="${safeCanon}">\n</head>`);
         }
+      }
+      if (!/<meta[^>]+property=["']og:image["'][^>]*>/i.test(out)) {
+        out = out.replace(/<\/head>/i, `  <meta property="og:image" content="https://ieltsmockpoint.com/Brandlogo.png">\n</head>`);
       }
       const robotsVal = robots || "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
       if (/<meta[^>]+name=["']robots["'][^>]*>/i.test(out)) {
@@ -1396,6 +1411,18 @@ app.use(
   }
   function setCachedTestData(key, data) {
     _testDataCache.set(key, { data, time: Date.now() });
+  }
+  function clearCachedTestData(prefix) {
+    if (!prefix) { _testDataCache.clear(); return; }
+    for (const k of _testDataCache.keys()) {
+      if (String(k).startsWith(prefix)) _testDataCache.delete(k);
+    }
+  }
+  function requireAdminSession(req, res, next) {
+    if (req.session && req.session.isAdmin === true) {
+      return next();
+    }
+    return res.status(401).json({ success: false, message: "Unauthorized admin session. Please log in again." });
   }
 
   app.get("/api/cambridge-listening-v2/:book/:testNo", async (req, res) => {
@@ -1648,7 +1675,7 @@ app.use(
   // =========================================================================
   // 1. PRACTICE BY QUESTION TYPE SAVE POST APIS (WITH UPSERT & SCHEMA FLEXIBILITY)
   // =========================================================================
-  app.post("/api/practice-questions", async (req, res) => {
+  app.post("/api/practice-questions", requireAdminSession, async (req, res) => {
     try {
       const payload = req.body;
       const ReadingModel = typeof readingPractice !== "undefined"
@@ -1676,7 +1703,7 @@ app.use(
     }
   });
 
-  app.post("/api/listening-practice-questions", async (req, res) => {
+  app.post("/api/listening-practice-questions", requireAdminSession, async (req, res) => {
     try {
       const payload = req.body;
       const ListeningModel = typeof listeningPractice !== "undefined"
@@ -1704,7 +1731,7 @@ app.use(
     }
   });
 
-  app.post("/api/writing-practice-questions", async (req, res) => {
+  app.post("/api/writing-practice-questions", requireAdminSession, async (req, res) => {
     try {
       const WritingModel = typeof writingPractice !== "undefined"
         ? writingPractice
@@ -1792,175 +1819,295 @@ app.use(
 
 
 // =========================================================================
-// CAMBRIDGE TEST SAVE APIS (LISTENING & READING) - MERGE SUPPORTED
+// CAMBRIDGE LISTENING V2 LOAD & SAVE APIS
 // =========================================================================
-app.post(["/api/save-cambridge-listening", "/admin/api/cambridge-listening/save"], async (req, res) => {
+app.get("/admin/api/cambridge-listening/load/:book/:testNo", requireAdminSession, async (req, res) => {
   try {
-    const payload = req.body;
-    console.log("--> Receiving Save Request:", payload.book, payload.testNo);
-
-    const book = Number(payload.book || payload.bookNumber);
-    const testNo = Number(payload.testNo || payload.testNumber);
-
-    if (!book || !testNo) {
-      return res.status(400).json({ success: false, message: "Book and Test Number are required" });
+    const bookParam = String(req.params.book || "").trim();
+    const testNo = Number(req.params.testNo);
+    const bookNum = Number(bookParam.replace(/\D/g, ""));
+    if (!bookNum || !testNo) {
+      return res.status(400).json({ success: false, message: "Valid Book and Test Number are required" });
     }
-
-    let Model;
-    if (mongoose.models.CambridgeListening) {
-      Model = mongoose.models.CambridgeListening;
-    } else {
-      Model = mongoose.model("CambridgeListening", new mongoose.Schema({}, { strict: false }));
-    }
-
-    // Existing document khuje ber kora (Merge korar jonno)
-    const existingDoc = await Model.findOne({
-      $or: [{ book, testNo }, { bookNumber: book, testNumber: testNo }]
+    const db = mongoose.connection.db;
+    const doc = await db.collection("cambridge_listening_v2").findOne({
+      $or: [
+        { book: bookNum, testNo },
+        { book: String(bookNum), testNo: String(testNo) },
+        { bookNumber: bookNum, testNumber: testNo }
+      ]
     });
-
-    // 1. Merge Questions (Jei part ashbe shei part filter kore replace/append kora)
-    let updatedQuestions = existingDoc && existingDoc.questions ? [...existingDoc.questions] : [];
-    const incomingQuestions = payload.questions || [];
-
-    if (incomingQuestions.length > 0) {
-      // Incoming payload er moddhe thaka parts gulo track kora
-      const incomingParts = [...new Set(incomingQuestions.map(q => q.part))];
-      // Ager array theke ei parts gulor purana questions baad dewa
-      updatedQuestions = updatedQuestions.filter(q => !incomingParts.includes(q.part));
-      // Nutun questions jukto kora
-      updatedQuestions = [...updatedQuestions, ...incomingQuestions];
+    if (!doc) {
+      return res.status(404).json({ success: false, message: "Test not found in cambridge_listening_v2" });
     }
-
-    // 2. Merge Instructions
-    let updatedInstructions = existingDoc && existingDoc.instructions ? [...existingDoc.instructions] : [];
-    const incomingInstructions = payload.instructions || [];
-
-    if (incomingInstructions.length > 0) {
-      const incomingGroupIds = incomingInstructions.map(i => i.group);
-      updatedInstructions = updatedInstructions.filter(i => !incomingGroupIds.includes(i.group));
-      updatedInstructions = [...updatedInstructions, ...incomingInstructions];
-    }
-
-    // 3. Merge Answers
-    const updatedAnswers = {
-      ...(existingDoc && existingDoc.answers ? existingDoc.answers : {}),
-      ...(payload.answers || {})
-    };
-
-    // 4. Part Audios Handling (Part wise store kora)
-    // partAudios ekta object hobe { "1": "link1", "2": "link2", "3": "link3", "4": "link4" }
-    let updatedPartAudios = {};
-    if (existingDoc && existingDoc.partAudios) {
-      // Schema te Map type hole Map theke plain object e convert kora
-      if (existingDoc.partAudios instanceof Map) {
-        updatedPartAudios = Object.fromEntries(existingDoc.partAudios);
-      } else if (typeof existingDoc.partAudios === 'object') {
-        updatedPartAudios = { ...existingDoc.partAudios };
-      }
-    }
-    if (
-      Object.keys(updatedPartAudios).length === 0 &&
-      existingDoc && typeof existingDoc.audioUrl === 'string' && existingDoc.audioUrl
-    ) {
-      // Ager global audioUrl jodi theke thake
-      updatedPartAudios["1"] = existingDoc.audioUrl;
-    }
-
-    // Nutun part audios update kora
-    if (payload.partAudios && typeof payload.partAudios === 'object') {
-      updatedPartAudios = { ...updatedPartAudios, ...payload.partAudios };
-    } else if (payload.audioUrl) {
-      // Target part specify na thakle context/payload theke audioUrl map kora
-      const activePart = payload.activePart || (incomingQuestions[0] ? incomingQuestions[0].part : 1);
-      updatedPartAudios[activePart] = payload.audioUrl.trim();
-    }
-
-    // Database Update / Save
-    const result = await Model.findOneAndUpdate(
-      { $or: [{ book, testNo }, { bookNumber: book, testNumber: testNo }] },
-      { 
-        $set: {
-          book,
-          testNo,
-          bookNumber: book,
-          testNumber: testNo,
-          audioUrl: payload.audioUrl || (existingDoc ? existingDoc.audioUrl : ""), // fallback
-          partAudios: updatedPartAudios,
-          questions: updatedQuestions,
-          instructions: updatedInstructions,
-          answers: updatedAnswers
-        } 
-      },
-      { new: true, upsert: true, strict: false }
-    );
-
-    console.log(`--> Save Success: Cambridge ${book} Test ${testNo}`);
-    return res.status(200).json({ 
-      success: true, 
-      message: `Cambridge ${book} Test ${testNo} saved and merged successfully!` 
-    });
+    return res.json({ success: true, data: doc });
   } catch (err) {
-    console.error("--> Save Error:", err);
+    console.error("--> Load Listening V2 Error:", err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
-app.post('/api/cambridge-writing/save', async (req, res) => {
+
+app.post(["/api/save-cambridge-listening", "/admin/api/cambridge-listening/save"], requireAdminSession, async (req, res) => {
   try {
-    const { book, testNo, title, task1, task2 } = req.body;
-
-    // Database Operation (MongoDB / MySQL)
-    // await WritingTest.updateOne({ book, testNo }, req.body, { upsert: true });
-
-    return res.status(200).json({ 
-      success: true, 
-      message: "Saved successfully!" 
-    });
-  } catch (err) {
-    return res.status(500).json({ 
-      success: false, 
-      message: err.message 
-    });
-  }
-});
-
-// Reading Save Route
-app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], async (req, res) => {
-  try {
-    const payload = req.body;
-    const book = Number(payload.book || payload.bookNumber);
+    const payload = req.body || {};
+    const book = Number(String(payload.book || payload.bookNumber || "").replace(/\D/g, ""));
     const testNo = Number(payload.testNo || payload.testNumber);
 
     if (!book || !testNo) {
       return res.status(400).json({ success: false, message: "Book and Test Number are required" });
     }
 
-    let Model;
-    if (mongoose.models.CambridgeReading) {
-      Model = mongoose.models.CambridgeReading;
-    } else {
-      Model = mongoose.model("CambridgeReading", new mongoose.Schema({}, { strict: false }));
+    const partAudios = payload.partAudios && typeof payload.partAudios === "object" ? payload.partAudios : {};
+    const audioUrl = String(payload.audioUrl || partAudios["1"] || "").trim();
+    const updateDoc = {
+      book,
+      testNo,
+      title: String(payload.title || `Cambridge IELTS ${book} Listening Test ${testNo}`).trim(),
+      audioUrl,
+      partAudios,
+      transcripts: payload.transcripts && typeof payload.transcripts === "object" ? payload.transcripts : {},
+      questionGroups: Array.isArray(payload.questionGroups) ? payload.questionGroups : [],
+      answers: payload.answers && typeof payload.answers === "object" ? payload.answers : {},
+      explanations: payload.explanations && typeof payload.explanations === "object" ? payload.explanations : {},
+      traps: payload.traps && typeof payload.traps === "object" ? payload.traps : {},
+      evidencePhrases: payload.evidencePhrases && typeof payload.evidencePhrases === "object" ? payload.evidencePhrases : {},
+      isPublished: payload.isPublished !== false,
+      updatedAt: new Date()
+    };
+
+    const db = mongoose.connection.db;
+    await db.collection("cambridge_listening_v2").updateOne(
+      {
+        $or: [
+          { book, testNo },
+          { book: String(book), testNo: String(testNo) }
+        ]
+      },
+      { $set: updateDoc },
+      { upsert: true }
+    );
+    clearCachedTestData("cl_v2_");
+
+    return res.status(200).json({
+      success: true,
+      message: `Cambridge Listening V2 (Book ${book}, Test ${testNo}) saved to cambridge_listening_v2!`
+    });
+  } catch (err) {
+    console.error("--> Save Listening V2 Error:", err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+// Cambridge Writing Load & Save Routes (cambridgewritings)
+app.get("/admin/api/cambridge-writing/load/:book/:testNo", requireAdminSession, async (req, res) => {
+  try {
+    const bookParam = String(req.params.book || "").trim();
+    const testNo = Number(req.params.testNo);
+    const isGT = req.query.track === "gt" || bookParam.toLowerCase().includes("gt");
+    const bookNum = Number(bookParam.replace(/\D/g, ""));
+    if (!bookNum || !testNo) {
+      return res.status(400).json({ success: false, message: "Valid Book and Test Number are required" });
+    }
+    const db = mongoose.connection.db;
+    const query = isGT
+      ? {
+          $or: [
+            { book: `gt-${bookNum}`, testNo },
+            { book: `gt${bookNum}`, testNo },
+            { book: bookParam, testNo },
+            { book: bookNum, testNo, testType: "GT" },
+            { bookNumber: bookNum, testNumber: testNo, testType: "GT" }
+          ]
+        }
+      : {
+          $or: [
+            { book: bookNum, testNo, testType: { $ne: "GT" } },
+            { bookNumber: bookNum, testNumber: testNo, testType: { $ne: "GT" } }
+          ]
+        };
+    const doc = await db.collection("cambridgewritings").findOne(query);
+    if (!doc) {
+      return res.status(404).json({ success: false, message: "Test not found in cambridgewritings" });
+    }
+    return res.json({ success: true, data: doc });
+  } catch (err) {
+    console.error("--> Load Writing Error:", err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+app.post(["/api/cambridge-writing/save", "/admin/api/cambridge-writing/save"], requireAdminSession, async (req, res) => {
+  try {
+    const payload = req.body || {};
+    const rawBook = String(payload.book || payload.bookNumber || "").trim();
+    const isGT = payload.testType === "GT" || payload.track === "gt" || payload.isGeneralTraining === true || rawBook.toLowerCase().includes("gt");
+    const bookNum = Number(rawBook.replace(/\D/g, ""));
+    const testNo = Number(payload.testNo || payload.testNumber);
+
+    if (!bookNum || !testNo) {
+      return res.status(400).json({ success: false, message: "Book and Test Number are required" });
     }
 
-    const result = await Model.findOneAndUpdate(
-      { $or: [{ book, testNo }, { bookNumber: book, testNumber: testNo }] },
-      { 
-        $set: {
-          book,
-          testNo,
-          bookNumber: book,
-          testNumber: testNo,
-          passages: payload.passages || [],
-          questions: payload.questions || [],
-          instructions: payload.instructions || [],
-          answers: payload.answers || {}
-        } 
-      },
-      { new: true, upsert: true, strict: false }
-    );
+    const storedBook = isGT ? `gt-${bookNum}` : bookNum;
+    const title = String(payload.title || `Cambridge ${bookNum} Test ${testNo} ${isGT ? "General Training" : "Academic"} Writing`).trim();
 
-    return res.status(200).json({ success: true, message: `Cambridge Reading ${book} Test ${testNo} saved successfully!` });
+    let writingObj = payload.writing;
+    if (!writingObj || !Array.isArray(writingObj.questions)) {
+      const t1 = payload.task1 || {};
+      const t2 = payload.task2 || {};
+      const imgs1 = Array.isArray(t1.image) ? t1.image : (t1.imageUrl ? [t1.imageUrl] : []);
+      writingObj = {
+        title,
+        questions: [
+          { part: 1, question: String(t1.question || t1.prompt || "").trim(), image: imgs1.filter(Boolean) },
+          { part: 2, question: String(t2.question || t2.prompt || "").trim(), image: [] }
+        ]
+      };
+      if (payload.sampleAnswers) writingObj.sampleAnswers = payload.sampleAnswers;
+    }
+
+    const updateDoc = {
+      book: storedBook,
+      bookNumber: bookNum,
+      testNo,
+      testNumber: testNo,
+      testType: isGT ? "GT" : "Academic",
+      isGeneralTraining: isGT,
+      isPublished: payload.isPublished !== false,
+      title,
+      writing: writingObj,
+      updatedAt: new Date()
+    };
+
+    const db = mongoose.connection.db;
+    const query = isGT
+      ? {
+          $or: [
+            { book: `gt-${bookNum}`, testNo },
+            { book: `gt${bookNum}`, testNo },
+            { book: bookNum, testNo, testType: "GT" }
+          ]
+        }
+      : {
+          $or: [
+            { book: bookNum, testNo, testType: { $ne: "GT" } },
+            { bookNumber: bookNum, testNumber: testNo, testType: { $ne: "GT" } }
+          ]
+        };
+
+    await db.collection("cambridgewritings").updateOne(query, { $set: updateDoc }, { upsert: true });
+    clearCachedTestData("cw_");
+
+    return res.status(200).json({
+      success: true,
+      message: `Cambridge Writing (${isGT ? "GT " : ""}Book ${bookNum}, Test ${testNo}) saved to cambridgewritings!`
+    });
   } catch (err) {
-    console.error("--> Save Reading Error:", err);
+    console.error("--> Save Writing Error:", err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// Reading V2 Load Route (Admin Builder)
+app.get("/admin/api/cambridge-reading/load/:book/:testNo", requireAdminSession, async (req, res) => {
+  try {
+    const bookParam = String(req.params.book || "").trim();
+    const testNo = Number(req.params.testNo);
+    const isGT = req.query.track === "gt" || bookParam.toLowerCase().includes("gt");
+    const bookNum = Number(bookParam.replace(/\D/g, ""));
+    if (!bookNum || !testNo) {
+      return res.status(400).json({ success: false, message: "Valid Book and Test Number are required" });
+    }
+    const db = mongoose.connection.db;
+    const query = isGT
+      ? {
+          $or: [
+            { book: `gt-${bookNum}`, testNo },
+            { book: `gt${bookNum}`, testNo },
+            { book: `GT-${bookNum}`, testNo },
+            { book: bookParam, testNo },
+            { book: bookNum, testNo, testType: "GT" },
+            { bookNumber: bookNum, testNumber: testNo, testType: "GT" }
+          ]
+        }
+      : {
+          $or: [
+            { book: bookNum, testNo, testType: { $ne: "GT" } },
+            { book: String(bookNum), testNo: String(testNo), testType: { $ne: "GT" } },
+            { bookNumber: bookNum, testNumber: testNo, testType: { $ne: "GT" } }
+          ]
+        };
+    const doc = await db.collection("cambridge_reading_v2").findOne(query);
+    if (!doc) {
+      return res.status(404).json({ success: false, message: "Test not found in cambridge_reading_v2" });
+    }
+    return res.json({ success: true, data: doc });
+  } catch (err) {
+    console.error("--> Load Reading V2 Error:", err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// Reading V2 Save Route (Saves directly to live cambridge_reading_v2)
+app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], requireAdminSession, async (req, res) => {
+  try {
+    const payload = req.body || {};
+    const rawBook = String(payload.book || payload.bookNumber || "").trim();
+    const isGT = payload.testType === "GT" || payload.track === "gt" || rawBook.toLowerCase().includes("gt");
+    const bookNum = Number(rawBook.replace(/\D/g, ""));
+    const testNo = Number(payload.testNo || payload.testNumber);
+
+    if (!bookNum || !testNo) {
+      return res.status(400).json({ success: false, message: "Book and Test Number are required" });
+    }
+
+    const storedBook = isGT ? `gt-${bookNum}` : bookNum;
+    const normalizedAnswers = {};
+    if (payload.answers && typeof payload.answers === "object") {
+      for (const [k, v] of Object.entries(payload.answers)) {
+        normalizedAnswers[String(k)] = Array.isArray(v) ? v : [String(v ?? "").trim()].filter(Boolean);
+      }
+    }
+
+    const updateDoc = {
+      book: storedBook,
+      testNo,
+      title: String(payload.title || `Cambridge ${isGT ? "GT " : ""}${bookNum} - Reading Test ${testNo}`).trim(),
+      testType: isGT ? "GT" : "Academic",
+      passages: Array.isArray(payload.passages) ? payload.passages : [],
+      questionGroups: Array.isArray(payload.questionGroups) ? payload.questionGroups : [],
+      answers: normalizedAnswers,
+      answerExplanations: payload.answerExplanations && typeof payload.answerExplanations === "object" ? payload.answerExplanations : {},
+      traps: payload.traps && typeof payload.traps === "object" ? payload.traps : {},
+      evidenceHighlights: payload.evidenceHighlights && typeof payload.evidenceHighlights === "object" ? payload.evidenceHighlights : {},
+      updatedAt: new Date()
+    };
+
+    const db = mongoose.connection.db;
+    const query = isGT
+      ? {
+          $or: [
+            { book: `gt-${bookNum}`, testNo },
+            { book: `gt${bookNum}`, testNo },
+            { book: `GT-${bookNum}`, testNo },
+            { book: bookNum, testNo, testType: "GT" }
+          ]
+        }
+      : {
+          $or: [
+            { book: bookNum, testNo, testType: { $ne: "GT" } },
+            { book: String(bookNum), testNo: String(testNo), testType: { $ne: "GT" } }
+          ]
+        };
+
+    await db.collection("cambridge_reading_v2").updateOne(query, { $set: updateDoc }, { upsert: true });
+    clearCachedTestData("cr_v2_");
+
+    return res.status(200).json({
+      success: true,
+      message: `Cambridge Reading V2 (${isGT ? "GT " : ""}Book ${bookNum}, Test ${testNo}) saved to cambridge_reading_v2!`
+    });
+  } catch (err) {
+    console.error("--> Save Reading V2 Error:", err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
@@ -1991,6 +2138,79 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
 
   app.get(["/cambridge-writing-builder", "/admin/cambridge-writing-builder"], (req, res) => {
     res.render("admin/cambridge-writing-builder");
+  });
+
+  // ==========================================
+  // FULL MOCK BUILDER (test-questions) APIS
+  // ==========================================
+  app.get(["/full-mock-builder", "/admin/full-mock-builder"], (req, res) => {
+    res.sendFile(path.join(__dirname, "views", "admin", "full-mock-builder.html"));
+  });
+
+  app.get("/admin/api/full-mock/list", requireAdminSession, async (req, res) => {
+    try {
+      const db = mongoose.connection.db;
+      const docs = await db.collection("test-questions").find({}, {
+        projection: { mockNumber: 1, plan: 1, track: 1, "listening.answers": 1, "reading.answers": 1, "writing.questions": 1 }
+      }).sort({ mockNumber: 1 }).toArray();
+      const items = docs.map(d => ({
+        mockNumber: d.mockNumber,
+        plan: d.plan || "free",
+        track: d.track || "Academic",
+        lAns: Object.keys(d.listening?.answers || {}).length,
+        rAns: Object.keys(d.reading?.answers || {}).length,
+        wCount: (d.writing?.questions || []).length
+      }));
+      return res.json({ success: true, items });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  });
+
+  app.get("/admin/api/full-mock/load/:mockNumber", requireAdminSession, async (req, res) => {
+    try {
+      const mockNumber = String(req.params.mockNumber || "").trim();
+      if (!mockNumber) return res.status(400).json({ success: false, message: "mockNumber is required" });
+      const db = mongoose.connection.db;
+      const doc = await db.collection("test-questions").findOne({ mockNumber });
+      if (!doc) return res.status(404).json({ success: false, message: `Mock "${mockNumber}" not found in test-questions` });
+      return res.json({ success: true, data: doc });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  });
+
+  app.post("/admin/api/full-mock/save", requireAdminSession, async (req, res) => {
+    try {
+      const payload = req.body || {};
+      const mockNumber = String(payload.mockNumber || "").trim();
+      if (!mockNumber) return res.status(400).json({ success: false, message: "mockNumber is required" });
+
+      const updateDoc = {
+        mockNumber,
+        plan: String(payload.plan || "free").trim(),
+        track: String(payload.track || "Academic").trim(),
+        listening: payload.listening && typeof payload.listening === "object" ? payload.listening : { partAudios: {}, questions: [], instructions: [], answers: {} },
+        reading: payload.reading && typeof payload.reading === "object" ? payload.reading : { passages: [], questions: [], instructions: [], answers: {} },
+        writing: payload.writing && typeof payload.writing === "object" ? payload.writing : { questions: [] },
+        updatedAt: new Date()
+      };
+
+      const db = mongoose.connection.db;
+      await db.collection("test-questions").updateOne(
+        { mockNumber },
+        { $set: updateDoc },
+        { upsert: true }
+      );
+      clearCachedTestData();
+
+      return res.json({
+        success: true,
+        message: `Full Mock "${mockNumber}" saved to test-questions!`
+      });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
   });
 
   // ==========================================
@@ -2940,7 +3160,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
   // ==========================================
   // BLOG REST APIS (SAVE & RETRIEVE)
   // ==========================================
-  app.post("/api/blogs", async (req, res) => {
+  app.post("/api/blogs", requireAdminSession, async (req, res) => {
     try {
       const payload = req.body;
       const query = payload._id
@@ -2999,7 +3219,7 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
   // ==========================================
   // LESSON REST APIS (SAVE & RETRIEVE)
   // ==========================================
-  app.post("/api/lessons", async (req, res) => {
+  app.post("/api/lessons", requireAdminSession, async (req, res) => {
     try {
       const payload = req.body;
       const query = payload._id
@@ -3122,6 +3342,9 @@ app.post(["/api/save-cambridge-reading", "/admin/api/cambridge-reading/save"], a
 });
 app.get(["/admin", "/admin/dashboard", "/admin-dashboard"], (req, res) => {
   res.sendFile(path.join(__dirname, "views", "admin", "dashboard.html"));
+});
+app.get(["/admin/qa-monitor", "/admin/qa"], (req, res) => {
+  res.sendFile(path.join(__dirname, "views", "admin", "qa-monitor.html"));
 });
 
 app.get(["/pricing", "/pricing.html"], (req, res) => {
@@ -3422,7 +3645,7 @@ app.get(["/speaking-test", "/speaking-practice"], (req, res) => {
   }
   const seo = sId ? {
     title: ssr && ssr.titleLabel
-      ? `${ssr.titleLabel} – AI Examiner | IELTS Mockpoint`
+      ? `${ssrTestSeo.truncate(ssr.titleLabel, 42)} – AI Examiner | IELTS Mockpoint`
       : `IELTS Speaking Mock Test ${sId} – AI Examiner | IELTS Mockpoint`,
     description: ssr && ssr.topicSummary
       ? ssrTestSeo.truncate(`IELTS Speaking Mock Test ${sId} (${ssr.topicSummary}). Practise Part 1, 2 & 3 free with 3D AI Examiner & score.`, 156)
