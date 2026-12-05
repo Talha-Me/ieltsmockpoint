@@ -1,6 +1,7 @@
 {
   "scripts": {
-    "start": "nodemon app.js"
+    "start": "nodemon app.js",
+    "qa": "node scripts/qa-monitor.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

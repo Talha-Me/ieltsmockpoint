@@ -136,6 +136,61 @@ function injectBcStyles() {
       .bc-review-body { grid-template-columns: 1fr; }
       .bc-result-header h1 { font-size: 22px; }
     }
+
+    /* Unified Compact End-of-Module Popup */
+    .mp-mod-overlay { position: fixed; inset: 0; z-index: 100005; background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; padding: 16px; font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; color: #0f172a; }
+    .mp-mod-card { background: #ffffff; border-radius: 20px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28); border: 1px solid #e2e8f0; padding: 22px 24px 20px; box-sizing: border-box; }
+    .mp-mod-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid #f1f5f9; margin-bottom: 16px; }
+    .mp-mod-logo { height: 26px; width: auto; object-fit: contain; display: block; }
+    .mp-mod-pill { font-size: 11px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 4px 10px; border-radius: 999px; }
+    .mp-mod-title { margin: 0 0 4px; font-size: 19px; font-weight: 800; color: #0b2b52; letter-spacing: -0.2px; }
+    .mp-mod-sub { margin: 0 0 16px; font-size: 13px; color: #64748b; line-height: 1.45; }
+    .mp-mod-scorebox { display: grid; grid-template-columns: 155px 1fr; gap: 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 16px; align-items: center; }
+    .mp-mod-bandtile { background: linear-gradient(150deg, #071c4c 0%, #0b2b52 55%, #1565c9 100%); color: #ffffff; border-radius: 12px; padding: 14px 10px; text-align: center; }
+    .mp-mod-bandlbl { font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: 0.85; color: #ffffff; }
+    .mp-mod-bandval { font-size: 34px; font-weight: 900; line-height: 1.1; margin: 4px 0; color: #ffffff; }
+    .mp-mod-cefr { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.18); color: #ffffff; }
+    .mp-mod-rawcol { display: flex; flex-direction: column; gap: 8px; }
+    .mp-mod-rawtop { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .mp-mod-rawscore { font-size: 26px; font-weight: 900; color: #0b2b52; line-height: 1; }
+    .mp-mod-rawscore small { font-size: 14px; font-weight: 700; color: #64748b; }
+    .mp-mod-pct { font-size: 12.5px; font-weight: 800; color: #15803d; }
+    .mp-mod-bar { width: 100%; height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .mp-mod-bar > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #16a34a, #22c55e); }
+    .mp-mod-stats { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: #64748b; }
+    .mp-mod-stats .ok { color: #15803d; }
+    .mp-mod-stats .bad { color: #dc2626; }
+    .mp-mod-drawer { display: none; border: 1px solid #e2e8f0; border-radius: 12px; background: #fbfdff; margin-bottom: 16px; overflow: hidden; }
+    .mp-mod-drawer.open { display: block; }
+    .mp-mod-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; }
+    .mp-mod-drawer-head span { font-size: 12px; font-weight: 800; color: #0b2b52; }
+    .mp-mod-filters { display: flex; gap: 6px; }
+    .mp-mod-fbtn { padding: 3px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #ffffff; color: #475569; font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .mp-mod-fbtn.active { background: #0b2b52; border-color: #0b2b52; color: #ffffff; }
+    .mp-mod-list { max-height: 210px; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .mp-mod-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; background: #ffffff; border: 1px solid #e2e8f0; border-left: 3px solid #16a34a; font-size: 12.5px; }
+    .mp-mod-row.bad { border-left-color: #dc2626; background: #fffcfc; }
+    .mp-mod-qnum { width: 26px; height: 26px; border-radius: 6px; background: #ecfdf5; color: #15803d; font-weight: 800; font-size: 11.5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .mp-mod-row.bad .mp-mod-qnum { background: #fef2f2; color: #dc2626; }
+    .mp-mod-ans { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; min-width: 0; }
+    .mp-mod-ans small { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.4px; color: #94a3b8; font-weight: 700; }
+    .mp-mod-ans strong { font-weight: 700; color: #0f172a; word-break: break-word; }
+    .mp-mod-ans strong.wrong { color: #dc2626; }
+    .mp-mod-ans strong.empty { color: #94a3b8; font-style: italic; font-weight: 500; }
+    .mp-mod-actions { display: flex; flex-direction: column; gap: 9px; }
+    .mp-mod-primary { width: 100%; padding: 12px 16px; border-radius: 10px; border: none; background: #d52b1e; color: #ffffff; font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit; transition: background 0.16s ease; }
+    .mp-mod-primary:hover { background: #b91c1c; }
+    .mp-mod-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .mp-mod-secrow { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .mp-mod-secbtn { padding: 10px 12px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0b2b52; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.16s ease; }
+    .mp-mod-secbtn:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .mp-mod-secbtn.active { background: #eff6ff; border-color: #1565c9; color: #1565c9; }
+    .mp-mod-note { margin: 14px 0 0; font-size: 11.5px; color: #64748b; text-align: center; line-height: 1.45; }
+    @media (max-width: 520px) {
+      .mp-mod-card { padding: 18px 16px; }
+      .mp-mod-scorebox { grid-template-columns: 1fr; }
+      .mp-mod-secrow { grid-template-columns: 1fr; }
+    }
   `;
   document.head.appendChild(style);
 }
@@ -399,83 +454,199 @@ function countAnsweredReading() {
   ).length;
 }
 
-// Test শেষ হলে: Preview / Start Writing / Back Home (card)
+function calculateReadingBandCompact(correct, isGT = false) {
+  const c = Number(correct) || 0;
+  if (isGT) {
+    if (c >= 40) return 9.0;
+    if (c >= 39) return 8.5;
+    if (c >= 37) return 8.0;
+    if (c >= 36) return 7.5;
+    if (c >= 34) return 7.0;
+    if (c >= 32) return 6.5;
+    if (c >= 30) return 6.0;
+    if (c >= 27) return 5.5;
+    if (c >= 23) return 5.0;
+    if (c >= 19) return 4.5;
+    if (c >= 15) return 4.0;
+    if (c >= 12) return 3.5;
+    if (c >= 9) return 3.0;
+    return 2.5;
+  }
+  if (c >= 39) return 9.0;
+  if (c >= 37) return 8.5;
+  if (c >= 35) return 8.0;
+  if (c >= 33) return 7.5;
+  if (c >= 30) return 7.0;
+  if (c >= 27) return 6.5;
+  if (c >= 23) return 6.0;
+  if (c >= 19) return 5.5;
+  if (c >= 15) return 5.0;
+  if (c >= 13) return 4.5;
+  if (c >= 10) return 4.0;
+  if (c >= 8) return 3.5;
+  if (c >= 6) return 3.0;
+  return 2.5;
+}
+
+function getReadingCefr(band) {
+  const b = parseFloat(band);
+  if (b >= 8.5) return "CEFR C2";
+  if (b >= 7.0) return "CEFR C1";
+  if (b >= 5.5) return "CEFR B2";
+  if (b >= 4.0) return "CEFR B1";
+  return "CEFR A2";
+}
+
+// Test শেষ হলে: Unified Clean Compact Popup (Band + CEFR + Score + Inline Mistakes + Continue to Writing)
 function showMockConfirmationModal(score, mistakes, reason) {
   injectBcStyles();
   const existingConfirm = document.getElementById("mock-confirm-modal");
   if (existingConfirm) existingConfirm.remove();
 
+  const readingResults = buildModuleResults(answers, mistakes || {}, answerArrayUpdated);
+  const total = readingResults.length || 40;
+  const correct = readingResults.filter((r) => r.isCorrect).length;
+  const unanswered = readingResults.filter((r) => !r.answered).length;
+  const wrongOnly = Math.max(0, total - correct - unanswered);
+  const wrongAll = total - correct;
+  const pct = Math.round((correct / total) * 100);
+
+  const activeMockId = (typeof parsedQuestionData !== "undefined" && parsedQuestionData && parsedQuestionData.mockNumber)
+    || sessionStorage.getItem("currentMockId")
+    || localStorage.getItem("currentMockId")
+    || (new URLSearchParams(window.location.search).get("mockID") || "");
+  const isGT = /General/i.test(activeMockId);
+  const band = calculateReadingBandCompact(correct, isGT);
+  const cefr = getReadingCefr(band);
+
   const isTimeUp = reason === "timeup";
-  const title = isTimeUp ? "Time&#39;s Up!" : "Reading Test Finished!";
+  const title = isTimeUp ? "Time's Up — Reading Locked" : "Reading Test Completed";
   const lead = isTimeUp
-    ? "Your Reading test time has ended. Your answers have been submitted and locked."
-    : "You have finished the Reading test. Your answers have been submitted and locked.";
+    ? "Your Reading test time has ended. Review your quick score below or continue to Writing."
+    : "Great job! Here is your instant Reading score. Continue to Writing when ready.";
 
-  const headIcon = isTimeUp
-    ? `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#d52b1e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`
-    : `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#d52b1e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>`;
-
-  const eyeIcon = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
-  const arrowIcon = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
-  const homeIcon = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>`;
-
-  const totalQ = Object.keys(answers || {}).length || 40;
-  const answered = countAnsweredReading();
-  const unanswered = Math.max(0, totalQ - answered);
+  const rowsHtml = readingResults.map((r) => {
+    const userVal = r.answered
+      ? `<strong class="${r.isCorrect ? "" : "wrong"}">${escapeHtml(r.user)}</strong>`
+      : `<strong class="empty">Not answered</strong>`;
+    return `
+      <div class="mp-mod-row ${r.isCorrect ? "ok" : "bad"}" data-ok="${r.isCorrect ? 1 : 0}">
+        <div class="mp-mod-qnum">${escapeHtml(r.id)}</div>
+        <div class="mp-mod-ans">
+          <div><small>Your answer</small>${userVal}</div>
+          <div><small>Correct answer</small><strong>${escapeHtml(r.correct)}</strong></div>
+        </div>
+      </div>`;
+  }).join("");
 
   const confirmHtml = `
-    <div id="mock-confirm-modal" class="bc-overlay">
-      <div class="bc-card bc-card-modern">
-        <div class="bc-card-head">
-          <div class="bc-icon">${headIcon}</div>
-          <h2>${title}</h2>
-          <p>Reading Test</p>
+    <div id="mock-confirm-modal" class="mp-mod-overlay">
+      <div class="mp-mod-card" role="dialog" aria-modal="true">
+        <div class="mp-mod-top">
+          <img src="/Brandlogo.png" alt="IELTS Mockpoint" class="mp-mod-logo">
+          <span class="mp-mod-pill">Reading Completed</span>
         </div>
 
-        <div class="bc-card-body">
-          <p class="bc-lead">${lead}</p>
-          <div class="bc-pills">
-            <div class="bc-pill bc-pill-blue"><b>${answered}</b><span>Answered</span></div>
-            <div class="bc-pill bc-pill-red"><b>${unanswered}</b><span>Not answered</span></div>
+        <h2 class="mp-mod-title">${title}</h2>
+        <p class="mp-mod-sub">${lead}</p>
+
+        <div class="mp-mod-scorebox">
+          <div class="mp-mod-bandtile">
+            <div class="mp-mod-bandlbl">Band Score</div>
+            <div class="mp-mod-bandval">${band.toFixed(1)}</div>
+            <span class="mp-mod-cefr">${cefr}</span>
           </div>
-          <p class="bc-question">What would you like to do next?</p>
+          <div class="mp-mod-rawcol">
+            <div class="mp-mod-rawtop">
+              <div class="mp-mod-rawscore">${correct} <small>/ ${total}</small></div>
+              <span class="mp-mod-pct">${pct}%</span>
+            </div>
+            <div class="mp-mod-bar"><div style="width:${pct}%;"></div></div>
+            <div class="mp-mod-stats">
+              <span class="ok">✓ ${correct} Correct</span>
+              <span class="bad">✕ ${wrongOnly} Wrong</span>
+              <span>– ${unanswered} Empty</span>
+            </div>
+          </div>
         </div>
 
-        <div class="bc-options">
-          <button id="quit-test-btn" class="bc-option bc-option-blue" type="button">
-            <span class="bc-option-icon">${eyeIcon}</span>
-            <span class="bc-option-text"><strong>Preview Answers</strong><small>See your Listening and Reading scores and every answer</small></span>
-          </button>
-          <button id="proceed-writing-btn" class="bc-option bc-option-red" type="button">
-            <span class="bc-option-icon">${arrowIcon}</span>
-            <span class="bc-option-text"><strong>Start Writing Test</strong><small>Continue to the next part of your exam</small></span>
-          </button>
+        <div id="mp-mod-drawer" class="mp-mod-drawer">
+          <div class="mp-mod-drawer-head">
+            <span>Quick Answer Check</span>
+            <div class="mp-mod-filters">
+              <button type="button" class="mp-mod-fbtn active" data-f="wrong">Mistakes (${wrongAll})</button>
+              <button type="button" class="mp-mod-fbtn" data-f="all">All (${total})</button>
+            </div>
+          </div>
+          <div class="mp-mod-list" id="mp-mod-list">
+            ${rowsHtml}
+          </div>
         </div>
 
-        <div class="bc-home-row">
-          <button id="bc-home-btn" class="bc-home-link" type="button">${homeIcon}<span>Back to Home</span></button>
+        <div class="mp-mod-actions">
+          <button id="proceed-writing-btn" class="mp-mod-primary" type="button">Continue to Writing Test &rarr;</button>
+          <div class="mp-mod-secrow">
+            <button id="quit-test-btn" class="mp-mod-secbtn" type="button">${wrongAll > 0 ? `View Mistakes (${wrongAll})` : `View Answers (${total})`}</button>
+            <button id="bc-home-btn" class="mp-mod-secbtn" type="button">Finish &amp; Exit to Mocks</button>
+          </div>
         </div>
 
-        <p class="bc-card-note-bottom">If you choose Preview or Back to Home, your exam will end here.</p>
+        <p class="mp-mod-note">Full Passage Highlights &amp; Explanations are available after completing the Full Mock or in your Dashboard.</p>
       </div>
     </div>
   `;
 
   document.body.insertAdjacentHTML("beforeend", confirmHtml);
 
-  // Preview করলে Listening + Reading রেজাল্ট দেখাবে
-  document.getElementById("quit-test-btn").addEventListener("click", () => {
-    document.getElementById("mock-confirm-modal").remove();
-    showReadingResultModal(score, mistakes);
+  const modal = document.getElementById("mock-confirm-modal");
+  const drawer = document.getElementById("mp-mod-drawer");
+  const previewBtn = document.getElementById("quit-test-btn");
+
+  function applyDrawerFilter(mode) {
+    modal.querySelectorAll(".mp-mod-row").forEach((row) => {
+      const ok = row.getAttribute("data-ok") === "1";
+      row.style.display = mode === "all" || !ok ? "flex" : "none";
+    });
+  }
+  applyDrawerFilter(wrongAll > 0 ? "wrong" : "all");
+  if (wrongAll === 0) {
+    modal.querySelectorAll(".mp-mod-fbtn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-f") === "all"));
+  }
+
+  modal.querySelectorAll(".mp-mod-fbtn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      modal.querySelectorAll(".mp-mod-fbtn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      applyDrawerFilter(btn.getAttribute("data-f"));
+    });
   });
+
+  if (previewBtn && drawer) {
+    previewBtn.addEventListener("click", () => {
+      const open = drawer.classList.toggle("open");
+      previewBtn.classList.toggle("active", open);
+      previewBtn.textContent = open
+        ? "Hide Mistakes"
+        : (wrongAll > 0 ? `View Mistakes (${wrongAll})` : `View Answers (${total})`);
+    });
+  }
 
   // Proceed দিলে রাইটিংয়ের ইনস্ট্রাকশন ভিডিও পেজে নিয়ে যাবে
   document.getElementById("proceed-writing-btn").addEventListener("click", () => {
     window.location.href = "/mock-test";
   });
 
-  // Back to Home
+  // Finish & Exit to Mocks (clean session)
   document.getElementById("bc-home-btn").addEventListener("click", () => {
+    try {
+      sessionStorage.clear();
+      localStorage.removeItem("listeningScore");
+      localStorage.removeItem("listeningMistakes");
+      localStorage.removeItem("listeningAnswers");
+      localStorage.removeItem("readingScore");
+      localStorage.removeItem("readingMistakes");
+      localStorage.removeItem("readingAnswers");
+    } catch (e) {}
     window.location.href = HOME_URL;
   });
 }
@@ -507,6 +678,10 @@ async function submitTest(reason) {
   localStorage.setItem("readingScore", scoreToSend);
   sessionStorage.setItem("readingMistakes", JSON.stringify(mistakesToSend));
   localStorage.setItem("readingMistakes", JSON.stringify(mistakesToSend));
+  try {
+    sessionStorage.setItem("readingAnswers", JSON.stringify(answerArrayUpdated));
+    localStorage.setItem("readingAnswers", JSON.stringify(answerArrayUpdated));
+  } catch (e) {}
 
   // ব্যাকএন্ডে রিডিং স্কোর পাঠানো
   try {
@@ -525,8 +700,8 @@ async function submitTest(reason) {
     console.error("Score sync error:", err);
   }
 
-    // রিডিং শেষ হলে কোনো মডাল বা ইন্টারাপশন ছাড়া সরাসরি মক লবিতে রিডাইরেক্ট করবে যাতে Writing Video ও Writing Test চালু হয়
-  window.location.href = "/mock-test";
+  // Show British Council confirmation modal with Preview Answers & Start Writing Test options
+  showMockConfirmationModal(scoreToSend, mistakesToSend, reason);
 }
 
 async function userData() {
@@ -1545,8 +1720,14 @@ groupCounts.forEach((value, group)=>{
     groupHeader.classList.add("group-header");
     const instructionDiv = document.createElement("div");
     instructionDiv.classList.add("instructions");
-    const instrHtml = (instructions && instructions[index] && instructions[index].instruction) || (questions && questions[index] && questions[index].instruction) || "";
+    let instrHtml = (instructions && instructions[index] && instructions[index].instruction) || (questions && questions[index] && questions[index].instruction) || "";
     if (instrHtml) {
+      instrHtml = String(instrHtml)
+        .replace(/(<br\s*\/?>\s*){2,}/gi, "<br>")
+        .replace(/(^\s*<br\s*\/?>\s*|\s*<br\s*\/?>\s*$)/gi, "");
+      if (!/<[a-z][\s\S]*>/i.test(instrHtml)) {
+        instrHtml = instrHtml.replace(/\r?\n+/g, "<br>");
+      }
       instructionDiv.innerHTML = `<h3>${instrHtml}</h3>`;
       groupHeader.prepend(instructionDiv);
     }
@@ -1615,6 +1796,81 @@ function findHighest(arr) {
 //updating question section
 
 
+function v2Escape(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function v2UpgradeInlineInputs(container, ids) {
+  const inputs = container.querySelectorAll("input");
+  inputs.forEach((input, idx) => {
+    const qid = ids[idx];
+    input.setAttribute("placeholder", String(qid));
+    input.setAttribute("data-question-id", String(qid));
+    input.setAttribute("autocomplete", "off");
+    input.classList.add("blank-input", "cd-gap-input");
+  });
+}
+
+function v2BuildDragDropGroup(container, optionsList, itemsList, qIds, groupKey, dataClass, imageUrl) {
+  if (imageUrl) {
+    const imagingContainer = document.createElement("div");
+    imagingContainer.classList.add("image-div");
+    imagingContainer.innerHTML = `<img src="${v2Escape(imageUrl)}" alt="Diagram">`;
+    container.appendChild(imagingContainer);
+  }
+
+  const grid = document.createElement("div");
+  grid.className = "v2-dd-grid";
+  grid.setAttribute("data-dd-group", String(groupKey));
+
+  const itemsCol = document.createElement("div");
+  itemsCol.className = "v2-dd-items-col";
+
+  itemsList.forEach((labelText, index) => {
+    const qid = qIds[index];
+    const row = document.createElement("div");
+    row.className = "v2-dd-item-row";
+    row.innerHTML = `
+      <div class="v2-dd-item-prompt">
+        <span class="v2-qnum-badge">${v2Escape(qid)}</span>
+        <span class="v2-q-text">${labelText}</span>
+      </div>
+      <div id="${v2Escape(qid)}" data-question-id="${v2Escape(qid)}" class="v2-dropzone box dropzone" data-class="${v2Escape(dataClass)}" data-dd-group="${v2Escape(groupKey)}" data-item="" data-initial="empty">
+        <span class="v2-dz-placeholder">Drop or click option</span>
+      </div>
+    `;
+    itemsCol.appendChild(row);
+  });
+
+  const optionsPanel = document.createElement("div");
+  optionsPanel.className = "v2-dd-options-panel";
+  optionsPanel.innerHTML = `
+    <div class="v2-dd-options-title">List of Options</div>
+    <div class="v2-dd-options-hint">Drag and drop an option, or click to select then click a blank</div>
+    <div class="v2-dd-cards-list"></div>
+  `;
+
+  const cardsList = optionsPanel.querySelector(".v2-dd-cards-list");
+  (optionsList || []).forEach((option) => {
+    const card = document.createElement("div");
+    card.className = "v2-dd-card box";
+    card.setAttribute("draggable", "true");
+    card.setAttribute("data-class", dataClass);
+    card.setAttribute("data-dd-group", String(groupKey));
+    card.setAttribute("data-item", String(option));
+    card.textContent = String(option);
+    cardsList.appendChild(card);
+  });
+
+  grid.appendChild(itemsCol);
+  grid.appendChild(optionsPanel);
+  container.appendChild(grid);
+}
+
 //question insert logic
 questions.forEach((question)=>{
     const groupDiv = document.querySelector(`.group-${question.group}`);
@@ -1623,16 +1879,21 @@ questions.forEach((question)=>{
     const TFContainerDIV = groupDiv.querySelector(".True-false-notGiven");
     
     question.questions.forEach((q, index)=>{
+      const qid = question.id[index];
       const TFContainer = document.createElement("div");
-      TFContainer.classList.add("TF");
-      TFContainer.innerHTML += `<p><strong>${question.id[index]}.</strong> ${q}</p>
-                                <label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="radio" name="${question.id[index]}" data-question-id="${question.id[index]}" value="TRUE">&nbsp;&nbsp;TRUE</label>
-                                <label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="radio" name="${question.id[index]}" data-question-id="${question.id[index]}" value="FALSE">&nbsp;&nbsp;FALSE</label>
-                                <label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="radio" name="${question.id[index]}" data-question-id="${question.id[index]}" value="NOT GIVEN">&nbsp;&nbsp;NOT GIVEN</label>`
+      TFContainer.classList.add("TF", "v2-q-item");
+      TFContainer.innerHTML = `
+        <div class="v2-q-prompt-row">
+          <span class="v2-qnum-badge">${v2Escape(qid)}</span>
+          <div class="v2-q-text">${q}</div>
+        </div>
+        <div class="v2-options-col">
+          <label class="v2-option-label"><input type="radio" name="${v2Escape(qid)}" data-question-id="${v2Escape(qid)}" value="TRUE"><span class="v2-opt-text">TRUE</span></label>
+          <label class="v2-option-label"><input type="radio" name="${v2Escape(qid)}" data-question-id="${v2Escape(qid)}" value="FALSE"><span class="v2-opt-text">FALSE</span></label>
+          <label class="v2-option-label"><input type="radio" name="${v2Escape(qid)}" data-question-id="${v2Escape(qid)}" value="NOT GIVEN"><span class="v2-opt-text">NOT GIVEN</span></label>
+        </div>`;
       TFContainerDIV.appendChild(TFContainer);
     })
-
-    
   }
 
   if(question.type === "note-completion"){
@@ -1643,70 +1904,86 @@ questions.forEach((question)=>{
     }
 
     const fullNoteCompletionContainer = groupDiv.querySelector(".full-note-completion-container");
-    fullNoteCompletionContainer.innerHTML += `<p class="note-completion-title">${question.heading}</p>`
+    const noteCard = document.createElement("div");
+    noteCard.className = "v2-note-card";
+    if (question.heading) {
+      noteCard.innerHTML += `<p class="note-completion-title">${question.heading}</p>`;
+    }
     if(!question.subheadings){
       question.paragraphs[0].forEach((paragraph)=>{
-        fullNoteCompletionContainer.innerHTML += renderTextWithInput(paragraph);
+        noteCard.innerHTML += renderTextWithInput(paragraph);
       })
     } else{
       question.subheadings.forEach((subheading, index)=>{
-        fullNoteCompletionContainer.innerHTML += `<p class="note-completion-subheading">${subheading}</p>`
-        question.paragraphs[index].forEach((paragraph, index)=>{
-
-          fullNoteCompletionContainer.innerHTML += renderTextWithInput(paragraph);
+        noteCard.innerHTML += `<p class="note-completion-subheading">${subheading}</p>`
+        question.paragraphs[index].forEach((paragraph)=>{
+          noteCard.innerHTML += renderTextWithInput(paragraph);
         })
       })
     }
-
-
-
-
-    const inputs = fullNoteCompletionContainer.querySelectorAll("input");
-
-    inputs.forEach((input, index)=>{
-      input.setAttribute("placeholder", question.id[index]);
-      input.setAttribute("data-question-id", question.id[index]);
-    })
-
-  
+    fullNoteCompletionContainer.appendChild(noteCard);
+    v2UpgradeInlineInputs(fullNoteCompletionContainer, question.id);
   }
 
   if(question.type === "matching-information"){
     const matchingInformationContainer = groupDiv.querySelector(".matching-information-container");
-    const selectElem = document.createElement("select");
-    selectElem.setAttribute("name", `matching-information-${question.part}`);
-    selectElem.setAttribute("class", `matching-information`);
-    const optionElem = document.createElement("option");
-    optionElem.setAttribute("value", "");
-    selectElem.appendChild(optionElem);
-    question.paragraphs.forEach((paragraph)=>{
-      const optionELEMENT = document.createElement("option");
-      optionELEMENT.setAttribute("value", paragraph)
-      optionELEMENT.textContent = paragraph;
-      selectElem.appendChild(optionELEMENT);
-    })
-    console.log(selectElem.outerHTML);
+    const paras = question.paragraphs || [];
+    const useMatrix = paras.length > 0 && paras.length <= 12 && paras.every(p => String(p).trim().length <= 16);
 
-    question.information.forEach((info, index)=>{
+    if (useMatrix) {
+      const wrap = document.createElement("div");
+      wrap.className = "v2-matrix-table-wrap";
+      const table = document.createElement("table");
+      table.className = "v2-matrix-table";
 
-      //id select
-      selectElem.setAttribute("id", question.id[index]);
-      selectElem.setAttribute("data-question-id", question.id[index]);
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      headRow.innerHTML = `<th style="text-align:left;padding-left:12px;">Statement</th>` +
+        paras.map(p => `<th>${v2Escape(p)}</th>`).join("");
+      thead.appendChild(headRow);
 
-      const infoDiv = document.createElement("div");
-      infoDiv.classList.add("matching-info-question");
+      const tbody = document.createElement("tbody");
+      question.information.forEach((info, index) => {
+        const qid = question.id[index];
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="v2-statement-cell">
+            <div class="v2-matrix-statement-flex">
+              <span class="v2-qnum-badge">${v2Escape(qid)}</span>
+              <span>${info}</span>
+            </div>
+          </td>
+        ` + paras.map(p => `
+          <td>
+            <label class="v2-matrix-cell-label" title="Question ${v2Escape(qid)} - ${v2Escape(p)}">
+              <input type="radio" name="${v2Escape(qid)}" data-question-id="${v2Escape(qid)}" value="${v2Escape(p)}">
+            </label>
+          </td>
+        `).join("");
+        tbody.appendChild(tr);
+      });
 
-      const infoPara = document.createElement("p");
-      infoPara.innerHTML = `<strong>${question.id[index]}.</strong>&nbsp;&nbsp;${info}`;
-
-      infoDiv.appendChild(infoPara);
-      infoDiv.innerHTML += selectElem.outerHTML;
-      console.log("appending>>")
-
-      
-
-      matchingInformationContainer.appendChild(infoDiv);
-    })
+      table.appendChild(thead);
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      matchingInformationContainer.appendChild(wrap);
+    } else {
+      question.information.forEach((info, index) => {
+        const qid = question.id[index];
+        const item = document.createElement("div");
+        item.className = "v2-q-item";
+        item.innerHTML = `
+          <div class="v2-q-prompt-row">
+            <span class="v2-qnum-badge">${v2Escape(qid)}</span>
+            <div class="v2-q-text">${info}</div>
+          </div>
+          <div class="v2-options-col">
+            ${paras.map(p => `<label class="v2-option-label"><input type="radio" name="${v2Escape(qid)}" data-question-id="${v2Escape(qid)}" value="${v2Escape(p)}"><span class="v2-opt-text">${v2Escape(p)}</span></label>`).join("")}
+          </div>
+        `;
+        matchingInformationContainer.appendChild(item);
+      });
+    }
   }
 
   if(question.type === "sentence-completion"){
@@ -1718,79 +1995,50 @@ questions.forEach((question)=>{
     const sentenceCompletionContainer = groupDiv.querySelector(".sentence-completion-container");
 
     const listElem = document.createElement("ul");
+    listElem.className = "v2-sentence-list";
     question.sentences.forEach((sentence)=>{
       const liElem = document.createElement("li");
-
-      liElem.innerHTML  = renderTextWithInput(sentence);
-
+      liElem.className = "v2-sentence-item";
+      liElem.innerHTML = renderTextWithInput(sentence);
       listElem.appendChild(liElem);
     })
 
     sentenceCompletionContainer.appendChild(listElem);
-
-
-    const inputs = sentenceCompletionContainer.querySelectorAll("input");
-
-    inputs.forEach((input, index)=>{
-      input.setAttribute("placeholder", question.id[index]);
-      input.setAttribute("data-question-id", question.id[index]);
-    })
+    v2UpgradeInlineInputs(sentenceCompletionContainer, question.id);
   }
 
 
-  //might be changed cuz drag and drop
   if(question.type === "feature-matching"){
     const matchingContainer = groupDiv.querySelector(".matching-container");
-
-
-    const optionDIV = document.createElement("div");
-    optionDIV.classList.add("matching-options");
-
-    const selectElem = document.createElement("select");
-    selectElem.setAttribute("name", `matching-${question.part}`);
-
-    const optionElem = document.createElement("option");
-    optionElem.setAttribute("value", "");
-    selectElem.appendChild(optionElem);
-
-    
-    question.options.forEach((paragraph)=>{
-      const matchingOption = document.createElement("p");
-      matchingOption.textContent = paragraph;
-      optionDIV.appendChild(matchingOption);
-      const optionELEMENT = document.createElement("option");
-
-      optionELEMENT.setAttribute("value", paragraph);
-      optionELEMENT.textContent = paragraph;
-
-      selectElem.appendChild(optionELEMENT);
-    })
-    matchingContainer.appendChild(optionDIV);
-
-    question.features.forEach((feature, index)=>{
-      const featureDIV = document.createElement("div");
-      featureDIV.classList.add("matching-feature-question");
-
-      const featurePara = document.createElement('p');
-      featurePara.innerHTML = `<strong>${question.id[index]}.</strong>&nbsp;&nbsp;${feature}`
-      featureDIV.appendChild(featurePara);
-      featureDIV.innerHTML += selectElem.outerHTML;
-
-      matchingContainer.appendChild(featureDIV);
-    })
+    v2BuildDragDropGroup(
+      matchingContainer,
+      question.options || [],
+      question.features || [],
+      question.id || [],
+      `r-fm-${question.group}`,
+      "feature-matching",
+      null
+    );
   }
 
   if(question.type === "mcq-one-choice"){
     const mcqContainerDiv = groupDiv.querySelector(".mcq-container-one-choice");
     question.questions.forEach((q, index)=>{
+      const qid = question.id[index];
       const mcqContainer = document.createElement("div");
-      mcqContainer.classList.add("mcq");
+      mcqContainer.classList.add("mcq", "v2-q-item");
+      const optsHtml = question.options[index].map((option, idx) => {
+        const letter = String.fromCharCode(65 + idx);
+        return `<label class="v2-option-label"><input type="radio" name="${v2Escape(qid)}" data-question-id="${v2Escape(qid)}" value="${idx+1}"><span class="v2-opt-letter">${letter}.</span><span class="v2-opt-text">${option}</span></label>`;
+      }).join("");
 
-      mcqContainer.innerHTML += `<p><strong>${question.id[index]}.</strong> ${q}</p>`
-      question.options[index].forEach((option, idx)=>{
-        mcqContainer.innerHTML += `
-        <label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="radio" name="${question.id[index]}" data-question-id="${question.id[index]}" value="${idx+1}">&nbsp;&nbsp;${option}</label><br>`
-      })
+      mcqContainer.innerHTML = `
+        <div class="v2-q-prompt-row">
+          <span class="v2-qnum-badge">${v2Escape(qid)}</span>
+          <div class="v2-q-text">${q}</div>
+        </div>
+        <div class="v2-options-col">${optsHtml}</div>
+      `;
       mcqContainerDiv.appendChild(mcqContainer);
     })
   }
@@ -1800,12 +2048,19 @@ questions.forEach((question)=>{
     const YNContainerDIV = groupDiv.querySelector(".Yes-no-notGiven");
 
     question.questions.forEach((q, index)=>{
+      const qid = question.id[index];
       const YNContainer = document.createElement("div");
-      YNContainer.classList.add("YN");
-      YNContainer.innerHTML += `<p><strong>${question.id[index]}</strong> ${q}</p>
-                                <label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="radio" name="${question.id[index]}" data-question-id="${question.id[index]}" value="YES">&nbsp;&nbsp;YES</label>
-                                <label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="radio" name="${question.id[index]}" data-question-id="${question.id[index]}" value="NO">&nbsp;&nbsp;NO</label>
-                                <label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="radio" name="${question.id[index]}" data-question-id="${question.id[index]}" value="NOT GIVEN">&nbsp;&nbsp;NOT GIVEN</label>`
+      YNContainer.classList.add("YN", "v2-q-item");
+      YNContainer.innerHTML = `
+        <div class="v2-q-prompt-row">
+          <span class="v2-qnum-badge">${v2Escape(qid)}</span>
+          <div class="v2-q-text">${q}</div>
+        </div>
+        <div class="v2-options-col">
+          <label class="v2-option-label"><input type="radio" name="${v2Escape(qid)}" data-question-id="${v2Escape(qid)}" value="YES"><span class="v2-opt-text">YES</span></label>
+          <label class="v2-option-label"><input type="radio" name="${v2Escape(qid)}" data-question-id="${v2Escape(qid)}" value="NO"><span class="v2-opt-text">NO</span></label>
+          <label class="v2-option-label"><input type="radio" name="${v2Escape(qid)}" data-question-id="${v2Escape(qid)}" value="NOT GIVEN"><span class="v2-opt-text">NOT GIVEN</span></label>
+        </div>`;
 
       YNContainerDIV.appendChild(YNContainer);
     })
@@ -1813,60 +2068,28 @@ questions.forEach((question)=>{
 
   if(question.type === "diagram-labelling"){
     const diagramContainer = groupDiv.querySelector(".diagram-label-container");
-    const allBoxes = document.createElement("div");
-    allBoxes.classList.add("all-boxes");
-
-    const imagingContainer = document.createElement("div");
-    imagingContainer.classList.add("image-div");
-    imagingContainer.innerHTML = `<img src="${question.image}">`
-    diagramContainer.appendChild(imagingContainer);
-
-    const matchingLabels = document.createElement("div");
-    matchingLabels.classList.add("matching-labels");
-
-    const matchingOptions = document.createElement("div");
-    matchingOptions.classList.add("matching-options");
-
-    question.labels.forEach((label, index)=>{
-      matchingLabels.innerHTML += `<div class="qa-pair">
-                                  <div class="question-label"><strong>${question.id[index]}.</strong>&nbsp;&nbsp;${label}</div>
-                                  <div id="${question.id[index]}" data-question-id="${question.id[index]}" class="box dropzone" data-class="diagram" data-item="" data-initial="empty"></div>
-                                  </div>`
-    })
-    allBoxes.appendChild(matchingLabels);
-
-    question.options.forEach((option)=>{
-      matchingOptions.innerHTML += `<div class="box" data-class="diagram" data-item="${option}">${option}</div>`
-    })
-    allBoxes.appendChild(matchingOptions);
-    diagramContainer.appendChild(allBoxes);
+    v2BuildDragDropGroup(
+      diagramContainer,
+      question.options || [],
+      question.labels || [],
+      question.id || [],
+      `r-diag-${question.group}`,
+      "diagram",
+      question.image || null
+    );
   }
 
   if(question.type === "feature-matching-drag-drop"){
     const matchingContainer = groupDiv.querySelector(".matching-container");
-    const allBoxes = document.createElement("div");
-    allBoxes.classList.add("all-boxes");
-
-    const matchingFeatures = document.createElement("div");
-    matchingFeatures.classList.add("matching-features");
-
-    const matchingOptions = document.createElement("div");
-    matchingOptions.classList.add("matching-options");
-
-    question.options.forEach((option, index)=>{
-      matchingOptions.innerHTML += `<div class="box" data-class="feature-matching" data-item="${option}">${option}</div>`
-    })
-    allBoxes.appendChild(matchingOptions);
-
-    question.features.forEach((feature, index)=>{
-      matchingFeatures.innerHTML += `<div class="qa-pair">
-                                    <div class="question-feature"><strong>${question.id[index]}.</strong>&nbsp;&nbsp;${feature}</div>
-                                    <div id="${question.id[index]}" data-question-id="${question.id[index]}" class="box dropzone" data-class="feature-matching" data-item="" data-initial="empty"></div>
-                                    </div>`
-    })
-    allBoxes.appendChild(matchingFeatures);
-
-    matchingContainer.appendChild(allBoxes);
+    v2BuildDragDropGroup(
+      matchingContainer,
+      question.options || [],
+      question.features || [],
+      question.id || [],
+      `r-fmdd-${question.group}`,
+      "feature-matching",
+      null
+    );
   }
 
   if (question.type === "list-of-headings") {
@@ -2089,24 +2312,24 @@ questions.forEach((question)=>{
     }
 
     const summaryContainer = groupDiv.querySelector(".summary-with-list-container");
-    const summaryTitle = document.createElement("p");
-    summaryTitle.classList.add("summary-title");
-    summaryTitle.textContent = question.title;
+    const noteCard = document.createElement("div");
+    noteCard.className = "v2-note-card";
 
-    summaryContainer.appendChild(summaryTitle);
+    if (question.title) {
+      const summaryTitle = document.createElement("p");
+      summaryTitle.classList.add("summary-title");
+      summaryTitle.textContent = question.title;
+      noteCard.appendChild(summaryTitle);
+    }
 
     const summary = document.createElement("div");
     summary.classList.add("summary");
-    summary.innerHTML = renderTextWithInput(question.summary[0]);
+    const summaryText = Array.isArray(question.summary) ? (question.summary[0] || "") : String(question.summary || "");
+    summary.innerHTML = renderTextWithInput(summaryText);
+    noteCard.appendChild(summary);
+    summaryContainer.appendChild(noteCard);
 
-    summaryContainer.appendChild(summary);
-
-    const inputs = summaryContainer.querySelectorAll("input");
-
-    inputs.forEach((input, index)=>{
-      input.setAttribute("placeholder", question.id[index]);
-      input.setAttribute("data-question-id", question.id[index]);
-    })
+    v2UpgradeInlineInputs(summaryContainer, question.id);
   }
 
   if(question.type === "summary-with-list-of-words"){
@@ -2117,42 +2340,48 @@ questions.forEach((question)=>{
     }
     const summaryContainer = groupDiv.querySelector(".summary-with-list-container");
 
-    const wordList = document.createElement("ul");
+    const wordBankCard = document.createElement("div");
+    wordBankCard.className = "v2-word-bank-card";
+    wordBankCard.innerHTML = `<div class="v2-word-bank-title">Word Bank</div><ul class="v2-word-chips-grid"></ul>`;
+    const wordList = wordBankCard.querySelector(".v2-word-chips-grid");
 
-    question["word-list"].forEach((word, index)=>{
-        wordList.innerHTML += `<li>${word}</li>`
-    })
-    summaryContainer.appendChild(wordList);
+    (question["word-list"] || []).forEach((word)=>{
+        const li = document.createElement("li");
+        li.className = "v2-word-chip";
+        li.textContent = word;
+        wordList.appendChild(li);
+    });
+    summaryContainer.appendChild(wordBankCard);
 
-    const summaryTitle = document.createElement("p");
-    summaryTitle.classList.add("summary-title");
-    summaryTitle.textContent = question.title;
-
-    summaryContainer.appendChild(summaryTitle);
+    const noteCard = document.createElement("div");
+    noteCard.className = "v2-note-card";
+    if (question.title) {
+      const summaryTitle = document.createElement("p");
+      summaryTitle.classList.add("summary-title");
+      summaryTitle.textContent = question.title;
+      noteCard.appendChild(summaryTitle);
+    }
 
     const summary = document.createElement("div");
     summary.classList.add("summary");
+    const summaryText = Array.isArray(question.summary) ? (question.summary[0] || "") : String(question.summary || "");
+    summary.innerHTML = renderTextWithInput(summaryText);
+    noteCard.appendChild(summary);
+    summaryContainer.appendChild(noteCard);
 
-    summary.innerHTML = renderTextWithInput(question.summary[0]);
-
-    summaryContainer.appendChild(summary);
-
-    const inputs = summaryContainer.querySelectorAll("input");
-
-    inputs.forEach((input, index)=>{
-      input.setAttribute("placeholder", question.id[index]);
-      input.setAttribute("data-question-id", question.id[index]);
-    })
+    v2UpgradeInlineInputs(summaryContainer, question.id);
   }
 
   if(question.type === "table-completion"){
-    function renderTextWithInput(text){
-          const htmlString = text.replaceAll("[blank]", `<input spellcheck="false" type="text" class="blank-input" placeholder="${index}">`)
-          const result =  `<p style="text-align:center">${htmlString}</p>`;
+    function renderTextWithInput(text, rowIdx){
+          const htmlString = text.replaceAll("[blank]", `<input spellcheck="false" type="text" class="blank-input cd-gap-input" placeholder="${index}">`)
+          const result =  `<p style="text-align:${rowIdx === 0 ? "center" : "left"};margin:0;line-height:1.65;">${htmlString}</p>`;
           return result;
         }
 
     const tableContainer = groupDiv.querySelector(".table-container");
+    const tableWrap = document.createElement("div");
+    tableWrap.className = "v2-table-wrap";
     const table = document.createElement("table");
 
     question["table-structure"].forEach((count, index)=>{
@@ -2164,70 +2393,78 @@ questions.forEach((question)=>{
         if(count == findLowest(question["table-structure"])){
           td.colSpan = findHighest(question["table-structure"]);
         }
-        td.innerHTML += renderTextWithInput(question.cells[index][i]);
+        td.innerHTML += renderTextWithInput(question.cells[index][i], index);
         tr.appendChild(td);
       }
       table.appendChild(tr);
     })
 
-    tableContainer.appendChild(table);
+    tableWrap.appendChild(table);
+    tableContainer.appendChild(tableWrap);
 
-    const inputs = tableContainer.querySelectorAll("input");
-
-    inputs.forEach((input, index)=>{
-      input.setAttribute("placeholder", question.id[index]);
-      input.setAttribute("data-question-id", question.id[index]);
-    })
+    v2UpgradeInlineInputs(tableContainer, question.id);
   }
 
   if(question.type === "mcq-two-choice-updated"){
     const mcqTwoChoiceContainer = groupDiv.querySelector(".mcq-container-two-choice");
     question.questions.forEach((q, index)=>{
-      mcqTwoChoiceContainer.innerHTML += `<div class="question-box">
-                                          <div class="number-boxes">
-                                          <div class="num-box">${question.id[index][0]}</div>
-                                          <div class="num-box">${question.id[index][1]}</div>
-                                          </div>
-                                          
-                                          <div class="question-text">
-                                          ${q[0]}
-                                          </div>
-                                          </div>`
-      question.options[index].forEach((option, idx)=>{
-        mcqTwoChoiceContainer.innerHTML += `<div class="options">
-                                            <label>${idx + 1}&nbsp;&nbsp;<input type="checkbox" name="q${question.id[index][0]}" data-question-id="${question.id[index][0]} ${question.id[index][1]}" value="${idx + 1}">   &nbsp;&nbsp;${option}</label><br>
-                                          </div>`
-      })
+      const idA = question.id[index][0];
+      const idB = question.id[index][1];
+      const block = document.createElement("div");
+      block.className = "v2-q-item";
+
+      const optsHtml = question.options[index].map((option, idx) => {
+        const letter = String.fromCharCode(65 + idx);
+        return `<label class="v2-option-label"><input type="checkbox" name="q${v2Escape(idA)}" data-question-id="${v2Escape(idA)} ${v2Escape(idB)}" value="${idx + 1}"><span class="v2-opt-letter">${letter}.</span><span class="v2-opt-text">${option}</span></label>`;
+      }).join("");
+
+      block.innerHTML = `
+        <div class="v2-two-choice-header">
+          <span class="v2-num-pills">
+            <span class="v2-num-pill">${v2Escape(idA)}</span>
+            <span class="v2-num-pill">${v2Escape(idB)}</span>
+          </span>
+          <div class="v2-q-text">${q[0]}</div>
+        </div>
+        <div class="v2-options-col">${optsHtml}</div>
+      `;
+      mcqTwoChoiceContainer.appendChild(block);
     })
   }
 
   if(question.type === "matching-table-container"){
     const matchingTableContainer = groupDiv.querySelector(".matching-table-container");
+    const wrap = document.createElement("div");
+    wrap.className = "v2-matrix-table-wrap";
     const matchingTable = document.createElement("table");
+    matchingTable.className = "v2-matrix-table";
 
     const thead = document.createElement("thead");
     const theadTr = document.createElement("tr");
-    theadTr.innerHTML = "<th></th>"
-    question.paragraphs.forEach((para)=>{
-      theadTr.innerHTML += `<th>${para}</th>`
-    })
-
+    theadTr.innerHTML = `<th style="text-align:left;padding-left:12px;">Statement</th>` +
+      question.paragraphs.map((para) => `<th>${v2Escape(para)}</th>`).join("");
     thead.appendChild(theadTr);
-
-
-
 
     const tbody = document.createElement("tbody");
     question.information.forEach((info, index)=>{
+      const qid = question.id[index];
       const tbodyTr = document.createElement("tr");
-
       tbodyTr.setAttribute("data-info", `info-${index}`);
 
-      tbodyTr.innerHTML = `<td>${info}</td>`;
-
-      question.paragraphs.forEach((para)=>{
-        tbodyTr.innerHTML += `<td><input type="radio" name="${question.id[index]}" data-question-id="${question.id[index]}" value="${para}" data-id="info${index}-${para}" /></td>`
-      })
+      tbodyTr.innerHTML = `
+        <td class="v2-statement-cell">
+          <div class="v2-matrix-statement-flex">
+            <span class="v2-qnum-badge">${v2Escape(qid)}</span>
+            <span>${info}</span>
+          </div>
+        </td>
+      ` + question.paragraphs.map((para) => `
+        <td>
+          <label class="v2-matrix-cell-label">
+            <input type="radio" name="${v2Escape(qid)}" data-question-id="${v2Escape(qid)}" value="${v2Escape(para)}" data-id="info${index}-${v2Escape(para)}" />
+          </label>
+        </td>
+      `).join("");
 
       tbody.appendChild(tbodyTr);
     })
@@ -2240,9 +2477,8 @@ questions.forEach((question)=>{
 
     matchingTable.appendChild(thead);
     matchingTable.appendChild(tbody);
-
-
-    matchingTableContainer.appendChild(matchingTable);
+    wrap.appendChild(matchingTable);
+    matchingTableContainer.appendChild(wrap);
   }
 
 })
@@ -2371,7 +2607,7 @@ function addDragEvents(element) {
 }
 
 document.addEventListener("DOMContentLoaded", (event)=>{
-  items = document.querySelectorAll(".box");
+  items = document.querySelectorAll(".box:not(.v2-dd-card):not(.v2-dropzone)");
 
   items.forEach((item)=>{
     addDragEvents(item)
@@ -2442,12 +2678,14 @@ function isQuestionAnswered(qid) {
   if (select && select.value && select.value.trim() !== "") return true;
 
   // 4) dropzones / boxes / heading dropzones
-  const dropzone = document.querySelector(`.dropzone[id="${qid}"], .drop-box[id="${qid}"], #headingDrop-${qid}, .cr-heading-dropzone[data-question-id="${qid}"]`);
+  const dropzone = document.querySelector(`.v2-dropzone[id="${qid}"], .v2-dropzone[data-question-id="${qid}"], .dropzone[id="${qid}"], .drop-box[id="${qid}"], #headingDrop-${qid}, .cr-heading-dropzone[data-question-id="${qid}"]`);
   if (dropzone) {
     if (dropzone.classList.contains("filled")) return true;
-    if (dropzone.dataset && dropzone.dataset.item && dropzone.dataset.item.trim() !== "") return true;
+    const itemVal = (dropzone.getAttribute && dropzone.getAttribute("data-item")) || (dropzone.dataset && dropzone.dataset.item) || "";
+    if (itemVal.trim() !== "") return true;
+    if (dropzone.classList.contains("v2-dropzone")) return false;
     const text = dropzone.textContent.trim();
-    if (text !== "" && text.toLowerCase() !== "empty" && !text.includes("Drop heading here") && !text.includes("Drop here")) return true;
+    if (text !== "" && text.toLowerCase() !== "empty" && !text.includes("Drop heading here") && !text.includes("Drop here") && !text.includes("Drop or click option")) return true;
   }
 
   // 5) fallback: any input *inside* an element that carries the question id as parent (p tag with data-question-id etc)
@@ -2589,61 +2827,176 @@ function extractNumeric(el) {
    If you already have a handleDrop function, replace it with the following version below.
 */
 
-function handleDrop(e){
-  if (e.stopPropagation) e.stopPropagation();
+var __v2SelectedDdCard = null;
+var __v2ActiveDrag = null;
 
-  if (dragElement !== this) {
-    const draggedGroup = dragElement.getAttribute("data-class");
-    const targetGroup = this.getAttribute("data-class");
-
-    if(draggedGroup !== targetGroup){
-      this.classList.add("invalid-drop");
-      setTimeout(() => this.classList.remove("invalid-drop"), 1000);
-      return false;
-    } else{
-      const draggedHTML = dragElement.innerHTML;
-      const draggedItem = dragElement.getAttribute("data-item");
-
-      const targetHTML = this.innerHTML;
-      const targetItem = this.getAttribute("data-item");
-
-      // Swap
-      dragElement.innerHTML = targetHTML;
-      dragElement.setAttribute("data-item", targetItem || "");
-
-      this.innerHTML = draggedHTML;
-      this.setAttribute("data-item", draggedItem || "");
-
-      // Reapply events
-      addDragEvents(dragElement);
-      addDragEvents(this);
-
-      // Update data-initial attr (if you use it)
-      if (dragElement.dataset) dragElement.dataset.initial = dragElement.dataset.initial || "filled";
-      if (this.dataset) this.dataset.initial = this.dataset.initial || "filled";
-
-      // After swap, try to detect if these two elements correspond to questions (they often have id attributes equal to question ids)
-      // If elements have an id that is numeric, update their qnav states.
-      const idsToUpdate = new Set();
-      const aId = dragElement.getAttribute('id');
-      const bId = this.getAttribute('id');
-      if (aId) { const f = aId.match(/\d+/); if (f) idsToUpdate.add(f[0]); }
-      if (bId) { const f = bId.match(/\d+/); if (f) idsToUpdate.add(f[0]); }
-
-      // Also check parent question containers for data-question-id
-      [dragElement, this].forEach(el => {
-        const qparent = el.closest('[data-question-id]');
-        if (qparent) {
-          const qid = qparent.getAttribute('data-question-id') || (qparent.getAttribute('id') && qparent.getAttribute('id').match(/\d+/) && qparent.getAttribute('id').match(/\d+/)[0]);
-          if (qid) idsToUpdate.add(qid);
-        }
-      });
-
-      // call update for all discovered ids
-      idsToUpdate.forEach(id => updateQNavState(id));
-    }
-  }
+function v2RefreshDdUsedStates(groupKey) {
+  const scope = groupKey ? document.querySelectorAll(`.v2-dropzone[data-dd-group="${groupKey}"]`) : document.querySelectorAll(".v2-dropzone");
+  const usedSet = new Set();
+  scope.forEach((dz) => {
+    const val = (dz.getAttribute("data-item") || "").trim();
+    if (val) usedSet.add(val);
+  });
+  const cardScope = groupKey ? document.querySelectorAll(`.v2-dd-card[data-dd-group="${groupKey}"]`) : document.querySelectorAll(".v2-dd-card");
+  cardScope.forEach((card) => {
+    const val = (card.getAttribute("data-item") || "").trim();
+    card.classList.toggle("used", usedSet.has(val));
+  });
 }
+
+function v2ClearDropzone(dz) {
+  if (!dz || (typeof examLocked !== "undefined" && examLocked)) return;
+  const qid = dz.getAttribute("data-question-id") || dz.id;
+  const groupKey = dz.getAttribute("data-dd-group") || "";
+  dz.setAttribute("data-item", "");
+  dz.classList.remove("filled", "active-target", "dragover");
+  dz.removeAttribute("draggable");
+  dz.innerHTML = `<span class="v2-dz-placeholder">Drop or click option</span>`;
+  v2RefreshDdUsedStates(groupKey);
+  if (qid && typeof updateQNavState === "function") updateQNavState(String(qid));
+}
+
+function v2AssignDropzone(dz, val) {
+  if (!dz || (typeof examLocked !== "undefined" && examLocked)) return;
+  const cleanVal = String(val || "").trim();
+  if (!cleanVal) {
+    v2ClearDropzone(dz);
+    return;
+  }
+  const qid = dz.getAttribute("data-question-id") || dz.id;
+  const groupKey = dz.getAttribute("data-dd-group") || "";
+  dz.setAttribute("data-item", cleanVal);
+  dz.classList.add("filled");
+  dz.classList.remove("active-target", "dragover");
+  dz.setAttribute("draggable", "true");
+  dz.innerHTML = `<span class="v2-dz-val">${v2Escape(cleanVal)}</span><button type="button" class="v2-dd-clear-btn" title="Remove">✕</button>`;
+
+  const rmBtn = dz.querySelector(".v2-dd-clear-btn");
+  if (rmBtn) {
+    rmBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      v2ClearDropzone(dz);
+    });
+  }
+  v2RefreshDdUsedStates(groupKey);
+  if (qid && typeof updateQNavState === "function") updateQNavState(String(qid));
+}
+
+function initV2ReadingDragDrop() {
+  document.querySelectorAll(".v2-dd-card").forEach((card) => {
+    card.addEventListener("dragstart", (e) => {
+      __v2ActiveDrag = {
+        type: "card",
+        el: card,
+        item: card.getAttribute("data-item") || card.textContent.trim(),
+        ddClass: card.getAttribute("data-class") || "",
+        groupKey: card.getAttribute("data-dd-group") || ""
+      };
+      card.style.opacity = "0.5";
+      e.dataTransfer.effectAllowed = "copyMove";
+      e.dataTransfer.setData("text/plain", __v2ActiveDrag.item);
+    });
+
+    card.addEventListener("dragend", () => {
+      card.style.opacity = "1";
+      __v2ActiveDrag = null;
+      document.querySelectorAll(".v2-dropzone.dragover").forEach(z => z.classList.remove("dragover"));
+    });
+
+    card.addEventListener("click", () => {
+      if (typeof examLocked !== "undefined" && examLocked) return;
+      const wasSelected = card.classList.contains("selected");
+      document.querySelectorAll(".v2-dd-card.selected").forEach(c => c.classList.remove("selected"));
+      document.querySelectorAll(".v2-dropzone.active-target").forEach(z => z.classList.remove("active-target"));
+      if (wasSelected) {
+        __v2SelectedDdCard = null;
+        return;
+      }
+      card.classList.add("selected");
+      __v2SelectedDdCard = {
+        el: card,
+        item: card.getAttribute("data-item") || card.textContent.trim(),
+        ddClass: card.getAttribute("data-class") || "",
+        groupKey: card.getAttribute("data-dd-group") || ""
+      };
+      const gk = __v2SelectedDdCard.groupKey;
+      document.querySelectorAll(gk ? `.v2-dropzone[data-dd-group="${gk}"]` : ".v2-dropzone").forEach(z => z.classList.add("active-target"));
+    });
+  });
+
+  document.querySelectorAll(".v2-dropzone").forEach((dz) => {
+    dz.addEventListener("dragstart", (e) => {
+      const currentItem = (dz.getAttribute("data-item") || "").trim();
+      if (!currentItem) {
+        e.preventDefault();
+        return;
+      }
+      __v2ActiveDrag = {
+        type: "dropzone",
+        el: dz,
+        item: currentItem,
+        ddClass: dz.getAttribute("data-class") || "",
+        groupKey: dz.getAttribute("data-dd-group") || ""
+      };
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", currentItem);
+    });
+
+    dz.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      dz.classList.add("dragover");
+    });
+
+    dz.addEventListener("dragleave", () => {
+      dz.classList.remove("dragover");
+    });
+
+    dz.addEventListener("drop", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dz.classList.remove("dragover");
+      if (!__v2ActiveDrag) return;
+
+      const targetGroup = dz.getAttribute("data-dd-group") || "";
+      const targetClass = dz.getAttribute("data-class") || "";
+      if ((__v2ActiveDrag.groupKey && targetGroup && __v2ActiveDrag.groupKey !== targetGroup) ||
+          (!__v2ActiveDrag.groupKey && __v2ActiveDrag.ddClass !== targetClass)) {
+        dz.classList.add("invalid-drop");
+        setTimeout(() => dz.classList.remove("invalid-drop"), 800);
+        return;
+      }
+
+      if (__v2ActiveDrag.type === "dropzone" && __v2ActiveDrag.el !== dz) {
+        const prevTargetVal = (dz.getAttribute("data-item") || "").trim();
+        v2AssignDropzone(dz, __v2ActiveDrag.item);
+        if (prevTargetVal) v2AssignDropzone(__v2ActiveDrag.el, prevTargetVal);
+        else v2ClearDropzone(__v2ActiveDrag.el);
+      } else {
+        v2AssignDropzone(dz, __v2ActiveDrag.item);
+      }
+      __v2ActiveDrag = null;
+    });
+
+    dz.addEventListener("click", () => {
+      if (!__v2SelectedDdCard) return;
+      const targetGroup = dz.getAttribute("data-dd-group") || "";
+      const targetClass = dz.getAttribute("data-class") || "";
+      if ((__v2SelectedDdCard.groupKey && targetGroup && __v2SelectedDdCard.groupKey !== targetGroup) ||
+          (!__v2SelectedDdCard.groupKey && __v2SelectedDdCard.ddClass !== targetClass)) {
+        return;
+      }
+      v2AssignDropzone(dz, __v2SelectedDdCard.item);
+      __v2SelectedDdCard = null;
+      document.querySelectorAll(".v2-dd-card.selected").forEach(c => c.classList.remove("selected"));
+      document.querySelectorAll(".v2-dropzone.active-target").forEach(z => z.classList.remove("active-target"));
+    });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initV2ReadingDragDrop();
+});
 
 /* --- Setup: run on DOMContentLoaded so that dynamic questions are already rendered --- */
 document.addEventListener("DOMContentLoaded", () => {
@@ -2657,7 +3010,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const observer = new MutationObserver(muts => {
     muts.forEach(m => {
       // when nodes change, try to update states for any question ids found in mutated subtree
-      const el = m.target;
+      const el = m.target && m.target.nodeType === 1 ? m.target : (m.target && m.target.parentElement);
+      if (!el || typeof el.querySelectorAll !== 'function') return;
       const ids = Array.from(el.querySelectorAll('[data-question-id], [id]')).map(x => {
         const idv = x.getAttribute('data-question-id') || x.getAttribute('id');
         const f = idv && String(idv).match(/\d+/);
@@ -2726,6 +3080,9 @@ function getReadingTestId() {
 
 function autoSaveReadingDraft(isExit = false) {
   try {
+    if ((typeof examLocked !== "undefined" && examLocked) || (typeof isSubmitting !== "undefined" && isSubmitting) || sessionStorage.getItem("readingIsCompleted") === "true") {
+      return;
+    }
     inputCheckUpdated();
     const testId = getReadingTestId();
     if (!testId) return;
@@ -2735,9 +3092,9 @@ function autoSaveReadingDraft(isExit = false) {
 
     const payload = JSON.stringify({
       testId,
-      testType: testId.includes("Premium") ? "Premium Full Mock" : "Academic Full Mock",
+      testType: testId.includes("Premium") ? "Premium Full Mock" : (testId.includes("General") ? "General Full Mock" : "Academic Full Mock"),
       module: "reading",
-      title: testId.replace(/-UKA-FINAL-/i, " Mock Test ").replace(/[-_]/g, " "),
+      title: testId.includes("General") ? testId.replace(/^General-UKA-FINAL-/i, "General IELTS Mock ") : testId.replace(/-UKA-FINAL-/i, " Mock Test ").replace(/[-_]/g, " "),
       answers: answerArrayUpdated,
       email
     });

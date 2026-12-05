@@ -53,15 +53,26 @@ function renderLessonPage(lesson, moduleParam, slugParam) {
   const canonicalUrl = `https://ieltsmockpoint.com/learn/${encodeURIComponent(moduleName)}/${encodeURIComponent(slug)}`;
 
   const title = lesson.title || 'IELTS Skill Lesson';
-  const metaTitle = (lesson.metaTitle || `${title} – IELTS Mockpoint`).trim();
+  const rawMetaTitle = (lesson.metaTitle || `${title} – IELTS Lesson | IELTS Mockpoint`).trim();
+  const metaTitle = rawMetaTitle.length > 70
+    ? rawMetaTitle.replace(/\s*[–|-]\s*IELTS.*$/i, '').slice(0, 48).replace(/\s+\S*$/, '') + ' – Lesson | IELTS Mockpoint'
+    : rawMetaTitle;
 
   const bodyText = stripHtml(lesson.content);
-  const metaDescription = (
+  let metaDescription = (
     lesson.metaDescription ||
     lesson.summary ||
     (bodyText ? bodyText.substring(0, 155).replace(/\s+\S*$/, '') + '...' : '') ||
     'Master IELTS skills with step-by-step curriculum tutorials, Band 8+ strategies, and authentic practice audio on IELTS Mockpoint.'
   ).trim();
+  if (metaDescription.length < 85) {
+    metaDescription = (bodyText && bodyText.length >= 85)
+      ? bodyText.substring(0, 155).replace(/\s+\S*$/, '') + '...'
+      : `${title}: Master IELTS ${moduleName} with step-by-step Band 8+ strategies, examples, and free practice on IELTS Mockpoint.`.slice(0, 160);
+  }
+  if (metaDescription.length > 165) {
+    metaDescription = metaDescription.substring(0, 158).replace(/\s+\S*$/, '') + '...';
+  }
 
   const keywords = Array.isArray(lesson.keywords) && lesson.keywords.length
     ? lesson.keywords.join(', ')

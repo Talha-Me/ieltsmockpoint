@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
   <style>
     :root {
@@ -1046,15 +1046,43 @@
       background: #eab308;
       color: #ffffff;
     }
-    .cr-evidence-hl {
-      background: #fef08a !important;
-      color: #854d0e !important;
-      font-weight: 700;
-      padding: 2px 4px;
+    .cr-evidence-hl,
+    .cl-evidence-highlight {
+      background: #fef08a;
+      color: #1e293b;
+      font-weight: 600;
+      padding: 2px 5px;
       border-radius: 4px;
-      border: 1.5px solid #f59e0b;
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
-      animation: crPulse 1.8s ease-out;
+      border-bottom: 1.5px solid #f59e0b;
+      cursor: pointer;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cr-evidence-hl:hover,
+    .cl-evidence-highlight:hover {
+      background: #fde047;
+      box-shadow: 0 1px 6px rgba(245, 158, 11, 0.35);
+    }
+    .cr-ev-tag,
+    .cl-evidence-q-tag {
+      display: inline-block;
+      background: #1565c9;
+      color: #ffffff;
+      font-family: 'Sora', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: 0.02em;
+      padding: 1px 6px;
+      margin-right: 6px;
+      border-radius: 4px;
+      vertical-align: 1px;
+      user-select: none;
+      box-shadow: 0 1px 2px rgba(11, 43, 82, 0.2);
+      transition: background-color 0.2s ease;
+    }
+    .cr-evidence-hl:hover .cr-ev-tag,
+    .cl-evidence-highlight:hover .cl-evidence-q-tag {
+      background: #e0202d;
     }
     @keyframes crPulse {
       0% { transform: scale(1.02); }
@@ -1651,7 +1679,7 @@
             </a>
             <a href="/general-academic-full-mock" class="nav-dd-item">
               <span class="nav-dd-ico" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
-              <span>General Academic Full Mock</span>
+              <span>General Training Full Mock</span>
             </a>
           </div>
         </div>
@@ -3537,13 +3565,18 @@
         const endQ = flatIds[flatIds.length - 1];
         const groupTitle = g.title ? g.title : ('Questions ' + startQ + '–' + endQ);
 
-        // Detect shared options pool across the group (e.g. matching, classification, feature matching)
+        // Detect shared options pool across the group (e.g. matching, classification, feature matching, list of headings)
         let sharedOptions = null;
-        if (Array.isArray(g.options) && g.options.length > 0 && typeof g.options[0] === 'string') {
+        if (qType.includes('heading') && Array.isArray(g.headings) && g.headings.length > 0) {
+          sharedOptions = g.headings;
+        } else if (Array.isArray(g.options) && g.options.length > 0 && typeof g.options[0] === 'string') {
           sharedOptions = g.options;
         } else if (Array.isArray(g.paragraphs) && (qType.includes('match') || qType.includes('feature') || qType.includes('container') || qType.includes('classification'))) {
           sharedOptions = g.paragraphs;
         }
+
+        const isBareLetterPool = Array.isArray(sharedOptions) && sharedOptions.length > 0 &&
+          sharedOptions.every(function(s) { return /^[A-Z]$/i.test(String(s).trim()); });
 
         html += '<div class="cr-q-group-card" id="groupCard-' + moduleType + '-' + gIdx + '" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:16px 18px; margin-bottom:18px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">';
         html += '<div style="border-bottom:2px solid #f1f5f9; padding-bottom:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">';
@@ -3559,45 +3592,49 @@
         function buildInlineReviewBox(qNum, currentOpts) {
           const qStr = String(qNum);
           const expl = explMap[qStr] || {};
-          const rawUser = userAnswers[qStr] !== undefined ? userAnswers[qStr] : (userAnswers[qNum] !== undefined ? userAnswers[qNum] : '');
+          const rawUserVal = userAnswers[qStr] !== undefined ? userAnswers[qStr] : (userAnswers[qNum] !== undefined ? userAnswers[qNum] : '');
+          const rawUser = formatDashboardAns(rawUserVal);
           const rawOff = officialAnswers[qStr] !== undefined ? officialAnswers[qStr] : (officialAnswers[qNum] !== undefined ? officialAnswers[qNum] : expl.correctAnswer);
 
-          const hasUserAns = rawUser && String(rawUser).trim() !== '' && String(rawUser).trim() !== '(Not Answered)';
-          let userAnsStr = hasUserAns ? String(rawUser).trim() : 'No Answer';
+          const hasUserAns = Boolean(rawUser && rawUser !== '(Not Answered)');
+          let userAnsStr = hasUserAns ? rawUser : 'No Answer';
           let officialAnsStr = Array.isArray(rawOff) ? rawOff.join(' / ') : String(rawOff || '--');
 
-          // Helper to find option text for letter
+          // Helper to find option text for letter (A..Z) or 1-based index (1..9)
           function getOptionDescription(letterOrNum, optList) {
             if (!optList || !Array.isArray(optList) || !letterOrNum) return '';
             const val = String(letterOrNum).trim().toUpperCase();
             if (/^[A-Z]$/.test(val)) {
               const idx = val.charCodeAt(0) - 65;
+              if (optList[idx] && String(optList[idx]).trim().toUpperCase() !== val) {
+                return String(optList[idx]).trim().replace(/^[A-Z0-9]\s*[.)]\s*/i, '');
+              }
+            } else if (/^[1-9]$/.test(val)) {
+              const idx = Number(val) - 1;
               if (optList[idx]) {
-                const s = String(optList[idx]).trim().replace(/^[A-Z0-9]s*[.)]s*/i, '');
-                return s;
+                return String(optList[idx]).trim().replace(/^[A-Z0-9]\s*[.)]\s*/i, '');
               }
             }
             return '';
           }
 
           if (currentOpts && Array.isArray(currentOpts) && currentOpts.length > 0) {
-            const offDesc = getOptionDescription(officialAnsStr, currentOpts);
-            if (offDesc) officialAnsStr = officialAnsStr + ' (' + offDesc + ')';
+            if (Array.isArray(rawOff)) {
+              officialAnsStr = rawOff.map(function(item) {
+                const desc = getOptionDescription(item, currentOpts);
+                return desc ? (item + ' (' + desc + ')') : item;
+              }).join(' / ');
+            } else {
+              const offDesc = getOptionDescription(officialAnsStr, currentOpts);
+              if (offDesc) officialAnsStr = officialAnsStr + ' (' + offDesc + ')';
+            }
             if (hasUserAns) {
               const uDesc = getOptionDescription(userAnsStr, currentOpts);
               if (uDesc) userAnsStr = userAnsStr + ' (' + uDesc + ')';
             }
           }
 
-          let isOk = false;
-          if (hasUserAns) {
-            const uNorm = String(rawUser).toLowerCase().trim();
-            if (Array.isArray(rawOff)) {
-              isOk = rawOff.some(function(a) { return String(a).toLowerCase().trim() === uNorm; });
-            } else {
-              isOk = (uNorm === String(rawOff || '').toLowerCase().trim());
-            }
-          }
+          const isOk = hasUserAns && checkAnswerMatch(rawUser, rawOff);
 
           const locateFn = (moduleType === 'listening') ? ('locateInScript(' + qNum + ')') : ('locateInReadingPassage(' + qNum + ')');
           const locateBtnText = (moduleType === 'listening') ? '🔍 Locate in Script' : '🔍 Locate in Passage';
@@ -3661,13 +3698,14 @@
               parsed += parts[pi];
               if (pi < parts.length - 1 && qIdx < flatIds.length) {
                 const qNum = flatIds[qIdx];
-                const rawUser = userAnswers[String(qNum)] || userAnswers[qNum] || '';
-                const rawOff = officialAnswers[String(qNum)] || officialAnswers[qNum] || (explMap[String(qNum)] || {}).correctAnswer;
-                const isOk = rawUser && String(rawUser).toLowerCase().trim() === String(rawOff).toLowerCase().trim();
+                const rawUser = formatDashboardAns(userAnswers[String(qNum)] !== undefined ? userAnswers[String(qNum)] : userAnswers[qNum]);
+                const rawOff = officialAnswers[String(qNum)] !== undefined ? officialAnswers[String(qNum)] : (officialAnswers[qNum] !== undefined ? officialAnswers[qNum] : (explMap[String(qNum)] || {}).correctAnswer);
+                const hasU = Boolean(rawUser && rawUser !== '(Not Answered)');
+                const isOk = hasU && checkAnswerMatch(rawUser, rawOff);
 
                 parsed += '<span class="cr-inline-q" id="qItem-' + qNum + '" style="display:inline-flex; align-items:center; gap:5px; vertical-align:middle; margin:2px 3px;">';
                 parsed += '<span class="cr-qnum-badge" style="background:#ffffff; border:1.5px solid #0f172a; color:#0f172a; font-weight:800; font-size:12px; min-width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:4px;">' + qNum + '</span>';
-                parsed += '<input type="text" class="cr-blank-input" value="' + escapeHtml(rawUser) + '" disabled style="height:28px; border:1.5px solid ' + (isOk ? '#22c55e' : (rawUser ? '#ef4444' : '#94a3b8')) + '; background:' + (isOk ? '#f0fdf4' : (rawUser ? '#fef2f2' : '#ffffff')) + '; border-radius:4px; padding:2px 8px; font-size:0.88rem; font-weight:700; color:#0f172a; min-width:110px; max-width:180px;">';
+                parsed += '<input type="text" class="cr-blank-input" value="' + escapeHtml(hasU ? rawUser : '') + '" disabled style="height:28px; border:1.5px solid ' + (isOk ? '#22c55e' : (hasU ? '#ef4444' : '#94a3b8')) + '; background:' + (isOk ? '#f0fdf4' : (hasU ? '#fef2f2' : '#ffffff')) + '; border-radius:4px; padding:2px 8px; font-size:0.88rem; font-weight:700; color:#0f172a; min-width:110px; max-width:180px;">';
                 parsed += '</span>';
                 parsed += buildInlineReviewBox(qNum, null);
                 qIdx++;
@@ -3678,12 +3716,43 @@
           html += '</div>';
         }
 
+        // TYPE 1b: Sentence completion (inline [blank] sentences)
+        else if (qType.includes('sentence') && Array.isArray(g.sentences)) {
+          html += '<div class="cr-notes-wrap" style="line-height:2.0; font-size:0.92rem; color:#1e293b;">';
+          let qIdx = 0;
+          g.sentences.forEach(function(sLine) {
+            const text = String(sLine || '').trim();
+            if (!text) return;
+            const parts = text.split(/\[blank\]/i);
+            let parsed = '';
+            for (let pi = 0; pi < parts.length; pi++) {
+              parsed += parts[pi];
+              if (pi < parts.length - 1 && qIdx < flatIds.length) {
+                const qNum = flatIds[qIdx];
+                const rawUser = formatDashboardAns(userAnswers[String(qNum)] !== undefined ? userAnswers[String(qNum)] : userAnswers[qNum]);
+                const rawOff = officialAnswers[String(qNum)] !== undefined ? officialAnswers[String(qNum)] : (officialAnswers[qNum] !== undefined ? officialAnswers[qNum] : (explMap[String(qNum)] || {}).correctAnswer);
+                const hasU = Boolean(rawUser && rawUser !== '(Not Answered)');
+                const isOk = hasU && checkAnswerMatch(rawUser, rawOff);
+
+                parsed += '<span class="cr-inline-q" id="qItem-' + qNum + '" style="display:inline-flex; align-items:center; gap:5px; vertical-align:middle; margin:2px 3px;">';
+                parsed += '<span class="cr-qnum-badge" style="background:#ffffff; border:1.5px solid #0f172a; color:#0f172a; font-weight:800; font-size:12px; min-width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:4px;">' + qNum + '</span>';
+                parsed += '<input type="text" class="cr-blank-input" value="' + escapeHtml(hasU ? rawUser : '') + '" disabled style="height:28px; border:1.5px solid ' + (isOk ? '#22c55e' : (hasU ? '#ef4444' : '#94a3b8')) + '; background:' + (isOk ? '#f0fdf4' : (hasU ? '#fef2f2' : '#ffffff')) + '; border-radius:4px; padding:2px 8px; font-size:0.88rem; font-weight:700; color:#0f172a; min-width:110px; max-width:180px;">';
+                parsed += '</span>';
+                parsed += buildInlineReviewBox(qNum, null);
+                qIdx++;
+              }
+            }
+            html += '<div class="cr-note-line" style="margin-bottom:10px; line-height:1.9;">' + parsed + '</div>';
+          });
+          html += '</div>';
+        }
+
         // TYPE 2: Table completion
         else if (qType.includes('table-completion') && Array.isArray(g.cells)) {
           html += '<div style="overflow-x:auto; margin:10px 0;">';
           html += '<table style="width:100%; border-collapse:collapse; font-size:0.88rem; background:#ffffff; border:1px solid #cbd5e1;">';
           let qIdx = 0;
-          g.cells.forEach(function(row) {
+          g.cells.forEach(function(row, rowIdx) {
             html += '<tr>';
             const cols = Array.isArray(row) ? row : [row];
             cols.forEach(function(cell) {
@@ -3694,21 +3763,25 @@
                 parsedCell += parts[pi];
                 if (pi < parts.length - 1 && qIdx < flatIds.length) {
                   const qNum = flatIds[qIdx];
-                  const rawUser = userAnswers[String(qNum)] || userAnswers[qNum] || '';
-                  const rawOff = officialAnswers[String(qNum)] || officialAnswers[qNum] || (explMap[String(qNum)] || {}).correctAnswer;
-                  const isOk = rawUser && String(rawUser).toLowerCase().trim() === String(rawOff).toLowerCase().trim();
+                  const rawUser = formatDashboardAns(userAnswers[String(qNum)] !== undefined ? userAnswers[String(qNum)] : userAnswers[qNum]);
+                  const rawOff = officialAnswers[String(qNum)] !== undefined ? officialAnswers[String(qNum)] : (officialAnswers[qNum] !== undefined ? officialAnswers[qNum] : (explMap[String(qNum)] || {}).correctAnswer);
+                  const hasU = Boolean(rawUser && rawUser !== '(Not Answered)');
+                  const isOk = hasU && checkAnswerMatch(rawUser, rawOff);
 
                   parsedCell += '<div style="margin:6px 0;" id="qItem-' + qNum + '">';
                   parsedCell += '<span style="display:inline-flex; align-items:center; gap:5px; vertical-align:middle;">';
                   parsedCell += '<span class="cr-qnum-badge" style="background:#ffffff; border:1.5px solid #0f172a; color:#0f172a; font-weight:800; font-size:12px; min-width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:4px;">' + qNum + '</span>';
-                  parsedCell += '<input type="text" class="cr-blank-input" value="' + escapeHtml(rawUser) + '" disabled style="height:28px; border:1.5px solid ' + (isOk ? '#22c55e' : (rawUser ? '#ef4444' : '#94a3b8')) + '; background:' + (isOk ? '#f0fdf4' : (rawUser ? '#fef2f2' : '#ffffff')) + '; border-radius:4px; padding:2px 8px; font-size:0.88rem; font-weight:700; color:#0f172a; min-width:110px;">';
+                  parsedCell += '<input type="text" class="cr-blank-input" value="' + escapeHtml(hasU ? rawUser : '') + '" disabled style="height:28px; border:1.5px solid ' + (isOk ? '#22c55e' : (hasU ? '#ef4444' : '#94a3b8')) + '; background:' + (isOk ? '#f0fdf4' : (hasU ? '#fef2f2' : '#ffffff')) + '; border-radius:4px; padding:2px 8px; font-size:0.88rem; font-weight:700; color:#0f172a; min-width:110px;">';
                   parsedCell += '</span>';
                   parsedCell += buildInlineReviewBox(qNum, null);
                   parsedCell += '</div>';
                   qIdx++;
                 }
               }
-              html += '<td style="border:1px solid #cbd5e1; padding:8px 10px; vertical-align:top; line-height:1.6;">' + parsedCell + '</td>';
+              const tdTag = rowIdx === 0
+                ? '<th style="border:1px solid #cbd5e1; padding:8px 10px; background:#eff6ff; text-align:center; font-weight:700; color:#0b2b52;">' + parsedCell + '</th>'
+                : '<td style="border:1px solid #cbd5e1; padding:8px 10px; vertical-align:top; text-align:left; line-height:1.65;">' + parsedCell + '</td>';
+              html += tdTag;
             });
             html += '</tr>';
           });
@@ -3735,13 +3808,14 @@
             html += parts[pi];
             if (pi < parts.length - 1 && qIdx < flatIds.length) {
               const qNum = flatIds[qIdx];
-              const rawUser = userAnswers[String(qNum)] || userAnswers[qNum] || '';
-              const rawOff = officialAnswers[String(qNum)] || officialAnswers[qNum] || (explMap[String(qNum)] || {}).correctAnswer;
-              const isOk = rawUser && String(rawUser).toLowerCase().trim() === String(rawOff).toLowerCase().trim();
+              const rawUser = formatDashboardAns(userAnswers[String(qNum)] !== undefined ? userAnswers[String(qNum)] : userAnswers[qNum]);
+              const rawOff = officialAnswers[String(qNum)] !== undefined ? officialAnswers[String(qNum)] : (officialAnswers[qNum] !== undefined ? officialAnswers[qNum] : (explMap[String(qNum)] || {}).correctAnswer);
+              const hasU = Boolean(rawUser && rawUser !== '(Not Answered)');
+              const isOk = hasU && checkAnswerMatch(rawUser, rawOff);
 
               html += '<span class="cr-inline-q" id="qItem-' + qNum + '" style="display:inline-flex; align-items:center; gap:5px; vertical-align:middle; margin:2px 3px;">';
               html += '<span class="cr-qnum-badge" style="background:#ffffff; border:1.5px solid #0f172a; color:#0f172a; font-weight:800; font-size:12px; min-width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:4px;">' + qNum + '</span>';
-              html += '<input type="text" class="cr-blank-input" value="' + escapeHtml(rawUser) + '" disabled style="height:28px; border:1.5px solid ' + (isOk ? '#22c55e' : (rawUser ? '#ef4444' : '#94a3b8')) + '; background:' + (isOk ? '#f0fdf4' : (rawUser ? '#fef2f2' : '#ffffff')) + '; border-radius:4px; padding:2px 8px; font-size:0.88rem; font-weight:700; color:#0f172a; min-width:110px; max-width:180px;">';
+              html += '<input type="text" class="cr-blank-input" value="' + escapeHtml(hasU ? rawUser : '') + '" disabled style="height:28px; border:1.5px solid ' + (isOk ? '#22c55e' : (hasU ? '#ef4444' : '#94a3b8')) + '; background:' + (isOk ? '#f0fdf4' : (hasU ? '#fef2f2' : '#ffffff')) + '; border-radius:4px; padding:2px 8px; font-size:0.88rem; font-weight:700; color:#0f172a; min-width:110px; max-width:180px;">';
               html += '</span>';
               html += buildInlineReviewBox(qNum, null);
               qIdx++;
@@ -3750,17 +3824,18 @@
           html += '</div>';
         }
 
-        // TYPE 4: Standard MCQ / T-F-NG / Matching list / Classification
+        // TYPE 4: Standard MCQ / T-F-NG / Matching list / Classification / Headings / Two-Choice
         else {
-          // If group has shared options, display a prominent Cambridge Options Box at the top
-          if (sharedOptions && sharedOptions.length > 0 && !qType.includes('t/f/ng') && !qType.includes('true') && !qType.includes('y/n/ng') && !qType.includes('yes')) {
+          // Display prominent Cambridge Options Box when options contain real text (not bare letters A..F)
+          if (sharedOptions && sharedOptions.length > 0 && !isBareLetterPool && !qType.includes('t/f/ng') && !qType.includes('true') && !qType.includes('y/n/ng') && !qType.includes('yes')) {
             html += '<div class="cr-shared-options-box" style="margin-bottom:14px; padding:12px 14px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:8px;">';
-            html += '<div style="font-weight:800; font-size:0.82rem; color:#0b2b52; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">Choose from the following options:</div>';
+            html += '<div style="font-weight:800; font-size:0.82rem; color:#0b2b52; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">' + (qType.includes('heading') ? 'List of Headings:' : 'Choose from the following options:') + '</div>';
             html += '<div style="display:flex; flex-direction:column; gap:6px;">';
             sharedOptions.forEach(function(sOpt, si) {
               const sLetter = String.fromCharCode(65 + si);
               const sText = String(sOpt).trim();
-              const prefix = (!/^[A-Z0-9]\s*[\.\)]/i.test(sText)) ? ('<strong style="color:#0284c7; width:22px; display:inline-block;">' + sLetter + '.</strong>') : '';
+              const hasOwnPrefix = qType.includes('heading') || /^[ivxlcdm]+\s*[\.\)]/i.test(sText) || /^[A-Z0-9]\s*[\.\)]/i.test(sText);
+              const prefix = !hasOwnPrefix ? ('<strong style="color:#0284c7; width:22px; display:inline-block;">' + sLetter + '.</strong>') : '';
               html += '<div style="font-size:0.86rem; color:#1e293b; display:flex; align-items:baseline;">' + prefix + '<span>' + escapeHtml(sText) + '</span></div>';
             });
             html += '</div></div>';
@@ -3769,10 +3844,25 @@
           flatIds.forEach(function(qNum, i) {
             const qStr = String(qNum);
             const expl = explMap[qStr] || {};
+            // Resolve pair index when g.id is nested like [[31, 32]]
+            let pairIdx = i;
+            const isNestedId = Array.isArray(ids[0]);
+            if (isNestedId) {
+              ids.forEach(function(sub, pI) {
+                if (Array.isArray(sub) && sub.indexOf(qNum) !== -1) pairIdx = pI;
+              });
+            }
+            const qLookupIdx = isNestedId ? pairIdx : i;
+
             let qText = '';
-            if (Array.isArray(g.questions) && g.questions[i]) {
-              const q = g.questions[i];
-              qText = typeof q === 'string' ? q : (q.question || q.title || '');
+            if (qType.includes('heading') && Array.isArray(g.paragraphs) && g.paragraphs[i]) {
+              qText = g.paragraphs[i];
+            } else if (Array.isArray(g.questions) && g.questions[qLookupIdx]) {
+              const q = g.questions[qLookupIdx];
+              qText = typeof q === 'string' ? q : (Array.isArray(q) ? String(q[0] || '') : (q.question || q.title || ''));
+            } else if (Array.isArray(g.questions) && g.questions[pairIdx]) {
+              const pq = g.questions[pairIdx];
+              qText = typeof pq === 'string' ? pq : (Array.isArray(pq) ? String(pq[0] || '') : (pq.question || pq.title || ''));
             } else if (Array.isArray(g.information) && g.information[i]) {
               qText = g.information[i];
             } else if (Array.isArray(g.features) && g.features[i]) {
@@ -3786,8 +3876,10 @@
             }
 
             let opts = null;
-            if (Array.isArray(g.options) && Array.isArray(g.options[i])) {
-              opts = g.options[i];
+            if (Array.isArray(g.options) && Array.isArray(g.options[qLookupIdx])) {
+              opts = g.options[qLookupIdx];
+            } else if (Array.isArray(g.options) && Array.isArray(g.options[pairIdx])) {
+              opts = g.options[pairIdx];
             } else if (sharedOptions) {
               opts = sharedOptions;
             } else if (Array.isArray(g.paragraphs)) {
@@ -3802,9 +3894,10 @@
               opts = expl.options;
             }
 
-            const rawUser = userAnswers[qStr] || userAnswers[qNum] || '';
-            const rawOff = officialAnswers[qStr] || officialAnswers[qNum] || expl.correctAnswer || '';
-            const isOk = rawUser && String(rawUser).toLowerCase().trim() === String(rawOff).toLowerCase().trim();
+            const rawUser = formatDashboardAns(userAnswers[qStr] !== undefined ? userAnswers[qStr] : userAnswers[qNum]);
+            const rawOff = officialAnswers[qStr] !== undefined ? officialAnswers[qStr] : (officialAnswers[qNum] !== undefined ? officialAnswers[qNum] : (expl.correctAnswer || ''));
+            const hasU = Boolean(rawUser && rawUser !== '(Not Answered)');
+            const isOk = hasU && checkAnswerMatch(rawUser, rawOff);
 
             html += '<div class="cam-q-block" id="qItem-' + qNum + '" style="margin-bottom:14px; padding:12px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">';
             html += '<div style="display:flex; align-items:flex-start; gap:8px; margin-bottom:8px;">';
@@ -3814,8 +3907,8 @@
 
             if (Array.isArray(opts) && opts.length > 0) {
               html += '<div style="display:flex; flex-direction:column; gap:6px; margin:6px 0 10px 34px;">';
-              const normOfficial = String(rawOff).toLowerCase().trim();
-              const normUser = String(rawUser).toLowerCase().trim();
+              const offTokens = (Array.isArray(rawOff) ? rawOff : [rawOff]).map(function(v) { return String(v || '').toLowerCase().trim(); }).filter(Boolean);
+              const userTokens = (hasU ? rawUser.split(/\s*,\s*/) : []).map(function(v) { return String(v || '').toLowerCase().trim(); }).filter(Boolean);
 
               opts.forEach(function(opt, oi) {
                 const optStr = String(opt).trim();
@@ -3823,8 +3916,17 @@
                 const optIndexNum = String(oi + 1);
                 const normOpt = optStr.toLowerCase();
 
-                let isCorrectChoice = (normOfficial === normOpt || normOfficial === optLetter.toLowerCase() || normOfficial === optIndexNum || normOpt.startsWith(normOfficial + '.') || normOpt.startsWith(normOfficial + ')') || (normOfficial.length >= 3 && normOpt.includes(normOfficial)));
-                let isUserChoice = (normUser && (normUser === normOpt || normUser === optLetter.toLowerCase() || normUser === optIndexNum || normOpt.startsWith(normUser + '.') || normOpt.startsWith(normUser + ')') || (normUser.length >= 3 && normOpt.includes(normUser))));
+                function matchesAnyToken(tokens) {
+                  return tokens.some(function(tok) {
+                    const isRoman = /^[ivxlcdm]+$/i.test(tok);
+                    return tok === normOpt || tok === optLetter.toLowerCase() || (!isRoman && tok === optIndexNum) ||
+                      normOpt.startsWith(tok + '.') || normOpt.startsWith(tok + ')') ||
+                      (!isRoman && tok.length >= 3 && normOpt.includes(tok));
+                  });
+                }
+
+                const isCorrectChoice = matchesAnyToken(offTokens);
+                const isUserChoice = hasU && matchesAnyToken(userTokens);
 
                 let rowBg = '#ffffff';
                 let rowBorder = '1px solid #e2e8f0';
@@ -3840,7 +3942,8 @@
                   badge = '<span style="background:#ef4444; color:#fff; font-size:0.72rem; font-weight:800; padding:1px 6px; border-radius:10px; margin-left:auto;">✗ Your Choice</span>';
                 }
 
-                let prefix = (!/^[A-Z0-9]\s*[\.\)]/i.test(optStr) && !['true', 'false', 'not given', 'yes', 'no'].includes(normOpt)) ? ('<strong style="color:#64748b; width:22px; display:inline-block;">' + optLetter + '.</strong>') : '';
+                const skipPrefix = qType.includes('heading') || optStr.toUpperCase() === optLetter || /^[ivxlcdm]+\s*[\.\)]/i.test(optStr) || /^[A-Z0-9]\s*[\.\)]/i.test(optStr) || ['true', 'false', 'not given', 'yes', 'no'].includes(normOpt);
+                const prefix = !skipPrefix ? ('<strong style="color:#64748b; width:22px; display:inline-block;">' + optLetter + '.</strong>') : '';
 
                 html += '<div style="display:flex; align-items:center; padding:6px 10px; background:' + rowBg + '; border:' + rowBorder + '; border-radius:6px; font-size:0.84rem;">';
                 html += prefix + '<span style="color:#1e293b; font-weight:' + (isCorrectChoice ? '700' : '500') + ';">' + escapeHtml(optStr) + '</span>' + badge;
@@ -4367,7 +4470,12 @@
     }
 
     function locateInReadingPassage(qNum) {
-      let pNum = (qNum <= 13) ? 1 : (qNum <= 26 ? 2 : 3);
+      const rQs = (activeReviewRecord && Array.isArray(activeReviewRecord.readingQuestions)) ? activeReviewRecord.readingQuestions : [];
+      const foundGroup = rQs.find(function(g) {
+        const gIds = Array.isArray(g.id) ? g.id.flat() : [];
+        return gIds.indexOf(Number(qNum)) !== -1 || gIds.indexOf(String(qNum)) !== -1;
+      });
+      let pNum = (foundGroup && foundGroup.part) ? Number(foundGroup.part) : ((qNum <= 13) ? 1 : (qNum <= 26 ? 2 : 3));
       const el = document.getElementById('rEvidence-Q' + qNum);
       if (el) {
         const parentBlock = el.closest('.cam-passage-block');
@@ -4566,8 +4674,9 @@
       const uText2 = userWriting['part-2'] || userWriting['task2'] || userWriting['2'] || '';
 
       const sampleAnswers = rec.writingSampleAnswers || {};
-      const sample1 = sampleAnswers.task1 || '';
-      const sample2 = sampleAnswers.task2 || '';
+      const unwrapSample = (val) => (val && typeof val === 'object') ? (val.modelAnswer || val.essay || val.text || '') : (val || '');
+      const sample1 = unwrapSample(sampleAnswers.task1);
+      const sample2 = unwrapSample(sampleAnswers.task2);
 
       const writingQuestions = rec.writingQuestions || [];
       const qPrompt1 = (writingQuestions[0] && writingQuestions[0].question) ? writingQuestions[0].question : 'IELTS Writing Task 1';
@@ -4580,9 +4689,11 @@
         : [];
 
       const isGTWriting = String(rec.testType || '').toLowerCase().includes('gt') ||
+                          String(rec.testType || '').toLowerCase().includes('general') ||
                           String(rec.title || '').toLowerCase().includes('gt') ||
                           String(rec.title || '').toLowerCase().includes('general') ||
-                          String(rec.testId || '').toLowerCase().includes('gt');
+                          String(rec.testId || '').toLowerCase().includes('gt') ||
+                          String(rec.testId || '').toLowerCase().includes('general');
 
       if (!t1 && !uText1 && (t2 || uText2)) {
         activeWritingTaskTab = 2;
@@ -4632,7 +4743,14 @@
     function renderWritingTaskDetails(taskNum, promptText, studentEssay, evalData, sampleAnswer, taskImages) {
       const wordCount = studentEssay ? studentEssay.trim().split(/\s+/).filter(Boolean).length : 0;
       const band = (evalData && !evalData.not_submitted && evalData.overall_band) ? Number(evalData.overall_band).toFixed(1) : '--';
-      const cleanPromptText = String(promptText || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/?[^>]+(>|$)/g, '');
+      const cleanPromptText = String(promptText || '')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/?[^>]+(>|$)/g, '')
+        .replace(/&gt;/g, '>')
+        .replace(/&lt;/g, '<')
+        .replace(/&amp;/g, '&')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'");
       const validImages = Array.isArray(taskImages) ? taskImages.filter(u => u && String(u).trim()) : [];
 
       let out = '';

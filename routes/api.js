@@ -1183,7 +1183,7 @@ router.get("/user-data", async (req, res) => {
 // ==========================================
 router.get("/mockTest", async (req, res) => {
   try {
-    res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
+    res.set("Cache-Control", "no-store");
     const mockID = req.query.mockID || (req.session && req.session.mock && req.session.mock.mockNumber);
 
     if (mockID) {
@@ -1233,8 +1233,15 @@ router.get("/mockTest", async (req, res) => {
 
 router.get("/getListeningData", async (req, res) => {
   try {
-    res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
-    const mockID = req.query.mockID || (req.session && req.session.mock && req.session.mock.mockNumber);
+    res.set("Cache-Control", "no-store");
+    const queryMockId = req.query.mockID ? String(req.query.mockID).trim() : "";
+    const mockID = queryMockId || (req.session && req.session.mock && req.session.mock.mockNumber);
+    if (queryMockId) {
+      const mockDoc = await TestQuestions.findOne({ mockNumber: queryMockId }).lean();
+      if (mockDoc && mockDoc.listening) {
+        return res.json(mockDoc.listening);
+      }
+    }
     if (req.session && req.session.mock && req.session.mock.listening) {
       return res.json(req.session.mock.listening);
     }
@@ -1252,8 +1259,15 @@ router.get("/getListeningData", async (req, res) => {
 
 router.get("/getReadingData", async (req, res) => {
   try {
-    res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
-    const mockID = req.query.mockID || (req.session && req.session.mock && req.session.mock.mockNumber);
+    res.set("Cache-Control", "no-store");
+    const queryMockId = req.query.mockID ? String(req.query.mockID).trim() : "";
+    const mockID = queryMockId || (req.session && req.session.mock && req.session.mock.mockNumber);
+    if (queryMockId) {
+      const mockDoc = await TestQuestions.findOne({ mockNumber: queryMockId }).lean();
+      if (mockDoc && mockDoc.reading) {
+        return res.json(mockDoc.reading);
+      }
+    }
     if (req.session && req.session.mock && req.session.mock.reading) {
       return res.json(req.session.mock.reading);
     }
@@ -1271,8 +1285,15 @@ router.get("/getReadingData", async (req, res) => {
 
 router.get("/getWritingData", async (req, res) => {
   try {
-    res.set("Cache-Control", "public, max-age=86400, stale-while-revalidate=604800");
-    const mockID = req.query.mockID || (req.session && req.session.mock && req.session.mock.mockNumber);
+    res.set("Cache-Control", "no-store");
+    const queryMockId = req.query.mockID ? String(req.query.mockID).trim() : "";
+    const mockID = queryMockId || (req.session && req.session.mock && req.session.mock.mockNumber);
+    if (queryMockId) {
+      const mockDoc = await TestQuestions.findOne({ mockNumber: queryMockId }).lean();
+      if (mockDoc && mockDoc.writing) {
+        return res.json(mockDoc.writing);
+      }
+    }
     if (req.session && req.session.mock && req.session.mock.writing) {
       return res.json(req.session.mock.writing);
     }
@@ -1289,10 +1310,362 @@ router.get("/getWritingData", async (req, res) => {
 });
 
 // ==========================================
+// 3B. CAMBRIDGE V2 ADAPTER FOR FULL MOCK (GT / GENERAL)
+// ==========================================
+function injectNumberedBlanks(str, idList, state) {
+  return String(str || "").replace(/\[blank\]/gi, () => {
+    const qid = idList[state.idx++];
+    return qid !== undefined ? `[blank:${qid}]` : "[blank]";
+  });
+}
+
+function numToLetter(val) {
+  const n = parseInt(String(val || "").trim(), 10);
+  if (n >= 1 && n <= 26) return String.fromCharCode(64 + n);
+  return String(val || "").trim().toUpperCase();
+}
+
+function adaptFullMockListeningToV2(mockDoc) {
+  const l = mockDoc.listening || {};
+  const instrList = Array.isArray(l.instructions) ? l.instructions : [];
+  const rawQuestions = Array.isArray(l.questions) ? l.questions : [];
+  const questionGroups = [];
+  const mcqNumIds = [];
+
+  rawQuestions.forEach((q, gIdx) => {
+    const part = Number(q.part) || 1;
+    const flatIds = (Array.isArray(q.id) ? q.id : []).flat().map(Number).filter(n => !isNaN(n));
+    const qStart = flatIds.length ? Math.min(...flatIds) : 1;
+    const qEnd = flatIds.length ? Math.max(...flatIds) : qStart;
+    const instrEntry = instrList.find(ins => Number(ins.group) === Number(q.group)) || instrList[gIdx];
+    const instruction = (instrEntry && instrEntry.instruction) || q.instruction || "";
+    const title = qStart === qEnd ? `Question ${qStart}` : `Questions ${qStart}-${qEnd}`;
+    const t = String(q.type || "note-completion").toLowerCase();
+
+    if (t === "mcq-updated" || t === "mcq") {
+      flatIds.forEach(id => mcqNumIds.push(id));
+      const items = (q.questions || []).map((qText, i) => ({
+        id: q.id[i],
+        question: qText,
+        options: ((q.options && q.options[i]) || []).map((optText, oi) => ({
+          letter: String.fromCharCode(65 + oi),
+          text: String(optText || "")
+        }))
+      }));
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1), type: "mcq-one-choice",
+        title, instruction, ids: flatIds, questionIds: flatIds, items
+      });
+    } else if (t === "mcq-two-choice-updated" || t === "mcq-two-choice") {
+      flatIds.forEach(id => mcqNumIds.push(id));
+      const pairs = Array.isArray(q.id[0]) ? q.id : [q.id];
+      pairs.forEach((pairIds, pi) => {
+        const promptText = Array.isArray(q.questions?.[pi]) ? q.questions[pi][0] : (q.questions?.[pi] || q.text || "");
+        const optsArr = (Array.isArray(q.options?.[0]) ? q.options[pi] : q.options) || [];
+        questionGroups.push({
+          part, groupNumber: (q.group || (gIdx + 1)) + (pi * 0.1), type: "two-choice-checkbox",
+          title: `Questions ${pairIds[0]}-${pairIds[1]}`, instruction,
+          ids: pairIds, questionIds: pairIds, prompt: promptText,
+          options: optsArr.map((optText, oi) => ({
+            letter: String.fromCharCode(65 + oi),
+            text: String(optText || "")
+          }))
+        });
+      });
+    } else if (t === "sentence-completion") {
+      const state = { idx: 0 };
+      const sentences = (q.sentences || []).map(s => injectNumberedBlanks(s, flatIds, state));
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1), type: "sentence-completion",
+        title, instruction, ids: flatIds, questionIds: flatIds, sentences
+      });
+    } else if (t === "table-completion") {
+      const state = { idx: 0 };
+      const rows = (Array.isArray(q.cells) ? q.cells : (q.table || [])).map(row =>
+        (Array.isArray(row) ? row : [row]).map(cell => injectNumberedBlanks(cell, flatIds, state))
+      );
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1), type: "table-completion",
+        title, instruction, ids: flatIds, questionIds: flatIds,
+        tableData: { headers: [], rows }
+      });
+    } else if (t === "feature-matching" || t === "matching-drag-drop" || t === "matching-information") {
+      const opts = (q.options || []).map((optText, oi) => ({
+        letter: (q.paragraphs && q.paragraphs[oi]) || String.fromCharCode(65 + oi),
+        text: String(optText || "")
+      }));
+      const items = (q.features || q.information || []).map((label, i) => ({
+        id: flatIds[i], label: String(label || "")
+      }));
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1), type: "matching-drag-drop",
+        title, instruction, ids: flatIds, questionIds: flatIds,
+        boxTitle: "Options", options: opts, items
+      });
+    } else if (t === "flowchart") {
+      const opts = (q.options || []).map((optText, oi) => ({
+        letter: String.fromCharCode(65 + oi), text: String(optText || "")
+      }));
+      const steps = (q.questions || []).map((st, i) => `${st} [blank:${flatIds[i]}]`);
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1), type: "flow-chart-matching",
+        title, instruction, ids: flatIds, questionIds: flatIds, steps, options: opts
+      });
+    } else {
+      // note-completion / form-completion default
+      const state = { idx: 0 };
+      const subheadings = Array.isArray(q.subheadings) ? q.subheadings : [""];
+      const sections = subheadings.map((sub, si) => ({
+        subheading: sub || "",
+        points: ((q.paragraphs && q.paragraphs[si]) || []).map(p => injectNumberedBlanks(p, flatIds, state))
+      }));
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1), type: "note-completion",
+        title, instruction, heading: q.heading || "",
+        ids: flatIds, questionIds: flatIds, sections
+      });
+    }
+  });
+
+  const v2Answers = {};
+  const mcqSet = new Set(mcqNumIds);
+  Object.entries(l.answers || {}).forEach(([k, v]) => {
+    const arr = Array.isArray(v) ? v : [v];
+    if (mcqSet.has(Number(k))) {
+      const letters = arr.map(numToLetter).filter(Boolean);
+      v2Answers[k] = letters.length > 1 ? letters : (letters[0] || "");
+    } else {
+      v2Answers[k] = arr.join(" / ");
+    }
+  });
+
+  return {
+    mockNumber: mockDoc.mockNumber,
+    title: mockDoc.mockNumber.replace(/^General-UKA-FINAL-/i, "General IELTS Mock "),
+    isGeneralTraining: true,
+    testType: "GT",
+    audioUrl: l.audioUrl || (l.partAudios && l.partAudios["1"]) || "",
+    partAudios: l.partAudios || {},
+    questionGroups,
+    answers: v2Answers,
+    transcripts: l.transcript || {},
+    explanations: l.explanations || [],
+    _mcqNumIds: mcqNumIds
+  };
+}
+
+function adaptFullMockReadingToV2(mockDoc) {
+  const r = mockDoc.reading || {};
+  const instrList = Array.isArray(r.instructions) ? r.instructions : [];
+  const rawQuestions = Array.isArray(r.questions) ? r.questions : [];
+
+  const passages = (r.passages || []).map((p, idx) => {
+    const partNum = Number(p.part) || (idx + 1);
+    const paraTitles = Array.isArray(p.paragraphs) ? p.paragraphs : [];
+    const contents = Array.isArray(p["paragraph-content"]) ? p["paragraph-content"] : [];
+    const isLetteredParas = paraTitles.length > 0 && paraTitles.every(lbl => /^[A-Z]$/.test(String(lbl || "").trim()));
+
+    const paragraphContent = [];
+    paraTitles.forEach((lbl, pi) => {
+      const rawBody = contents[pi];
+      const bodyArr = Array.isArray(rawBody) ? rawBody : (rawBody ? [rawBody] : []);
+      if (isLetteredParas) {
+        paragraphContent.push({ label: String(lbl).trim(), text: bodyArr.join("\n\n") });
+      } else {
+        bodyArr.forEach((paraText, subIdx) => {
+          paragraphContent.push({
+            heading: subIdx === 0 ? String(lbl || "") : "",
+            text: String(paraText || "")
+          });
+        });
+      }
+    });
+
+    return {
+      part: partNum,
+      title: String(p.title || `Section ${partNum}`).replace(/^=+\s*|\s*=+$/g, "").trim(),
+      noParagraphLetters: !isLetteredParas,
+      paragraphContent
+    };
+  });
+
+  const questionGroups = [];
+  const mcqNumIds = [];
+
+  rawQuestions.forEach((q, gIdx) => {
+    const part = Number(q.part) || 1;
+    const flatIds = (Array.isArray(q.id) ? q.id : []).flat().map(Number).filter(n => !isNaN(n));
+    const qStart = flatIds.length ? Math.min(...flatIds) : 1;
+    const qEnd = flatIds.length ? Math.max(...flatIds) : qStart;
+    const instrEntry = instrList.find(ins => Number(ins.group) === Number(q.group)) || instrList[gIdx];
+    const instruction = (instrEntry && instrEntry.instruction) || q.instruction || "";
+    const title = qStart === qEnd ? `Question ${qStart}` : `Questions ${qStart}-${qEnd}`;
+    const t = String(q.type || "").toLowerCase();
+
+    if (t === "matching-information") {
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1), type: "matching-matrix",
+        title, instruction, questionIds: flatIds,
+        columns: q.paragraphs || ["A", "B", "C", "D", "E", "F", "G"],
+        items: (q.information || []).map((txt, i) => ({ id: flatIds[i], text: txt }))
+      });
+    } else if (t === "feature-matching-drag-drop" || t === "feature-matching" || t === "matching-drag-drop") {
+      const opts = (q.options || []).map((optText, oi) => ({
+        letter: String.fromCharCode(65 + oi),
+        text: String(optText || "")
+      }));
+      const items = (q.features || q.statements || q.information || []).map((txt, i) => ({
+        id: flatIds[i], label: String(txt || "")
+      }));
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1), type: "matching-drag-drop",
+        title, instruction, questionIds: flatIds,
+        boxTitle: "List of Options", options: opts, items
+      });
+    } else if (t === "matching-table-container") {
+      const cols = q.paragraphs || ["A", "B", "C"];
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1), type: "name-matching-matrix",
+        title, instruction, questionIds: flatIds,
+        columns: cols,
+        items: (q.information || []).map((txt, i) => ({ id: flatIds[i], text: txt }))
+      });
+    } else if (t === "t/f/ng" || t === "y/n/ng") {
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1),
+        type: t === "y/n/ng" ? "yes-no-not-given" : "true-false-not-given",
+        title, instruction, questionIds: flatIds,
+        items: (q.questions || []).map((txt, i) => ({ id: flatIds[i], text: txt }))
+      });
+    } else if (t === "sentence-completion") {
+      const state = { idx: 0 };
+      const sentences = (q.sentences || []).map(s => injectNumberedBlanks(s, flatIds, state));
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1), type: "sentence-completion",
+        title, instruction, questionIds: flatIds, sentences
+      });
+    } else if (t === "note-completion") {
+      const state = { idx: 0 };
+      const subheadings = Array.isArray(q.subheadings) ? q.subheadings : [""];
+      const sections = subheadings.map((sub, si) => ({
+        subheading: sub || "",
+        points: ((q.paragraphs && q.paragraphs[si]) || []).map(pt => injectNumberedBlanks(pt, flatIds, state))
+      }));
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1), type: "note-completion",
+        title, instruction, heading: q.heading || "", questionIds: flatIds, sections
+      });
+    } else if (t === "summary-completion" || t === "summary-with-list-of-words") {
+      const state = { idx: 0 };
+      const paragraphs = (q.summary || []).map(s => injectNumberedBlanks(s, flatIds, state));
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1), type: "summary-completion",
+        title, instruction, summaryTitle: q.title || "", questionIds: flatIds,
+        paragraphs, wordList: q["word-list"] || q.options || undefined
+      });
+    } else if (t === "mcq-one-choice" || t === "mcq") {
+      flatIds.forEach(id => mcqNumIds.push(id));
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1), type: "mcq",
+        title, instruction, questionIds: flatIds,
+        items: (q.questions || []).map((txt, i) => ({
+          id: flatIds[i],
+          text: txt,
+          options: ((q.options && q.options[i]) || []).map((optText, oi) => ({
+            letter: String.fromCharCode(65 + oi),
+            text: String(optText || "")
+          }))
+        }))
+      });
+    } else if (t === "list-of-headings") {
+      questionGroups.push({
+        part, groupNumber: q.group || (gIdx + 1), type: "matching-headings",
+        title, instruction, questionIds: flatIds,
+        headings: q.headings || q.options || [],
+        paragraphs: q.paragraphs || []
+      });
+    }
+  });
+
+  const v2Answers = {};
+  const mcqSet = new Set(mcqNumIds);
+  Object.entries(r.answers || {}).forEach(([k, v]) => {
+    const arr = Array.isArray(v) ? v : [v];
+    if (mcqSet.has(Number(k))) {
+      v2Answers[k] = arr.map(numToLetter).filter(Boolean);
+    } else {
+      v2Answers[k] = arr.map(x => String(x || ""));
+    }
+  });
+
+  return {
+    mockNumber: mockDoc.mockNumber,
+    title: mockDoc.mockNumber.replace(/^General-UKA-FINAL-/i, "General IELTS Mock "),
+    isGeneralTraining: true,
+    testType: "GT",
+    passages,
+    questionGroups,
+    answers: v2Answers,
+    explanations: r.explanations || [],
+    answerExplanations: r.explanations || [],
+    _mcqNumIds: mcqNumIds
+  };
+}
+
+router.get("/full-mock-v2/:mockID/:module", async (req, res) => {
+  try {
+    const { mockID, module: mod } = req.params;
+    const mockDoc = await TestQuestions.findOne({ mockNumber: mockID }).lean();
+    if (!mockDoc) {
+      return res.status(404).json({ success: false, message: "Mock test not found" });
+    }
+    if (mod === "listening") {
+      return res.json({ success: true, data: adaptFullMockListeningToV2(mockDoc) });
+    }
+    if (mod === "reading") {
+      return res.json({ success: true, data: adaptFullMockReadingToV2(mockDoc) });
+    }
+    if (mod === "writing") {
+      return res.json({
+        success: true,
+        data: {
+          mockNumber: mockDoc.mockNumber,
+          title: mockDoc.mockNumber.replace(/^General-UKA-FINAL-/i, "General IELTS Mock "),
+          isGeneralTraining: /^General/i.test(mockDoc.mockNumber),
+          testType: /^General/i.test(mockDoc.mockNumber) ? "GT" : "Academic",
+          writing: mockDoc.writing || {}
+        }
+      });
+    }
+    return res.status(400).json({ success: false, message: "Invalid module" });
+  } catch (err) {
+    console.error("Full mock V2 adapter error:", err);
+    return res.status(500).json({ success: false, message: "Server error loading full mock module" });
+  }
+});
+
+// ==========================================
 // ৪. এক্সাম সাবমিশন ও রেজাল্ট প্রসেসিং
 // ==========================================
-function calcIeltsBand(raw) {
+function calcIeltsBand(raw, isGTReading = false) {
   const score = Number(raw) || 0;
+  if (isGTReading) {
+    if (score >= 40) return 9.0;
+    if (score >= 39) return 8.5;
+    if (score >= 37) return 8.0;
+    if (score >= 36) return 7.5;
+    if (score >= 34) return 7.0;
+    if (score >= 32) return 6.5;
+    if (score >= 30) return 6.0;
+    if (score >= 27) return 5.5;
+    if (score >= 23) return 5.0;
+    if (score >= 19) return 4.5;
+    if (score >= 15) return 4.0;
+    if (score >= 12) return 3.5;
+    if (score >= 9) return 3.0;
+    if (score >= 6) return 2.5;
+    return 2.0;
+  }
   if (score >= 39) return 9.0;
   if (score >= 37) return 8.5;
   if (score >= 35) return 8.0;
@@ -1379,14 +1752,14 @@ router.post("/update-mock-info", async (req, res) => {
           let record = await StudentTestRecord.findOne({
             userEmail,
             testId: currentMockId,
-            status: "in-progress"
-          }).sort({ lastSavedAt: -1 });
+            lastSavedAt: { $gte: sixHoursAgo }
+          }).sort({ completedAt: -1, lastSavedAt: -1, createdAt: -1 });
           if (!record) {
             record = await StudentTestRecord.findOne({
               userEmail,
               testId: currentMockId,
-              lastSavedAt: { $gte: sixHoursAgo }
-            }).sort({ lastSavedAt: -1, createdAt: -1 });
+              status: "in-progress"
+            }).sort({ lastSavedAt: -1 });
           }
           if (!record) {
             const isPrem = currentMockId.includes("Premium");
@@ -1396,16 +1769,20 @@ router.post("/update-mock-info", async (req, res) => {
               userId: sessionUser.id || null,
               testType: isPrem ? "Premium Full Mock" : (isGen ? "General Full Mock" : "Academic Full Mock"),
               testId: currentMockId,
-              title: isPrem ? currentMockId.replace(/-UKA-FINAL-/i, " Premium Mock ") : currentMockId.replace(/-UKA-FINAL-/i, " Academic Mock "),
+              title: isPrem ? currentMockId.replace(/-UKA-FINAL-/i, " Premium Mock ") : (isGen ? currentMockId.replace(/^General-UKA-FINAL-/i, "General IELTS Mock ") : currentMockId.replace(/-UKA-FINAL-/i, " Academic Mock ")),
               status: "completed",
               answers: {},
               mistakes: {}
             });
+          } else if (/^General-UKA-FINAL-/i.test(currentMockId)) {
+            record.testType = "General Full Mock";
+            record.title = currentMockId.replace(/^General-UKA-FINAL-/i, "General IELTS Mock ");
           }
 
           if (!record.answers) record.answers = {};
           if (!record.mistakes) record.mistakes = {};
 
+          const isGenReading = /^General/i.test(currentMockId) || /General/i.test(String(record.testType || ""));
           if (mod === "listening") {
             if (score !== undefined && score !== null) {
               record.listeningScore = Number(score);
@@ -1416,7 +1793,7 @@ router.post("/update-mock-info", async (req, res) => {
           } else if (mod === "reading") {
             if (score !== undefined && score !== null) {
               record.readingScore = Number(score);
-              record.readingBand = calcIeltsBand(score);
+              record.readingBand = calcIeltsBand(score, isGenReading);
             }
             if (answers) record.answers.reading = answers;
             if (mistakes) record.mistakes.reading = mistakes;
@@ -1445,6 +1822,13 @@ router.post("/update-mock-info", async (req, res) => {
           record.markModified("mistakes");
           await record.save();
           syncedRecordId = record._id;
+          // Clean up any leftover in-progress drafts for this completed mock so dashboard stays deduplicated
+          await StudentTestRecord.deleteMany({
+            userEmail,
+            testId: currentMockId,
+            status: "in-progress",
+            _id: { $ne: record._id }
+          });
         } catch (recErr) {
           console.warn("StudentTestRecord sync notice:", recErr.message);
         }
@@ -1819,6 +2203,21 @@ router.get("/admin/session", (req, res) => {
   });
 });
 
+// 1-Click Automated System QA Monitor (Read-Only, Zero AI Cost)
+router.get("/admin/qa-check", requireAdminAuth, async (req, res) => {
+  try {
+    const { runFullQaChecks } = require("../utils/qaRunner");
+    const rootDir = path.resolve(__dirname, "..");
+    const port = process.env.PORT || 5001;
+    const baseUrl = `http://127.0.0.1:${port}`;
+    const report = await runFullQaChecks({ rootDir, baseUrl });
+    return res.json(report);
+  } catch (err) {
+    console.error("Admin QA check error:", err);
+    return res.status(500).json({ success: false, message: err.message || "QA check failed" });
+  }
+});
+
 router.get("/admin/accounts", requireAdminAuth, async (req, res) => {
   try {
     const q = String(req.query.search || "").trim();
@@ -2084,30 +2483,20 @@ router.get("/student/dashboard-data", async (req, res) => {
       const rawMockId = m.mockID || m.testID || '';
       const testKey = 'legacy-' + (rawMockId || idx);
       if (!seenIds.has(testKey) && !seenIds.has(rawMockId)) {
-        const lScore = Number(m.listeningScore || m.listening || 0);
-        const rScore = Number(m.readingScore || m.reading || 0);
-        const wScore = Number(m.writingScore || m.writing || 0);
+        const rawL = m.listeningScore ?? (m.listening && typeof m.listening === 'object' ? m.listening.score : m.listening);
+        const rawR = m.readingScore ?? (m.reading && typeof m.reading === 'object' ? m.reading.score : m.reading);
+        const rawW = m.writingScore ?? (m.writing && typeof m.writing === 'object' ? (m.writing.band || m.writing.score) : m.writing);
+        const lScore = Number(rawL || 0);
+        const rScore = Number(rawR || 0);
+        const wScore = Number(rawW || 0);
         const hasAnyScore = lScore > 0 || rScore > 0 || wScore > 0;
         if (!hasAnyScore && !m.date && !m.submittedAt) {
           return; // Skip empty placeholder mocks without scores
         }
 
-        function calcBand(raw) {
-          if (!raw) return 0;
-          if (raw >= 39) return 9.0;
-          if (raw >= 37) return 8.5;
-          if (raw >= 35) return 8.0;
-          if (raw >= 32) return 7.5;
-          if (raw >= 30) return 7.0;
-          if (raw >= 26) return 6.5;
-          if (raw >= 23) return 6.0;
-          if (raw >= 18) return 5.5;
-          if (raw >= 16) return 5.0;
-          return 4.5;
-        }
-
-        const lBand = calcBand(lScore);
-        const rBand = calcBand(rScore);
+        const isGenLegacy = /^General/i.test(rawMockId);
+        const lBand = lScore > 0 ? calcIeltsBand(lScore) : 0;
+        const rBand = rScore > 0 ? calcIeltsBand(rScore, isGenLegacy) : 0;
         const wBand = wScore > 0 ? (wScore > 9 ? wScore / 10 : wScore) : 0;
         
         const validBands = [lBand, rBand, wBand].filter(b => b > 0);
@@ -2118,12 +2507,13 @@ router.get("/student/dashboard-data", async (req, res) => {
         }
 
         const legacyDate = m.date || m.submittedAt || (userDoc && (userDoc.updatedAt || userDoc.createdAt)) || new Date(0);
+        const legacyTitle = m.mockName || (isGenLegacy ? rawMockId.replace(/^General-UKA-FINAL-/i, "General IELTS Mock ") : rawMockId) || ('Academic IELTS Mock ' + (idx + 1));
 
         combinedHistory.push({
           id: testKey,
           testId: rawMockId || ('Mock ' + (idx + 1)),
-          title: m.mockName || rawMockId || ('Academic IELTS Mock ' + (idx + 1)),
-          testType: 'Full Mock',
+          title: legacyTitle,
+          testType: isGenLegacy ? 'General Full Mock' : 'Full Mock',
           status: 'completed',
           listeningScore: lScore,
           readingScore: rScore,
@@ -2259,14 +2649,35 @@ router.post("/student/auto-save", async (req, res) => {
       return res.status(400).json({ error: "testId is required" });
     }
 
+    const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000);
     let record = await StudentTestRecord.findOne({
       userEmail,
       testId,
-      status: "in-progress"
-    });
+      lastSavedAt: { $gte: sixHoursAgo }
+    }).sort({ completedAt: -1, lastSavedAt: -1 });
 
     if (!record) {
-      let defaultTitle = title;
+      record = await StudentTestRecord.findOne({
+        userEmail,
+        testId,
+        status: "in-progress"
+      }).sort({ lastSavedAt: -1 });
+    }
+
+    // Never overwrite a module whose official submission has already completed on this attempt
+    if (record && record.status === "completed") {
+      const alreadyDone =
+        (modName === "listening" && record.listeningScore !== null && record.listeningScore !== undefined) ||
+        (modName === "reading" && record.readingScore !== null && record.readingScore !== undefined) ||
+        (modName === "writing" && (record.writingBand !== null && record.writingBand !== undefined || (record.answers && record.answers.writing)));
+      if (alreadyDone) {
+        return res.json({ success: true, recordId: record._id, skippedAfterSubmit: true });
+      }
+    }
+
+    if (!record) {
+      const isGenMock = /^General-UKA-FINAL-/i.test(testId);
+      let defaultTitle = isGenMock ? testId.replace(/^General-UKA-FINAL-/i, "General IELTS Mock ") : title;
       if (!defaultTitle) {
         if (testId.toLowerCase().includes("cambridge")) {
           defaultTitle = testId.replace(/cambridge-/i, "Cambridge ").replace(/-/g, " ");
@@ -2279,7 +2690,7 @@ router.post("/student/auto-save", async (req, res) => {
         userEmail,
         userId: (sessionUser && sessionUser.id) || null,
         testId,
-        testType: testType || (testId.includes("Premium") ? "Premium Full Mock" : (testId.toLowerCase().includes("cambridge") ? "Cambridge Test" : "Academic Full Mock")),
+        testType: isGenMock ? "General Full Mock" : (testType || (testId.includes("Premium") ? "Premium Full Mock" : (/general/i.test(testId) ? "General Full Mock" : (testId.toLowerCase().includes("cambridge") ? "Cambridge Test" : "Academic Full Mock")))),
         module: modName || null,
         title: defaultTitle,
         status: "in-progress",
@@ -2304,7 +2715,9 @@ router.post("/student/auto-save", async (req, res) => {
 
     const now = new Date();
     record.lastSavedAt = now;
-    record.completedAt = now;
+    if (record.status === "completed" && !record.completedAt) {
+      record.completedAt = now;
+    }
     record.markModified("answers");
     await record.save();
 
@@ -2781,7 +3194,8 @@ router.get("/student/test-record/:id", async (req, res) => {
           record.mistakes.reading = evalR.list;
           if (record.readingScore === null || record.readingScore === undefined) {
             record.readingScore = evalR.correctCount;
-            record.readingBand = calcIeltsBand(evalR.correctCount);
+            const isGTMock = /^General/i.test(String(record.testId || "")) || /General/i.test(String(record.testType || ""));
+            record.readingBand = calcIeltsBand(evalR.correctCount, isGTMock);
           }
         }
 
@@ -2875,16 +3289,16 @@ router.post("/student/record-test", async (req, res) => {
       }
     }
 
-    // Look for an existing in-progress record OR a recent same-test session (within 6h) so Full Mock L+R+W stay together
+    // Look for a recent same-test completed session (within 6h) or in-progress record so Full Mock L+R+W stay together
     if (!record && userEmail && currentId) {
-      record = await StudentTestRecord.findOne({ userEmail, testId: currentId, status: "in-progress" }).sort({ lastSavedAt: -1 });
+      const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000);
+      record = await StudentTestRecord.findOne({
+        userEmail,
+        testId: currentId,
+        lastSavedAt: { $gte: sixHoursAgo }
+      }).sort({ completedAt: -1, lastSavedAt: -1, createdAt: -1 });
       if (!record) {
-        const sixHoursAgo = new Date(Date.now() - 6 * 60 * 60 * 1000);
-        record = await StudentTestRecord.findOne({
-          userEmail,
-          testId: currentId,
-          lastSavedAt: { $gte: sixHoursAgo }
-        }).sort({ lastSavedAt: -1, createdAt: -1 });
+        record = await StudentTestRecord.findOne({ userEmail, testId: currentId, status: "in-progress" }).sort({ lastSavedAt: -1 });
       }
     }
 
@@ -2899,7 +3313,7 @@ router.post("/student/record-test", async (req, res) => {
     else if (!testType || !String(testType).toLowerCase().includes('full')) {
       if (detectedMod) record.module = detectedMod;
     }
-    record.title = title || record.title || currentId.replace(/-UKA-FINAL-/i, " Mock Test ");
+    record.title = title || record.title || (/^General-UKA-FINAL-/i.test(currentId) ? currentId.replace(/^General-UKA-FINAL-/i, "General IELTS Mock ") : currentId.replace(/-UKA-FINAL-/i, " Mock Test "));
     if (totalQuestions !== undefined && totalQuestions !== null) record.totalQuestions = Number(totalQuestions) || record.totalQuestions;
     if (listeningScore !== undefined && listeningScore !== null) record.listeningScore = Number(listeningScore);
     if (readingScore !== undefined && readingScore !== null) record.readingScore = Number(readingScore);
@@ -2930,6 +3344,12 @@ router.post("/student/record-test", async (req, res) => {
     record.markModified("answers");
 
     await record.save();
+    await StudentTestRecord.deleteMany({
+      userEmail,
+      testId: currentId,
+      status: "in-progress",
+      _id: { $ne: record._id }
+    });
 
     return res.json({ success: true, recordId: record._id });
   } catch (err) {
