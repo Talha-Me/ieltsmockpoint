@@ -1759,6 +1759,7 @@ $('otpForm').addEventListener('submit', async function(e){
     const { ok, data } = await postJSON("/register/verify-otp", { email: pendingEmail, otp });
     if (ok) {
       saveSession(data);
+      if (typeof gtag === "function") gtag("event", "sign_up", { method: "email" });
       showMsg("Success! Account created. Redirecting to your dashboard...", true);
       setTimeout(() => {
         window.location.href = "/dashboard";
@@ -1800,6 +1801,7 @@ async function handleGoogle(response){
     const {ok,data}=await postJSON(GOOGLE_API,{credential:response.credential});
     if(ok){
       saveSession(data);
+      if (typeof gtag === "function") gtag("event", "sign_up", { method: "google" });
       window.location.href=(data&&data.redirect)||AFTER_GOOGLE;
       return;
     }

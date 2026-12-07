@@ -1545,12 +1545,18 @@ app.use(
           : (isRecent
             ? `Practise Recent IELTS Reading Test ${testNo} free online with split-screen passages, 60-min timer, evidence & instant band score.`
             : `Practise Cambridge ${book} Academic Reading Test ${testNo} free online with split-screen passages, timer, answers & explanations.`));
+      const firstPassageTitle = ssr && ssr.titleSummary
+        ? ssrTestSeo.truncate(String(ssr.titleSummary).split(/[,;|]/)[0].trim(), 38)
+        : "";
+      const baseTitle = isGT
+        ? `Cambridge ${cleanBook} GT Reading Test ${testNo}`
+        : (isRecent
+          ? `Recent IELTS Reading Test ${testNo}`
+          : `Cambridge ${book} Reading Test ${testNo}`);
       seo = {
-        title: isGT
-          ? `Cambridge ${cleanBook} GT Reading Test ${testNo} – Answers | IELTS Mockpoint`
-          : (isRecent
-            ? `Recent IELTS Reading Test ${testNo} – Free Practice | IELTS Mockpoint`
-            : `Cambridge ${book} Reading Test ${testNo} – Answers | IELTS Mockpoint`),
+        title: firstPassageTitle
+          ? `${baseTitle} – ${firstPassageTitle} Answers | IELTS Mockpoint`
+          : `${baseTitle} – Answers | IELTS Mockpoint`,
         description: dynamicDesc,
         canonical: pageUrl,
         h1: h1Text,
