@@ -2162,6 +2162,76 @@
       }
     }
 
+
+    /* ==========================================================
+       NAVBAR ALIGNMENT & ZERO-OVERFLOW POLISH (v4)
+       ========================================================== */
+    .dash-main {
+      padding: 24px 0 72px !important;
+    }
+    .dash-main > .wrap {
+      max-width: 1260px !important;
+      margin: 0 auto !important;
+      padding: 0 20px !important;
+    }
+    .dash-shell {
+      grid-template-columns: 268px minmax(0, 1fr) !important;
+      gap: 24px !important;
+      min-height: auto !important;
+      align-items: start !important;
+    }
+    .dash-sidebar {
+      position: sticky !important;
+      top: 84px !important;
+      height: auto !important;
+      max-height: calc(100vh - 104px);
+      border: 1px solid #e6ecf5 !important;
+      border-radius: 16px !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+      padding: 16px 12px 18px !important;
+    }
+    .dash-sidebar .dash-tab-btn {
+      white-space: normal !important;
+      line-height: 1.3 !important;
+      word-break: break-word;
+      padding: 9px 10px !important;
+      font-size: 0.83rem !important;
+      gap: 8px !important;
+    }
+    .dash-sidebar .dash-tab-btn .dash-tab-pill {
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+      margin-left: auto !important;
+    }
+    .dash-workspace {
+      padding: 0 !important;
+      max-width: 100% !important;
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+    .dash-workspace * {
+      max-width: 100%;
+    }
+    @media (max-width: 1024px) {
+      .dash-main {
+        padding: 0 0 56px !important;
+      }
+      .dash-main > .wrap {
+        padding: 0 !important;
+      }
+      .dash-shell {
+        grid-template-columns: 1fr !important;
+        gap: 0 !important;
+      }
+      .dash-sidebar {
+        border-radius: 0 !important;
+        max-height: 100vh !important;
+      }
+      .dash-workspace {
+        padding: 16px 14px 48px !important;
+      }
+    }
+
   </style>
 
   <script src="/shared-layout.js"></script>
