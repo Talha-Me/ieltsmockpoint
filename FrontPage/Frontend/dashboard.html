@@ -1650,7 +1650,221 @@
       opacity: 0.45;
       cursor: not-allowed;
     }
-</style>
+
+    /* ==========================================================
+       PROFESSIONAL LEFT-SIDEBAR WORKSPACE LAYOUT (v2)
+       ========================================================== */
+    .dash-main {
+      padding: 28px 0 80px;
+    }
+    .dash-main > .wrap {
+      max-width: 1380px;
+      padding: 0 24px;
+    }
+    .dash-shell {
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+    .dash-sidebar {
+      position: sticky;
+      top: 84px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(11, 43, 82, 0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .dash-sidebar-brand {
+      padding: 18px 20px 14px;
+      background: linear-gradient(135deg, #071c36 0%, #0b2b52 65%, #1565c9 100%);
+      color: #ffffff;
+      border-bottom: 3px solid var(--red);
+    }
+    .dash-sidebar-eyebrow {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .dash-sidebar-eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+    }
+    .dash-sidebar-title {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .dash-sidebar-section {
+      padding: 14px 12px 10px;
+    }
+    .dash-sidebar-section + .dash-sidebar-section {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      padding-bottom: 16px;
+    }
+    .dash-sidebar-label {
+      font-size: 0.69rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 8px;
+    }
+    /* Override horizontal tabs into vertical sidebar navigation */
+    .dash-sidebar .dash-tabs-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      margin: 0;
+      overflow: visible;
+    }
+    .dash-sidebar .dash-tab-btn {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+      position: relative;
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: left;
+      gap: 10px;
+    }
+    .dash-sidebar .dash-tab-btn svg {
+      flex-shrink: 0;
+      color: var(--muted);
+      transition: color 0.18s ease, transform 0.18s ease;
+    }
+    .dash-sidebar .dash-tab-btn:hover {
+      background: var(--blue-subtle);
+      color: var(--navy);
+      transform: translateX(2px);
+    }
+    .dash-sidebar .dash-tab-btn:hover svg {
+      color: var(--blue);
+    }
+    .dash-sidebar .dash-tab-btn.active {
+      background: linear-gradient(135deg, #0b2b52 0%, #1565c9 100%);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(21, 101, 201, 0.24);
+      transform: none;
+    }
+    .dash-sidebar .dash-tab-btn.active svg {
+      color: #ffffff;
+    }
+    .dash-sidebar .dash-tab-btn .dash-tab-pill {
+      margin-left: auto;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+    }
+    .dash-quick-links {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .dash-quick-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.16s ease;
+    }
+    .dash-quick-link svg {
+      flex-shrink: 0;
+      opacity: 0.8;
+      transition: transform 0.16s ease, color 0.16s ease;
+    }
+    .dash-quick-link:hover {
+      background: var(--surface);
+      color: var(--navy);
+      transform: translateX(2px);
+    }
+    .dash-quick-link:hover svg {
+      color: var(--blue);
+      opacity: 1;
+    }
+    .dash-quick-link .ql-tag {
+      margin-left: auto;
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--green-subtle);
+      color: var(--green);
+    }
+    .dash-workspace {
+      min-width: 0;
+    }
+    .dash-workspace .cand-hero {
+      padding: 26px 30px;
+      margin-bottom: 22px;
+      border-radius: 20px;
+    }
+    @keyframes dashPanelIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .dash-view-panel.active {
+      animation: dashPanelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .panel-card, .kpi-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    @media (max-width: 1024px) {
+      .dash-shell {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+      .dash-sidebar {
+        position: static;
+        border-radius: 16px;
+      }
+      .dash-sidebar .dash-tabs-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        gap: 8px;
+      }
+      .dash-sidebar .dash-tab-btn {
+        width: auto;
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 9px 14px;
+      }
+      .dash-sidebar-quick-sec {
+        display: none;
+      }
+    }
+
+  </style>
 
   <script src="/shared-layout.js"></script>
   <script src="/auth-nav.js"></script>
@@ -1819,6 +2033,78 @@
 
       <!-- Authenticated Dashboard UI -->
       <div id="dashContent">
+        <div class="dash-shell">
+          <!-- Left Professional Sidebar -->
+          <aside class="dash-sidebar" aria-label="Student Dashboard Sidebar">
+            <div class="dash-sidebar-brand">
+              <div class="dash-sidebar-eyebrow">
+                <span class="dash-sidebar-eyebrow-dot"></span>
+                Student Workspace
+              </div>
+              <div class="dash-sidebar-title">IELTS Command Center</div>
+            </div>
+
+            <div class="dash-sidebar-section">
+              <div class="dash-sidebar-label">Analytics &amp; Review</div>
+        <!-- Segmented Dashboard Navigation Pills -->
+        <nav class="dash-tabs-nav" aria-label="Dashboard Views">
+          <button type="button" class="dash-tab-btn active" id="dashTabBtnOverview" onclick="switchDashboardView('overview')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Overview &amp; Insights
+          </button>
+          <button type="button" class="dash-tab-btn" id="dashTabBtnWeakpoints" onclick="switchDashboardView('weakpoints')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            Weak Points &amp; Diagnostics
+            <span class="dash-tab-pill focus-pill" id="weakpointsTabBadge">Focus</span>
+          </button>
+          <button type="button" class="dash-tab-btn" id="dashTabBtnHistory" onclick="switchDashboardView('history')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+            Test History &amp; Review
+            <span class="dash-tab-pill" id="historyTabCountBadge">0</span>
+          </button>
+          <button type="button" class="dash-tab-btn" id="dashTabBtnWriting" onclick="switchDashboardView('writing')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            AI Writing &amp; Speaking Vault
+            <span class="dash-tab-pill" id="writingTabCountBadge">0</span>
+          </button>
+        </nav>
+            </div>
+
+            <div class="dash-sidebar-section dash-sidebar-quick-sec">
+              <div class="dash-sidebar-label">Quick Practice</div>
+              <div class="dash-quick-links">
+                <a href="/mocks" class="dash-quick-link">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  Full Mock Tests
+                  <span class="ql-tag">Free</span>
+                </a>
+                <a href="/daily-exams" class="dash-quick-link">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Daily Exams
+                </a>
+                <a href="/cambridge-reading" class="dash-quick-link">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                  Cambridge Reading
+                </a>
+                <a href="/cambridge-listening" class="dash-quick-link">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                  Cambridge Listening
+                </a>
+                <a href="/speaking" class="dash-quick-link">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                  AI Speaking Examiner
+                </a>
+                <a href="/practice-hub" class="dash-quick-link">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                  Practice Hub
+                </a>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Main Workspace -->
+          <div class="dash-workspace">
+
 
         <!-- Candidate Profile Hero Banner -->
         <section class="cand-hero">
@@ -1852,28 +2138,7 @@
             </div>
           </div>
         </section>
-        <!-- Segmented Dashboard Navigation Pills -->
-        <nav class="dash-tabs-nav" aria-label="Dashboard Views">
-          <button type="button" class="dash-tab-btn active" id="dashTabBtnOverview" onclick="switchDashboardView('overview')">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            Overview &amp; Insights
-          </button>
-          <button type="button" class="dash-tab-btn" id="dashTabBtnWeakpoints" onclick="switchDashboardView('weakpoints')">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-            Weak Points &amp; Diagnostics
-            <span class="dash-tab-pill focus-pill" id="weakpointsTabBadge">Focus</span>
-          </button>
-          <button type="button" class="dash-tab-btn" id="dashTabBtnHistory" onclick="switchDashboardView('history')">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
-            Test History &amp; Review
-            <span class="dash-tab-pill" id="historyTabCountBadge">0</span>
-          </button>
-          <button type="button" class="dash-tab-btn" id="dashTabBtnWriting" onclick="switchDashboardView('writing')">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            AI Writing &amp; Speaking Vault
-            <span class="dash-tab-pill" id="writingTabCountBadge">0</span>
-          </button>
-        </nav>
+
 
         <!-- VIEW 1: OVERVIEW & INSIGHTS -->
         <div id="dashViewOverview" class="dash-view-panel active">
@@ -2279,8 +2544,8 @@
             </div>
           </section>
         </div>
-
-
+          </div><!-- /.dash-workspace -->
+        </div><!-- /.dash-shell -->
       </div>
     </div>
   </main>

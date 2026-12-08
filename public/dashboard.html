@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
   <style>
     :root {
@@ -1046,15 +1046,43 @@
       background: #eab308;
       color: #ffffff;
     }
-    .cr-evidence-hl {
-      background: #fef08a !important;
-      color: #854d0e !important;
-      font-weight: 700;
-      padding: 2px 4px;
+    .cr-evidence-hl,
+    .cl-evidence-highlight {
+      background: #fef08a;
+      color: #1e293b;
+      font-weight: 600;
+      padding: 2px 5px;
       border-radius: 4px;
-      border: 1.5px solid #f59e0b;
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
-      animation: crPulse 1.8s ease-out;
+      border-bottom: 1.5px solid #f59e0b;
+      cursor: pointer;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cr-evidence-hl:hover,
+    .cl-evidence-highlight:hover {
+      background: #fde047;
+      box-shadow: 0 1px 6px rgba(245, 158, 11, 0.35);
+    }
+    .cr-ev-tag,
+    .cl-evidence-q-tag {
+      display: inline-block;
+      background: #1565c9;
+      color: #ffffff;
+      font-family: 'Sora', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: 0.02em;
+      padding: 1px 6px;
+      margin-right: 6px;
+      border-radius: 4px;
+      vertical-align: 1px;
+      user-select: none;
+      box-shadow: 0 1px 2px rgba(11, 43, 82, 0.2);
+      transition: background-color 0.2s ease;
+    }
+    .cr-evidence-hl:hover .cr-ev-tag,
+    .cl-evidence-highlight:hover .cl-evidence-q-tag {
+      background: #e0202d;
     }
     @keyframes crPulse {
       0% { transform: scale(1.02); }
@@ -1622,7 +1650,221 @@
       opacity: 0.45;
       cursor: not-allowed;
     }
-</style>
+
+    /* ==========================================================
+       PROFESSIONAL LEFT-SIDEBAR WORKSPACE LAYOUT (v2)
+       ========================================================== */
+    .dash-main {
+      padding: 28px 0 80px;
+    }
+    .dash-main > .wrap {
+      max-width: 1380px;
+      padding: 0 24px;
+    }
+    .dash-shell {
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+      gap: 26px;
+      align-items: start;
+    }
+    .dash-sidebar {
+      position: sticky;
+      top: 84px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(11, 43, 82, 0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .dash-sidebar-brand {
+      padding: 18px 20px 14px;
+      background: linear-gradient(135deg, #071c36 0%, #0b2b52 65%, #1565c9 100%);
+      color: #ffffff;
+      border-bottom: 3px solid var(--red);
+    }
+    .dash-sidebar-eyebrow {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .dash-sidebar-eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+    }
+    .dash-sidebar-title {
+      font-family: 'Sora', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+    .dash-sidebar-section {
+      padding: 14px 12px 10px;
+    }
+    .dash-sidebar-section + .dash-sidebar-section {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      padding-bottom: 16px;
+    }
+    .dash-sidebar-label {
+      font-size: 0.69rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 8px;
+    }
+    /* Override horizontal tabs into vertical sidebar navigation */
+    .dash-sidebar .dash-tabs-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      margin: 0;
+      overflow: visible;
+    }
+    .dash-sidebar .dash-tab-btn {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid transparent;
+      position: relative;
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: left;
+      gap: 10px;
+    }
+    .dash-sidebar .dash-tab-btn svg {
+      flex-shrink: 0;
+      color: var(--muted);
+      transition: color 0.18s ease, transform 0.18s ease;
+    }
+    .dash-sidebar .dash-tab-btn:hover {
+      background: var(--blue-subtle);
+      color: var(--navy);
+      transform: translateX(2px);
+    }
+    .dash-sidebar .dash-tab-btn:hover svg {
+      color: var(--blue);
+    }
+    .dash-sidebar .dash-tab-btn.active {
+      background: linear-gradient(135deg, #0b2b52 0%, #1565c9 100%);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(21, 101, 201, 0.24);
+      transform: none;
+    }
+    .dash-sidebar .dash-tab-btn.active svg {
+      color: #ffffff;
+    }
+    .dash-sidebar .dash-tab-btn .dash-tab-pill {
+      margin-left: auto;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+    }
+    .dash-quick-links {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .dash-quick-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.16s ease;
+    }
+    .dash-quick-link svg {
+      flex-shrink: 0;
+      opacity: 0.8;
+      transition: transform 0.16s ease, color 0.16s ease;
+    }
+    .dash-quick-link:hover {
+      background: var(--surface);
+      color: var(--navy);
+      transform: translateX(2px);
+    }
+    .dash-quick-link:hover svg {
+      color: var(--blue);
+      opacity: 1;
+    }
+    .dash-quick-link .ql-tag {
+      margin-left: auto;
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--green-subtle);
+      color: var(--green);
+    }
+    .dash-workspace {
+      min-width: 0;
+    }
+    .dash-workspace .cand-hero {
+      padding: 26px 30px;
+      margin-bottom: 22px;
+      border-radius: 20px;
+    }
+    @keyframes dashPanelIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .dash-view-panel.active {
+      animation: dashPanelIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .panel-card, .kpi-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    @media (max-width: 1024px) {
+      .dash-shell {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+      .dash-sidebar {
+        position: static;
+        border-radius: 16px;
+      }
+      .dash-sidebar .dash-tabs-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        gap: 8px;
+      }
+      .dash-sidebar .dash-tab-btn {
+        width: auto;
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 9px 14px;
+      }
+      .dash-sidebar-quick-sec {
+        display: none;
+      }
+    }
+
+  </style>
 
   <script src="/shared-layout.js"></script>
   <script src="/auth-nav.js"></script>
@@ -1791,6 +2033,78 @@
 
       <!-- Authenticated Dashboard UI -->
       <div id="dashContent">
+        <div class="dash-shell">
+          <!-- Left Professional Sidebar -->
+          <aside class="dash-sidebar" aria-label="Student Dashboard Sidebar">
+            <div class="dash-sidebar-brand">
+              <div class="dash-sidebar-eyebrow">
+                <span class="dash-sidebar-eyebrow-dot"></span>
+                Student Workspace
+              </div>
+              <div class="dash-sidebar-title">IELTS Command Center</div>
+            </div>
+
+            <div class="dash-sidebar-section">
+              <div class="dash-sidebar-label">Analytics &amp; Review</div>
+        <!-- Segmented Dashboard Navigation Pills -->
+        <nav class="dash-tabs-nav" aria-label="Dashboard Views">
+          <button type="button" class="dash-tab-btn active" id="dashTabBtnOverview" onclick="switchDashboardView('overview')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Overview &amp; Insights
+          </button>
+          <button type="button" class="dash-tab-btn" id="dashTabBtnWeakpoints" onclick="switchDashboardView('weakpoints')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            Weak Points &amp; Diagnostics
+            <span class="dash-tab-pill focus-pill" id="weakpointsTabBadge">Focus</span>
+          </button>
+          <button type="button" class="dash-tab-btn" id="dashTabBtnHistory" onclick="switchDashboardView('history')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+            Test History &amp; Review
+            <span class="dash-tab-pill" id="historyTabCountBadge">0</span>
+          </button>
+          <button type="button" class="dash-tab-btn" id="dashTabBtnWriting" onclick="switchDashboardView('writing')">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            AI Writing &amp; Speaking Vault
+            <span class="dash-tab-pill" id="writingTabCountBadge">0</span>
+          </button>
+        </nav>
+            </div>
+
+            <div class="dash-sidebar-section dash-sidebar-quick-sec">
+              <div class="dash-sidebar-label">Quick Practice</div>
+              <div class="dash-quick-links">
+                <a href="/mocks" class="dash-quick-link">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  Full Mock Tests
+                  <span class="ql-tag">Free</span>
+                </a>
+                <a href="/daily-exams" class="dash-quick-link">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Daily Exams
+                </a>
+                <a href="/cambridge-reading" class="dash-quick-link">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                  Cambridge Reading
+                </a>
+                <a href="/cambridge-listening" class="dash-quick-link">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                  Cambridge Listening
+                </a>
+                <a href="/speaking" class="dash-quick-link">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                  AI Speaking Examiner
+                </a>
+                <a href="/practice-hub" class="dash-quick-link">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                  Practice Hub
+                </a>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Main Workspace -->
+          <div class="dash-workspace">
+
 
         <!-- Candidate Profile Hero Banner -->
         <section class="cand-hero">
@@ -1824,28 +2138,7 @@
             </div>
           </div>
         </section>
-        <!-- Segmented Dashboard Navigation Pills -->
-        <nav class="dash-tabs-nav" aria-label="Dashboard Views">
-          <button type="button" class="dash-tab-btn active" id="dashTabBtnOverview" onclick="switchDashboardView('overview')">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            Overview &amp; Insights
-          </button>
-          <button type="button" class="dash-tab-btn" id="dashTabBtnWeakpoints" onclick="switchDashboardView('weakpoints')">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-            Weak Points &amp; Diagnostics
-            <span class="dash-tab-pill focus-pill" id="weakpointsTabBadge">Focus</span>
-          </button>
-          <button type="button" class="dash-tab-btn" id="dashTabBtnHistory" onclick="switchDashboardView('history')">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
-            Test History &amp; Review
-            <span class="dash-tab-pill" id="historyTabCountBadge">0</span>
-          </button>
-          <button type="button" class="dash-tab-btn" id="dashTabBtnWriting" onclick="switchDashboardView('writing')">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            AI Writing &amp; Speaking Vault
-            <span class="dash-tab-pill" id="writingTabCountBadge">0</span>
-          </button>
-        </nav>
+
 
         <!-- VIEW 1: OVERVIEW & INSIGHTS -->
         <div id="dashViewOverview" class="dash-view-panel active">
@@ -1863,6 +2156,22 @@
               Start Targeted Practice
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>
+          </div>
+
+          <!-- Quick Launch All IELTS Modules -->
+          <div style="background:#ffffff; border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:22px; box-shadow:var(--shadow-sm); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <span style="font-family:'Sora',sans-serif; font-size:0.82rem; font-weight:800; color:var(--navy); letter-spacing:0.02em; text-transform:uppercase;">🚀 Launch Any Test Suite:</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a href="/mocks" class="btn-weak-practice" style="background:var(--red-subtle); color:var(--red); border:1px solid #fecaca;">Full Mocks</a>
+              <a href="/daily-exams" class="btn-weak-practice" style="background:#eff6ff; color:var(--blue); border:1px solid #bfdbfe;">Daily Exams</a>
+              <a href="/recent-listening-tests" class="btn-weak-practice">Recent Listening (30)</a>
+              <a href="/recent-reading-tests" class="btn-weak-practice">Recent Reading (30)</a>
+              <a href="/recent-writing-tests" class="btn-weak-practice">Recent Writing (30)</a>
+              <a href="/speaking" class="btn-weak-practice" style="background:#fdf2f8; color:#be185d; border:1px solid #fbcfe8;">AI Speaking (40)</a>
+              <a href="/cambridge-reading" class="btn-weak-practice">Cambridge Academic</a>
+              <a href="/cambridge-gt-reading" class="btn-weak-practice">Cambridge GT</a>
+              <a href="/practice-hub" class="btn-weak-practice">Practice Hub</a>
+            </div>
           </div>
 
           <!-- Existing KPI Grid -->
@@ -2152,10 +2461,12 @@
             <div class="filter-tabs" style="margin-bottom:0;">
               <button type="button" class="filter-tab active" onclick="filterActivity('all', this)">All Tests &amp; Practice</button>
               <button type="button" class="filter-tab" onclick="filterActivity('full', this)">Full Mocks</button>
-              <button type="button" class="filter-tab" onclick="filterActivity('cambridge', this)">Cambridge Practice</button>
+              <button type="button" class="filter-tab" onclick="filterActivity('recent', this)">Recent Real</button>
+              <button type="button" class="filter-tab" onclick="filterActivity('cambridge', this)">Cambridge</button>
+              <button type="button" class="filter-tab" onclick="filterActivity('daily', this)">Daily Exams</button>
               <button type="button" class="filter-tab" onclick="filterActivity('hub', this)">Question Types</button>
               <button type="button" class="filter-tab" onclick="filterActivity('writing', this)">AI Writing</button>
-            <button type="button" class="filter-tab" onclick="filterActivity('speaking', this)">AI Speaking</button>
+              <button type="button" class="filter-tab" onclick="filterActivity('speaking', this)">AI Speaking</button>
             </div>
             <div style="position:relative; min-width:240px; flex-grow:1; max-width:320px;">
               <input type="text" id="tableSearchBox" placeholder="🔍 Search test title or book..." oninput="handleTableSearch(this.value)" style="width:100%; padding:9px 14px 9px 34px; border-radius:999px; border:1.5px solid #cbd5e1; font-size:0.84rem; outline:none; background:#ffffff; transition:border 0.2s;" onfocus="this.style.borderColor='#1565c9'" onblur="this.style.borderColor='#cbd5e1'">
@@ -2233,8 +2544,8 @@
             </div>
           </section>
         </div>
-
-
+          </div><!-- /.dash-workspace -->
+        </div><!-- /.dash-shell -->
       </div>
     </div>
   </main>
@@ -2634,19 +2945,19 @@
         },
         {
           id: 'listening-notes',
-          name: 'Form & Note Completion',
+          name: 'Form, Note & Table Completion',
           module: 'listening',
-          keywords: ['note completion', 'form completion', 'section 1', 'section 2', 'notes'],
-          link: '/cambridge-listening',
+          keywords: ['note completion', 'form completion', 'table completion', 'note-completion', 'form-completion', 'table-completion', 'section 1', 'section 2', 'notes'],
+          link: '/listening-exercises?type=Note-Completion',
           practiceText: 'Practise Listening',
           iconSvg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>'
         },
         {
           id: 'listening-academic',
-          name: 'Academic Discussion & Lecture',
+          name: 'Listening MCQ, Matching & Maps',
           module: 'listening',
-          keywords: ['section 3', 'section 4', 'lecture', 'discussion', 'academic lecture'],
-          link: '/cambridge-listening',
+          keywords: ['multiple choice', 'multiple-choice', 'mcq', 'matching', 'map labelling', 'map-labelling', 'diagram', 'section 3', 'section 4', 'lecture', 'discussion'],
+          link: '/listening-exercises?type=Multiple-Choice',
           practiceText: 'Practise Audio',
           iconSvg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>'
         }
@@ -2660,8 +2971,14 @@
       (history || []).forEach(item => {
         const titleLower = String(item.title || '').toLowerCase();
         const typeLower = String(item.testType || '').toLowerCase();
+        const itemMod = String(item.module || '').toLowerCase();
 
         qTypes.forEach(qt => {
+          if (itemMod && itemMod !== 'full' && itemMod !== qt.module) return;
+          if (!itemMod) {
+            if (qt.module === 'reading' && item.listeningScore > 0 && !item.readingScore) return;
+            if (qt.module === 'listening' && item.readingScore > 0 && !item.listeningScore) return;
+          }
           let matched = false;
           for (const kw of qt.keywords) {
             if (titleLower.includes(kw) || typeLower.includes(kw)) {
@@ -2983,31 +3300,11 @@
       });
     }
 
-    function filterActivity(category, btn) {
-      activeFilter = category;
-      document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-
-      let filtered = globalHistory;
-      if (category === 'full') {
-        filtered = globalHistory.filter(h => {
-          const t = String(h.testType || '').toLowerCase();
-          return t.includes('full') || t.includes('academic') || t.includes('premium') || t.includes('general');
-        });
-      } else if (category === 'cambridge') {
-        filtered = globalHistory.filter(h => String(h.testType || '').toLowerCase().includes('cambridge'));
-      } else if (category === 'hub') {
-        filtered = globalHistory.filter(h => {
-          const t = String(h.testType || '').toLowerCase();
-          return t.includes('hub') || t.includes('question') || t.includes('type');
-        });
-      } else if (category === 'writing') {
-        filtered = globalHistory.filter(h => String(h.testType || '').toLowerCase().includes('writing') || h.writingBand > 0);
-      } else if (category === 'speaking') {
-        filtered = globalHistory.filter(h => String(h.testType || '').toLowerCase().includes('speaking') || (h.speakingBand && h.speakingBand > 0) || h.module === 'speaking');
-      }
-
-      renderActivityTable(filtered);
+    function isPracticeBankScoreOnlyRecord(item) {
+      if (!item) return false;
+      const tType = String(item.testType || '').toLowerCase();
+      const tId = String(item.testId || '').toLowerCase();
+      return tType === 'question type practice' || tId.startsWith('practice-listening-') || tId.startsWith('practice-reading-');
     }
 
     function renderLatestBanner(history) {
@@ -3033,8 +3330,13 @@
 
       const btn = document.getElementById('bannerReviewBtn');
       if (btn) {
-        btn.innerHTML = (latest.status === 'in-progress' ? 'View Saved Draft' : 'Review Test Answers') + ' &rarr;';
-        btn.onclick = () => openTestReviewModal(latest.id);
+        if (isPracticeBankScoreOnlyRecord(latest)) {
+          btn.innerHTML = 'View Question-Type History &rarr;';
+          btn.onclick = () => switchDashboardView('history');
+        } else {
+          btn.innerHTML = (latest.status === 'in-progress' ? 'View Saved Draft' : 'Review Test Answers') + ' &rarr;';
+          btn.onclick = () => openTestReviewModal(latest.id);
+        }
       }
       banner.style.display = 'flex';
     }
@@ -3050,17 +3352,37 @@
       if (activeFilter === 'full') {
         list = list.filter(h => {
           const t = String(h.testType || '').toLowerCase();
-          return t.includes('full') || t.includes('academic') || t.includes('premium') || t.includes('general');
+          return (t.includes('full') || t.includes('academic') || t.includes('premium') || t.includes('general')) && !t.includes('daily') && !t.includes('recent');
+        });
+      } else if (activeFilter === 'recent') {
+        list = list.filter(h => {
+          const t = String(h.testType || '').toLowerCase();
+          const id = String(h.testId || '').toLowerCase();
+          return t.includes('recent') || id.includes('recent') || id.includes('-2026-');
         });
       } else if (activeFilter === 'cambridge') {
-        list = list.filter(h => String(h.testType || '').toLowerCase().includes('cambridge'));
+        list = list.filter(h => {
+          const t = String(h.testType || '').toLowerCase();
+          return t.includes('cambridge');
+        });
+      } else if (activeFilter === 'daily') {
+        list = list.filter(h => {
+          const t = String(h.testType || '').toLowerCase();
+          const id = String(h.testId || '').toLowerCase();
+          return t.includes('daily') || id.startsWith('daily-');
+        });
       } else if (activeFilter === 'hub') {
         list = list.filter(h => {
           const t = String(h.testType || '').toLowerCase();
-          return t.includes('hub') || t.includes('question') || t.includes('type');
+          const id = String(h.testId || '').toLowerCase();
+          return t.includes('hub') || t.includes('question') || t.includes('type') || id.startsWith('practice-');
         });
       } else if (activeFilter === 'writing') {
-        list = list.filter(h => String(h.testType || '').toLowerCase().includes('writing') || h.writingBand > 0);
+        list = list.filter(h => {
+          const wAns = h.answers && h.answers.writing;
+          const hasWText = !!(wAns && (wAns['part-1'] || wAns['part-2'] || wAns.task1 || wAns.task2));
+          return String(h.testType || '').toLowerCase().includes('writing') || h.writingBand > 0 || hasWText;
+        });
       } else if (activeFilter === 'speaking') {
         list = list.filter(h => String(h.testType || '').toLowerCase().includes('speaking') || (h.speakingBand && h.speakingBand > 0) || h.module === 'speaking');
       }
@@ -3152,14 +3474,27 @@
         }
         const isDraft = item.status === 'in-progress';
         const oBand = item.overallBand ? item.overallBand.toFixed(1) : (isDraft ? 'Draft' : '--');
-        const lBand = item.listeningBand ? item.listeningBand.toFixed(1) : '--';
-        const rBand = item.readingBand ? item.readingBand.toFixed(1) : '--';
+        const isPracticeScoreOnly = isPracticeBankScoreOnlyRecord(item);
+        const totalQ = item.totalQuestions || 40;
+        const lBand = item.listeningBand
+          ? (isPracticeScoreOnly && item.listeningScore !== undefined && item.listeningScore !== null
+              ? `${item.listeningBand.toFixed(1)} <span style="font-size:0.74rem;color:var(--muted);">(${item.listeningScore}/${totalQ})</span>`
+              : item.listeningBand.toFixed(1))
+          : '--';
+        const rBand = item.readingBand
+          ? (isPracticeScoreOnly && item.readingScore !== undefined && item.readingScore !== null
+              ? `${item.readingBand.toFixed(1)} <span style="font-size:0.74rem;color:var(--muted);">(${item.readingScore}/${totalQ})</span>`
+              : item.readingBand.toFixed(1))
+          : '--';
         const wBand = item.writingBand ? item.writingBand.toFixed(1) : '--';
         const sBand = (item.speakingBand && item.speakingBand > 0) ? item.speakingBand.toFixed(1) : '--';
 
         let actionBtn = '';
         if (isDraft) {
           actionBtn = `<button type="button" class="btn-table-action" onclick="openTestReviewModal('${escapeAttr(item.id)}')">Resume Draft</button>`;
+        } else if (isPracticeScoreOnly) {
+          const rawGot = item.module === 'listening' ? (item.listeningScore ?? 0) : (item.readingScore ?? 0);
+          actionBtn = `<span class="badge-test-type" style="background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; font-weight:700;">✓ Saved (${rawGot}/${totalQ})</span>`;
         } else {
           actionBtn = `<button type="button" class="btn-table-action" onclick="openTestReviewModal('${escapeAttr(item.id)}')">Review Test &rarr;</button>`;
         }
@@ -3227,12 +3562,15 @@
       const badge = document.getElementById('writingCountBadge');
       if (!container) return;
 
-      const writingItems = history.filter(h =>
-        h.writingBand > 0 ||
-        h.module === 'writing' ||
-        String(h.testType || '').toLowerCase().includes('writing') ||
-        (h.feedback && (h.feedback.overallFeedback || h.feedback.summary || h.feedback.task1Feedback || h.feedback.task2Feedback || h.feedback.task1 || h.feedback.task2))
-      );
+      const writingItems = history.filter(h => {
+        const wAns = h.answers && h.answers.writing;
+        const hasWText = !!(wAns && (wAns['part-1'] || wAns['part-2'] || wAns.task1 || wAns.task2));
+        return h.writingBand > 0 ||
+          h.module === 'writing' ||
+          String(h.testType || '').toLowerCase().includes('writing') ||
+          hasWText ||
+          (h.feedback && (h.feedback.overallFeedback || h.feedback.summary || h.feedback.task1Feedback || h.feedback.task2Feedback || h.feedback.task1 || h.feedback.task2));
+      });
       if (badge) badge.textContent = `${writingItems.length} Evaluated`;
 
       if (writingItems.length === 0) return;
@@ -3492,13 +3830,18 @@
         const endQ = flatIds[flatIds.length - 1];
         const groupTitle = g.title ? g.title : ('Questions ' + startQ + '–' + endQ);
 
-        // Detect shared options pool across the group (e.g. matching, classification, feature matching)
+        // Detect shared options pool across the group (e.g. matching, classification, feature matching, list of headings)
         let sharedOptions = null;
-        if (Array.isArray(g.options) && g.options.length > 0 && typeof g.options[0] === 'string') {
+        if (qType.includes('heading') && Array.isArray(g.headings) && g.headings.length > 0) {
+          sharedOptions = g.headings;
+        } else if (Array.isArray(g.options) && g.options.length > 0 && typeof g.options[0] === 'string') {
           sharedOptions = g.options;
         } else if (Array.isArray(g.paragraphs) && (qType.includes('match') || qType.includes('feature') || qType.includes('container') || qType.includes('classification'))) {
           sharedOptions = g.paragraphs;
         }
+
+        const isBareLetterPool = Array.isArray(sharedOptions) && sharedOptions.length > 0 &&
+          sharedOptions.every(function(s) { return /^[A-Z]$/i.test(String(s).trim()); });
 
         html += '<div class="cr-q-group-card" id="groupCard-' + moduleType + '-' + gIdx + '" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:16px 18px; margin-bottom:18px; box-shadow:0 1px 3px rgba(0,0,0,0.03);">';
         html += '<div style="border-bottom:2px solid #f1f5f9; padding-bottom:8px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">';
@@ -3514,45 +3857,49 @@
         function buildInlineReviewBox(qNum, currentOpts) {
           const qStr = String(qNum);
           const expl = explMap[qStr] || {};
-          const rawUser = userAnswers[qStr] !== undefined ? userAnswers[qStr] : (userAnswers[qNum] !== undefined ? userAnswers[qNum] : '');
+          const rawUserVal = userAnswers[qStr] !== undefined ? userAnswers[qStr] : (userAnswers[qNum] !== undefined ? userAnswers[qNum] : '');
+          const rawUser = formatDashboardAns(rawUserVal);
           const rawOff = officialAnswers[qStr] !== undefined ? officialAnswers[qStr] : (officialAnswers[qNum] !== undefined ? officialAnswers[qNum] : expl.correctAnswer);
 
-          const hasUserAns = rawUser && String(rawUser).trim() !== '' && String(rawUser).trim() !== '(Not Answered)';
-          let userAnsStr = hasUserAns ? String(rawUser).trim() : 'No Answer';
+          const hasUserAns = Boolean(rawUser && rawUser !== '(Not Answered)');
+          let userAnsStr = hasUserAns ? rawUser : 'No Answer';
           let officialAnsStr = Array.isArray(rawOff) ? rawOff.join(' / ') : String(rawOff || '--');
 
-          // Helper to find option text for letter
+          // Helper to find option text for letter (A..Z) or 1-based index (1..9)
           function getOptionDescription(letterOrNum, optList) {
             if (!optList || !Array.isArray(optList) || !letterOrNum) return '';
             const val = String(letterOrNum).trim().toUpperCase();
             if (/^[A-Z]$/.test(val)) {
               const idx = val.charCodeAt(0) - 65;
+              if (optList[idx] && String(optList[idx]).trim().toUpperCase() !== val) {
+                return String(optList[idx]).trim().replace(/^[A-Z0-9]\s*[.)]\s*/i, '');
+              }
+            } else if (/^[1-9]$/.test(val)) {
+              const idx = Number(val) - 1;
               if (optList[idx]) {
-                const s = String(optList[idx]).trim().replace(/^[A-Z0-9]s*[.)]s*/i, '');
-                return s;
+                return String(optList[idx]).trim().replace(/^[A-Z0-9]\s*[.)]\s*/i, '');
               }
             }
             return '';
           }
 
           if (currentOpts && Array.isArray(currentOpts) && currentOpts.length > 0) {
-            const offDesc = getOptionDescription(officialAnsStr, currentOpts);
-            if (offDesc) officialAnsStr = officialAnsStr + ' (' + offDesc + ')';
+            if (Array.isArray(rawOff)) {
+              officialAnsStr = rawOff.map(function(item) {
+                const desc = getOptionDescription(item, currentOpts);
+                return desc ? (item + ' (' + desc + ')') : item;
+              }).join(' / ');
+            } else {
+              const offDesc = getOptionDescription(officialAnsStr, currentOpts);
+              if (offDesc) officialAnsStr = officialAnsStr + ' (' + offDesc + ')';
+            }
             if (hasUserAns) {
               const uDesc = getOptionDescription(userAnsStr, currentOpts);
               if (uDesc) userAnsStr = userAnsStr + ' (' + uDesc + ')';
             }
           }
 
-          let isOk = false;
-          if (hasUserAns) {
-            const uNorm = String(rawUser).toLowerCase().trim();
-            if (Array.isArray(rawOff)) {
-              isOk = rawOff.some(function(a) { return String(a).toLowerCase().trim() === uNorm; });
-            } else {
-              isOk = (uNorm === String(rawOff || '').toLowerCase().trim());
-            }
-          }
+          const isOk = hasUserAns && checkAnswerMatch(rawUser, rawOff);
 
           const locateFn = (moduleType === 'listening') ? ('locateInScript(' + qNum + ')') : ('locateInReadingPassage(' + qNum + ')');
           const locateBtnText = (moduleType === 'listening') ? '🔍 Locate in Script' : '🔍 Locate in Passage';
@@ -3616,13 +3963,14 @@
               parsed += parts[pi];
               if (pi < parts.length - 1 && qIdx < flatIds.length) {
                 const qNum = flatIds[qIdx];
-                const rawUser = userAnswers[String(qNum)] || userAnswers[qNum] || '';
-                const rawOff = officialAnswers[String(qNum)] || officialAnswers[qNum] || (explMap[String(qNum)] || {}).correctAnswer;
-                const isOk = rawUser && String(rawUser).toLowerCase().trim() === String(rawOff).toLowerCase().trim();
+                const rawUser = formatDashboardAns(userAnswers[String(qNum)] !== undefined ? userAnswers[String(qNum)] : userAnswers[qNum]);
+                const rawOff = officialAnswers[String(qNum)] !== undefined ? officialAnswers[String(qNum)] : (officialAnswers[qNum] !== undefined ? officialAnswers[qNum] : (explMap[String(qNum)] || {}).correctAnswer);
+                const hasU = Boolean(rawUser && rawUser !== '(Not Answered)');
+                const isOk = hasU && checkAnswerMatch(rawUser, rawOff);
 
                 parsed += '<span class="cr-inline-q" id="qItem-' + qNum + '" style="display:inline-flex; align-items:center; gap:5px; vertical-align:middle; margin:2px 3px;">';
                 parsed += '<span class="cr-qnum-badge" style="background:#ffffff; border:1.5px solid #0f172a; color:#0f172a; font-weight:800; font-size:12px; min-width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:4px;">' + qNum + '</span>';
-                parsed += '<input type="text" class="cr-blank-input" value="' + escapeHtml(rawUser) + '" disabled style="height:28px; border:1.5px solid ' + (isOk ? '#22c55e' : (rawUser ? '#ef4444' : '#94a3b8')) + '; background:' + (isOk ? '#f0fdf4' : (rawUser ? '#fef2f2' : '#ffffff')) + '; border-radius:4px; padding:2px 8px; font-size:0.88rem; font-weight:700; color:#0f172a; min-width:110px; max-width:180px;">';
+                parsed += '<input type="text" class="cr-blank-input" value="' + escapeHtml(hasU ? rawUser : '') + '" disabled style="height:28px; border:1.5px solid ' + (isOk ? '#22c55e' : (hasU ? '#ef4444' : '#94a3b8')) + '; background:' + (isOk ? '#f0fdf4' : (hasU ? '#fef2f2' : '#ffffff')) + '; border-radius:4px; padding:2px 8px; font-size:0.88rem; font-weight:700; color:#0f172a; min-width:110px; max-width:180px;">';
                 parsed += '</span>';
                 parsed += buildInlineReviewBox(qNum, null);
                 qIdx++;
@@ -3633,12 +3981,43 @@
           html += '</div>';
         }
 
+        // TYPE 1b: Sentence completion (inline [blank] sentences)
+        else if (qType.includes('sentence') && Array.isArray(g.sentences)) {
+          html += '<div class="cr-notes-wrap" style="line-height:2.0; font-size:0.92rem; color:#1e293b;">';
+          let qIdx = 0;
+          g.sentences.forEach(function(sLine) {
+            const text = String(sLine || '').trim();
+            if (!text) return;
+            const parts = text.split(/\[blank\]/i);
+            let parsed = '';
+            for (let pi = 0; pi < parts.length; pi++) {
+              parsed += parts[pi];
+              if (pi < parts.length - 1 && qIdx < flatIds.length) {
+                const qNum = flatIds[qIdx];
+                const rawUser = formatDashboardAns(userAnswers[String(qNum)] !== undefined ? userAnswers[String(qNum)] : userAnswers[qNum]);
+                const rawOff = officialAnswers[String(qNum)] !== undefined ? officialAnswers[String(qNum)] : (officialAnswers[qNum] !== undefined ? officialAnswers[qNum] : (explMap[String(qNum)] || {}).correctAnswer);
+                const hasU = Boolean(rawUser && rawUser !== '(Not Answered)');
+                const isOk = hasU && checkAnswerMatch(rawUser, rawOff);
+
+                parsed += '<span class="cr-inline-q" id="qItem-' + qNum + '" style="display:inline-flex; align-items:center; gap:5px; vertical-align:middle; margin:2px 3px;">';
+                parsed += '<span class="cr-qnum-badge" style="background:#ffffff; border:1.5px solid #0f172a; color:#0f172a; font-weight:800; font-size:12px; min-width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:4px;">' + qNum + '</span>';
+                parsed += '<input type="text" class="cr-blank-input" value="' + escapeHtml(hasU ? rawUser : '') + '" disabled style="height:28px; border:1.5px solid ' + (isOk ? '#22c55e' : (hasU ? '#ef4444' : '#94a3b8')) + '; background:' + (isOk ? '#f0fdf4' : (hasU ? '#fef2f2' : '#ffffff')) + '; border-radius:4px; padding:2px 8px; font-size:0.88rem; font-weight:700; color:#0f172a; min-width:110px; max-width:180px;">';
+                parsed += '</span>';
+                parsed += buildInlineReviewBox(qNum, null);
+                qIdx++;
+              }
+            }
+            html += '<div class="cr-note-line" style="margin-bottom:10px; line-height:1.9;">' + parsed + '</div>';
+          });
+          html += '</div>';
+        }
+
         // TYPE 2: Table completion
         else if (qType.includes('table-completion') && Array.isArray(g.cells)) {
           html += '<div style="overflow-x:auto; margin:10px 0;">';
           html += '<table style="width:100%; border-collapse:collapse; font-size:0.88rem; background:#ffffff; border:1px solid #cbd5e1;">';
           let qIdx = 0;
-          g.cells.forEach(function(row) {
+          g.cells.forEach(function(row, rowIdx) {
             html += '<tr>';
             const cols = Array.isArray(row) ? row : [row];
             cols.forEach(function(cell) {
@@ -3649,21 +4028,25 @@
                 parsedCell += parts[pi];
                 if (pi < parts.length - 1 && qIdx < flatIds.length) {
                   const qNum = flatIds[qIdx];
-                  const rawUser = userAnswers[String(qNum)] || userAnswers[qNum] || '';
-                  const rawOff = officialAnswers[String(qNum)] || officialAnswers[qNum] || (explMap[String(qNum)] || {}).correctAnswer;
-                  const isOk = rawUser && String(rawUser).toLowerCase().trim() === String(rawOff).toLowerCase().trim();
+                  const rawUser = formatDashboardAns(userAnswers[String(qNum)] !== undefined ? userAnswers[String(qNum)] : userAnswers[qNum]);
+                  const rawOff = officialAnswers[String(qNum)] !== undefined ? officialAnswers[String(qNum)] : (officialAnswers[qNum] !== undefined ? officialAnswers[qNum] : (explMap[String(qNum)] || {}).correctAnswer);
+                  const hasU = Boolean(rawUser && rawUser !== '(Not Answered)');
+                  const isOk = hasU && checkAnswerMatch(rawUser, rawOff);
 
                   parsedCell += '<div style="margin:6px 0;" id="qItem-' + qNum + '">';
                   parsedCell += '<span style="display:inline-flex; align-items:center; gap:5px; vertical-align:middle;">';
                   parsedCell += '<span class="cr-qnum-badge" style="background:#ffffff; border:1.5px solid #0f172a; color:#0f172a; font-weight:800; font-size:12px; min-width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:4px;">' + qNum + '</span>';
-                  parsedCell += '<input type="text" class="cr-blank-input" value="' + escapeHtml(rawUser) + '" disabled style="height:28px; border:1.5px solid ' + (isOk ? '#22c55e' : (rawUser ? '#ef4444' : '#94a3b8')) + '; background:' + (isOk ? '#f0fdf4' : (rawUser ? '#fef2f2' : '#ffffff')) + '; border-radius:4px; padding:2px 8px; font-size:0.88rem; font-weight:700; color:#0f172a; min-width:110px;">';
+                  parsedCell += '<input type="text" class="cr-blank-input" value="' + escapeHtml(hasU ? rawUser : '') + '" disabled style="height:28px; border:1.5px solid ' + (isOk ? '#22c55e' : (hasU ? '#ef4444' : '#94a3b8')) + '; background:' + (isOk ? '#f0fdf4' : (hasU ? '#fef2f2' : '#ffffff')) + '; border-radius:4px; padding:2px 8px; font-size:0.88rem; font-weight:700; color:#0f172a; min-width:110px;">';
                   parsedCell += '</span>';
                   parsedCell += buildInlineReviewBox(qNum, null);
                   parsedCell += '</div>';
                   qIdx++;
                 }
               }
-              html += '<td style="border:1px solid #cbd5e1; padding:8px 10px; vertical-align:top; line-height:1.6;">' + parsedCell + '</td>';
+              const tdTag = rowIdx === 0
+                ? '<th style="border:1px solid #cbd5e1; padding:8px 10px; background:#eff6ff; text-align:center; font-weight:700; color:#0b2b52;">' + parsedCell + '</th>'
+                : '<td style="border:1px solid #cbd5e1; padding:8px 10px; vertical-align:top; text-align:left; line-height:1.65;">' + parsedCell + '</td>';
+              html += tdTag;
             });
             html += '</tr>';
           });
@@ -3690,13 +4073,14 @@
             html += parts[pi];
             if (pi < parts.length - 1 && qIdx < flatIds.length) {
               const qNum = flatIds[qIdx];
-              const rawUser = userAnswers[String(qNum)] || userAnswers[qNum] || '';
-              const rawOff = officialAnswers[String(qNum)] || officialAnswers[qNum] || (explMap[String(qNum)] || {}).correctAnswer;
-              const isOk = rawUser && String(rawUser).toLowerCase().trim() === String(rawOff).toLowerCase().trim();
+              const rawUser = formatDashboardAns(userAnswers[String(qNum)] !== undefined ? userAnswers[String(qNum)] : userAnswers[qNum]);
+              const rawOff = officialAnswers[String(qNum)] !== undefined ? officialAnswers[String(qNum)] : (officialAnswers[qNum] !== undefined ? officialAnswers[qNum] : (explMap[String(qNum)] || {}).correctAnswer);
+              const hasU = Boolean(rawUser && rawUser !== '(Not Answered)');
+              const isOk = hasU && checkAnswerMatch(rawUser, rawOff);
 
               html += '<span class="cr-inline-q" id="qItem-' + qNum + '" style="display:inline-flex; align-items:center; gap:5px; vertical-align:middle; margin:2px 3px;">';
               html += '<span class="cr-qnum-badge" style="background:#ffffff; border:1.5px solid #0f172a; color:#0f172a; font-weight:800; font-size:12px; min-width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; border-radius:4px;">' + qNum + '</span>';
-              html += '<input type="text" class="cr-blank-input" value="' + escapeHtml(rawUser) + '" disabled style="height:28px; border:1.5px solid ' + (isOk ? '#22c55e' : (rawUser ? '#ef4444' : '#94a3b8')) + '; background:' + (isOk ? '#f0fdf4' : (rawUser ? '#fef2f2' : '#ffffff')) + '; border-radius:4px; padding:2px 8px; font-size:0.88rem; font-weight:700; color:#0f172a; min-width:110px; max-width:180px;">';
+              html += '<input type="text" class="cr-blank-input" value="' + escapeHtml(hasU ? rawUser : '') + '" disabled style="height:28px; border:1.5px solid ' + (isOk ? '#22c55e' : (hasU ? '#ef4444' : '#94a3b8')) + '; background:' + (isOk ? '#f0fdf4' : (hasU ? '#fef2f2' : '#ffffff')) + '; border-radius:4px; padding:2px 8px; font-size:0.88rem; font-weight:700; color:#0f172a; min-width:110px; max-width:180px;">';
               html += '</span>';
               html += buildInlineReviewBox(qNum, null);
               qIdx++;
@@ -3705,17 +4089,18 @@
           html += '</div>';
         }
 
-        // TYPE 4: Standard MCQ / T-F-NG / Matching list / Classification
+        // TYPE 4: Standard MCQ / T-F-NG / Matching list / Classification / Headings / Two-Choice
         else {
-          // If group has shared options, display a prominent Cambridge Options Box at the top
-          if (sharedOptions && sharedOptions.length > 0 && !qType.includes('t/f/ng') && !qType.includes('true') && !qType.includes('y/n/ng') && !qType.includes('yes')) {
+          // Display prominent Cambridge Options Box when options contain real text (not bare letters A..F)
+          if (sharedOptions && sharedOptions.length > 0 && !isBareLetterPool && !qType.includes('t/f/ng') && !qType.includes('true') && !qType.includes('y/n/ng') && !qType.includes('yes')) {
             html += '<div class="cr-shared-options-box" style="margin-bottom:14px; padding:12px 14px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:8px;">';
-            html += '<div style="font-weight:800; font-size:0.82rem; color:#0b2b52; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">Choose from the following options:</div>';
+            html += '<div style="font-weight:800; font-size:0.82rem; color:#0b2b52; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">' + (qType.includes('heading') ? 'List of Headings:' : 'Choose from the following options:') + '</div>';
             html += '<div style="display:flex; flex-direction:column; gap:6px;">';
             sharedOptions.forEach(function(sOpt, si) {
               const sLetter = String.fromCharCode(65 + si);
               const sText = String(sOpt).trim();
-              const prefix = (!/^[A-Z0-9]\s*[\.\)]/i.test(sText)) ? ('<strong style="color:#0284c7; width:22px; display:inline-block;">' + sLetter + '.</strong>') : '';
+              const hasOwnPrefix = qType.includes('heading') || /^[ivxlcdm]+\s*[\.\)]/i.test(sText) || /^[A-Z0-9]\s*[\.\)]/i.test(sText);
+              const prefix = !hasOwnPrefix ? ('<strong style="color:#0284c7; width:22px; display:inline-block;">' + sLetter + '.</strong>') : '';
               html += '<div style="font-size:0.86rem; color:#1e293b; display:flex; align-items:baseline;">' + prefix + '<span>' + escapeHtml(sText) + '</span></div>';
             });
             html += '</div></div>';
@@ -3724,10 +4109,25 @@
           flatIds.forEach(function(qNum, i) {
             const qStr = String(qNum);
             const expl = explMap[qStr] || {};
+            // Resolve pair index when g.id is nested like [[31, 32]]
+            let pairIdx = i;
+            const isNestedId = Array.isArray(ids[0]);
+            if (isNestedId) {
+              ids.forEach(function(sub, pI) {
+                if (Array.isArray(sub) && sub.indexOf(qNum) !== -1) pairIdx = pI;
+              });
+            }
+            const qLookupIdx = isNestedId ? pairIdx : i;
+
             let qText = '';
-            if (Array.isArray(g.questions) && g.questions[i]) {
-              const q = g.questions[i];
-              qText = typeof q === 'string' ? q : (q.question || q.title || '');
+            if (qType.includes('heading') && Array.isArray(g.paragraphs) && g.paragraphs[i]) {
+              qText = g.paragraphs[i];
+            } else if (Array.isArray(g.questions) && g.questions[qLookupIdx]) {
+              const q = g.questions[qLookupIdx];
+              qText = typeof q === 'string' ? q : (Array.isArray(q) ? String(q[0] || '') : (q.question || q.title || ''));
+            } else if (Array.isArray(g.questions) && g.questions[pairIdx]) {
+              const pq = g.questions[pairIdx];
+              qText = typeof pq === 'string' ? pq : (Array.isArray(pq) ? String(pq[0] || '') : (pq.question || pq.title || ''));
             } else if (Array.isArray(g.information) && g.information[i]) {
               qText = g.information[i];
             } else if (Array.isArray(g.features) && g.features[i]) {
@@ -3741,8 +4141,10 @@
             }
 
             let opts = null;
-            if (Array.isArray(g.options) && Array.isArray(g.options[i])) {
-              opts = g.options[i];
+            if (Array.isArray(g.options) && Array.isArray(g.options[qLookupIdx])) {
+              opts = g.options[qLookupIdx];
+            } else if (Array.isArray(g.options) && Array.isArray(g.options[pairIdx])) {
+              opts = g.options[pairIdx];
             } else if (sharedOptions) {
               opts = sharedOptions;
             } else if (Array.isArray(g.paragraphs)) {
@@ -3757,9 +4159,10 @@
               opts = expl.options;
             }
 
-            const rawUser = userAnswers[qStr] || userAnswers[qNum] || '';
-            const rawOff = officialAnswers[qStr] || officialAnswers[qNum] || expl.correctAnswer || '';
-            const isOk = rawUser && String(rawUser).toLowerCase().trim() === String(rawOff).toLowerCase().trim();
+            const rawUser = formatDashboardAns(userAnswers[qStr] !== undefined ? userAnswers[qStr] : userAnswers[qNum]);
+            const rawOff = officialAnswers[qStr] !== undefined ? officialAnswers[qStr] : (officialAnswers[qNum] !== undefined ? officialAnswers[qNum] : (expl.correctAnswer || ''));
+            const hasU = Boolean(rawUser && rawUser !== '(Not Answered)');
+            const isOk = hasU && checkAnswerMatch(rawUser, rawOff);
 
             html += '<div class="cam-q-block" id="qItem-' + qNum + '" style="margin-bottom:14px; padding:12px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">';
             html += '<div style="display:flex; align-items:flex-start; gap:8px; margin-bottom:8px;">';
@@ -3769,8 +4172,8 @@
 
             if (Array.isArray(opts) && opts.length > 0) {
               html += '<div style="display:flex; flex-direction:column; gap:6px; margin:6px 0 10px 34px;">';
-              const normOfficial = String(rawOff).toLowerCase().trim();
-              const normUser = String(rawUser).toLowerCase().trim();
+              const offTokens = (Array.isArray(rawOff) ? rawOff : [rawOff]).map(function(v) { return String(v || '').toLowerCase().trim(); }).filter(Boolean);
+              const userTokens = (hasU ? rawUser.split(/\s*,\s*/) : []).map(function(v) { return String(v || '').toLowerCase().trim(); }).filter(Boolean);
 
               opts.forEach(function(opt, oi) {
                 const optStr = String(opt).trim();
@@ -3778,8 +4181,17 @@
                 const optIndexNum = String(oi + 1);
                 const normOpt = optStr.toLowerCase();
 
-                let isCorrectChoice = (normOfficial === normOpt || normOfficial === optLetter.toLowerCase() || normOfficial === optIndexNum || normOpt.startsWith(normOfficial + '.') || normOpt.startsWith(normOfficial + ')') || (normOfficial.length >= 3 && normOpt.includes(normOfficial)));
-                let isUserChoice = (normUser && (normUser === normOpt || normUser === optLetter.toLowerCase() || normUser === optIndexNum || normOpt.startsWith(normUser + '.') || normOpt.startsWith(normUser + ')') || (normUser.length >= 3 && normOpt.includes(normUser))));
+                function matchesAnyToken(tokens) {
+                  return tokens.some(function(tok) {
+                    const isRoman = /^[ivxlcdm]+$/i.test(tok);
+                    return tok === normOpt || tok === optLetter.toLowerCase() || (!isRoman && tok === optIndexNum) ||
+                      normOpt.startsWith(tok + '.') || normOpt.startsWith(tok + ')') ||
+                      (!isRoman && tok.length >= 3 && normOpt.includes(tok));
+                  });
+                }
+
+                const isCorrectChoice = matchesAnyToken(offTokens);
+                const isUserChoice = hasU && matchesAnyToken(userTokens);
 
                 let rowBg = '#ffffff';
                 let rowBorder = '1px solid #e2e8f0';
@@ -3795,7 +4207,8 @@
                   badge = '<span style="background:#ef4444; color:#fff; font-size:0.72rem; font-weight:800; padding:1px 6px; border-radius:10px; margin-left:auto;">✗ Your Choice</span>';
                 }
 
-                let prefix = (!/^[A-Z0-9]\s*[\.\)]/i.test(optStr) && !['true', 'false', 'not given', 'yes', 'no'].includes(normOpt)) ? ('<strong style="color:#64748b; width:22px; display:inline-block;">' + optLetter + '.</strong>') : '';
+                const skipPrefix = qType.includes('heading') || optStr.toUpperCase() === optLetter || /^[ivxlcdm]+\s*[\.\)]/i.test(optStr) || /^[A-Z0-9]\s*[\.\)]/i.test(optStr) || ['true', 'false', 'not given', 'yes', 'no'].includes(normOpt);
+                const prefix = !skipPrefix ? ('<strong style="color:#64748b; width:22px; display:inline-block;">' + optLetter + '.</strong>') : '';
 
                 html += '<div style="display:flex; align-items:center; padding:6px 10px; background:' + rowBg + '; border:' + rowBorder + '; border-radius:6px; font-size:0.84rem;">';
                 html += prefix + '<span style="color:#1e293b; font-weight:' + (isCorrectChoice ? '700' : '500') + ';">' + escapeHtml(optStr) + '</span>' + badge;
@@ -4322,7 +4735,12 @@
     }
 
     function locateInReadingPassage(qNum) {
-      let pNum = (qNum <= 13) ? 1 : (qNum <= 26 ? 2 : 3);
+      const rQs = (activeReviewRecord && Array.isArray(activeReviewRecord.readingQuestions)) ? activeReviewRecord.readingQuestions : [];
+      const foundGroup = rQs.find(function(g) {
+        const gIds = Array.isArray(g.id) ? g.id.flat() : [];
+        return gIds.indexOf(Number(qNum)) !== -1 || gIds.indexOf(String(qNum)) !== -1;
+      });
+      let pNum = (foundGroup && foundGroup.part) ? Number(foundGroup.part) : ((qNum <= 13) ? 1 : (qNum <= 26 ? 2 : 3));
       const el = document.getElementById('rEvidence-Q' + qNum);
       if (el) {
         const parentBlock = el.closest('.cam-passage-block');
@@ -4441,30 +4859,63 @@
       return false;
     }
 
-    function getEvaluatedQuestionList(mod, rec) {
-      const out = [];
-      const mList = (rec.mistakes && rec.mistakes[mod]) ? rec.mistakes[mod] : [];
-      const userAnsObj = (rec.answers && rec.answers[mod]) ? rec.answers[mod] : (rec.answers || {});
-      const officialObj = (mod === 'listening' ? rec.listeningAnswers : rec.readingAnswers) || {};
+    function formatDashboardAns(val) {
+      if (val === null || val === undefined) return '';
+      if (Array.isArray(val)) return val.map(v => String(v || '').trim()).filter(Boolean).join(', ');
+      return String(val).trim();
+    }
 
+    function getEvaluatedQuestionList(mod, rec) {
+      const mistakesData = rec.mistakes || {};
+      const mEntry = mistakesData[mod];
+
+      if (Array.isArray(mEntry) && mEntry.length > 0) {
+        return mEntry.map((m, idx) => ({
+          qNum: Number(m.qNum || m.questionNumber || m.id) || (idx + 1),
+          isCorrect: m.isCorrect === true || m.correct === true,
+          yourAns: formatDashboardAns(m.yourAns !== undefined ? m.yourAns : (m.userAnswer !== undefined ? m.userAnswer : (m.yourAnswer !== undefined ? m.yourAnswer : m['Your answer']))) || '(Not Answered)',
+          officialAns: formatDashboardAns(m.officialAns !== undefined ? m.officialAns : (m.correctAnswer !== undefined ? m.correctAnswer : (m.officialAnswer !== undefined ? m.officialAnswer : m['Correct answer']))) || '--'
+        }));
+      }
+
+      const officialObj = (mod === 'listening' ? rec.listeningAnswers : rec.readingAnswers) || {};
+      const isSingleModRec = rec.module === mod || String(rec.testType || '').toLowerCase().includes(mod);
+      const userAnsObj = (rec.answers && rec.answers[mod] && typeof rec.answers[mod] === 'object')
+        ? rec.answers[mod]
+        : (isSingleModRec && rec.answers && !rec.answers.listening && !rec.answers.reading ? rec.answers : {});
+      const mObj = (mEntry && !Array.isArray(mEntry) && typeof mEntry === 'object')
+        ? mEntry
+        : (isSingleModRec && !Array.isArray(mistakesData) && !mistakesData.listening && !mistakesData.reading ? mistakesData : {});
+
+      const hasAnyData = Object.keys(officialObj).length > 0 || Object.keys(userAnsObj).length > 0 || Object.keys(mObj).length > 0;
+      if (!hasAnyData) return [];
+
+      const out = [];
       for (let i = 1; i <= 40; i++) {
-        const found = mList.find(m => Number(m.questionNumber || m.qNum || m.id) === i);
-        if (found) {
-          out.push({
-            qNum: i,
-            isCorrect: found.isCorrect === true || found.correct === true,
-            yourAns: found.userAnswer || found.yourAnswer || userAnsObj[String(i)] || '',
-            officialAns: found.correctAnswer || found.officialAnswer || officialObj[String(i)] || ''
-          });
-        } else {
-          const uA = userAnsObj[String(i)] || '';
-          const oA = officialObj[String(i)] || '';
-          const isOk = checkAnswerMatch(uA, oA);
+        const key = String(i);
+        const mItem = mObj[key] || mObj[i] || null;
+        const rawUser = userAnsObj[key] !== undefined ? userAnsObj[key]
+          : (userAnsObj[i] !== undefined ? userAnsObj[i]
+          : (mItem ? (mItem.userAnswer !== undefined ? mItem.userAnswer : (mItem.yourAnswer !== undefined ? mItem.yourAnswer : mItem['Your answer'])) : ''));
+        const rawOff = officialObj[key] !== undefined ? officialObj[key]
+          : (officialObj[i] !== undefined ? officialObj[i]
+          : (mItem ? (mItem.correctAnswer !== undefined ? mItem.correctAnswer : (mItem.officialAnswer !== undefined ? mItem.officialAnswer : mItem['Correct answer'])) : ''));
+
+        const uStr = formatDashboardAns(rawUser);
+        const oStr = formatDashboardAns(rawOff);
+        let isOk = false;
+        if (mItem) {
+          isOk = mItem.isCorrect === true || mItem.correct === true;
+        } else if (oStr) {
+          isOk = checkAnswerMatch(uStr, rawOff);
+        }
+
+        if (Object.keys(officialObj).length > 0 || uStr || mItem) {
           out.push({
             qNum: i,
             isCorrect: isOk,
-            yourAns: uA,
-            officialAns: oA
+            yourAns: uStr || '(Not Answered)',
+            officialAns: oStr || '--'
           });
         }
       }
@@ -4488,17 +4939,26 @@
       const uText2 = userWriting['part-2'] || userWriting['task2'] || userWriting['2'] || '';
 
       const sampleAnswers = rec.writingSampleAnswers || {};
-      const sample1 = sampleAnswers.task1 || '';
-      const sample2 = sampleAnswers.task2 || '';
+      const unwrapSample = (val) => (val && typeof val === 'object') ? (val.modelAnswer || val.essay || val.text || '') : (val || '');
+      const sample1 = unwrapSample(sampleAnswers.task1);
+      const sample2 = unwrapSample(sampleAnswers.task2);
 
       const writingQuestions = rec.writingQuestions || [];
       const qPrompt1 = (writingQuestions[0] && writingQuestions[0].question) ? writingQuestions[0].question : 'IELTS Writing Task 1';
       const qPrompt2 = (writingQuestions[1] && writingQuestions[1].question) ? writingQuestions[1].question : 'IELTS Writing Task 2';
+      const qImages1 = (writingQuestions[0] && writingQuestions[0].image)
+        ? (Array.isArray(writingQuestions[0].image) ? writingQuestions[0].image : [writingQuestions[0].image])
+        : [];
+      const qImages2 = (writingQuestions[1] && writingQuestions[1].image)
+        ? (Array.isArray(writingQuestions[1].image) ? writingQuestions[1].image : [writingQuestions[1].image])
+        : [];
 
       const isGTWriting = String(rec.testType || '').toLowerCase().includes('gt') ||
+                          String(rec.testType || '').toLowerCase().includes('general') ||
                           String(rec.title || '').toLowerCase().includes('gt') ||
                           String(rec.title || '').toLowerCase().includes('general') ||
-                          String(rec.testId || '').toLowerCase().includes('gt');
+                          String(rec.testId || '').toLowerCase().includes('gt') ||
+                          String(rec.testId || '').toLowerCase().includes('general');
 
       if (!t1 && !uText1 && (t2 || uText2)) {
         activeWritingTaskTab = 2;
@@ -4521,12 +4981,12 @@
 
       // Task 1 Pane
       html += '<div id="writingTaskPane-1" style="' + (activeWritingTaskTab === 1 ? 'display:block;' : 'display:none;') + ' height:calc(100% - 50px); overflow-y:auto; padding:18px 22px;">';
-      html += renderWritingTaskDetails(1, qPrompt1, uText1, t1, sample1);
+      html += renderWritingTaskDetails(1, qPrompt1, uText1, t1, sample1, qImages1);
       html += '</div>';
 
       // Task 2 Pane
       html += '<div id="writingTaskPane-2" style="' + (activeWritingTaskTab === 2 ? 'display:block;' : 'display:none;') + ' height:calc(100% - 50px); overflow-y:auto; padding:18px 22px;">';
-      html += renderWritingTaskDetails(2, qPrompt2, uText2, t2, sample2);
+      html += renderWritingTaskDetails(2, qPrompt2, uText2, t2, sample2, qImages2);
       html += '</div>';
 
       container.innerHTML = html;
@@ -4545,9 +5005,18 @@
       });
     }
 
-    function renderWritingTaskDetails(taskNum, promptText, studentEssay, evalData, sampleAnswer) {
+    function renderWritingTaskDetails(taskNum, promptText, studentEssay, evalData, sampleAnswer, taskImages) {
       const wordCount = studentEssay ? studentEssay.trim().split(/\s+/).filter(Boolean).length : 0;
       const band = (evalData && !evalData.not_submitted && evalData.overall_band) ? Number(evalData.overall_band).toFixed(1) : '--';
+      const cleanPromptText = String(promptText || '')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/?[^>]+(>|$)/g, '')
+        .replace(/&gt;/g, '>')
+        .replace(/&lt;/g, '<')
+        .replace(/&amp;/g, '&')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'");
+      const validImages = Array.isArray(taskImages) ? taskImages.filter(u => u && String(u).trim()) : [];
 
       let out = '';
 
@@ -4556,7 +5025,14 @@
       out += '<div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">';
       out += '<div style="max-width:80%;">';
       out += '<span style="font-size:0.75rem; font-weight:800; color:#1d4ed8; background:#eff6ff; padding:2px 8px; border-radius:4px; text-transform:uppercase;">Task ' + taskNum + ' Prompt</span>';
-      out += '<p style="color:#0b2b52; font-weight:700; font-size:0.92rem; margin:6px 0 0; white-space:pre-line; line-height:1.5;">' + escapeHtml(promptText) + '</p>';
+      out += '<p style="color:#0b2b52; font-weight:700; font-size:0.92rem; margin:6px 0 0; white-space:pre-line; line-height:1.5;">' + escapeHtml(cleanPromptText) + '</p>';
+      if (validImages.length > 0) {
+        out += '<div style="margin-top:12px; display:flex; flex-direction:column; gap:10px;">';
+        validImages.forEach(imgUrl => {
+          out += '<img src="' + escapeAttr(imgUrl) + '" alt="Task ' + taskNum + ' Chart" style="max-width:520px; width:100%; height:auto; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; padding:6px;">';
+        });
+        out += '</div>';
+      }
       out += '</div>';
 
       out += '<div style="text-align:center; background:#ffffff; border:1.5px solid #dbeafe; border-radius:10px; padding:8px 16px;">';
@@ -4733,35 +5209,93 @@
       return false;
     }
 
-    function getEvaluatedQuestionList(mod, rec) {
-      const mistakesData = rec.mistakes || {};
-      let list = [];
-      if (Array.isArray(mistakesData[mod])) {
-        list = mistakesData[mod];
-      } else if (Array.isArray(mistakesData)) {
-        list = mistakesData;
-      } else if (typeof mistakesData[mod] === 'object' && mistakesData[mod] !== null) {
-        list = Object.keys(mistakesData[mod]).map(k => ({
-          qNum: k,
-          yourAns: mistakesData[mod][k].userAnswer || mistakesData[mod][k]['Your answer'] || '',
-          officialAns: mistakesData[mod][k].correctAnswer || mistakesData[mod][k]['Correct answer'] || '',
-          isCorrect: false
-        }));
-      }
-      return list;
-    }
-
     function renderStandardFallbackModule(mod, list, rec) {
-      let out = '<div style="padding:16px 20px; overflow-y:auto; height:100%;">';
+      const modLabel = mod === 'listening' ? 'Listening' : 'Reading';
+      if (!Array.isArray(list) || list.length === 0) {
+        return '<div style="padding:48px 20px; text-align:center; color:#64748b;">' +
+          '<div style="font-size:2rem; margin-bottom:8px;">' + (mod === 'listening' ? '🎧' : '📖') + '</div>' +
+          '<h4 style="font-family:\'Sora\',sans-serif; color:#0b2b52; margin:0 0 6px;">No ' + modLabel + ' Answers Recorded</h4>' +
+          '<p style="font-size:0.86rem; max-width:440px; margin:0 auto;">This test record does not have any saved ' + modLabel + ' responses yet. Complete the ' + modLabel + ' module to inspect question-by-question answers here.</p>' +
+        '</div>';
+      }
+
+      const activeF = activeQuestionFilters[mod] || 'all';
+      const questionsSource = mod === 'listening' ? rec.listeningQuestions : rec.readingQuestions;
+      const explList = mod === 'listening' ? rec.listeningExplanations : rec.readingExplanations;
+      const explMap = {};
+      if (Array.isArray(explList)) {
+        explList.forEach(e => { if (e && e.qNum) explMap[String(e.qNum)] = e; });
+      }
+
+      let correctCnt = 0, wrongCnt = 0, skippedCnt = 0;
+      list.forEach(item => {
+        const y = formatDashboardAns(item.yourAns);
+        const hasAns = y && y !== '(Not Answered)';
+        if (item.isCorrect === true) correctCnt++;
+        else if (hasAns) wrongCnt++;
+        else skippedCnt++;
+      });
+
+      let out = '<div style="padding:16px 22px; overflow-y:auto; height:100%; background:#f8fafc;">';
+      out += '<div class="cam-subnav-bar" style="background:#ffffff; padding:12px 14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:12px;">';
+      out += '<div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">';
+      out += '<strong style="color:#0b2b52; font-size:0.95rem;">' + (mod === 'listening' ? '🎧 Listening' : '📖 Reading') + ' Answer Breakdown</strong>';
+      out += '<span style="background:#dcfce7; color:#15803d; font-weight:800; font-size:0.78rem; padding:3px 10px; border-radius:999px;">Score: ' + correctCnt + ' / ' + list.length + '</span>';
+      out += '<span style="background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.75rem; padding:3px 9px; border-radius:999px;">Wrong: ' + wrongCnt + '</span>';
+      out += '<span style="background:#f1f5f9; color:#475569; font-weight:700; font-size:0.75rem; padding:3px 9px; border-radius:999px;">Skipped: ' + skippedCnt + '</span>';
+      out += '</div>';
+      out += '<div class="cam-pills-row">';
+      out += '<button type="button" class="cam-subtab-btn ' + (activeF === 'all' ? 'active' : '') + '" onclick="filterCambridgeQuestions(\'' + mod + '\', \'all\')">All (' + list.length + ')</button>';
+      out += '<button type="button" class="cam-subtab-btn ' + (activeF === 'mistakes' ? 'active' : '') + '" onclick="filterCambridgeQuestions(\'' + mod + '\', \'mistakes\')">Mistakes ❌</button>';
+      out += '<button type="button" class="cam-subtab-btn ' + (activeF === 'correct' ? 'active' : '') + '" onclick="filterCambridgeQuestions(\'' + mod + '\', \'correct\')">Correct ✅</button>';
+      out += '<button type="button" class="cam-subtab-btn ' + (activeF === 'unanswered' ? 'active' : '') + '" onclick="filterCambridgeQuestions(\'' + mod + '\', \'unanswered\')">Skipped ⚠️</button>';
+      out += '</div></div>';
+
+      out += '<div class="cam-q-palette">';
       list.forEach((item, idx) => {
         const qNum = item.qNum || (idx + 1);
         const isOk = item.isCorrect === true;
-        const yourAns = item.yourAns || '(Not Answered)';
-        const officialAns = item.officialAns || '--';
-        out += '<div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:10px 14px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">';
-        out += '<div><strong>Q' + qNum + ':</strong> Your Answer: <span style="color:' + (isOk ? '#16a34a' : '#dc2626') + ';">' + escapeHtml(yourAns) + '</span></div>';
-        if (!isOk) out += '<div>Official: <strong style="color:#16a34a;">' + escapeHtml(officialAns) + '</strong></div>';
-        out += '<div>' + (isOk ? '✅ Correct' : '❌ Incorrect') + '</div>';
+        const y = formatDashboardAns(item.yourAns);
+        const hasAns = y && y !== '(Not Answered)';
+        const dotClass = isOk ? 'correct' : (hasAns ? 'wrong' : 'unanswered');
+        const jumpFn = mod === 'listening' ? 'jumpToListeningQuestion' : 'jumpToReadingQuestion';
+        out += '<button type="button" class="cam-q-dot ' + dotClass + '" onclick="' + jumpFn + '(' + qNum + ')" title="Question ' + qNum + '">' + qNum + '</button>';
+      });
+      out += '</div>';
+
+      const cardPrefix = mod === 'listening' ? 'lqCard-' : 'rqCard-';
+      list.forEach((item, idx) => {
+        const qNum = item.qNum || (idx + 1);
+        const isOk = item.isCorrect === true;
+        const yourAns = formatDashboardAns(item.yourAns) || '(Not Answered)';
+        const hasAns = yourAns !== '(Not Answered)';
+        const officialAns = formatDashboardAns(item.officialAns) || '--';
+        const statusVal = isOk ? 'correct' : (hasAns ? 'wrong' : 'unanswered');
+        const hideRow = (activeF === 'correct' && !isOk) || (activeF === 'mistakes' && isOk) || (activeF === 'unanswered' && hasAns);
+        const prompt = (typeof getQuestionPromptFromList === 'function') ? getQuestionPromptFromList(qNum, questionsSource) : '';
+        const expl = explMap[String(qNum)] || null;
+
+        out += '<div class="cam-q-review-card" data-status="' + statusVal + '" id="' + cardPrefix + qNum + '" style="' + (hideRow ? 'display:none;' : '') + ' background:#ffffff; border:1.5px solid ' + (isOk ? '#bbf7d0' : '#fecaca') + '; border-radius:10px; padding:12px 14px; margin-bottom:10px;">';
+        out += '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">';
+        out += '<div style="display:flex; align-items:center; gap:8px;">';
+        out += '<span style="font-weight:800; color:#0b2b52; background:#f1f5f9; padding:2px 8px; border-radius:6px; font-size:0.84rem;">Q' + qNum + '</span>';
+        out += '<span class="cr-status-tag ' + statusVal + '">' + (isOk ? '✅ Correct' : (hasAns ? '❌ Incorrect' : '⚠️ Skipped')) + '</span>';
+        out += '</div>';
+        out += '<div style="font-size:0.84rem;">';
+        out += 'Your Answer: <strong style="color:' + (isOk ? '#15803d' : '#dc2626') + ';">' + escapeHtml(yourAns) + '</strong>';
+        if (!isOk) {
+          out += ' &nbsp;&bull;&nbsp; Official Answer: <strong style="color:#15803d;">' + escapeHtml(officialAns) + '</strong>';
+        }
+        out += '</div></div>';
+        if (prompt) {
+          out += '<div style="font-size:0.86rem; color:#334155; font-weight:600; margin-top:4px;">' + escapeHtml(cleanHtml(prompt)) + '</div>';
+        }
+        if (expl && (expl.quote || expl.explanation)) {
+          out += '<div style="margin-top:6px; padding:8px 12px; background:#eff6ff; border-left:3px solid #2563eb; border-radius:6px; font-size:0.82rem; color:#1e293b;">';
+          if (expl.quote) out += '<div><strong>Clue:</strong> <i>&ldquo;' + escapeHtml(expl.quote) + '&rdquo;</i></div>';
+          if (expl.explanation) out += '<div><strong>Why:</strong> ' + escapeHtml(expl.explanation) + '</div>';
+          out += '</div>';
+        }
         out += '</div>';
       });
       out += '</div>';
