@@ -2018,6 +2018,150 @@
       }
     }
 
+
+    /* ==========================================================
+       MOBILE APP-STYLE DRAWER & FULL RESPONSIVENESS (<= 1024px)
+       ========================================================== */
+    .dash-mobile-bar {
+      display: none;
+    }
+    .dash-sidebar-backdrop {
+      display: none;
+    }
+    .dash-sidebar-close {
+      display: none;
+    }
+    @media (max-width: 1024px) {
+      .dash-mobile-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        background: #ffffff;
+        border-bottom: 1px solid #e6ecf5;
+        position: sticky;
+        top: 64px;
+        z-index: 40;
+      }
+      .dash-mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        border: 1px solid #dbe3ef;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .dash-mobile-menu-btn:active {
+        background: #f1f5f9;
+      }
+      .dash-mobile-title {
+        font-family: 'Sora', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .dash-sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(2px);
+        z-index: 998;
+      }
+      .dash-sidebar-backdrop.open {
+        display: block;
+      }
+      .dash-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0;
+        bottom: 0;
+        width: 280px;
+        max-width: 84vw;
+        height: 100vh !important;
+        z-index: 999;
+        transform: translateX(-105%);
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22) !important;
+        padding: 16px 12px 28px !important;
+        overflow-y: auto;
+      }
+      .dash-sidebar.open {
+        transform: translateX(0);
+      }
+      .dash-sidebar-brand {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .dash-sidebar-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 1.1rem;
+        cursor: pointer;
+      }
+      .dash-sidebar .dash-tabs-nav {
+        flex-direction: column !important;
+        overflow: visible !important;
+        gap: 2px !important;
+      }
+      .dash-sidebar .dash-tab-btn {
+        width: 100% !important;
+        padding: 10px 12px !important;
+      }
+      .dash-sidebar-cat-sec {
+        display: block !important;
+      }
+      .dash-workspace {
+        padding: 16px 14px 56px !important;
+      }
+      .dash-workspace .cand-hero {
+        padding: 16px !important;
+        border-radius: 14px !important;
+      }
+      .dash-workspace .cand-hero-wrap {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+      }
+      .dash-workspace .cand-actions {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .dash-workspace .cand-actions .btn-quick {
+        flex: 1 1 130px;
+        justify-content: center;
+      }
+      .dash-workspace .panel-card {
+        padding: 16px !important;
+        overflow-x: auto;
+      }
+    }
+    @media (max-width: 600px) {
+      .dash-workspace .cand-name {
+        font-size: 1.08rem;
+      }
+      .dash-workspace .cand-meta {
+        font-size: 0.78rem;
+        flex-wrap: wrap;
+      }
+    }
+
   </style>
 
   <script src="/shared-layout.js"></script>
@@ -2187,6 +2331,15 @@
 
       <!-- Authenticated Dashboard UI -->
       <div id="dashContent">
+        <!-- Mobile Dashboard Bar & Drawer Backdrop -->
+        <div class="dash-mobile-bar">
+          <button type="button" class="dash-mobile-menu-btn" onclick="toggleDashSidebar(true)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            Menu &amp; Categories
+          </button>
+          <span class="dash-mobile-title">Student Dashboard</span>
+        </div>
+        <div class="dash-sidebar-backdrop" id="dashSidebarBackdrop" onclick="toggleDashSidebar(false)"></div>
         <div class="dash-shell">
           <!-- Left Professional Sidebar -->
           <aside class="dash-sidebar" aria-label="Student Dashboard Sidebar">
@@ -5729,6 +5882,17 @@ function renderWritingFeedback(rec) {
       filterActivity(cat, matchingTab || null);
     }
     window.openSidebarCategory = openSidebarCategory;
+    function toggleDashSidebar(open) {
+      const sb = document.querySelector('.dash-sidebar');
+      const bd = document.getElementById('dashSidebarBackdrop');
+      if (!sb || !bd) return;
+      sb.classList.toggle('open', !!open);
+      bd.classList.toggle('open', !!open);
+    }
+    window.toggleDashSidebar = toggleDashSidebar;
+    document.querySelectorAll('.dash-sidebar .dash-tab-btn, .dash-sidebar .sidebar-cat-btn').forEach(el => {
+      el.addEventListener('click', () => toggleDashSidebar(false));
+    });
     window.filterCambridgeQuestions = filterCambridgeQuestions;
     window.toggleAllCambridgeExpl = toggleAllCambridgeExpl;
     window.toggleCambridgeExplBox = toggleCambridgeExplBox;
