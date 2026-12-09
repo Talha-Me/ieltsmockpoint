@@ -1,0 +1,203 @@
+const SystemSettings = require("../models/SystemSettings");
+const User = require("../models/User");
+
+let _guardSettingsCache = null;
+let _guardSettingsCacheTime = 0;
+const CACHE_TTL_MS = 15 * 1000; // 15s fast cache so admin 1-click switch takes effect immediately
+
+async function getLiveSettings() {
+  const now = Date.now();
+  if (_guardSettingsCache && now - _guardSettingsCacheTime < CACHE_TTL_MS) {
+    return _guardSettingsCache;
+  }
+  let settings = await SystemSettings.findOne({ key: "global_config" }).lean();
+  if (!settings) {
+    settings = {
+      currentPhase: 1,
+      freeAcademicMocksCount: 1,
+      freePremiumMocksCount: 1,
+      freeGeneralMocksCount: 1,
+      freeFullMocksCount: 1,
+      freeSpeakingTestsCount: 1,
+      freeSpeakingPartsCount: 1,
+      freeRecentTestsCount: 2,
+      freePartsPerTest: 1,
+      freeQuestionTypesPerTest: 0,
+      freePracticeHubSets: 2,
+      freeAiWritingPerDay: 3,
+      cambridgeAlwaysFree: true
+    };
+  }
+  _guardSettingsCache = settings;
+  _guardSettingsCacheTime = now;
+  return settings;
+}
+
+function invalidateSettingsCache() {
+  _guardSettingsCache = null;
+  _guardSettingsCacheTime = 0;
+}
+
+async function getVerifiedUserAccess(req) {
+  const isAdmin = Boolean(req.session && (req.session.isAdmin || req.session.admin));
+  if (isAdmin) return { isLoggedIn: true, isPremium: true, isAdmin: true };
+
+  const sessUser = req.session && (req.session.user || req.session.candidate);
+  const email = sessUser && sessUser.email ? String(sessUser.email).toLowerCase().trim() : "";
+  if (!email || email === "guest@ieltsmockpoint.com") {
+    return { isLoggedIn: false, isPremium: false, isAdmin: false };
+  }
+
+  // Always verify live premium status from MongoDB (cannot be spoofed via localStorage/cookies)
+  let isPremium = false;
+  try {
+    const dbUser = await User.findOne({ email }, "isPremium premiumExpiresAt role plan").lean();
+    if (dbUser) {
+      if (dbUser.role === "admin") {
+        isPremium = true;
+      } else if (dbUser.isPremium || dbUser.plan === "premium") {
+        if (!dbUser.premiumExpiresAt || new Date(dbUser.premiumExpiresAt).getTime() > Date.now()) {
+          isPremium = true;
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("[phaseGuard] DB user lookup error:", err.message);
+  }
+
+  return { isLoggedIn: true, isPremium, isAdmin: false };
+}
+
+function blockRequest(req, res, phase, reason) {
+  const isApi = req.path.startsWith("/api/") || (req.headers.accept && req.headers.accept.includes("application/json") && !req.headers.accept.includes("text/html"));
+  if (isApi) {
+    return res.status(phase === 2 ? 401 : 403).json({
+      success: false,
+      locked: true,
+      phase,
+      reason,
+      redirectUrl: phase === 2 ? `/login?redirect=${encodeURIComponent(req.originalUrl)}` : `/pricing?locked=1&reason=${encodeURIComponent(reason)}`,
+      message: phase === 2
+        ? "Please sign in to access this test."
+        : "This content is locked in Pro Mode. Upgrade to unlock unlimited access."
+    });
+  }
+  if (phase === 2) {
+    return res.redirect(`/login?redirect=${encodeURIComponent(req.originalUrl)}`);
+  }
+  return res.redirect(`/pricing?locked=1&reason=${encodeURIComponent(reason)}&from=${encodeURIComponent(req.originalUrl)}`);
+}
+
+/**
+ * High-security Express middleware that enforces Phase 2 & Phase 3 quotas
+ * on direct test URLs so users cannot bypass locks by typing URLs directly.
+ */
+async function enforceDirectUrlPhaseGuard(req, res, next) {
+  try {
+    const settings = await getLiveSettings();
+    const phase = Number(settings.currentPhase || 1);
+
+    // Phase 1: Everything is 100% Free — zero restrictions
+    if (phase <= 1) return next();
+
+    const access = await getVerifiedUserAccess(req);
+    if (access.isAdmin) return next();
+    if (phase === 2 && access.isLoggedIn) return next();
+    if (phase === 3 && access.isPremium) return next();
+
+    const p = req.path.toLowerCase();
+    const q = req.query || {};
+
+    // 1. Full Mock Tests (/test3?mockNumber=...)
+    if (p === "/test3" || p.startsWith("/test3/")) {
+      const rawMock = String(q.mockNumber || q.mock || "1").trim();
+      const numMatch = rawMock.match(/(\d+)/);
+      const mockNum = numMatch ? parseInt(numMatch[1], 10) : 1;
+      let freeLimit = Number(settings.freeFullMocksCount ?? 1);
+      if (/premium/i.test(rawMock)) {
+        freeLimit = Number(settings.freePremiumMocksCount ?? freeLimit);
+      } else if (/general|gt/i.test(rawMock)) {
+        freeLimit = Number(settings.freeGeneralMocksCount ?? freeLimit);
+      } else {
+        freeLimit = Number(settings.freeAcademicMocksCount ?? freeLimit);
+      }
+      if (mockNum > freeLimit) {
+        return blockRequest(req, res, phase, "full_mock_locked");
+      }
+      return next();
+    }
+
+    // 2. Cambridge & Recent Reading / Listening / Writing V2
+    if (
+      p === "/cambridge-reading-v2" ||
+      p === "/cambridge-reading-test-v2" ||
+      p === "/cambridge-listening-v2" ||
+      p === "/cambridge-listening-test-v2" ||
+      p === "/cambridge-writing-test"
+    ) {
+      const book = String(q.book || "").trim().toLowerCase();
+      const testNo = parseInt(String(q.test || "1"), 10) || 1;
+      const practice = String(q.practice || "").trim().toLowerCase();
+      const section = String(q.section || q.part || "").trim();
+      const setNum = parseInt(String(q.set || "1"), 10) || 1;
+
+      // 2a. Practice Hub Question-Type Bank (?practice=bank&set=...)
+      if (practice === "bank") {
+        const freeSets = Number(settings.freePracticeHubSets ?? 2);
+        if (setNum > freeSets) {
+          return blockRequest(req, res, phase, "practice_hub_locked");
+        }
+        return next();
+      }
+
+      // 2b. Part-by-Part or Question-Type drill inside a test (?section=1-13 or ?part=2)
+      if (section) {
+        const freeParts = Number(settings.freePartsPerTest ?? 1);
+        // Determine if it's Part 1 (starts with 1- or part=1)
+        const isFirstPart = section === "1" || /^1[-–]/.test(section) || /^p1$/i.test(section);
+        if (freeParts <= 0 || (!isFirstPart && freeParts < 2)) {
+          return blockRequest(req, res, phase, "part_practice_locked");
+        }
+        return next();
+      }
+
+      // 2c. Recent Actual Tests (book=2026 or recent)
+      const isRecent = book === "2026" || book.includes("recent");
+      if (isRecent) {
+        const freeRecent = Number(settings.freeRecentTestsCount ?? 2);
+        if (testNo > freeRecent) {
+          return blockRequest(req, res, phase, "recent_test_locked");
+        }
+        return next();
+      }
+
+      // 2d. Full Cambridge Books 12-21: Always free if cambridgeAlwaysFree is true
+      if (settings.cambridgeAlwaysFree !== false) {
+        return next();
+      }
+      return blockRequest(req, res, phase, "cambridge_locked");
+    }
+
+    // 3. Speaking Mock Tests (/speaking-test?id=...)
+    if (p === "/speaking-test") {
+      const idNum = parseInt(String(q.id || "1"), 10) || 1;
+      const freeSpeaking = Number(settings.freeSpeakingTestsCount ?? 1);
+      if (idNum > freeSpeaking) {
+        return blockRequest(req, res, phase, "speaking_locked");
+      }
+      return next();
+    }
+
+    return next();
+  } catch (err) {
+    console.error("[phaseGuard] Guard error:", err.message);
+    return next(); // Fail-open only on unexpected DB outage so site never crashes
+  }
+}
+
+module.exports = {
+  getLiveSettings,
+  invalidateSettingsCache,
+  getVerifiedUserAccess,
+  enforceDirectUrlPhaseGuard
+};

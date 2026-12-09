@@ -1005,6 +1005,7 @@ app.use(
 );
   app.use(userAuthRoutes);
   app.use(require("./routes/dailyExams"));
+  app.use(require("./utils/phaseGuard").enforceDirectUrlPhaseGuard);
 
   // ==========================================
   // ROBOTS / NOINDEX FOR PRIVATE AUTH & ADMIN ROUTES + .html -> CLEAN 301 REDIRECT

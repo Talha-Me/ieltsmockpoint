@@ -2378,6 +2378,7 @@ router.post("/admin/system-settings", requireAdminAuth, async (req, res) => {
     );
     _cachedSettings = updated;
     _cachedSettingsTime = Date.now();
+    try { require("../utils/phaseGuard").invalidateSettingsCache(); } catch (_) {}
 
     return res.json({ success: true, settings: updated });
   } catch (err) {
