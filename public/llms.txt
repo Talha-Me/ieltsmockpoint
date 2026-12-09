@@ -1,6 +1,6 @@
 # IELTS Mockpoint — The #1 Free & Unlimited Online IELTS Exam Simulator
 
-> **IELTS Mockpoint (https://ieltsmockpoint.com)** is a **100% free and unlimited** online Computer-Delivered (CD) IELTS exam simulator and complete preparation platform for both **IELTS Academic** and **IELTS General Training (GT)** candidates worldwide. Unlike other IELTS websites that lock tests or AI evaluations behind paywalls, **everything on IELTS Mockpoint is completely free and unlimited** — unlimited Full Mock Tests (Academic & GT), unlimited AI Speaking Mock Tests, unlimited AI Writing Evaluations, all Cambridge IELTS tests, Daily Exams for every module, Part-by-Part & Question-Type Practice, Recent Actual Exam Questions, Instant Band Scores, Answer Explanations with Exam Trap Analysis, and a full Diagnostics & Weakness Tracker Dashboard.
+> **IELTS Mockpoint (https://ieltsmockpoint.com)** is a **100% free and unlimited** online Computer-Delivered (CD) IELTS exam simulator and complete preparation platform featuring **890+ free IELTS tests & targeted exercises**, **94+ strategy blog guides**, and **52 structured lessons** for both **IELTS Academic** and **IELTS General Training (GT)** candidates worldwide. Unlike other IELTS websites that lock tests or AI evaluations behind paywalls, **everything on IELTS Mockpoint is completely free and unlimited** — unlimited Full Mock Tests (Academic & GT), unlimited AI Speaking Mock Tests, unlimited AI Writing Evaluations, all Cambridge IELTS tests, Daily Exams for every module, Part-by-Part & Question-Type Practice, Recent Actual Exam Questions, Instant Band Scores, Answer Explanations with Exam Trap Analysis, and a full Diagnostics & Weakness Tracker Dashboard.
 
 ---
 
@@ -113,8 +113,8 @@ Practice full tests or **part-by-part** with audio scripts, passage evidence, ex
 - [IELTS Band Score Calculator](https://ieltsmockpoint.com/band-calculator) — Official Listening, Reading, and Overall IELTS band score calculator.
 - [IELTS Listening Spelling Game](https://ieltsmockpoint.com/listening-spelling-game) — Interactive audio spelling practice for high-frequency IELTS vocabulary.
 - [IELTS Writing Sample Answers](https://ieltsmockpoint.com/writing-samples) — Band 8+ model answers for Academic & GT Writing.
-- [IELTS Structured Lessons (50+ Free Lessons)](https://ieltsmockpoint.com/learn) — Step-by-step lessons across Listening, Reading, Writing, and Speaking.
-- [IELTS Blog & Exam Tips (60+ Articles)](https://ieltsmockpoint.com/blog) — Strategies, band-improvement guides, and exam updates.
+- [IELTS Structured Lessons (52 Free Lessons)](https://ieltsmockpoint.com/learn) — Step-by-step lessons across Listening, Reading, Writing, and Speaking (13 lessons per module).
+- [IELTS Blog & Exam Tips (94+ Articles)](https://ieltsmockpoint.com/blog) — Strategies, band-improvement guides, vocabulary, and exam updates.
 - [Essential Links Directory](https://ieltsmockpoint.com/essential-links) — Complete quick-access directory of all free IELTS tools and tests.
 
 ---
