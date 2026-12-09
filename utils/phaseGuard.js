@@ -127,18 +127,24 @@ async function enforceDirectUrlPhaseGuard(req, res, next) {
       return next();
     }
 
-    // 2. Cambridge & Recent Reading / Listening / Writing V2
+    // 2. Cambridge & Recent Reading / Listening / Writing V2 + Clean Writing Routes
+    const cleanWritingMatch = p.match(/^\/cambridge\/writing\/(?:(gt)\/)?([^/]+)\/(\d+)\/?$/i);
     if (
       p === "/cambridge-reading-v2" ||
       p === "/cambridge-reading-test-v2" ||
       p === "/cambridge-listening-v2" ||
       p === "/cambridge-listening-test-v2" ||
-      p === "/cambridge-writing-test"
+      p === "/cambridge-writing-test" ||
+      cleanWritingMatch
     ) {
-      const book = String(q.book || "").trim().toLowerCase();
-      const testNo = parseInt(String(q.test || "1"), 10) || 1;
+      const book = cleanWritingMatch
+        ? String(cleanWritingMatch[2] || "").trim().toLowerCase()
+        : String(q.book || "").trim().toLowerCase();
+      const testNo = cleanWritingMatch
+        ? (parseInt(cleanWritingMatch[3], 10) || 1)
+        : (parseInt(String(q.test || "1"), 10) || 1);
       const practice = String(q.practice || "").trim().toLowerCase();
-      const section = String(q.section || q.part || "").trim();
+      const section = String(q.section || q.part || q.task || "").trim();
       const setNum = parseInt(String(q.set || "1"), 10) || 1;
 
       // 2a. Practice Hub Question-Type Bank (?practice=bank&set=...)
@@ -150,10 +156,9 @@ async function enforceDirectUrlPhaseGuard(req, res, next) {
         return next();
       }
 
-      // 2b. Part-by-Part or Question-Type drill inside a test (?section=1-13 or ?part=2)
+      // 2b. Part-by-Part or Question-Type drill inside a test (?section=1-13, ?part=2, ?task=2)
       if (section) {
         const freeParts = Number(settings.freePartsPerTest ?? 1);
-        // Determine if it's Part 1 (starts with 1- or part=1)
         const isFirstPart = section === "1" || /^1[-–]/.test(section) || /^p1$/i.test(section);
         if (freeParts <= 0 || (!isFirstPart && freeParts < 2)) {
           return blockRequest(req, res, phase, "part_practice_locked");
@@ -178,12 +183,48 @@ async function enforceDirectUrlPhaseGuard(req, res, next) {
       return blockRequest(req, res, phase, "cambridge_locked");
     }
 
-    // 3. Speaking Mock Tests (/speaking-test?id=...)
+    // 3. Practice Hub Question-Type Runners (/reading-practice, /listening-practice, /writing-practice)
+    if (p === "/reading-practice" || p === "/listening-practice" || p === "/writing-practice") {
+      const rawPrac = String(q.pracNumber || q.set || "1").trim();
+      const numMatch = rawPrac.match(/(\d+)/);
+      const setNum = numMatch ? parseInt(numMatch[1], 10) : 1;
+      const freeSets = Number(settings.freePracticeHubSets ?? 2);
+      if (setNum > freeSets) {
+        return blockRequest(req, res, phase, "practice_hub_locked");
+      }
+      return next();
+    }
+
+    // 4. Direct JSON Data APIs for Recent Tests (prevent scraping locked test JSON)
+    const apiDataMatch = p.match(/^\/api\/(?:cambridge-reading-v2|cambridge-listening-v2|cambridge-writing-test-data)\/([^/]+)\/(\d+)\/?$/i);
+    if (apiDataMatch) {
+      const book = String(apiDataMatch[1] || "").trim().toLowerCase();
+      const testNo = parseInt(apiDataMatch[2], 10) || 1;
+      const isRecent = book === "2026" || book.includes("recent");
+      if (isRecent) {
+        const freeRecent = Number(settings.freeRecentTestsCount ?? 2);
+        if (testNo > freeRecent) {
+          return blockRequest(req, res, phase, "recent_test_locked");
+        }
+      } else if (settings.cambridgeAlwaysFree === false) {
+        return blockRequest(req, res, phase, "cambridge_locked");
+      }
+      return next();
+    }
+
+    // 5. Speaking Mock Tests (/speaking-test?id=...&part=...)
     if (p === "/speaking-test") {
       const idNum = parseInt(String(q.id || "1"), 10) || 1;
       const freeSpeaking = Number(settings.freeSpeakingTestsCount ?? 1);
       if (idNum > freeSpeaking) {
         return blockRequest(req, res, phase, "speaking_locked");
+      }
+      if (q.part) {
+        const partNum = parseInt(String(q.part), 10) || 1;
+        const freeSpParts = Number(settings.freeSpeakingPartsCount ?? 1);
+        if (partNum > freeSpParts) {
+          return blockRequest(req, res, phase, "speaking_part_locked");
+        }
       }
       return next();
     }
