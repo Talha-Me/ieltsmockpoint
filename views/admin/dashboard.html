@@ -496,6 +496,10 @@ h1, h2, h3, h4, .brand-font {
           <input type="number" id="cfgPremiumMocks" class="form-control form-control-sm" min="0" max="20" value="1">
         </div>
         <div class="col-sm-6 col-md-4 col-xl-2">
+          <label class="form-label small fw-bold text-muted">Free GT Mocks</label>
+          <input type="number" id="cfgGeneralMocks" class="form-control form-control-sm" min="0" max="20" value="1">
+        </div>
+        <div class="col-sm-6 col-md-4 col-xl-2">
           <label class="form-label small fw-bold text-muted">Cambridge Free Parts</label>
           <input type="number" id="cfgPartsPerTest" class="form-control form-control-sm" min="0" max="4" value="1">
         </div>
@@ -508,7 +512,7 @@ h1, h2, h3, h4, .brand-font {
           <input type="number" id="cfgHubSets" class="form-control form-control-sm" min="0" max="20" value="2">
         </div>
         <div class="col-sm-6 col-md-4 col-xl-2">
-          <label class="form-label small fw-bold text-muted">Recent Listening Tests</label>
+          <label class="form-label small fw-bold text-muted">Recent Tests (R/L/W)</label>
           <input type="number" id="cfgRecentTests" class="form-control form-control-sm" min="0" max="20" value="2">
         </div>
         <div class="col-sm-6 col-md-4 col-xl-2">
@@ -840,6 +844,7 @@ async function loadSystemSettings() {
       const sp = document.getElementById('statPhase'); if (sp) sp.textContent = 'Phase ' + (s.currentPhase || 1);
       if (document.getElementById('cfgAcademicMocks')) document.getElementById('cfgAcademicMocks').value = s.freeAcademicMocksCount ?? s.freeFullMocksCount ?? 1;
       if (document.getElementById('cfgPremiumMocks')) document.getElementById('cfgPremiumMocks').value = s.freePremiumMocksCount ?? 1;
+      if (document.getElementById('cfgGeneralMocks')) document.getElementById('cfgGeneralMocks').value = s.freeGeneralMocksCount ?? 1;
       if (document.getElementById('cfgPartsPerTest')) document.getElementById('cfgPartsPerTest').value = s.freePartsPerTest ?? 1;
       if (document.getElementById('cfgQuestionTypes')) document.getElementById('cfgQuestionTypes').value = s.freeQuestionTypesPerTest ?? 0;
       if (document.getElementById('cfgHubSets')) document.getElementById('cfgHubSets').value = s.freePracticeHubSets ?? 2;
@@ -867,6 +872,7 @@ async function saveSystemSettings() {
     currentPhase: selectedPhase,
     freeAcademicMocksCount: Number(document.getElementById('cfgAcademicMocks')?.value ?? 1),
     freePremiumMocksCount: Number(document.getElementById('cfgPremiumMocks')?.value ?? 1),
+    freeGeneralMocksCount: Number(document.getElementById('cfgGeneralMocks')?.value ?? 1),
     freeFullMocksCount: Number(document.getElementById('cfgAcademicMocks')?.value ?? 1),
     freePartsPerTest: Number(document.getElementById('cfgPartsPerTest')?.value ?? 1),
     freeQuestionTypesPerTest: Number(document.getElementById('cfgQuestionTypes')?.value ?? 0),
