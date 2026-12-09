@@ -1124,6 +1124,8 @@ const router = express.Router();
 const SystemSettings = require("../models/SystemSettings");
 const StudentTestRecord = require("../models/StudentTestRecord");
 const Account = require("../models/Account");
+const GuestTestAttempt = require("../models/GuestTestAttempt");
+const DailyAiUsage = require("../models/DailyAiUsage");
 
 const path = require("path");
 const mongoose = require("mongoose");
@@ -3255,6 +3257,30 @@ router.post("/student/record-test", async (req, res) => {
     const userEmail = (sessionUser && sessionUser.email ? sessionUser.email : (req.body.email || "")).toLowerCase().trim();
 
     if (!userEmail || userEmail === "guest@ieltsmockpoint.com") {
+      try {
+        const b = req.body || {};
+        const guestBands = [b.listeningBand, b.readingBand, b.writingBand, b.speakingBand]
+          .map(Number)
+          .filter(v => !isNaN(v) && v > 0);
+        const calcBand = b.overallBand
+          ? Number(b.overallBand)
+          : (guestBands.length ? Math.round((guestBands.reduce((a, c) => a + c, 0) / guestBands.length) * 2) / 2 : null);
+        await GuestTestAttempt.create({
+          sessionKey: String(req.sessionID || "guest").slice(0, 48),
+          testType: String(b.testType || "Full Mock"),
+          module: b.module || null,
+          testId: String(b.testId || ""),
+          title: String(b.title || b.testId || "IELTS Test"),
+          listeningBand: b.listeningBand != null ? Number(b.listeningBand) : null,
+          readingBand: b.readingBand != null ? Number(b.readingBand) : null,
+          writingBand: b.writingBand != null ? Number(b.writingBand) : null,
+          speakingBand: b.speakingBand != null ? Number(b.speakingBand) : null,
+          overallBand: calcBand,
+          completedAt: new Date()
+        });
+      } catch (gErr) {
+        console.warn("GuestTestAttempt log notice:", gErr.message);
+      }
       return res.json({ success: true, savedTo: "local-only", message: "Guest session - not saved to database" });
     }
 
@@ -3361,31 +3387,41 @@ router.post("/student/record-test", async (req, res) => {
 });
 
 // =========================================================================
-// ADMIN LIVE WEBSITE OVERSIGHT & ACTIVITY ANALYTICS
+// ADMIN LIVE WEBSITE OVERSIGHT & ACTIVITY ANALYTICS (DEDICATED ENGINE)
 // =========================================================================
 router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
   try {
     const range = String(req.query.range || "today").toLowerCase();
+    const statusFilter = String(req.query.status || "all").toLowerCase(); // "all" | "completed" | "in-progress"
     const fromParam = String(req.query.from || "").trim();
     const toParam = String(req.query.to || "").trim();
 
-    // Bangladesh Time (UTC+6) day boundaries for accurate "Today"
+    // Bangladesh Time (UTC+6) day boundaries for 100% accurate local "Today" / "Yesterday" / Custom dates
     const BD_OFFSET_MS = 6 * 60 * 60 * 1000;
+    const DAY_MS = 24 * 60 * 60 * 1000;
     const nowUtc = new Date();
     const nowBd = new Date(nowUtc.getTime() + BD_OFFSET_MS);
     const startOfTodayBdUtc = new Date(
       Date.UTC(nowBd.getUTCFullYear(), nowBd.getUTCMonth(), nowBd.getUTCDate()) - BD_OFFSET_MS
     );
 
+    const toBdDateKey = (dt) => {
+      const d = new Date(new Date(dt).getTime() + BD_OFFSET_MS);
+      return d.toISOString().slice(0, 10);
+    };
+
     let startDate = null;
     let endDate = null;
 
     if (range === "today") {
       startDate = startOfTodayBdUtc;
+    } else if (range === "yesterday") {
+      startDate = new Date(startOfTodayBdUtc.getTime() - DAY_MS);
+      endDate = new Date(startOfTodayBdUtc.getTime() - 1);
     } else if (range === "7d") {
-      startDate = new Date(startOfTodayBdUtc.getTime() - 6 * 24 * 60 * 60 * 1000);
+      startDate = new Date(startOfTodayBdUtc.getTime() - 6 * DAY_MS);
     } else if (range === "30d") {
-      startDate = new Date(startOfTodayBdUtc.getTime() - 29 * 24 * 60 * 60 * 1000);
+      startDate = new Date(startOfTodayBdUtc.getTime() - 29 * DAY_MS);
     } else if (range === "custom") {
       if (fromParam) {
         const [y, m, d] = fromParam.split("-").map(Number);
@@ -3403,11 +3439,20 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
     const hasDateFilter = Object.keys(dateCond).length > 0;
 
     const recordQuery = hasDateFilter
-      ? { $or: [{ completedAt: dateCond }, { createdAt: dateCond }] }
+      ? { $or: [{ completedAt: dateCond }, { lastSavedAt: dateCond }, { createdAt: dateCond }] }
       : {};
-    const userQuery = hasDateFilter ? { createdAt: dateCond } : {};
+    const guestQuery = hasDateFilter ? { completedAt: dateCond } : {};
+    const accountDateQuery = hasDateFilter ? { createdAt: dateCond } : {};
+    const aiDateQuery = hasDateFilter ? { updatedAt: dateCond } : {};
 
-    const [records, newUsersCount] = await Promise.all([
+    const [
+      rawRecords,
+      guestAttempts,
+      newAccountsDocs,
+      totalAccounts,
+      premiumAccounts,
+      aiUsageDocs
+    ] = await Promise.all([
       StudentTestRecord.find(recordQuery, {
         userEmail: 1,
         testId: 1,
@@ -3420,86 +3465,305 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
         writingBand: 1,
         speakingBand: 1,
         status: 1,
+        lastSavedAt: 1,
         completedAt: 1,
         createdAt: 1
-      })
-        .sort({ completedAt: -1, createdAt: -1 })
-        .lean(),
-      User.countDocuments(userQuery)
+      }).lean(),
+      GuestTestAttempt.find(guestQuery).lean(),
+      Account.find(accountDateQuery, { createdAt: 1 }).lean(),
+      Account.countDocuments({}),
+      Account.countDocuments({
+        isPremium: true,
+        $or: [{ premiumExpiresAt: null }, { premiumExpiresAt: { $gt: nowUtc } }]
+      }),
+      DailyAiUsage.find(aiDateQuery, { writingCount: 1, speakingCount: 1, totalCount: 1, date: 1, updatedAt: 1 }).lean()
     ]);
 
-    const stats = {
-      totalTests: records.length,
-      newUsers: newUsersCount,
-      fullMocks: { total: 0, academic: 0, premium: 0, gt: 0 },
-      cambridge: { total: 0, academic: 0, gt: 0 },
-      recent: { total: 0 },
-      dailyExams: { total: 0 },
-      practiceHub: { total: 0 },
-      aiWriting: { total: 0 },
-      aiSpeaking: { total: 0 }
-    };
+    // Merge Registered + Guest attempts into unified normalized list & enforce exact date + status boundaries
+    const unified = [];
 
-    const feed = [];
+    for (const r of rawRecords) {
+      const st = r.status === "in-progress" ? "in-progress" : "completed";
+      if (statusFilter === "completed" && st !== "completed") continue;
+      if (statusFilter === "in-progress" && st !== "in-progress") continue;
 
-    for (const r of records) {
-      const idStr = String(r.testId || "");
-      const titleStr = String(r.title || "");
-      const typeStr = String(r.testType || "");
-      const modStr = String(r.module || "");
-      const combined = `${idStr} ${titleStr} ${typeStr} ${modStr}`.toLowerCase();
-      const isGT = /\bgt\b|general/i.test(combined);
+      const evTime = st === "completed"
+        ? (r.completedAt || r.lastSavedAt || r.createdAt)
+        : (r.lastSavedAt || r.createdAt || r.completedAt);
+      if (!evTime) continue;
+      const ts = new Date(evTime).getTime();
+      if (startDate && ts < startDate.getTime()) continue;
+      if (endDate && ts > endDate.getTime()) continue;
 
-      let catLabel = "Full Mock";
-      if (/daily/i.test(combined)) {
-        stats.dailyExams.total++;
-        catLabel = "Daily Exam";
-      } else if (/recent|2026/i.test(combined) && !/full mock/i.test(combined)) {
-        stats.recent.total++;
-        catLabel = "Recent Test";
-      } else if (/practice.?bank|question.?type|practice.?hub|exercise/i.test(combined)) {
-        stats.practiceHub.total++;
-        catLabel = "Practice Hub";
-      } else if (/speaking/i.test(typeStr) || /speaking/i.test(modStr) || (r.speakingBand && !r.readingBand && !r.listeningBand)) {
-        stats.aiSpeaking.total++;
-        catLabel = "AI Speaking";
-      } else if (/cambridge/i.test(combined)) {
-        stats.cambridge.total++;
-        if (isGT) stats.cambridge.gt++;
-        else stats.cambridge.academic++;
-        catLabel = isGT ? "Cambridge GT" : "Cambridge Academic";
-      } else if (/writing/i.test(typeStr) || /writing/i.test(modStr) || (r.writingBand && !r.readingBand && !r.listeningBand)) {
-        stats.aiWriting.total++;
-        catLabel = "AI Writing";
-      } else {
-        stats.fullMocks.total++;
-        if (isGT) stats.fullMocks.gt++;
-        else if (/premium/i.test(combined)) stats.fullMocks.premium++;
-        else stats.fullMocks.academic++;
-        catLabel = isGT ? "Full Mock (GT)" : (/premium/i.test(combined) ? "Full Mock (Premium)" : "Full Mock (Academic)");
-      }
+      unified.push({ ...r, _status: st, _isGuest: false, _evTime: new Date(ts) });
+    }
 
-      // Also count AI Writing & Speaking evaluations even inside multi-module records
-      if (r.writingBand > 0 && catLabel !== "AI Writing") stats.aiWriting.total++;
-      if (r.speakingBand > 0 && catLabel !== "AI Speaking") stats.aiSpeaking.total++;
+    if (statusFilter !== "in-progress") {
+      for (const g of guestAttempts) {
+        const evTime = g.completedAt || g.createdAt;
+        if (!evTime) continue;
+        const ts = new Date(evTime).getTime();
+        if (startDate && ts < startDate.getTime()) continue;
+        if (endDate && ts > endDate.getTime()) continue;
 
-      if (feed.length < 20) {
-        const band = r.overallBand || r.readingBand || r.listeningBand || r.writingBand || r.speakingBand || 0;
-        feed.push({
-          userEmail: r.userEmail || "Guest",
-          title: r.title || r.testId || "IELTS Test",
-          category: catLabel,
-          track: isGT ? "GT" : "Academic",
-          band: band ? Number(band).toFixed(1) : "--",
-          at: r.completedAt || r.createdAt
+        unified.push({
+          ...g,
+          userEmail: "Guest Visitor",
+          _status: "completed",
+          _isGuest: true,
+          _evTime: new Date(ts)
         });
       }
     }
 
+    unified.sort((a, b) => b._evTime.getTime() - a._evTime.getTime());
+
+    // Aggregate AI API usage calls from DailyAiUsage
+    let writingApiCalls = 0;
+    let speakingApiCalls = 0;
+    let totalApiCalls = 0;
+    for (const u of aiUsageDocs) {
+      const w = Number(u.writingCount || 0);
+      const s = Number(u.speakingCount || 0);
+      writingApiCalls += w;
+      speakingApiCalls += s;
+      totalApiCalls += Number(u.totalCount || w + s);
+    }
+
+    const stats = {
+      totalTests: unified.length,
+      completedTests: 0,
+      inProgressTests: 0,
+      users: {
+        newSignups: newAccountsDocs.length,
+        uniqueActiveStudents: 0,
+        registeredTests: 0,
+        guestTests: 0,
+        totalAccounts,
+        premiumAccounts
+      },
+      fullMocks: {
+        total: 0,
+        completed: 0,
+        inProgress: 0,
+        academic: 0,
+        premium: 0,
+        gt: 0,
+        listening: 0,
+        reading: 0,
+        writing: 0,
+        combined: 0
+      },
+      cambridge: {
+        total: 0,
+        completed: 0,
+        inProgress: 0,
+        academic: { total: 0, reading: 0, listening: 0, writing: 0, fullTests: 0, partPractice: 0 },
+        gt: { total: 0, reading: 0, listening: 0, writing: 0, fullTests: 0, partPractice: 0 }
+      },
+      recent: {
+        total: 0,
+        completed: 0,
+        inProgress: 0,
+        reading: 0,
+        listening: 0,
+        writing: 0
+      },
+      dailyExams: {
+        total: 0,
+        completed: 0,
+        inProgress: 0,
+        academic: 0,
+        gt: 0
+      },
+      practiceHub: {
+        total: 0,
+        completed: 0,
+        inProgress: 0,
+        reading: 0,
+        listening: 0,
+        writing: 0
+      },
+      aiEvaluations: {
+        writingRecords: 0,
+        speakingRecords: 0,
+        writingApiCalls,
+        speakingApiCalls,
+        totalApiCalls
+      }
+    };
+
+    const uniqueEmails = new Set();
+    const dailyMap = new Map(); // YYYY-MM-DD (BD Time) -> bucket
+    const ensureDay = (key) => {
+      if (!dailyMap.has(key)) {
+        dailyMap.set(key, { date: key, total: 0, fullMocks: 0, cambridge: 0, recent: 0, other: 0, newSignups: 0 });
+      }
+      return dailyMap.get(key);
+    };
+
+    // Pre-seed date buckets for 7d / 30d so chart shows continuous calendar days even on 0-test days
+    if (range === "7d" || range === "30d") {
+      const days = range === "7d" ? 7 : 30;
+      for (let i = days - 1; i >= 0; i--) {
+        const dUtc = new Date(startOfTodayBdUtc.getTime() - i * DAY_MS);
+        ensureDay(toBdDateKey(dUtc));
+      }
+    } else if (range === "today" || range === "yesterday") {
+      ensureDay(toBdDateKey(startDate));
+    }
+
+    for (const acc of newAccountsDocs) {
+      if (acc.createdAt) {
+        ensureDay(toBdDateKey(acc.createdAt)).newSignups++;
+      }
+    }
+
+    const feed = [];
+
+    for (const r of unified) {
+      const isComp = r._status === "completed";
+      if (isComp) stats.completedTests++;
+      else stats.inProgressTests++;
+
+      if (r._isGuest) {
+        stats.users.guestTests++;
+      } else {
+        stats.users.registeredTests++;
+        if (r.userEmail) uniqueEmails.add(String(r.userEmail).toLowerCase());
+      }
+
+      const idStr = String(r.testId || "");
+      const titleStr = String(r.title || "");
+      const typeStr = String(r.testType || "");
+      const modStr = String(r.module || "").toLowerCase();
+      const combined = `${idStr} ${titleStr} ${typeStr} ${modStr}`.toLowerCase();
+      const isGT = /\bgt\b|general/i.test(combined);
+
+      const detectSkill = () => {
+        if (modStr.includes("listen") || /listening/i.test(combined)) return "listening";
+        if (modStr.includes("read") || /reading/i.test(combined)) return "reading";
+        if (modStr.includes("writ") || /writing/i.test(combined)) return "writing";
+        if (modStr.includes("speak") || /speaking/i.test(combined)) return "speaking";
+        return "multi";
+      };
+      const skill = detectSkill();
+      const dayBucket = ensureDay(toBdDateKey(r._evTime));
+      dayBucket.total++;
+
+      let catKey = "full";
+      let catLabel = "Full Mock";
+
+      // 1. Daily Exams
+      if (/^daily[-_]|daily\s*exam/i.test(combined)) {
+        catKey = "daily";
+        catLabel = isGT ? "Daily Exam (GT)" : "Daily Exam (Academic)";
+        stats.dailyExams.total++;
+        if (isComp) stats.dailyExams.completed++; else stats.dailyExams.inProgress++;
+        if (isGT) stats.dailyExams.gt++; else stats.dailyExams.academic++;
+        dayBucket.other++;
+      }
+      // 2. Practice Hub / Question-Type Sets
+      else if (/^practice[-_]|practice\s*hub|question\s*type|practice\s*bank/i.test(combined)) {
+        catKey = "hub";
+        catLabel = "Practice Hub";
+        stats.practiceHub.total++;
+        if (isComp) stats.practiceHub.completed++; else stats.practiceHub.inProgress++;
+        if (skill === "reading") stats.practiceHub.reading++;
+        else if (skill === "listening") stats.practiceHub.listening++;
+        else if (skill === "writing") stats.practiceHub.writing++;
+        dayBucket.other++;
+      }
+      // 3. Recent Actual Tests (2026 / Recent Reading, Listening, Writing)
+      else if ((/recent|[-_]2026[-_]/i.test(combined)) && !/full\s*mock/i.test(typeStr)) {
+        catKey = "recent";
+        catLabel = `Recent ${skill.charAt(0).toUpperCase() + skill.slice(1)}`;
+        stats.recent.total++;
+        if (isComp) stats.recent.completed++; else stats.recent.inProgress++;
+        if (skill === "reading") stats.recent.reading++;
+        else if (skill === "listening") stats.recent.listening++;
+        else if (skill === "writing") stats.recent.writing++;
+        dayBucket.recent++;
+      }
+      // 4. AI Speaking Standalone Tests
+      else if (skill === "speaking" || /^speaking[-_]/i.test(idStr)) {
+        catKey = "speaking";
+        catLabel = "AI Speaking";
+        stats.aiEvaluations.speakingRecords++;
+        dayBucket.other++;
+      }
+      // 5. Cambridge Practice (Books 12-21 Academic & GT — Reading, Listening, Writing)
+      else if (/cambridge/i.test(combined)) {
+        catKey = "cambridge";
+        catLabel = isGT ? "Cambridge GT" : "Cambridge Academic";
+        stats.cambridge.total++;
+        if (isComp) stats.cambridge.completed++; else stats.cambridge.inProgress++;
+        const bucket = isGT ? stats.cambridge.gt : stats.cambridge.academic;
+        bucket.total++;
+        if (skill === "reading") bucket.reading++;
+        else if (skill === "listening") bucket.listening++;
+        else if (skill === "writing") bucket.writing++;
+
+        const isPart = /section|passage|part|[-_]p[12]$|\(q\d+/i.test(`${idStr} ${titleStr} ${typeStr}`);
+        if (isPart) bucket.partPractice++;
+        else bucket.fullTests++;
+        dayBucket.cambridge++;
+      }
+      // 6. Full Mock Tests (Academic Regular, Academic Premium, General Training / GT)
+      else {
+        catKey = "full";
+        stats.fullMocks.total++;
+        if (isComp) stats.fullMocks.completed++; else stats.fullMocks.inProgress++;
+        if (isGT) {
+          stats.fullMocks.gt++;
+          catLabel = "Full Mock (GT)";
+        } else if (/premium/i.test(combined)) {
+          stats.fullMocks.premium++;
+          catLabel = "Full Mock (Premium)";
+        } else {
+          stats.fullMocks.academic++;
+          catLabel = "Full Mock (Academic)";
+        }
+        if (skill === "listening") stats.fullMocks.listening++;
+        else if (skill === "reading") stats.fullMocks.reading++;
+        else if (skill === "writing") stats.fullMocks.writing++;
+        else stats.fullMocks.combined++;
+        dayBucket.fullMocks++;
+      }
+
+      // Count saved Writing & Speaking band evaluations across all modules
+      if (Number(r.writingBand) > 0) stats.aiEvaluations.writingRecords++;
+      if (Number(r.speakingBand) > 0 && catKey !== "speaking") stats.aiEvaluations.speakingRecords++;
+
+      if (feed.length < 150) {
+        const band = r.overallBand || r.readingBand || r.listeningBand || r.writingBand || r.speakingBand || 0;
+        feed.push({
+          id: String(r._id || ""),
+          userEmail: r.userEmail || "Guest Visitor",
+          isGuest: Boolean(r._isGuest),
+          title: r.title || r.testId || "IELTS Test",
+          testId: idStr,
+          categoryKey: catKey,
+          categoryLabel: catLabel,
+          track: isGT ? "GT" : "Academic",
+          module: skill,
+          status: r._status,
+          band: band ? Number(band).toFixed(1) : "--",
+          at: r._evTime
+        });
+      }
+    }
+
+    stats.users.uniqueActiveStudents = uniqueEmails.size;
+    const dailySeries = Array.from(dailyMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+
     return res.json({
       success: true,
       range,
+      statusFilter,
+      serverTimeBd: toBdDateKey(nowUtc),
       stats,
+      dailySeries,
       feed
     });
   } catch (err) {

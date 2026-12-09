@@ -1,5 +1,5 @@
 const SystemSettings = require("../models/SystemSettings");
-const User = require("../models/User");
+const Account = require("../models/Account");
 
 let _guardSettingsCache = null;
 let _guardSettingsCacheTime = 0;
@@ -48,21 +48,21 @@ async function getVerifiedUserAccess(req) {
     return { isLoggedIn: false, isPremium: false, isAdmin: false };
   }
 
-  // Always verify live premium status from MongoDB (cannot be spoofed via localStorage/cookies)
+  // Always verify live premium status from MongoDB Account collection (cannot be spoofed via localStorage/cookies)
   let isPremium = false;
   try {
-    const dbUser = await User.findOne({ email }, "isPremium premiumExpiresAt role plan").lean();
-    if (dbUser) {
-      if (dbUser.role === "admin") {
+    const dbAccount = await Account.findOne({ email }, "isPremium premiumExpiresAt role plan").lean();
+    if (dbAccount) {
+      if (dbAccount.role === "admin") {
         isPremium = true;
-      } else if (dbUser.isPremium || dbUser.plan === "premium") {
-        if (!dbUser.premiumExpiresAt || new Date(dbUser.premiumExpiresAt).getTime() > Date.now()) {
+      } else if (dbAccount.isPremium || (dbAccount.plan && dbAccount.plan !== "free")) {
+        if (!dbAccount.premiumExpiresAt || new Date(dbAccount.premiumExpiresAt).getTime() > Date.now()) {
           isPremium = true;
         }
       }
     }
   } catch (err) {
-    console.warn("[phaseGuard] DB user lookup error:", err.message);
+    console.warn("[phaseGuard] DB account lookup error:", err.message);
   }
 
   return { isLoggedIn: true, isPremium, isAdmin: false };
