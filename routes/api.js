@@ -2391,12 +2391,10 @@ router.post("/admin/system-settings", requireAdminAuth, async (req, res) => {
 // ==========================================
 router.get("/student/dashboard-data", async (req, res) => {
   try {
-    const sessionUser = req.session.user || req.session.candidate;
+    const sessionUser = req.session && (req.session.user || req.session.candidate);
+    const isAdmin = Boolean(req.session && (req.session.isAdmin || req.session.admin));
     let userEmail = (sessionUser && sessionUser.email ? sessionUser.email : "").toLowerCase().trim();
-    if (!userEmail && req.headers["x-user-email"]) {
-      userEmail = String(req.headers["x-user-email"]).toLowerCase().trim();
-    }
-    if (!userEmail && req.query.email) {
+    if (isAdmin && !userEmail && req.query.email) {
       userEmail = String(req.query.email).toLowerCase().trim();
     }
 
