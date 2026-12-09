@@ -997,10 +997,14 @@ async function start() {
   app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(
   session({
-    secret: "secret",
+    secret: process.env.SESSION_SECRET || "ieltsmockpoint_prod_session_key_2026_v1",
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 30 * 24 * 60 * 60 * 1000 } // 30 din
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: 30 * 24 * 60 * 60 * 1000 // 30 din
+    }
   })
 );
   app.use(userAuthRoutes);
