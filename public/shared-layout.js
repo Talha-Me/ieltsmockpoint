@@ -244,6 +244,10 @@
       var p = (window.location.pathname || '').toLowerCase();
       if (/^\/(admin|login|register|test3|cambridge-reading-v2|cambridge-listening-v2|cambridge-writing-test|speaking-test|dashboard)/.test(p)) return;
       if (sessionStorage.getItem('mp_welcome_popup_seen') === '1') return;
+      if (!document.body) {
+        document.addEventListener('DOMContentLoaded', function() { showMpWelcomeFreePopup(settings); }, { once: true });
+        return;
+      }
       sessionStorage.setItem('mp_welcome_popup_seen', '1');
 
       var style = document.createElement('style');
