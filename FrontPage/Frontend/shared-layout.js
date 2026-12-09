@@ -323,7 +323,7 @@
         if (d && d.success && d.settings) {
           mpSystemSettingsCache = d.settings;
           window.__mpSystemSettings = d.settings;
-          showMpWelcomeFreePopup(d.settings);
+          // Welcome popup disabled for now (can be re-enabled later)
           var isPhase3 = Number(d.settings.currentPhase) === 3;
           var els = document.querySelectorAll('.footer-pricing-link, #footer-pricing-link');
           els.forEach(function(el) {
