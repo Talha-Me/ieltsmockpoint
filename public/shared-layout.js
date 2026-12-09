@@ -232,6 +232,86 @@
     }, true);
   }
 
+  
+
+  // =========================================================================
+  // WELCOME FREE POPUP (4-Second Auto-Close + Admin ON/OFF Controlled)
+  // =========================================================================
+  function showMpWelcomeFreePopup(settings) {
+    try {
+      if (!settings || settings.welcomePopupEnabled === false) return;
+      if (Number(settings.currentPhase) === 3) return;
+      var p = (window.location.pathname || '').toLowerCase();
+      if (/^\/(admin|login|register|test3|cambridge-reading-v2|cambridge-listening-v2|cambridge-writing-test|speaking-test|dashboard)/.test(p)) return;
+      if (sessionStorage.getItem('mp_welcome_popup_seen') === '1') return;
+      sessionStorage.setItem('mp_welcome_popup_seen', '1');
+
+      var style = document.createElement('style');
+      style.textContent =
+        '#mpWelcomeOverlay{position:fixed;inset:0;z-index:99999;background:rgba(7,28,54,0.62);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px;animation:mpWFadeIn .25s ease}' +
+        '#mpWelcomeCard{position:relative;width:100%;max-width:480px;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 28px 70px rgba(7,28,54,0.32);font-family:Inter,system-ui,sans-serif;animation:mpWPopIn .3s cubic-bezier(.22,1,.36,1)}' +
+        '.mpw-head{background:linear-gradient(135deg,#071c36 0%,#0b2b52 55%,#1565c9 100%);padding:24px 24px 20px;color:#fff;text-align:center;position:relative}' +
+        '.mpw-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,0.16);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}' +
+        '.mpw-close:hover{background:rgba(255,255,255,0.28)}' +
+        '.mpw-badge{display:inline-block;background:#10b981;color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:10px}' +
+        '.mpw-title{margin:0;font-family:Sora,Inter,sans-serif;font-size:1.35rem;font-weight:800;color:#fff;line-height:1.25}' +
+        '.mpw-sub{margin:6px 0 0;font-size:.86rem;color:rgba(255,255,255,0.85)}' +
+        '.mpw-body{padding:20px 22px 18px}' +
+        '.mpw-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}' +
+        '.mpw-stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 10px;text-align:center}' +
+        '.mpw-num{font-family:Sora,Inter,sans-serif;font-size:1.22rem;font-weight:800;color:#0b2b52;line-height:1.1}' +
+        '.mpw-lbl{font-size:.74rem;font-weight:600;color:#475569;margin-top:4px}' +
+        '.mpw-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.76rem;color:#64748b}' +
+        '.mpw-cta{display:inline-flex;align-items:center;justify-content:center;padding:9px 18px;border-radius:10px;background:#1565c9;color:#fff!important;font-weight:700;font-size:.83rem;text-decoration:none}' +
+        '.mpw-bar-wrap{height:4px;background:#e2e8f0;width:100%}' +
+        '.mpw-bar{height:100%;width:100%;background:linear-gradient(90deg,#1565c9,#10b981);transform-origin:left;animation:mpWShrink 4s linear forwards}' +
+        '@keyframes mpWFadeIn{from{opacity:0}to{opacity:1}}' +
+        '@keyframes mpWPopIn{from{opacity:0;transform:scale(.93) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}' +
+        '@keyframes mpWShrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}';
+      document.head.appendChild(style);
+
+      var ov = document.createElement('div');
+      ov.id = 'mpWelcomeOverlay';
+      ov.innerHTML =
+        '<div id="mpWelcomeCard" role="dialog" aria-modal="true" aria-label="Welcome to IELTS Mockpoint">' +
+          '<div class="mpw-head">' +
+            '<button type="button" class="mpw-close" id="mpWelcomeCloseBtn" aria-label="Close">&times;</button>' +
+            '<span class="mpw-badge">100% Free &amp; Unlimited</span>' +
+            '<h3 class="mpw-title">Welcome to IELTS Mockpoint</h3>' +
+            '<p class="mpw-sub">Authentic Computer-Delivered IELTS Simulator — Everything Free!</p>' +
+          '</div>' +
+          '<div class="mpw-body">' +
+            '<div class="mpw-grid">' +
+              '<div class="mpw-stat"><div class="mpw-num">890+</div><div class="mpw-lbl">Free Tests &amp; Exercises</div></div>' +
+              '<div class="mpw-stat"><div class="mpw-num">Unlimited</div><div class="mpw-lbl">AI Writing &amp; Speaking</div></div>' +
+              '<div class="mpw-stat"><div class="mpw-num">101+</div><div class="mpw-lbl">Band 8+ Strategy Guides</div></div>' +
+              '<div class="mpw-stat"><div class="mpw-num">59</div><div class="mpw-lbl">Structured IELTS Lessons</div></div>' +
+            '</div>' +
+            '<div class="mpw-foot">' +
+              '<span>Auto-closing in 4s...</span>' +
+              '<a href="/mocks" class="mpw-cta">Start Free Mock &rarr;</a>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mpw-bar-wrap"><div class="mpw-bar"></div></div>' +
+        '</div>';
+      document.body.appendChild(ov);
+
+      var closed = false;
+      function closePopup() {
+        if (closed) return;
+        closed = true;
+        if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+      }
+      var closeBtn = document.getElementById('mpWelcomeCloseBtn');
+      if (closeBtn) closeBtn.onclick = closePopup;
+      ov.addEventListener('click', function(e) { if (e.target === ov) closePopup(); });
+      document.addEventListener('keydown', function onKey(e) {
+        if (e.key === 'Escape') { closePopup(); document.removeEventListener('keydown', onKey); }
+      });
+      setTimeout(closePopup, 4000);
+    } catch (e) {}
+  }
+
   function syncFooterPricingLinkShared() {
     fetch('/api/system-settings')
       .then(function(r) { return r.json(); })
@@ -239,6 +319,7 @@
         if (d && d.success && d.settings) {
           mpSystemSettingsCache = d.settings;
           window.__mpSystemSettings = d.settings;
+          showMpWelcomeFreePopup(d.settings);
           var isPhase3 = Number(d.settings.currentPhase) === 3;
           var els = document.querySelectorAll('.footer-pricing-link, #footer-pricing-link');
           els.forEach(function(el) {

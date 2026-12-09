@@ -17,6 +17,7 @@ const systemSettingsSchema = new mongoose.Schema(
     freeAiWritingPerDay: { type: Number, default: 3 },
     loginReminderEnabled: { type: Boolean, default: true },
     loginReminderMode: { type: String, enum: ["every_time", "once_per_session"], default: "every_time" },
+    welcomePopupEnabled: { type: Boolean, default: true },
     cambridgeAlwaysFree: { type: Boolean, default: true },
     updatedBy: { type: String, default: "admin" }
   },

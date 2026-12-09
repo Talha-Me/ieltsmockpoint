@@ -2297,6 +2297,7 @@ router.get("/system-settings", async (req, res) => {
         freeAiWritingPerDay: 3,
         loginReminderEnabled: true,
         loginReminderMode: "every_time",
+        welcomePopupEnabled: true,
         cambridgeAlwaysFree: true
       });
     } else {
@@ -2337,6 +2338,7 @@ router.post("/admin/system-settings", requireAdminAuth, async (req, res) => {
       freeAiWritingPerDay,
       loginReminderEnabled,
       loginReminderMode,
+      welcomePopupEnabled,
       cambridgeAlwaysFree
     } = req.body;
 
@@ -2370,6 +2372,7 @@ router.post("/admin/system-settings", requireAdminAuth, async (req, res) => {
     if (loginReminderMode !== undefined && ["every_time", "once_per_session"].includes(loginReminderMode)) {
       updateFields.loginReminderMode = loginReminderMode;
     }
+    if (welcomePopupEnabled !== undefined) updateFields.welcomePopupEnabled = !!welcomePopupEnabled;
 
     const updated = await SystemSettings.findOneAndUpdate(
       { key: "global_config" },

@@ -845,6 +845,7 @@ async function loadSystemSettings() {
       if (document.getElementById('cfgAcademicMocks')) document.getElementById('cfgAcademicMocks').value = s.freeAcademicMocksCount ?? s.freeFullMocksCount ?? 1;
       if (document.getElementById('cfgPremiumMocks')) document.getElementById('cfgPremiumMocks').value = s.freePremiumMocksCount ?? 1;
       if (document.getElementById('cfgGeneralMocks')) document.getElementById('cfgGeneralMocks').value = s.freeGeneralMocksCount ?? 1;
+      if (document.getElementById('cfgWelcomePopupEnabled')) document.getElementById('cfgWelcomePopupEnabled').value = (s.welcomePopupEnabled === false ? 'false' : 'true');
       if (document.getElementById('cfgPartsPerTest')) document.getElementById('cfgPartsPerTest').value = s.freePartsPerTest ?? 1;
       if (document.getElementById('cfgQuestionTypes')) document.getElementById('cfgQuestionTypes').value = s.freeQuestionTypesPerTest ?? 0;
       if (document.getElementById('cfgHubSets')) document.getElementById('cfgHubSets').value = s.freePracticeHubSets ?? 2;
@@ -873,6 +874,7 @@ async function saveSystemSettings() {
     freeAcademicMocksCount: Number(document.getElementById('cfgAcademicMocks')?.value ?? 1),
     freePremiumMocksCount: Number(document.getElementById('cfgPremiumMocks')?.value ?? 1),
     freeGeneralMocksCount: Number(document.getElementById('cfgGeneralMocks')?.value ?? 1),
+    welcomePopupEnabled: (document.getElementById('cfgWelcomePopupEnabled')?.value !== 'false'),
     freeFullMocksCount: Number(document.getElementById('cfgAcademicMocks')?.value ?? 1),
     freePartsPerTest: Number(document.getElementById('cfgPartsPerTest')?.value ?? 1),
     freeQuestionTypesPerTest: Number(document.getElementById('cfgQuestionTypes')?.value ?? 0),
