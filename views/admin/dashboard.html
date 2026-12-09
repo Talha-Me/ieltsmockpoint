@@ -659,27 +659,64 @@ h1, h2, h3, h4, .brand-font {
         <h4 class="fw-bold mb-1" style="color: var(--navy);"><i class="fa fa-users-gear text-primary me-2"></i> Candidate Accounts &amp; Premium Passes</h4>
         <p class="text-muted mb-0 small">Monitor registered candidates and manually grant or revoke Premium access before/after payment gateway activation.</p>
       </div>
-      <div class="d-flex gap-2">
+      <div class="d-flex gap-2 flex-wrap">
         <input type="text" id="accSearchInput" class="form-control form-control-sm" style="width: 240px;" placeholder="Search name or email...">
+        <button type="button" class="btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3" id="accLoadAllBtn" onclick="loadCandidateAccounts(true)">
+          Show All
+        </button>
         <button type="button" class="btn btn-outline-primary btn-sm fw-bold rounded-pill px-3" onclick="loadCandidateAccounts()">
           <i class="fa fa-rotate-right me-1"></i> Refresh
         </button>
       </div>
     </div>
-    <div class="table-responsive">
+
+    <!-- Candidate Summary KPI Strip -->
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded-3 h-100" style="background:#eff6ff; border:1px solid #bfdbfe;">
+          <div class="small fw-bold text-primary text-uppercase" style="font-size:0.7rem;">Total Registered</div>
+          <div class="fs-3 fw-bold" style="color:var(--navy);" id="candTotalCount">--</div>
+          <div class="small text-muted">Joined Today: <strong class="text-success" id="candTodayCount">0</strong></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded-3 h-100" style="background:#f8fafc; border:1px solid #e2e8f0;">
+          <div class="small fw-bold text-muted text-uppercase" style="font-size:0.7rem;">Google Sign-In</div>
+          <div class="fs-3 fw-bold" style="color:var(--navy);" id="candGoogleCount">--</div>
+          <div class="small text-muted">1-click OAuth accounts</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded-3 h-100" style="background:#f8fafc; border:1px solid #e2e8f0;">
+          <div class="small fw-bold text-muted text-uppercase" style="font-size:0.7rem;">Email / Password</div>
+          <div class="fs-3 fw-bold" style="color:var(--navy);" id="candLocalCount">--</div>
+          <div class="small text-muted">OTP verified accounts</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="p-3 rounded-3 h-100" style="background:#ecfdf5; border:1px solid #a7f3d0;">
+          <div class="small fw-bold text-success text-uppercase" style="font-size:0.7rem;">Active Premium</div>
+          <div class="fs-3 fw-bold text-success" id="candPremiumCount">--</div>
+          <div class="small text-muted" id="candShowingLabel">Showing latest</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive" style="max-height: 540px; overflow-y: auto;">
       <table class="table table-hover align-middle mb-0" style="font-size: 0.88rem;">
-        <thead class="table-light">
+        <thead class="table-light sticky-top">
           <tr>
             <th>Candidate</th>
             <th>Email</th>
             <th>Provider</th>
+            <th>Joined</th>
             <th>Status / Plan</th>
             <th>Expires</th>
             <th class="text-end">Manual Pass Control</th>
           </tr>
         </thead>
         <tbody id="candidatesTableBody">
-          <tr><td colspan="6" class="text-muted text-center py-3">Authenticate to load candidate accounts...</td></tr>
+          <tr><td colspan="7" class="text-muted text-center py-3">Authenticate to load candidate accounts...</td></tr>
         </tbody>
       </table>
     </div>
@@ -742,22 +779,41 @@ async function adminLogout() {
   location.reload();
 }
 
-async function loadCandidateAccounts() {
+let _candShowAll = false;
+async function loadCandidateAccounts(forceAll) {
+  if (forceAll === true) _candShowAll = true;
   const tbody = document.getElementById('candidatesTableBody');
   if (!tbody) return;
   const search = document.getElementById('accSearchInput')?.value?.trim() || '';
   try {
-    const url = search ? '/api/admin/accounts?search=' + encodeURIComponent(search) : '/api/admin/accounts';
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    params.set('limit', _candShowAll ? 'all' : '200');
+    const url = '/api/admin/accounts?' + params.toString();
     const res = await fetch(url, { credentials: 'same-origin' });
     if (res.status === 401) {
-      tbody.innerHTML = '<tr><td colspan="6" class="text-muted text-center py-3">Please sign in to view candidate accounts.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="text-muted text-center py-3">Please sign in to view candidate accounts.</td></tr>';
       return;
     }
     const data = await res.json();
     const accounts = (data && data.accounts) || [];
-    const statCand = document.getElementById('statCandidates'); if (statCand) statCand.textContent = accounts.length;
+    const c = (data && data.counts) || {};
+    const realTotal = c.total ?? accounts.length;
+    const matchedTotal = data.matchedCount ?? accounts.length;
+
+    const statCand = document.getElementById('statCandidates'); if (statCand) statCand.textContent = realTotal;
+    const setC = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setC('candTotalCount', realTotal);
+    setC('candTodayCount', c.today ?? 0);
+    setC('candGoogleCount', c.google ?? 0);
+    setC('candLocalCount', c.local ?? 0);
+    setC('candPremiumCount', c.premium ?? 0);
+    setC('candShowingLabel', `Showing ${accounts.length} of ${matchedTotal}`);
+    const loadAllBtn = document.getElementById('accLoadAllBtn');
+    if (loadAllBtn) loadAllBtn.style.display = accounts.length < matchedTotal ? 'inline-block' : 'none';
+
     if (!accounts.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="text-muted text-center py-3">No registered candidates found.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="text-muted text-center py-3">No registered candidates found.</td></tr>';
       return;
     }
     tbody.innerHTML = accounts.map(acc => {
@@ -767,10 +823,12 @@ async function loadCandidateAccounts() {
         ? '<span class="badge bg-success-subtle text-success fw-bold">Premium (' + (acc.plan || 'premium') + ')</span>'
         : '<span class="badge bg-secondary-subtle text-secondary">Free</span>';
       const expText = acc.premiumExpiresAt ? new Date(acc.premiumExpiresAt).toLocaleDateString() : (activePrem ? 'Lifetime / Manual' : '—');
+      const joinedText = acc.createdAt ? new Date(acc.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
       return `<tr>
         <td class="fw-bold">${String(acc.name || '').replace(/[<>&]/g, '')}</td>
         <td>${String(acc.email || '').replace(/[<>&]/g, '')}</td>
         <td><span class="badge bg-light text-dark border">${acc.provider || 'local'}</span></td>
+        <td class="text-muted small">${joinedText}</td>
         <td>${badge}</td>
         <td>${expText}</td>
         <td class="text-end">
@@ -783,7 +841,7 @@ async function loadCandidateAccounts() {
       </tr>`;
     }).join('');
   } catch (err) {
-    tbody.innerHTML = '<tr><td colspan="6" class="text-danger text-center py-3">Failed to load accounts.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="text-danger text-center py-3">Failed to load accounts.</td></tr>';
   }
 }
 

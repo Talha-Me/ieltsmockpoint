@@ -2223,6 +2223,9 @@ router.get("/admin/qa-check", requireAdminAuth, async (req, res) => {
 router.get("/admin/accounts", requireAdminAuth, async (req, res) => {
   try {
     const q = String(req.query.search || "").trim();
+    const limitParam = String(req.query.limit || "200").toLowerCase();
+    const rowLimit = limitParam === "all" ? 5000 : Math.min(5000, Math.max(50, parseInt(limitParam, 10) || 200));
+
     const filter = q
       ? {
           $or: [
@@ -2231,12 +2234,43 @@ router.get("/admin/accounts", requireAdminAuth, async (req, res) => {
           ]
         }
       : {};
-    const accounts = await Account.find(filter)
-      .select("name email provider role isPremium plan premiumExpiresAt paymentProvider lastTransactionId createdAt")
-      .sort({ createdAt: -1 })
-      .limit(100)
-      .lean();
-    return res.json({ success: true, accounts });
+
+    const nowUtc = new Date();
+    const BD_OFFSET_MS = 6 * 60 * 60 * 1000;
+    const nowBd = new Date(nowUtc.getTime() + BD_OFFSET_MS);
+    const startOfTodayBdUtc = new Date(
+      Date.UTC(nowBd.getUTCFullYear(), nowBd.getUTCMonth(), nowBd.getUTCDate()) - BD_OFFSET_MS
+    );
+
+    const [accounts, matchedCount, totalCount, googleCount, localCount, premiumCount, todayCount] = await Promise.all([
+      Account.find(filter)
+        .select("name email provider role isPremium plan premiumExpiresAt paymentProvider lastTransactionId createdAt")
+        .sort({ createdAt: -1 })
+        .limit(rowLimit)
+        .lean(),
+      Account.countDocuments(filter),
+      Account.countDocuments({}),
+      Account.countDocuments({ provider: "google" }),
+      Account.countDocuments({ provider: { $ne: "google" } }),
+      Account.countDocuments({
+        isPremium: true,
+        $or: [{ premiumExpiresAt: null }, { premiumExpiresAt: { $gt: nowUtc } }]
+      }),
+      Account.countDocuments({ createdAt: { $gte: startOfTodayBdUtc } })
+    ]);
+
+    return res.json({
+      success: true,
+      accounts,
+      matchedCount,
+      counts: {
+        total: totalCount,
+        google: googleCount,
+        local: localCount,
+        premium: premiumCount,
+        today: todayCount
+      }
+    });
   } catch (err) {
     console.error("Error fetching admin accounts:", err);
     return res.status(500).json({ success: false, message: "Failed to fetch accounts" });
