@@ -412,6 +412,129 @@ h1, h2, h3, h4, .brand-font {
     </div>
   </section>
 
+
+  <!-- SECTION: LIVE WEBSITE OVERSIGHT & ACTIVITY MONITOR -->
+  <div class="card border-0 shadow-sm rounded-4 mb-4" id="liveOversightCard" style="border-top: 4px solid #1565c9 !important;">
+    <div class="card-body p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+          <h4 class="fw-bold mb-1" style="color: var(--navy);">
+            <i class="fa fa-chart-line text-primary me-2"></i>Live Website Oversight
+          </h4>
+          <p class="text-muted small mb-0">Track Full Mocks, Cambridge (Academic &amp; GT), Recent Tests, Daily Exams, Practice Hub &amp; AI Evaluations in real time.</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <div class="btn-group btn-group-sm" role="group" id="oversightRangeGroup">
+            <button type="button" class="btn btn-primary fw-semibold" data-range="today" onclick="loadLiveOversight('today', this)">Today</button>
+            <button type="button" class="btn btn-outline-primary fw-semibold" data-range="7d" onclick="loadLiveOversight('7d', this)">7 Days</button>
+            <button type="button" class="btn btn-outline-primary fw-semibold" data-range="30d" onclick="loadLiveOversight('30d', this)">30 Days</button>
+            <button type="button" class="btn btn-outline-primary fw-semibold" data-range="all" onclick="loadLiveOversight('all', this)">All Time</button>
+            <button type="button" class="btn btn-outline-primary fw-semibold" data-range="custom" onclick="toggleCustomOversightRange(this)">Custom</button>
+          </div>
+          <button type="button" class="btn btn-sm btn-light border" onclick="refreshLiveOversight()" title="Refresh">
+            <i class="fa fa-rotate"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Custom Date Range Picker -->
+      <div id="oversightCustomBar" class="d-none align-items-end gap-2 flex-wrap mb-3 p-3 rounded-3" style="background:#f8fafc; border:1px solid #e2e8f0;">
+        <div>
+          <label class="form-label small fw-bold text-muted mb-1">From Date</label>
+          <input type="date" id="oversightFromDate" class="form-control form-control-sm">
+        </div>
+        <div>
+          <label class="form-label small fw-bold text-muted mb-1">To Date</label>
+          <input type="date" id="oversightToDate" class="form-control form-control-sm">
+        </div>
+        <button type="button" class="btn btn-sm btn-primary fw-semibold px-3" onclick="applyCustomOversight()">Apply Range</button>
+      </div>
+
+      <!-- KPI Metric Grid -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4 col-xl-3">
+          <div class="p-3 rounded-3 h-100" style="background:#eff6ff; border:1px solid #bfdbfe;">
+            <div class="small fw-bold text-primary text-uppercase">Total Tests Taken</div>
+            <div class="fs-2 fw-bold" style="color:var(--navy);" id="ovTotalTests">--</div>
+            <div class="small text-muted">New Signups: <strong id="ovNewUsers" class="text-success">--</strong></div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-3">
+          <div class="p-3 rounded-3 h-100" style="background:#ffffff; border:1px solid #e2e8f0;">
+            <div class="small fw-bold text-muted text-uppercase">Full Mocks</div>
+            <div class="fs-2 fw-bold" style="color:var(--navy);" id="ovFullMocks">--</div>
+            <div class="d-flex flex-wrap gap-1 mt-1">
+              <span class="badge bg-primary-subtle text-primary">AC: <span id="ovFullAc">0</span></span>
+              <span class="badge bg-warning-subtle text-warning-emphasis">Prem: <span id="ovFullPrem">0</span></span>
+              <span class="badge bg-success-subtle text-success">GT: <span id="ovFullGt">0</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-3">
+          <div class="p-3 rounded-3 h-100" style="background:#ffffff; border:1px solid #e2e8f0;">
+            <div class="small fw-bold text-muted text-uppercase">Cambridge Practice</div>
+            <div class="fs-2 fw-bold" style="color:var(--navy);" id="ovCambridge">--</div>
+            <div class="d-flex flex-wrap gap-1 mt-1">
+              <span class="badge bg-primary-subtle text-primary">Academic: <span id="ovCamAc">0</span></span>
+              <span class="badge bg-success-subtle text-success">GT: <span id="ovCamGt">0</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-3">
+          <div class="p-3 rounded-3 h-100" style="background:#ffffff; border:1px solid #e2e8f0;">
+            <div class="small fw-bold text-muted text-uppercase">Recent &amp; Daily</div>
+            <div class="fs-2 fw-bold" style="color:var(--navy);" id="ovRecent">--</div>
+            <div class="d-flex flex-wrap gap-1 mt-1">
+              <span class="badge bg-info-subtle text-info-emphasis">Recent: <span id="ovRecentSub">0</span></span>
+              <span class="badge bg-secondary-subtle text-secondary">Daily: <span id="ovDaily">0</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-4">
+          <div class="p-3 rounded-3 h-100" style="background:#ffffff; border:1px solid #e2e8f0;">
+            <div class="small fw-bold text-muted text-uppercase">Practice Hub / Question Types</div>
+            <div class="fs-3 fw-bold" style="color:var(--navy);" id="ovPracticeHub">--</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-4">
+          <div class="p-3 rounded-3 h-100" style="background:#ffffff; border:1px solid #e2e8f0;">
+            <div class="small fw-bold text-muted text-uppercase">AI Writing Evaluations</div>
+            <div class="fs-3 fw-bold text-primary" id="ovAiWriting">--</div>
+          </div>
+        </div>
+        <div class="col-12 col-md-4 col-xl-4">
+          <div class="p-3 rounded-3 h-100" style="background:#ffffff; border:1px solid #e2e8f0;">
+            <div class="small fw-bold text-muted text-uppercase">AI Speaking Tests</div>
+            <div class="fs-3 fw-bold text-danger" id="ovAiSpeaking">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Latest 20 Live Activity Feed -->
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0" style="color:var(--navy);"><i class="fa fa-bolt text-warning me-1"></i> Latest Test Activity (Top 20)</h6>
+        <span class="small text-muted" id="ovRangeLabel">Range: Today</span>
+      </div>
+      <div class="table-responsive" style="max-height: 300px; overflow-y: auto; border:1px solid #e2e8f0; border-radius:12px;">
+        <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.83rem;">
+          <thead class="table-light sticky-top">
+            <tr>
+              <th>Student</th>
+              <th>Test Title</th>
+              <th>Category</th>
+              <th>Track</th>
+              <th>Band</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="ovFeedBody">
+            <tr><td colspan="6" class="text-center text-muted py-3">Loading live oversight data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <!-- SECTION 2: ACCESS & MONETIZATION -->
   <section id="sec-access" class="admin-sec d-none">
 <!-- ACCESS & MONETIZATION 3-PHASE CONTROLLER   -->
