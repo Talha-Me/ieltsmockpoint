@@ -3387,7 +3387,7 @@ router.post("/student/record-test", async (req, res) => {
 });
 
 // =========================================================================
-// ADMIN LIVE WEBSITE OVERSIGHT & ACTIVITY ANALYTICS (DEDICATED ENGINE)
+// ADMIN LIVE WEBSITE OVERSIGHT & PRODUCT INTELLIGENCE ENGINE (v2)
 // =========================================================================
 router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
   try {
@@ -3396,7 +3396,7 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
     const fromParam = String(req.query.from || "").trim();
     const toParam = String(req.query.to || "").trim();
 
-    // Bangladesh Time (UTC+6) day boundaries for 100% accurate local "Today" / "Yesterday" / Custom dates
+    // Bangladesh Time (UTC+6) day boundaries
     const BD_OFFSET_MS = 6 * 60 * 60 * 1000;
     const DAY_MS = 24 * 60 * 60 * 1000;
     const nowUtc = new Date();
@@ -3409,19 +3409,39 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
       const d = new Date(new Date(dt).getTime() + BD_OFFSET_MS);
       return d.toISOString().slice(0, 10);
     };
+    const toBdHour = (dt) => {
+      const d = new Date(new Date(dt).getTime() + BD_OFFSET_MS);
+      return d.getUTCHours(); // 0..23 in BD Time
+    };
 
     let startDate = null;
     let endDate = null;
+    let prevStartDate = null;
+    let prevEndDate = null;
+    let prevLabel = "";
 
     if (range === "today") {
       startDate = startOfTodayBdUtc;
+      // Compare elapsed portion or full yesterday; comparing against Yesterday gives clear daily benchmark
+      prevStartDate = new Date(startOfTodayBdUtc.getTime() - DAY_MS);
+      prevEndDate = new Date(startOfTodayBdUtc.getTime() - 1);
+      prevLabel = "vs Yesterday";
     } else if (range === "yesterday") {
       startDate = new Date(startOfTodayBdUtc.getTime() - DAY_MS);
       endDate = new Date(startOfTodayBdUtc.getTime() - 1);
+      prevStartDate = new Date(startOfTodayBdUtc.getTime() - 2 * DAY_MS);
+      prevEndDate = new Date(startOfTodayBdUtc.getTime() - DAY_MS - 1);
+      prevLabel = "vs Day Before";
     } else if (range === "7d") {
       startDate = new Date(startOfTodayBdUtc.getTime() - 6 * DAY_MS);
+      prevStartDate = new Date(startOfTodayBdUtc.getTime() - 13 * DAY_MS);
+      prevEndDate = new Date(startDate.getTime() - 1);
+      prevLabel = "vs Prev 7 Days";
     } else if (range === "30d") {
       startDate = new Date(startOfTodayBdUtc.getTime() - 29 * DAY_MS);
+      prevStartDate = new Date(startOfTodayBdUtc.getTime() - 59 * DAY_MS);
+      prevEndDate = new Date(startDate.getTime() - 1);
+      prevLabel = "vs Prev 30 Days";
     } else if (range === "custom") {
       if (fromParam) {
         const [y, m, d] = fromParam.split("-").map(Number);
@@ -3431,10 +3451,18 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
         const [y, m, d] = toParam.split("-").map(Number);
         if (y && m && d) endDate = new Date(Date.UTC(y, m - 1, d + 1) - BD_OFFSET_MS - 1);
       }
+      if (startDate && endDate && endDate >= startDate) {
+        const spanMs = endDate.getTime() - startDate.getTime() + 1;
+        prevStartDate = new Date(startDate.getTime() - spanMs);
+        prevEndDate = new Date(startDate.getTime() - 1);
+        prevLabel = "vs Prev Period";
+      }
     }
 
+    // Query window covers both current & previous comparison period in one fast DB round-trip
+    const queryFloor = prevStartDate || startDate;
     const dateCond = {};
-    if (startDate) dateCond.$gte = startDate;
+    if (queryFloor) dateCond.$gte = queryFloor;
     if (endDate) dateCond.$lte = endDate;
     const hasDateFilter = Object.keys(dateCond).length > 0;
 
@@ -3448,10 +3476,10 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
     const [
       rawRecords,
       guestAttempts,
-      newAccountsDocs,
+      accountDocsWindow,
       totalAccounts,
       premiumAccounts,
-      aiUsageDocs
+      aiUsageWindow
     ] = await Promise.all([
       StudentTestRecord.find(recordQuery, {
         userEmail: 1,
@@ -3479,8 +3507,77 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
       DailyAiUsage.find(aiDateQuery, { writingCount: 1, speakingCount: 1, totalCount: 1, date: 1, updatedAt: 1 }).lean()
     ]);
 
-    // Merge Registered + Guest attempts into unified normalized list & enforce exact date + status boundaries
+    const inWindow = (ts, s, e) => {
+      if (s && ts < s.getTime()) return false;
+      if (e && ts > e.getTime()) return false;
+      return true;
+    };
+
+    const classifyRecord = (r) => {
+      const idStr = String(r.testId || "");
+      const titleStr = String(r.title || "");
+      const typeStr = String(r.testType || "");
+      const modStr = String(r.module || "").toLowerCase();
+      const combined = `${idStr} ${titleStr} ${typeStr} ${modStr}`.toLowerCase();
+      const isGT = /\bgt\b|general/i.test(combined);
+
+      let skill = "multi";
+      if (modStr.includes("listen") || /listening/i.test(combined)) skill = "listening";
+      else if (modStr.includes("read") || /reading/i.test(combined)) skill = "reading";
+      else if (modStr.includes("writ") || /writing/i.test(combined)) skill = "writing";
+      else if (modStr.includes("speak") || /speaking/i.test(combined)) skill = "speaking";
+
+      let catKey = "full";
+      let catLabel = "Full Mock";
+      let featureKey = "full_academic";
+      let isPart = false;
+
+      if (/^daily[-_]|daily\s*exam/i.test(combined)) {
+        catKey = "daily";
+        catLabel = isGT ? "Daily Exam (GT)" : "Daily Exam (Academic)";
+        featureKey = "daily_exams";
+      } else if (/^practice[-_]|practice\s*hub|question\s*type|practice\s*bank/i.test(combined)) {
+        catKey = "hub";
+        catLabel = "Practice Hub";
+        featureKey = "practice_hub";
+      } else if ((/recent|[-_]2026[-_]/i.test(combined)) && !/full\s*mock/i.test(typeStr)) {
+        catKey = "recent";
+        catLabel = `Recent ${skill.charAt(0).toUpperCase() + skill.slice(1)}`;
+        featureKey = skill === "reading" ? "recent_reading" : (skill === "writing" ? "recent_writing" : "recent_listening");
+      } else if (skill === "speaking" || /^speaking[-_]/i.test(idStr)) {
+        catKey = "speaking";
+        catLabel = "AI Speaking";
+        featureKey = "ai_speaking";
+      } else if (/cambridge/i.test(combined)) {
+        catKey = "cambridge";
+        catLabel = isGT ? "Cambridge GT" : "Cambridge Academic";
+        isPart = /section|passage|part|[-_]p[12]$|\(q\d+/i.test(`${idStr} ${titleStr} ${typeStr}`);
+        if (isGT) {
+          featureKey = skill === "reading" ? "cam_gt_reading" : (skill === "writing" ? "cam_gt_writing" : "cam_gt_listening");
+        } else {
+          featureKey = skill === "reading" ? "cam_ac_reading" : (skill === "writing" ? "cam_ac_writing" : "cam_ac_listening");
+        }
+      } else {
+        catKey = "full";
+        if (isGT) {
+          catLabel = "Full Mock (GT)";
+          featureKey = "full_gt";
+        } else if (/premium/i.test(combined)) {
+          catLabel = "Full Mock (Premium)";
+          featureKey = "full_premium";
+        } else {
+          catLabel = "Full Mock (Academic)";
+          featureKey = "full_academic";
+        }
+      }
+
+      const rawBand = Number(r.overallBand || r.readingBand || r.listeningBand || r.writingBand || r.speakingBand || 0);
+      return { idStr, titleStr, typeStr, skill, isGT, catKey, catLabel, featureKey, isPart, rawBand: rawBand > 0 ? rawBand : 0 };
+    };
+
+    // Split into current period vs previous comparison period
     const unified = [];
+    const prevCounts = { totalTests: 0, fullMocks: 0, cambridge: 0, recent: 0, newSignups: 0, aiCalls: 0 };
 
     for (const r of rawRecords) {
       const st = r.status === "in-progress" ? "in-progress" : "completed";
@@ -3492,10 +3589,16 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
         : (r.lastSavedAt || r.createdAt || r.completedAt);
       if (!evTime) continue;
       const ts = new Date(evTime).getTime();
-      if (startDate && ts < startDate.getTime()) continue;
-      if (endDate && ts > endDate.getTime()) continue;
 
-      unified.push({ ...r, _status: st, _isGuest: false, _evTime: new Date(ts) });
+      if (inWindow(ts, startDate, endDate)) {
+        unified.push({ ...r, _status: st, _isGuest: false, _evTime: new Date(ts) });
+      } else if (prevStartDate && inWindow(ts, prevStartDate, prevEndDate)) {
+        prevCounts.totalTests++;
+        const c = classifyRecord(r);
+        if (c.catKey === "full") prevCounts.fullMocks++;
+        else if (c.catKey === "cambridge") prevCounts.cambridge++;
+        else if (c.catKey === "recent") prevCounts.recent++;
+      }
     }
 
     if (statusFilter !== "in-progress") {
@@ -3503,32 +3606,86 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
         const evTime = g.completedAt || g.createdAt;
         if (!evTime) continue;
         const ts = new Date(evTime).getTime();
-        if (startDate && ts < startDate.getTime()) continue;
-        if (endDate && ts > endDate.getTime()) continue;
+        if (inWindow(ts, startDate, endDate)) {
+          unified.push({ ...g, userEmail: "Guest Visitor", _status: "completed", _isGuest: true, _evTime: new Date(ts) });
+        } else if (prevStartDate && inWindow(ts, prevStartDate, prevEndDate)) {
+          prevCounts.totalTests++;
+        }
+      }
+    }
 
-        unified.push({
-          ...g,
-          userEmail: "Guest Visitor",
-          _status: "completed",
-          _isGuest: true,
-          _evTime: new Date(ts)
-        });
+    const newAccountsDocs = [];
+    for (const acc of accountDocsWindow) {
+      const ts = acc.createdAt ? new Date(acc.createdAt).getTime() : 0;
+      if (ts && inWindow(ts, startDate, endDate)) newAccountsDocs.push(acc);
+      else if (ts && prevStartDate && inWindow(ts, prevStartDate, prevEndDate)) prevCounts.newSignups++;
+    }
+
+    let writingApiCalls = 0;
+    let speakingApiCalls = 0;
+    let totalApiCalls = 0;
+    for (const u of aiUsageWindow) {
+      const ts = u.updatedAt ? new Date(u.updatedAt).getTime() : 0;
+      const w = Number(u.writingCount || 0);
+      const s = Number(u.speakingCount || 0);
+      const tot = Number(u.totalCount || w + s);
+      if (!hasDateFilter || inWindow(ts, startDate, endDate)) {
+        writingApiCalls += w;
+        speakingApiCalls += s;
+        totalApiCalls += tot;
+      } else if (prevStartDate && inWindow(ts, prevStartDate, prevEndDate)) {
+        prevCounts.aiCalls += tot;
       }
     }
 
     unified.sort((a, b) => b._evTime.getTime() - a._evTime.getTime());
 
-    // Aggregate AI API usage calls from DailyAiUsage
-    let writingApiCalls = 0;
-    let speakingApiCalls = 0;
-    let totalApiCalls = 0;
-    for (const u of aiUsageDocs) {
-      const w = Number(u.writingCount || 0);
-      const s = Number(u.speakingCount || 0);
-      writingApiCalls += w;
-      speakingApiCalls += s;
-      totalApiCalls += Number(u.totalCount || w + s);
+    // 15 Product Features Registry (ensures even 0-usage features appear at the bottom so admin sees what is underused!)
+    const FEATURE_CATALOG = [
+      { key: "cam_ac_listening", label: "Cambridge Academic Listening", group: "Cambridge", track: "Academic", filterCat: "cambridge" },
+      { key: "cam_ac_reading", label: "Cambridge Academic Reading", group: "Cambridge", track: "Academic", filterCat: "cambridge" },
+      { key: "cam_ac_writing", label: "Cambridge Academic Writing", group: "Cambridge", track: "Academic", filterCat: "cambridge" },
+      { key: "cam_gt_listening", label: "Cambridge GT Listening", group: "Cambridge", track: "GT", filterCat: "cambridge" },
+      { key: "cam_gt_reading", label: "Cambridge GT Reading", group: "Cambridge", track: "GT", filterCat: "cambridge" },
+      { key: "cam_gt_writing", label: "Cambridge GT Writing", group: "Cambridge", track: "GT", filterCat: "cambridge" },
+      { key: "recent_listening", label: "Recent Actual Listening (2026)", group: "Recent", track: "Academic", filterCat: "recent" },
+      { key: "recent_reading", label: "Recent Actual Reading (2026)", group: "Recent", track: "Academic", filterCat: "recent" },
+      { key: "recent_writing", label: "Recent Actual Writing (2026)", group: "Recent", track: "Academic", filterCat: "recent" },
+      { key: "full_academic", label: "Full Mock (Academic Regular)", group: "Full Mock", track: "Academic", filterCat: "full" },
+      { key: "full_premium", label: "Full Mock (Academic Premium)", group: "Full Mock", track: "Academic", filterCat: "full" },
+      { key: "full_gt", label: "Full Mock (General Training)", group: "Full Mock", track: "GT", filterCat: "full" },
+      { key: "ai_speaking", label: "AI Speaking Examiner", group: "AI Speaking", track: "Both", filterCat: "speaking" },
+      { key: "practice_hub", label: "Practice Hub (Question Types)", group: "Practice Hub", track: "Academic", filterCat: "hub" },
+      { key: "daily_exams", label: "Daily Scheduled Exams", group: "Daily Exam", track: "Both", filterCat: "daily" }
+    ];
+    const featureMap = new Map();
+    for (const f of FEATURE_CATALOG) {
+      featureMap.set(f.key, { ...f, total: 0, completed: 0, inProgress: 0, bandSum: 0, bandCount: 0 });
     }
+
+    const skillStats = {
+      listening: { key: "listening", label: "Listening", count: 0, bandSum: 0, bandCount: 0 },
+      reading: { key: "reading", label: "Reading", count: 0, bandSum: 0, bandCount: 0 },
+      writing: { key: "writing", label: "Writing", count: 0, bandSum: 0, bandCount: 0 },
+      speaking: { key: "speaking", label: "Speaking", count: 0, bandSum: 0, bandCount: 0 }
+    };
+
+    const hourlyBuckets = Array.from({ length: 24 }, (_, h) => ({
+      hour: h,
+      label: h === 0 ? "12 AM" : (h < 12 ? `${h} AM` : (h === 12 ? "12 PM" : `${h - 12} PM`)),
+      count: 0
+    }));
+
+    const bandDist = {
+      below5: { label: "< 5.0", count: 0 },
+      b5to55: { label: "5.0 – 5.5", count: 0 },
+      b6to65: { label: "6.0 – 6.5", count: 0 },
+      b7to75: { label: "7.0 – 7.5", count: 0 },
+      b8plus: { label: "8.0 – 9.0", count: 0 }
+    };
+
+    const testPopMap = new Map(); // normalized test title -> { title, categoryLabel, track, total, completed, bandSum, bandCount }
+    const studentMap = new Map(); // email -> { email, total, completed, bandSum, bandCount, lastAt, favCounts }
 
     const stats = {
       totalTests: unified.length,
@@ -3542,18 +3699,7 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
         totalAccounts,
         premiumAccounts
       },
-      fullMocks: {
-        total: 0,
-        completed: 0,
-        inProgress: 0,
-        academic: 0,
-        premium: 0,
-        gt: 0,
-        listening: 0,
-        reading: 0,
-        writing: 0,
-        combined: 0
-      },
+      fullMocks: { total: 0, completed: 0, inProgress: 0, academic: 0, premium: 0, gt: 0, listening: 0, reading: 0, writing: 0, combined: 0 },
       cambridge: {
         total: 0,
         completed: 0,
@@ -3561,40 +3707,14 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
         academic: { total: 0, reading: 0, listening: 0, writing: 0, fullTests: 0, partPractice: 0 },
         gt: { total: 0, reading: 0, listening: 0, writing: 0, fullTests: 0, partPractice: 0 }
       },
-      recent: {
-        total: 0,
-        completed: 0,
-        inProgress: 0,
-        reading: 0,
-        listening: 0,
-        writing: 0
-      },
-      dailyExams: {
-        total: 0,
-        completed: 0,
-        inProgress: 0,
-        academic: 0,
-        gt: 0
-      },
-      practiceHub: {
-        total: 0,
-        completed: 0,
-        inProgress: 0,
-        reading: 0,
-        listening: 0,
-        writing: 0
-      },
-      aiEvaluations: {
-        writingRecords: 0,
-        speakingRecords: 0,
-        writingApiCalls,
-        speakingApiCalls,
-        totalApiCalls
-      }
+      recent: { total: 0, completed: 0, inProgress: 0, reading: 0, listening: 0, writing: 0 },
+      dailyExams: { total: 0, completed: 0, inProgress: 0, academic: 0, gt: 0 },
+      practiceHub: { total: 0, completed: 0, inProgress: 0, reading: 0, listening: 0, writing: 0 },
+      aiEvaluations: { writingRecords: 0, speakingRecords: 0, writingApiCalls, speakingApiCalls, totalApiCalls }
     };
 
     const uniqueEmails = new Set();
-    const dailyMap = new Map(); // YYYY-MM-DD (BD Time) -> bucket
+    const dailyMap = new Map();
     const ensureDay = (key) => {
       if (!dailyMap.has(key)) {
         dailyMap.set(key, { date: key, total: 0, fullMocks: 0, cambridge: 0, recent: 0, other: 0, newSignups: 0 });
@@ -3602,23 +3722,21 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
       return dailyMap.get(key);
     };
 
-    // Pre-seed date buckets for 7d / 30d so chart shows continuous calendar days even on 0-test days
     if (range === "7d" || range === "30d") {
       const days = range === "7d" ? 7 : 30;
       for (let i = days - 1; i >= 0; i--) {
-        const dUtc = new Date(startOfTodayBdUtc.getTime() - i * DAY_MS);
-        ensureDay(toBdDateKey(dUtc));
+        ensureDay(toBdDateKey(new Date(startOfTodayBdUtc.getTime() - i * DAY_MS)));
       }
     } else if (range === "today" || range === "yesterday") {
       ensureDay(toBdDateKey(startDate));
     }
 
     for (const acc of newAccountsDocs) {
-      if (acc.createdAt) {
-        ensureDay(toBdDateKey(acc.createdAt)).newSignups++;
-      }
+      if (acc.createdAt) ensureDay(toBdDateKey(acc.createdAt)).newSignups++;
     }
 
+    let totalBandSum = 0;
+    let totalBandCount = 0;
     const feed = [];
 
     for (const r of unified) {
@@ -3626,129 +3744,157 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
       if (isComp) stats.completedTests++;
       else stats.inProgressTests++;
 
+      const emailNorm = r.userEmail ? String(r.userEmail).toLowerCase() : "";
       if (r._isGuest) {
         stats.users.guestTests++;
       } else {
         stats.users.registeredTests++;
-        if (r.userEmail) uniqueEmails.add(String(r.userEmail).toLowerCase());
+        if (emailNorm) uniqueEmails.add(emailNorm);
       }
 
-      const idStr = String(r.testId || "");
-      const titleStr = String(r.title || "");
-      const typeStr = String(r.testType || "");
-      const modStr = String(r.module || "").toLowerCase();
-      const combined = `${idStr} ${titleStr} ${typeStr} ${modStr}`.toLowerCase();
-      const isGT = /\bgt\b|general/i.test(combined);
-
-      const detectSkill = () => {
-        if (modStr.includes("listen") || /listening/i.test(combined)) return "listening";
-        if (modStr.includes("read") || /reading/i.test(combined)) return "reading";
-        if (modStr.includes("writ") || /writing/i.test(combined)) return "writing";
-        if (modStr.includes("speak") || /speaking/i.test(combined)) return "speaking";
-        return "multi";
-      };
-      const skill = detectSkill();
+      const c = classifyRecord(r);
       const dayBucket = ensureDay(toBdDateKey(r._evTime));
       dayBucket.total++;
+      hourlyBuckets[toBdHour(r._evTime)].count++;
 
-      let catKey = "full";
-      let catLabel = "Full Mock";
+      // Feature popularity registry
+      const fEntry = featureMap.get(c.featureKey);
+      if (fEntry) {
+        fEntry.total++;
+        if (isComp) fEntry.completed++; else fEntry.inProgress++;
+        if (c.rawBand > 0) { fEntry.bandSum += c.rawBand; fEntry.bandCount++; }
+      }
 
-      // 1. Daily Exams
-      if (/^daily[-_]|daily\s*exam/i.test(combined)) {
-        catKey = "daily";
-        catLabel = isGT ? "Daily Exam (GT)" : "Daily Exam (Academic)";
+      // 4-Skill distribution
+      if (skillStats[c.skill]) {
+        skillStats[c.skill].count++;
+        if (c.rawBand > 0) {
+          skillStats[c.skill].bandSum += c.rawBand;
+          skillStats[c.skill].bandCount++;
+        }
+      } else {
+        // Multi-module Full Mock record contributes to individual skills that have bands
+        if (Number(r.listeningBand) > 0) { skillStats.listening.count++; skillStats.listening.bandSum += Number(r.listeningBand); skillStats.listening.bandCount++; }
+        if (Number(r.readingBand) > 0) { skillStats.reading.count++; skillStats.reading.bandSum += Number(r.readingBand); skillStats.reading.bandCount++; }
+        if (Number(r.writingBand) > 0) { skillStats.writing.count++; skillStats.writing.bandSum += Number(r.writingBand); skillStats.writing.bandCount++; }
+        if (Number(r.speakingBand) > 0) { skillStats.speaking.count++; skillStats.speaking.bandSum += Number(r.speakingBand); skillStats.speaking.bandCount++; }
+      }
+
+      // Band distribution
+      if (c.rawBand > 0) {
+        totalBandSum += c.rawBand;
+        totalBandCount++;
+        if (c.rawBand < 5.0) bandDist.below5.count++;
+        else if (c.rawBand < 6.0) bandDist.b5to55.count++;
+        else if (c.rawBand < 7.0) bandDist.b6to65.count++;
+        else if (c.rawBand < 8.0) bandDist.b7to75.count++;
+        else bandDist.b8plus.count++;
+      }
+
+      // Top specific tests aggregation
+      const cleanTitle = (c.titleStr || c.idStr || "IELTS Test").trim();
+      const testKey = `${c.catKey}::${cleanTitle.toLowerCase()}`;
+      if (!testPopMap.has(testKey)) {
+        testPopMap.set(testKey, {
+          title: cleanTitle,
+          categoryKey: c.catKey,
+          categoryLabel: c.catLabel,
+          track: c.isGT ? "GT" : "Academic",
+          total: 0,
+          completed: 0,
+          bandSum: 0,
+          bandCount: 0
+        });
+      }
+      const tEntry = testPopMap.get(testKey);
+      tEntry.total++;
+      if (isComp) tEntry.completed++;
+      if (c.rawBand > 0) { tEntry.bandSum += c.rawBand; tEntry.bandCount++; }
+
+      // Top active students aggregation
+      if (!r._isGuest && emailNorm) {
+        if (!studentMap.has(emailNorm)) {
+          studentMap.set(emailNorm, {
+            email: r.userEmail,
+            total: 0,
+            completed: 0,
+            bandSum: 0,
+            bandCount: 0,
+            lastAt: r._evTime,
+            catCounts: {}
+          });
+        }
+        const sEntry = studentMap.get(emailNorm);
+        sEntry.total++;
+        if (isComp) sEntry.completed++;
+        if (c.rawBand > 0) { sEntry.bandSum += c.rawBand; sEntry.bandCount++; }
+        if (r._evTime > sEntry.lastAt) sEntry.lastAt = r._evTime;
+        sEntry.catCounts[c.catLabel] = (sEntry.catCounts[c.catLabel] || 0) + 1;
+      }
+
+      // Category rollups
+      if (c.catKey === "daily") {
         stats.dailyExams.total++;
         if (isComp) stats.dailyExams.completed++; else stats.dailyExams.inProgress++;
-        if (isGT) stats.dailyExams.gt++; else stats.dailyExams.academic++;
+        if (c.isGT) stats.dailyExams.gt++; else stats.dailyExams.academic++;
         dayBucket.other++;
-      }
-      // 2. Practice Hub / Question-Type Sets
-      else if (/^practice[-_]|practice\s*hub|question\s*type|practice\s*bank/i.test(combined)) {
-        catKey = "hub";
-        catLabel = "Practice Hub";
+      } else if (c.catKey === "hub") {
         stats.practiceHub.total++;
         if (isComp) stats.practiceHub.completed++; else stats.practiceHub.inProgress++;
-        if (skill === "reading") stats.practiceHub.reading++;
-        else if (skill === "listening") stats.practiceHub.listening++;
-        else if (skill === "writing") stats.practiceHub.writing++;
+        if (c.skill === "reading") stats.practiceHub.reading++;
+        else if (c.skill === "listening") stats.practiceHub.listening++;
+        else if (c.skill === "writing") stats.practiceHub.writing++;
         dayBucket.other++;
-      }
-      // 3. Recent Actual Tests (2026 / Recent Reading, Listening, Writing)
-      else if ((/recent|[-_]2026[-_]/i.test(combined)) && !/full\s*mock/i.test(typeStr)) {
-        catKey = "recent";
-        catLabel = `Recent ${skill.charAt(0).toUpperCase() + skill.slice(1)}`;
+      } else if (c.catKey === "recent") {
         stats.recent.total++;
         if (isComp) stats.recent.completed++; else stats.recent.inProgress++;
-        if (skill === "reading") stats.recent.reading++;
-        else if (skill === "listening") stats.recent.listening++;
-        else if (skill === "writing") stats.recent.writing++;
+        if (c.skill === "reading") stats.recent.reading++;
+        else if (c.skill === "listening") stats.recent.listening++;
+        else if (c.skill === "writing") stats.recent.writing++;
         dayBucket.recent++;
-      }
-      // 4. AI Speaking Standalone Tests
-      else if (skill === "speaking" || /^speaking[-_]/i.test(idStr)) {
-        catKey = "speaking";
-        catLabel = "AI Speaking";
+      } else if (c.catKey === "speaking") {
         stats.aiEvaluations.speakingRecords++;
         dayBucket.other++;
-      }
-      // 5. Cambridge Practice (Books 12-21 Academic & GT — Reading, Listening, Writing)
-      else if (/cambridge/i.test(combined)) {
-        catKey = "cambridge";
-        catLabel = isGT ? "Cambridge GT" : "Cambridge Academic";
+      } else if (c.catKey === "cambridge") {
         stats.cambridge.total++;
         if (isComp) stats.cambridge.completed++; else stats.cambridge.inProgress++;
-        const bucket = isGT ? stats.cambridge.gt : stats.cambridge.academic;
+        const bucket = c.isGT ? stats.cambridge.gt : stats.cambridge.academic;
         bucket.total++;
-        if (skill === "reading") bucket.reading++;
-        else if (skill === "listening") bucket.listening++;
-        else if (skill === "writing") bucket.writing++;
-
-        const isPart = /section|passage|part|[-_]p[12]$|\(q\d+/i.test(`${idStr} ${titleStr} ${typeStr}`);
-        if (isPart) bucket.partPractice++;
-        else bucket.fullTests++;
+        if (c.skill === "reading") bucket.reading++;
+        else if (c.skill === "listening") bucket.listening++;
+        else if (c.skill === "writing") bucket.writing++;
+        if (c.isPart) bucket.partPractice++; else bucket.fullTests++;
         dayBucket.cambridge++;
-      }
-      // 6. Full Mock Tests (Academic Regular, Academic Premium, General Training / GT)
-      else {
-        catKey = "full";
+      } else {
         stats.fullMocks.total++;
         if (isComp) stats.fullMocks.completed++; else stats.fullMocks.inProgress++;
-        if (isGT) {
-          stats.fullMocks.gt++;
-          catLabel = "Full Mock (GT)";
-        } else if (/premium/i.test(combined)) {
-          stats.fullMocks.premium++;
-          catLabel = "Full Mock (Premium)";
-        } else {
-          stats.fullMocks.academic++;
-          catLabel = "Full Mock (Academic)";
-        }
-        if (skill === "listening") stats.fullMocks.listening++;
-        else if (skill === "reading") stats.fullMocks.reading++;
-        else if (skill === "writing") stats.fullMocks.writing++;
+        if (c.isGT) stats.fullMocks.gt++;
+        else if (c.featureKey === "full_premium") stats.fullMocks.premium++;
+        else stats.fullMocks.academic++;
+        if (c.skill === "listening") stats.fullMocks.listening++;
+        else if (c.skill === "reading") stats.fullMocks.reading++;
+        else if (c.skill === "writing") stats.fullMocks.writing++;
         else stats.fullMocks.combined++;
         dayBucket.fullMocks++;
       }
 
-      // Count saved Writing & Speaking band evaluations across all modules
       if (Number(r.writingBand) > 0) stats.aiEvaluations.writingRecords++;
-      if (Number(r.speakingBand) > 0 && catKey !== "speaking") stats.aiEvaluations.speakingRecords++;
+      if (Number(r.speakingBand) > 0 && c.catKey !== "speaking") stats.aiEvaluations.speakingRecords++;
 
-      if (feed.length < 150) {
-        const band = r.overallBand || r.readingBand || r.listeningBand || r.writingBand || r.speakingBand || 0;
+      if (feed.length < 250) {
         feed.push({
           id: String(r._id || ""),
           userEmail: r.userEmail || "Guest Visitor",
           isGuest: Boolean(r._isGuest),
-          title: r.title || r.testId || "IELTS Test",
-          testId: idStr,
-          categoryKey: catKey,
-          categoryLabel: catLabel,
-          track: isGT ? "GT" : "Academic",
-          module: skill,
+          title: cleanTitle,
+          testId: c.idStr,
+          categoryKey: c.catKey,
+          categoryLabel: c.catLabel,
+          featureKey: c.featureKey,
+          track: c.isGT ? "GT" : "Academic",
+          module: c.skill,
           status: r._status,
-          band: band ? Number(band).toFixed(1) : "--",
+          band: c.rawBand ? c.rawBand.toFixed(1) : "--",
           at: r._evTime
         });
       }
@@ -3757,12 +3903,118 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
     stats.users.uniqueActiveStudents = uniqueEmails.size;
     const dailySeries = Array.from(dailyMap.values()).sort((a, b) => a.date.localeCompare(b.date));
 
+    // Finalize Feature Popularity Ranking (Most Used -> Least Used)
+    const grandTotal = Math.max(1, stats.totalTests);
+    const featureRanking = Array.from(featureMap.values())
+      .map(f => ({
+        key: f.key,
+        label: f.label,
+        group: f.group,
+        track: f.track,
+        filterCat: f.filterCat,
+        total: f.total,
+        completed: f.completed,
+        inProgress: f.inProgress,
+        sharePct: stats.totalTests > 0 ? Number(((f.total / grandTotal) * 100).toFixed(1)) : 0,
+        completionRatePct: f.total > 0 ? Math.round((f.completed / f.total) * 100) : 0,
+        avgBand: f.bandCount > 0 ? Number((f.bandSum / f.bandCount).toFixed(1)) : null
+      }))
+      .sort((a, b) => b.total - a.total || b.completed - a.completed);
+
+    // Finalize 4-Skill Breakdown
+    const skillTotal = Math.max(1, Object.values(skillStats).reduce((s, x) => s + x.count, 0));
+    const skillBreakdown = Object.values(skillStats).map(sk => ({
+      key: sk.key,
+      label: sk.label,
+      count: sk.count,
+      sharePct: Number(((sk.count / skillTotal) * 100).toFixed(1)),
+      avgBand: sk.bandCount > 0 ? Number((sk.bandSum / sk.bandCount).toFixed(1)) : null
+    }));
+
+    // Top 12 Individual Tests
+    const topTests = Array.from(testPopMap.values())
+      .sort((a, b) => b.total - a.total || b.completed - a.completed)
+      .slice(0, 12)
+      .map(t => ({
+        title: t.title,
+        categoryKey: t.categoryKey,
+        categoryLabel: t.categoryLabel,
+        track: t.track,
+        total: t.total,
+        completed: t.completed,
+        completionRatePct: t.total > 0 ? Math.round((t.completed / t.total) * 100) : 0,
+        avgBand: t.bandCount > 0 ? Number((t.bandSum / t.bandCount).toFixed(1)) : null
+      }));
+
+    // Top 12 Power Students
+    const topStudents = Array.from(studentMap.values())
+      .sort((a, b) => b.total - a.total || b.completed - a.completed)
+      .slice(0, 12)
+      .map(s => {
+        const favCat = Object.entries(s.catCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "IELTS";
+        return {
+          email: s.email,
+          total: s.total,
+          completed: s.completed,
+          avgBand: s.bandCount > 0 ? Number((s.bandSum / s.bandCount).toFixed(1)) : null,
+          favoriteCategory: favCat,
+          lastAt: s.lastAt
+        };
+      });
+
+    // Period-over-Period Comparison Deltas
+    const calcDeltaPct = (curr, prev) => {
+      if (!prevStartDate) return null;
+      if (prev === 0) return curr > 0 ? 100 : 0;
+      return Math.round(((curr - prev) / prev) * 100);
+    };
+    const currAiMetric = Math.max(
+      stats.aiEvaluations.writingRecords + stats.aiEvaluations.speakingRecords,
+      stats.aiEvaluations.totalApiCalls
+    );
+    const comparisons = prevStartDate
+      ? {
+          label: prevLabel,
+          totalTests: { prev: prevCounts.totalTests, deltaPct: calcDeltaPct(stats.totalTests, prevCounts.totalTests) },
+          newSignups: { prev: prevCounts.newSignups, deltaPct: calcDeltaPct(stats.users.newSignups, prevCounts.newSignups) },
+          fullMocks: { prev: prevCounts.fullMocks, deltaPct: calcDeltaPct(stats.fullMocks.total, prevCounts.fullMocks) },
+          cambridge: { prev: prevCounts.cambridge, deltaPct: calcDeltaPct(stats.cambridge.total, prevCounts.cambridge) },
+          recent: { prev: prevCounts.recent, deltaPct: calcDeltaPct(stats.recent.total, prevCounts.recent) },
+          aiCalls: { prev: prevCounts.aiCalls, deltaPct: calcDeltaPct(currAiMetric, prevCounts.aiCalls) }
+        }
+      : null;
+
+    // Executive Smart Insights (Most Used, Least Used, Peak Hour, Avg Band)
+    const peakBucket = [...hourlyBuckets].sort((a, b) => b.count - a.count)[0];
+    const mostPopular = featureRanking[0] || null;
+    const leastPopularList = [...featureRanking].reverse().slice(0, 3);
+    const highestDropoff = [...featureRanking]
+      .filter(f => f.total >= 3 && f.inProgress > 0)
+      .sort((a, b) => a.completionRatePct - b.completionRatePct)[0] || null;
+
+    const insights = {
+      mostPopular,
+      leastPopular: leastPopularList,
+      highestDropoff,
+      peakHour: peakBucket && peakBucket.count > 0 ? `${peakBucket.label} (${peakBucket.count} tests)` : "No peak yet",
+      overallCompletionRatePct: stats.totalTests > 0 ? Math.round((stats.completedTests / stats.totalTests) * 100) : 0,
+      avgPlatformBand: totalBandCount > 0 ? Number((totalBandSum / totalBandCount).toFixed(1)) : null
+    };
+
     return res.json({
       success: true,
       range,
       statusFilter,
       serverTimeBd: toBdDateKey(nowUtc),
       stats,
+      comparisons,
+      insights,
+      featureRanking,
+      skillBreakdown,
+      hourlyDistribution: hourlyBuckets,
+      bandDistribution: Object.values(bandDist),
+      topTests,
+      topStudents,
       dailySeries,
       feed
     });
