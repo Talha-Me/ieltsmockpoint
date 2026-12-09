@@ -1099,5 +1099,80 @@ async function runAdminQaCheck() {
   }
 }
 </script>
+<script>
+  let _ovCurrentRange = 'today';
+  function toggleCustomOversightRange(btn) {
+    document.querySelectorAll('#oversightRangeGroup button').forEach(b => { b.className = 'btn btn-outline-primary fw-semibold'; });
+    if (btn) btn.className = 'btn btn-primary fw-semibold';
+    const bar = document.getElementById('oversightCustomBar');
+    if (bar) { bar.classList.remove('d-none'); bar.classList.add('d-flex'); }
+    _ovCurrentRange = 'custom';
+  }
+  function applyCustomOversight() {
+    const from = document.getElementById('oversightFromDate')?.value || '';
+    const to = document.getElementById('oversightToDate')?.value || '';
+    if (!from && !to) return alert('Please select at least a From or To date.');
+    loadLiveOversight('custom', null, from, to);
+  }
+  function refreshLiveOversight() {
+    if (_ovCurrentRange === 'custom') applyCustomOversight();
+    else loadLiveOversight(_ovCurrentRange);
+  }
+  async function loadLiveOversight(range, btn, from, to) {
+    _ovCurrentRange = range || 'today';
+    if (btn) {
+      document.querySelectorAll('#oversightRangeGroup button').forEach(b => { b.className = 'btn btn-outline-primary fw-semibold'; });
+      btn.className = 'btn btn-primary fw-semibold';
+    }
+    const bar = document.getElementById('oversightCustomBar');
+    if (bar && range !== 'custom') { bar.classList.add('d-none'); bar.classList.remove('d-flex'); }
+    let url = '/api/admin/live-analytics?range=' + encodeURIComponent(_ovCurrentRange);
+    if (_ovCurrentRange === 'custom') {
+      if (from) url += '&from=' + encodeURIComponent(from);
+      if (to) url += '&to=' + encodeURIComponent(to);
+    }
+    const labelMap = { today: 'Today (BD Time)', '7d': 'Last 7 Days', '30d': 'Last 30 Days', all: 'All Time', custom: (from || '...') + ' to ' + (to || '...') };
+    const lbl = document.getElementById('ovRangeLabel');
+    if (lbl) lbl.textContent = 'Range: ' + (labelMap[_ovCurrentRange] || _ovCurrentRange);
+    try {
+      const res = await fetch(url, { credentials: 'include' });
+      const data = await res.json();
+      if (!data || !data.success) return;
+      const s = data.stats || {};
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setT('ovTotalTests', s.totalTests ?? 0);
+      setT('ovNewUsers', s.newUsers ?? 0);
+      setT('ovFullMocks', s.fullMocks?.total ?? 0);
+      setT('ovFullAc', s.fullMocks?.academic ?? 0);
+      setT('ovFullPrem', s.fullMocks?.premium ?? 0);
+      setT('ovFullGt', s.fullMocks?.gt ?? 0);
+      setT('ovCambridge', s.cambridge?.total ?? 0);
+      setT('ovCamAc', s.cambridge?.academic ?? 0);
+      setT('ovCamGt', s.cambridge?.gt ?? 0);
+      setT('ovRecent', (s.recent?.total ?? 0) + (s.dailyExams?.total ?? 0));
+      setT('ovRecentSub', s.recent?.total ?? 0);
+      setT('ovDaily', s.dailyExams?.total ?? 0);
+      setT('ovPracticeHub', s.practiceHub?.total ?? 0);
+      setT('ovAiWriting', s.aiWriting?.total ?? 0);
+      setT('ovAiSpeaking', s.aiSpeaking?.total ?? 0);
+      const tbody = document.getElementById('ovFeedBody');
+      if (tbody) {
+        const feed = data.feed || [];
+        if (!feed.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">No tests recorded in this date range.</td></tr>';
+        } else {
+          tbody.innerHTML = feed.map(item => {
+            const dt = item.at ? new Date(item.at).toLocaleString() : '--';
+            const trackBadge = item.track === 'GT'
+              ? '<span class="badge bg-success-subtle text-success">GT</span>'
+              : '<span class="badge bg-primary-subtle text-primary">Academic</span>';
+            return '<tr><td class="fw-semibold">' + (item.userEmail || 'Guest') + '</td><td>' + (item.title || 'IELTS Test') + '</td><td><span class="badge bg-light text-dark border">' + (item.category || '') + '</span></td><td>' + trackBadge + '</td><td class="fw-bold text-primary">' + (item.band || '--') + '</td><td class="text-muted small">' + dt + '</td></tr>';
+          }).join('');
+        }
+      }
+    } catch (e) { console.error('Failed to load live oversight:', e); }
+  }
+  document.addEventListener('DOMContentLoaded', () => loadLiveOversight('today'));
+</script>
 </body>
 </html>
