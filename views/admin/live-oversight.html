@@ -136,6 +136,29 @@
       top: 10px;
       z-index: 40;
     }
+    /* Keep table sticky headers below the sticky filter bar */
+    .table thead.sticky-top {
+      z-index: 2 !important;
+    }
+    .feed-table td, .feed-table th {
+      white-space: nowrap;
+    }
+    .feed-table td:nth-child(1) {
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .feed-table td:nth-child(2) {
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #topStudentsBody td:nth-child(2) {
+      max-width: 155px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .range-pill-group, .status-pill-group {
       display: inline-flex;
       flex-wrap: wrap;
@@ -1250,7 +1273,7 @@
     const lp = Array.isArray(ins.leastPopular) ? ins.leastPopular : [];
     if (lp.length) {
       setElText('insLeastPopular', `${lp[0].label} (${lp[0].total})`);
-      const others = lp.slice(1).map(x => `${x.label.replace(/Cambridge |Full Mock /g, '')} (${x.total})`).join(', ');
+      const others = lp.slice(1).map(x => `${x.label.replace('General Training', 'GT')} (${x.total})`).join(', ');
       setElText('insLeastPopularSub', others ? `Also low: ${others}` : 'Consider promoting on Home');
     } else {
       setElText('insLeastPopular', '--');
