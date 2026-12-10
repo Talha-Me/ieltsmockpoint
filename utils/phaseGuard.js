@@ -144,7 +144,8 @@ async function enforceDirectUrlPhaseGuard(req, res, next) {
         ? (parseInt(cleanWritingMatch[3], 10) || 1)
         : (parseInt(String(q.test || "1"), 10) || 1);
       const practice = String(q.practice || "").trim().toLowerCase();
-      const section = String(q.section || q.part || q.task || "").trim();
+      const partParam = String(q.part || q.task || "").trim();
+      const sectionParam = String(q.section || "").trim();
       const setNum = parseInt(String(q.set || "1"), 10) || 1;
 
       // 2a. Practice Hub Question-Type Bank (?practice=bank&set=...)
@@ -156,27 +157,44 @@ async function enforceDirectUrlPhaseGuard(req, res, next) {
         return next();
       }
 
-      // 2b. Part-by-Part or Question-Type drill inside a test (?section=1-13, ?part=2, ?task=2)
-      if (section) {
-        const freeParts = Number(settings.freePartsPerTest ?? 1);
-        const isFirstPart = section === "1" || /^1[-–]/.test(section) || /^p1$/i.test(section);
-        if (freeParts <= 0 || (!isFirstPart && freeParts < 2)) {
-          return blockRequest(req, res, phase, "part_practice_locked");
-        }
-        return next();
-      }
-
-      // 2c. Recent Actual Tests (book=2026 or recent)
+      // 2b. Recent Actual Tests (book=2026 or recent) — check full test quota FIRST
       const isRecent = book === "2026" || book.includes("recent");
       if (isRecent) {
         const freeRecent = Number(settings.freeRecentTestsCount ?? 2);
         if (testNo > freeRecent) {
           return blockRequest(req, res, phase, "recent_test_locked");
         }
+      }
+
+      // 2c. Part-by-Part drill (?part=1..4 or ?task=1..2) -> respects exact Admin freePartsPerTest
+      if (partParam) {
+        const freeParts = Number(settings.freePartsPerTest ?? 1);
+        const partMatch = partParam.match(/(\d+)/);
+        const partNum = partMatch ? parseInt(partMatch[1], 10) : 1;
+        if (freeParts <= 0 || partNum > freeParts) {
+          return blockRequest(req, res, phase, "part_practice_locked");
+        }
         return next();
       }
 
-      // 2d. Full Cambridge Books 12-21: Always free if cambridgeAlwaysFree is true
+      // 2d. Question-Type section drill (?section=1-5, ?section=6-13) -> respects exact Admin freeQuestionTypesPerTest
+      if (sectionParam) {
+        const freeQTypes = Number(settings.freeQuestionTypesPerTest ?? 0);
+        if (freeQTypes <= 0) {
+          return blockRequest(req, res, phase, "question_type_locked");
+        }
+        const startQMatch = sectionParam.match(/^(\d+)/);
+        const startQ = startQMatch ? parseInt(startQMatch[1], 10) : 1;
+        // 1st question type starts at Q1; allow additional sections proportionally when admin sets >= 2
+        if (freeQTypes === 1 && startQ > 1) {
+          return blockRequest(req, res, phase, "question_type_locked");
+        }
+        return next();
+      }
+
+      if (isRecent) return next();
+
+      // 2e. Full Cambridge Books 12-21: Always free if cambridgeAlwaysFree is true
       if (settings.cambridgeAlwaysFree !== false) {
         return next();
       }
