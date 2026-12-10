@@ -6,6 +6,7 @@ const { OAuth2Client } = require("google-auth-library");
 const Account = require("../models/Account");
 const EmailVerification = require("../models/EmailVerification");
 const { sendOtpEmail } = require("../services/otpMailService");
+const { validateAuthenticEmail } = require("../utils/emailGuard");
 
 const router = express.Router();
 
@@ -50,6 +51,10 @@ router.post(["/register/send-otp", "/auth/register/send-otp", "/register"], asyn
     }
     if (!EMAIL_RE.test(email)) {
       return res.status(400).json({ success: false, message: "Please enter a valid email address." });
+    }
+    const emailCheck = await validateAuthenticEmail(email);
+    if (!emailCheck.allowed) {
+      return res.status(400).json({ success: false, code: emailCheck.code, message: emailCheck.message });
     }
     if (password.length < 4) {
       return res.status(400).json({ success: false, message: "Password must be at least 4 characters." });
@@ -123,6 +128,10 @@ router.post(["/register/verify-otp", "/auth/register/verify-otp"], async (req, r
 
     if (!EMAIL_RE.test(email)) {
       return res.status(400).json({ success: false, message: "Valid email is required." });
+    }
+    const emailCheck = await validateAuthenticEmail(email);
+    if (!emailCheck.allowed) {
+      return res.status(400).json({ success: false, code: emailCheck.code, message: emailCheck.message });
     }
     if (!/^\d{6}$/.test(otp)) {
       return res.status(400).json({ success: false, message: "Please enter the 6-digit verification code." });
@@ -200,6 +209,10 @@ router.post(["/register/resend-otp", "/auth/register/resend-otp"], async (req, r
     if (!EMAIL_RE.test(email)) {
       return res.status(400).json({ success: false, message: "Valid email is required." });
     }
+    const emailCheck = await validateAuthenticEmail(email);
+    if (!emailCheck.allowed) {
+      return res.status(400).json({ success: false, code: emailCheck.code, message: emailCheck.message });
+    }
 
     const record = await EmailVerification.findOne({
       email,
@@ -250,6 +263,10 @@ router.post("/login", async (req, res) => {
 
     if (!EMAIL_RE.test(email) || !password) {
       return res.status(400).json({ success: false, message: "Email and password are required." });
+    }
+    const emailCheck = await validateAuthenticEmail(email);
+    if (!emailCheck.allowed) {
+      return res.status(403).json({ success: false, code: emailCheck.code, message: emailCheck.message });
     }
 
     const account = await Account.findOne({ email });
@@ -354,6 +371,10 @@ router.post(["/auth/forgot", "/auth/forgot/send-otp"], async (req, res) => {
     if (!EMAIL_RE.test(email)) {
       return res.status(400).json({ success: false, message: "Please enter a valid email address." });
     }
+    const emailCheck = await validateAuthenticEmail(email);
+    if (!emailCheck.allowed) {
+      return res.status(400).json({ success: false, code: emailCheck.code, message: emailCheck.message });
+    }
 
     const account = await Account.findOne({ email });
     if (!account) return res.json(generic);
@@ -425,6 +446,10 @@ router.post(["/auth/forgot/verify-otp", "/auth/reset-otp"], async (req, res) => 
 
     if (!EMAIL_RE.test(email)) {
       return res.status(400).json({ success: false, message: "Valid email is required." });
+    }
+    const emailCheck = await validateAuthenticEmail(email);
+    if (!emailCheck.allowed) {
+      return res.status(400).json({ success: false, code: emailCheck.code, message: emailCheck.message });
     }
     if (!/^\d{6}$/.test(otp)) {
       return res.status(400).json({ success: false, message: "Please enter the 6-digit reset code." });
