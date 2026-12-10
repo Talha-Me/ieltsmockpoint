@@ -215,9 +215,53 @@ a{color:inherit;}
   -webkit-backdrop-filter:blur(12px);
   border:1px solid rgba(255,255,255,.2);
   border-radius:18px;
-  padding:20px 22px;
-  display:flex;flex-direction:column;gap:14px;
+  padding:18px 20px;
+  display:flex;flex-direction:column;gap:12px;
+  box-shadow:0 18px 40px rgba(5,18,38,.28);
 }
+/* Sleek Compact Animated Live Rank Preview inside Hero */
+.hero-mini-arena{
+  background:rgba(7,24,48,.52);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:13px;
+  padding:11px 13px;
+  display:flex;flex-direction:column;gap:7px;
+}
+.hma-head{
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:'Sora',sans-serif;font-size:.66rem;font-weight:800;
+  letter-spacing:.06em;color:#93c5fd;text-transform:uppercase;
+}
+.hma-dots{display:flex;gap:4px;}
+.hma-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);}
+.hma-dots i:first-child{background:#ef4444;}
+.hma-dots i:nth-child(2){background:#38bdf8;}
+.hma-row{
+  display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px;
+}
+.hma-pos{
+  width:20px;height:20px;border-radius:6px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:'Sora',sans-serif;font-size:.64rem;font-weight:800;
+  background:rgba(255,255,255,.14);color:#fff;
+}
+.hma-row.r1 .hma-pos{background:#f59e0b;color:#0b2b52;}
+.hma-row.r2 .hma-pos{background:#cbd5e1;color:#0b2b52;}
+.hma-row.r3 .hma-pos{background:#ea580c;color:#fff;}
+.hma-bar{height:7px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;}
+.hma-fill{
+  height:100%;border-radius:999px;width:50%;
+  background:linear-gradient(90deg,#38bdf8,#60a5fa);
+  animation:hmaSweep 4.2s ease-in-out infinite;
+}
+.hma-row.r1 .hma-fill{background:linear-gradient(90deg,#f59e0b,#ef4444);--min-w:64%;--max-w:94%;}
+.hma-row.r2 .hma-fill{--min-w:50%;--max-w:82%;animation-delay:.55s;}
+.hma-row.r3 .hma-fill{background:linear-gradient(90deg,#38bdf8,#10b981);--min-w:38%;--max-w:70%;animation-delay:1.1s;}
+@keyframes hmaSweep{0%,100%{width:var(--min-w,48%);}45%,70%{width:var(--max-w,86%);}}
+.hma-val{font-family:'Sora',sans-serif;font-size:.68rem;font-weight:700;color:#eaf2fd;white-space:nowrap;}
+.hma-pulse-track{height:3px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:2px;}
+.hma-pulse-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#ef4444);animation:hmaFill 7s linear infinite;}
+@keyframes hmaFill{to{width:100%;}}
 .utc-card-top{
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
 }
@@ -396,48 +440,38 @@ section.sec-white{background:#fff;border-top:1px solid var(--line);border-bottom
 }
 .ev-cta-row .btn-red{flex:1;min-width:170px;}
 
-/* Collapsible 7-Day Archive Drawer (Eliminates visual clutter!) */
-.archive-drawer{
+/* Clean Always-Visible 7-Day Archive Section */
+.archive-box{
   margin-top:auto;
-  border-top:1px solid #eef2f7;
-  padding-top:12px;
+  border-top:1px dashed #dce5f2;
+  padding-top:13px;
 }
-.archive-toggle{
-  width:100%;
+.archive-head{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:var(--surface);border:1px solid var(--line);
-  border-radius:10px;padding:9px 13px;
-  font-family:inherit;font-size:.8rem;font-weight:700;color:var(--navy);
-  cursor:pointer;transition:all .15s ease;
+  margin-bottom:9px;flex-wrap:wrap;
 }
-.archive-toggle:hover{border-color:#bfd5f5;background:var(--blue-light);color:var(--blue);}
-.archive-toggle .arc-chev{transition:transform .2s ease;display:inline-flex;}
-.archive-drawer.open .archive-toggle .arc-chev{transform:rotate(180deg);}
-.archive-panel{
-  display:none;
-  padding-top:12px;
-}
-.archive-drawer.open .archive-panel{display:block;}
+.archive-head strong{font-family:'Sora',sans-serif;font-size:.78rem;color:var(--navy);}
+.archive-head span{font-size:.71rem;color:var(--muted);font-weight:600;}
 .archive-grid{
   display:grid;
   grid-template-columns:repeat(7,minmax(0,1fr));
-  gap:6px;
+  gap:5px;
 }
 @media(max-width:540px){.archive-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
 .arc-btn{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  padding:7px 4px;border-radius:9px;
-  background:#fff;border:1px solid var(--line);
+  padding:6px 3px;border-radius:9px;
+  background:var(--surface);border:1px solid var(--line);
   cursor:pointer;color:var(--navy);
   transition:all .15s ease;font-family:inherit;
 }
 .arc-btn:hover{border-color:var(--blue);background:var(--blue-light);color:var(--blue);transform:translateY(-1px);}
 .arc-btn.is-locked{opacity:.75;border-color:#fecaca;background:#fff5f5;}
 .arc-btn.is-locked .arc-tag{color:#b91c1c;}
-.arc-day{font-size:.63rem;font-weight:700;color:var(--muted);text-transform:uppercase;}
-.arc-date{font-family:'Sora',sans-serif;font-size:.72rem;font-weight:700;}
-.arc-tag{font-size:.6rem;font-weight:700;color:var(--blue);}
-.archive-note{margin-top:8px;font-size:.73rem;color:var(--muted);}
+.arc-day{font-size:.61rem;font-weight:700;color:var(--muted);text-transform:uppercase;}
+.arc-date{font-family:'Sora',sans-serif;font-size:.71rem;font-weight:700;}
+.arc-tag{font-size:.59rem;font-weight:700;color:var(--blue);}
+.archive-note{margin-top:7px;font-size:.72rem;color:var(--muted);}
 
 /* Compact 3-Step Strip */
 .steps-strip{
@@ -655,6 +689,30 @@ table.lb-table tbody tr:hover{background:#f8fbff;}
           </span>
           <div class="utc-date" id="utcDateLabel">Loading schedule...</div>
         </div>
+
+        <div class="hero-mini-arena" aria-hidden="true">
+          <div class="hma-head">
+            <span>Live Rank Race · Accuracy + Speed</span>
+            <span class="hma-dots"><i></i><i></i><i></i></span>
+          </div>
+          <div class="hma-row r1">
+            <span class="hma-pos">#1</span>
+            <div class="hma-bar"><div class="hma-fill"></div></div>
+            <span class="hma-val">Band 8.5 · 28m</span>
+          </div>
+          <div class="hma-row r2">
+            <span class="hma-pos">#2</span>
+            <div class="hma-bar"><div class="hma-fill"></div></div>
+            <span class="hma-val">Band 8.0 · 31m</span>
+          </div>
+          <div class="hma-row r3">
+            <span class="hma-pos">#3</span>
+            <div class="hma-bar"><div class="hma-fill"></div></div>
+            <span class="hma-val">Band 7.5 · 34m</span>
+          </div>
+          <div class="hma-pulse-track"><i></i></div>
+        </div>
+
         <div class="utc-timer-box">
           <span>Next exam reset in</span>
           <strong id="utcCountdown">--h : --m : --s</strong>
@@ -673,7 +731,7 @@ table.lb-table tbody tr:hover{background:#f8fbff;}
       <div class="sec-bar">
         <div>
           <h2 id="events-h">Today's Live Exams</h2>
-          <p>Choose your track below. Click <strong>Past 7 Days Archive</strong> inside any card if you want to practise missed days.</p>
+          <p>Choose your track below to start today's ranked exam, or practise any of the past 7 days anytime.</p>
         </div>
         <div class="track-switcher" role="tablist" aria-label="Filter daily exam tracks">
           <button type="button" class="ts-btn active" data-group="all">All (4)</button>
@@ -1023,26 +1081,11 @@ table.lb-table tbody tr:hover{background:#f8fbff;}
         '<p class="ev-desc">' + escapeHtml(t.description) + '</p>' +
         attemptHtml +
         '<div class="ev-cta-row">' + ctaHtml + '</div>' +
-        '<div class="archive-drawer">' +
-          '<button type="button" class="archive-toggle js-toggle-archive" aria-expanded="false">' +
-            '<span>Past 7 Days Practice Archive (' + daysList.length + ')</span>' +
-            '<span class="arc-chev"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg></span>' +
-          '</button>' +
-          '<div class="archive-panel">' +
-            '<div class="archive-grid">' + archiveHtml + '</div>' +
-            '<div class="archive-note">Unranked practice mode — does not affect today\'s leaderboard.</div>' +
-          '</div>' +
+        '<div class="archive-box">' +
+          '<div class="archive-head"><strong>Past 7 Days Practice Archive</strong><span>Unranked Practice</span></div>' +
+          '<div class="archive-grid">' + archiveHtml + '</div>' +
+          '<div class="archive-note">Practice attempts don\'t affect today\'s leaderboard.</div>' +
         '</div>';
-
-      var arcToggle = card.querySelector('.js-toggle-archive');
-      if (arcToggle) {
-        arcToggle.onclick = function() {
-          var drawer = arcToggle.closest('.archive-drawer');
-          if (!drawer) return;
-          var isOpen = drawer.classList.toggle('open');
-          arcToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-        };
-      }
 
       card.querySelectorAll('.js-start-daily').forEach(function(btn) {
         btn.onclick = function() {
