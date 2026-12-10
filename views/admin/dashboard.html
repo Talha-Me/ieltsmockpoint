@@ -1013,7 +1013,7 @@ h1, h2, h3, h4, .brand-font {
               <h4 class="fw-bold mb-0" style="color: var(--navy);">Candidate Accounts &amp; VIP Passes</h4>
               <span class="badge rounded-pill" style="background:#eff6ff; color:#1565c9; border:1px solid #bfdbfe; font-size:0.74rem;" id="candShowingLabel">Showing latest</span>
             </div>
-            <p class="text-muted mb-0 small mt-1">Real-time student directory with test activity, band scores, CSV export, and 1-click Premium Pass controls.</p>
+            <p class="text-muted mb-0 small mt-1">Real-time student directory with test activity, band scores, filters, and CSV export.</p>
           </div>
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -1120,11 +1120,10 @@ h1, h2, h3, h4, .brand-font {
                 <th>Test Activity</th>
                 <th>Joined (BD)</th>
                 <th>Plan &amp; Expiry</th>
-                <th class="text-end">1-Click Pass Control</th>
               </tr>
             </thead>
             <tbody id="candidatesTableBody">
-              <tr><td colspan="6" class="text-muted text-center py-4">Authenticate to load candidate accounts...</td></tr>
+              <tr><td colspan="5" class="text-muted text-center py-4">Authenticate to load candidate accounts...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1266,7 +1265,7 @@ async function loadCandidateAccounts(forceAll) {
     const url = '/api/admin/accounts?' + params.toString();
     const res = await fetch(url, { credentials: 'same-origin' });
     if (res.status === 401) {
-      tbody.innerHTML = '<tr><td colspan="6" class="text-muted text-center py-4">Please sign in to view candidate accounts.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="text-muted text-center py-4">Please sign in to view candidate accounts.</td></tr>';
       return;
     }
     const data = await res.json();
@@ -1305,7 +1304,7 @@ async function loadCandidateAccounts(forceAll) {
     if (loadAllBtn) loadAllBtn.style.display = accounts.length < matchedTotal ? 'inline-flex' : 'none';
 
     if (!accounts.length) {
-      tbody.innerHTML = '<tr><td colspan="6" class="text-muted text-center py-5"><i class="fa fa-user-slash fs-4 d-block mb-2 opacity-50"></i>No candidates matched this filter.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" class="text-muted text-center py-5"><i class="fa fa-user-slash fs-4 d-block mb-2 opacity-50"></i>No candidates matched this filter.</td></tr>';
       return;
     }
 
@@ -1362,18 +1361,10 @@ async function loadCandidateAccounts(forceAll) {
           <div class="text-muted" style="font-size:0.72rem;">${relJoined}</div>
         </td>
         <td>${planHtml}</td>
-        <td class="text-end">
-          <div class="cand-pass-btns">
-            <button type="button" class="cand-pass-btn btn-m1" onclick="setAccountPremium('${acc._id}', true, '1m', 30)" title="Grant 30 Days">+1M</button>
-            <button type="button" class="cand-pass-btn btn-m3" onclick="setAccountPremium('${acc._id}', true, '3m', 90)" title="Grant 90 Days">+3M</button>
-            <button type="button" class="cand-pass-btn btn-life" onclick="setAccountPremium('${acc._id}', true, 'lifetime', 0)" title="Grant Lifetime VIP">VIP</button>
-            ${activePrem ? `<button type="button" class="cand-pass-btn btn-rev" onclick="setAccountPremium('${acc._id}', false, 'free', 0)" title="Revoke Premium">Revoke</button>` : ''}
-          </div>
-        </td>
       </tr>`;
     }).join('');
   } catch (err) {
-    tbody.innerHTML = '<tr><td colspan="6" class="text-danger text-center py-4">Failed to load accounts.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" class="text-danger text-center py-4">Failed to load accounts.</td></tr>';
   }
 }
 
