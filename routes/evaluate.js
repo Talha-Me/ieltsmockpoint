@@ -6,6 +6,7 @@ const Groq = require("groq-sdk");
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 const DailyAiUsage = require("../models/DailyAiUsage");
 const SystemSettings = require("../models/SystemSettings");
+const { getVerifiedUserAccess } = require("../utils/phaseGuard");
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
@@ -49,20 +50,24 @@ function getClientFingerprints(req) {
     .digest("hex")
     .substring(0, 24);
 
-  const userEmail =
+  // Security: NEVER trust req.body.userEmail (prevents unauthenticated spoofing)
+  const rawEmail =
     req.session?.user?.email ||
+    req.session?.candidate?.email ||
     req.session?.account?.email ||
     req.user?.email ||
-    req.body?.userEmail ||
     null;
+  const userEmail =
+    rawEmail && String(rawEmail).toLowerCase().trim() !== "guest@ieltsmockpoint.com"
+      ? String(rawEmail).toLowerCase().trim()
+      : null;
 
-  const isVip = !!(req.session?.user?.isPaid || req.session?.account?.isPaid);
-
-  return { deviceId, ipHash, userEmail, isVip };
+  return { deviceId, ipHash, userEmail };
 }
 
 function getTodayDateString() {
-  return new Date().toISOString().slice(0, 10);
+  // Reset daily AI quota at 12:00 AM Bangladesh Time (UTC+6)
+  return new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
 // Resilient promise timeout helper: grants full 25s for natural generation
@@ -82,10 +87,16 @@ function withTimeout(promise, ms = 25000, label = "AI API call") {
 // Anti-Abuse & Daily Quota Guard (Device + User + IP Hash tracking)
 async function verifyAndRecordAiUsage(req, type = "writing") {
   const settings = (await SystemSettings.findOne({ key: "global_config" }).lean()) || {};
-  const phase = settings.currentPhase || 1;
-  const dailyLimit = settings.freeAiWritingPerDay ?? 3;
-  const { deviceId, ipHash, userEmail, isVip } = getClientFingerprints(req);
+  const phase = Number(settings.currentPhase || 1);
+  const dailyLimit = Number(settings.freeAiWritingPerDay ?? 3);
+  const { deviceId, ipHash, userEmail } = getClientFingerprints(req);
+  const access = await getVerifiedUserAccess(req);
   const today = getTodayDateString();
+
+  // Admin always has unlimited AI evaluations
+  if (access.isAdmin) {
+    return { allowed: true, remaining: 999, isVip: true, dailyLimit };
+  }
 
   // Phase 1 (100% Free / Open Growth)
   if (phase === 1) {
@@ -123,7 +134,7 @@ async function verifyAndRecordAiUsage(req, type = "writing") {
   }
 
   // Phase 2 (Freemium / Lead Gen) & Phase 3 (Monetization):
-  const isLoggedIn = !!(userEmail || req.session?.user || req.session?.account);
+  const isLoggedIn = !!(access.isLoggedIn || userEmail);
   if (phase >= 2 && !isLoggedIn) {
     return {
       allowed: false,
@@ -134,8 +145,8 @@ async function verifyAndRecordAiUsage(req, type = "writing") {
     };
   }
 
-  // Phase 3 VIP Pass check
-  if (phase === 3 && isVip) {
+  // Phase 3 verified MongoDB Premium / VIP Pass check (cannot be spoofed)
+  if (phase === 3 && access.isPremium) {
     return { allowed: true, remaining: 999, isVip: true, dailyLimit };
   }
 
@@ -468,21 +479,22 @@ async function evaluateSingleEssay(topic, essay, explicitTaskType) {
 router.get(["/api/ai-usage-status", "/ai-usage-status"], async (req, res) => {
   try {
     const settings = (await SystemSettings.findOne({ key: "global_config" }).lean()) || {};
-    const phase = settings.currentPhase || 1;
-    const dailyLimit = settings.freeAiWritingPerDay ?? 3;
-    const { deviceId, ipHash, userEmail, isVip } = getClientFingerprints(req);
+    const phase = Number(settings.currentPhase || 1);
+    const dailyLimit = Number(settings.freeAiWritingPerDay ?? 3);
+    const { deviceId, ipHash, userEmail } = getClientFingerprints(req);
+    const access = await getVerifiedUserAccess(req);
     const today = getTodayDateString();
 
-    if (phase === 1) {
-      return res.json({ success: true, phase, remaining: 999, dailyLimit, isVip: false });
+    if (phase === 1 || access.isAdmin) {
+      return res.json({ success: true, phase, remaining: 999, dailyLimit, isVip: access.isAdmin });
     }
 
-    const isLoggedIn = !!(userEmail || req.session?.user || req.session?.account);
+    const isLoggedIn = !!(access.isLoggedIn || userEmail);
     if (!isLoggedIn) {
       return res.json({ success: true, phase, remaining: 0, dailyLimit, authRequired: true, isVip: false });
     }
 
-    if (phase === 3 && isVip) {
+    if (phase === 3 && access.isPremium) {
       return res.json({ success: true, phase, remaining: 999, dailyLimit, isVip: true });
     }
 
