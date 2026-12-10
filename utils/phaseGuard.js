@@ -108,9 +108,9 @@ async function enforceDirectUrlPhaseGuard(req, res, next) {
     const p = req.path.toLowerCase();
     const q = req.query || {};
 
-    // 1. Full Mock Tests (/test3?mockNumber=...)
-    if (p === "/test3" || p.startsWith("/test3/")) {
-      const rawMock = String(q.mockNumber || q.mock || "1").trim();
+    // Helper for Full Mock quota check (used by /test3, /test3.html, /api/mockTest, /api/full-mock-v2, /api/getWritingData)
+    function isFullMockNumberBlocked(rawMockVal) {
+      const rawMock = String(rawMockVal || "1").trim();
       const numMatch = rawMock.match(/(\d+)/);
       const mockNum = numMatch ? parseInt(numMatch[1], 10) : 1;
       let freeLimit = Number(settings.freeFullMocksCount ?? 1);
@@ -121,14 +121,32 @@ async function enforceDirectUrlPhaseGuard(req, res, next) {
       } else {
         freeLimit = Number(settings.freeAcademicMocksCount ?? freeLimit);
       }
-      if (mockNum > freeLimit) {
+      return mockNum > freeLimit;
+    }
+
+    // 1. Full Mock Tests (/test3, /test3.html, and Full Mock JSON APIs)
+    if (p === "/test3" || p === "/test3.html" || p.startsWith("/test3/")) {
+      if (isFullMockNumberBlocked(q.mockNumber || q.mock || "1")) {
+        return blockRequest(req, res, phase, "full_mock_locked");
+      }
+      return next();
+    }
+    if (p === "/api/mocktest" || p === "/api/getwritingdata") {
+      if (isFullMockNumberBlocked(q.mockNumber || q.mockID || q.mock || "1")) {
+        return blockRequest(req, res, phase, "full_mock_locked");
+      }
+      return next();
+    }
+    const fullMockV2ApiMatch = p.match(/^\/api\/full-mock-v2\/([^/]+)\/[^/]+\/?$/i);
+    if (fullMockV2ApiMatch) {
+      if (isFullMockNumberBlocked(decodeURIComponent(fullMockV2ApiMatch[1] || "1"))) {
         return blockRequest(req, res, phase, "full_mock_locked");
       }
       return next();
     }
 
-    // 2. Cambridge & Recent Reading / Listening / Writing V2 + Clean Writing Routes
-    const cleanWritingMatch = p.match(/^\/cambridge\/writing\/(?:(gt)\/)?([^/]+)\/(\d+)\/?$/i);
+    // 2. Cambridge & Recent Reading / Listening / Writing V2 + Clean Writing Routes (Academic & GT)
+    const cleanWritingMatch = p.match(/^\/cambridge\/(?:writing\/(?:(gt)\/)?|(gt)-writing\/)([^/]+)\/(\d+)\/?$/i);
     if (
       p === "/cambridge-reading-v2" ||
       p === "/cambridge-reading-test-v2" ||
@@ -138,10 +156,10 @@ async function enforceDirectUrlPhaseGuard(req, res, next) {
       cleanWritingMatch
     ) {
       const book = cleanWritingMatch
-        ? String(cleanWritingMatch[2] || "").trim().toLowerCase()
+        ? String(cleanWritingMatch[3] || "").trim().toLowerCase()
         : String(q.book || "").trim().toLowerCase();
       const testNo = cleanWritingMatch
-        ? (parseInt(cleanWritingMatch[3], 10) || 1)
+        ? (parseInt(cleanWritingMatch[4], 10) || 1)
         : (parseInt(String(q.test || "1"), 10) || 1);
       const practice = String(q.practice || "").trim().toLowerCase();
       const partParam = String(q.part || q.task || "").trim();
@@ -185,8 +203,9 @@ async function enforceDirectUrlPhaseGuard(req, res, next) {
         }
         const startQMatch = sectionParam.match(/^(\d+)/);
         const startQ = startQMatch ? parseInt(startQMatch[1], 10) : 1;
-        // 1st question type starts at Q1; allow additional sections proportionally when admin sets >= 2
-        if (freeQTypes === 1 && startQ > 1) {
+        // 1st question type starts at Q1; each extra allowed Q-type covers ~5 questions on average
+        const maxAllowedStartQ = freeQTypes === 1 ? 1 : (freeQTypes * 5);
+        if (startQ > maxAllowedStartQ) {
           return blockRequest(req, res, phase, "question_type_locked");
         }
         return next();
@@ -201,9 +220,16 @@ async function enforceDirectUrlPhaseGuard(req, res, next) {
       return blockRequest(req, res, phase, "cambridge_locked");
     }
 
-    // 3. Practice Hub Question-Type Runners (/reading-practice, /listening-practice, /writing-practice)
-    if (p === "/reading-practice" || p === "/listening-practice" || p === "/writing-practice") {
-      const rawPrac = String(q.pracNumber || q.set || "1").trim();
+    // 3. Practice Hub Question-Type Runners & JSON Data APIs
+    if (
+      p === "/reading-practice" ||
+      p === "/listening-practice" ||
+      p === "/writing-practice" ||
+      p === "/api/pracdatareading" ||
+      p === "/api/pracdatalistening" ||
+      p === "/api/pracdatawriting"
+    ) {
+      const rawPrac = String(q.pracNumber || q.set || q.practiceSet || "1").trim();
       const numMatch = rawPrac.match(/(\d+)/);
       const setNum = numMatch ? parseInt(numMatch[1], 10) : 1;
       const freeSets = Number(settings.freePracticeHubSets ?? 2);
@@ -230,8 +256,8 @@ async function enforceDirectUrlPhaseGuard(req, res, next) {
       return next();
     }
 
-    // 5. Speaking Mock Tests (/speaking-test?id=...&part=...)
-    if (p === "/speaking-test") {
+    // 5. Speaking Mock Tests (/speaking-test & /speaking-practice)
+    if (p === "/speaking-test" || p === "/speaking-practice") {
       const idNum = parseInt(String(q.id || "1"), 10) || 1;
       const freeSpeaking = Number(settings.freeSpeakingTestsCount ?? 1);
       if (idNum > freeSpeaking) {

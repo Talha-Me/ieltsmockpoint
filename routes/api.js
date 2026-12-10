@@ -194,7 +194,7 @@
 //   }
 // });
 
-// router.get("/user-information-for-admin-better", async (req, res) => {
+// router.get("/user-information-for-admin-better", requireAdminAuth, async (req, res) => {
 //   const { email } = req.query;
 //   try {
 //     const user = await User.findOne({ email: email });
@@ -211,7 +211,7 @@
 //   }
 // });
 
-// router.get("/notification-information-for-admin", async (req, res) => {
+// router.get("/notification-information-for-admin", requireAdminAuth, async (req, res) => {
 //   try {
 //     const notifications = await AdminNotifs.find({});
 //     res.json(notifications);
@@ -639,7 +639,7 @@
 //   }
 // });
 
-// router.get("/user-information-for-admin-better", async (req, res) => {
+// router.get("/user-information-for-admin-better", requireAdminAuth, async (req, res) => {
 //   const { email } = req.query;
 //   try {
 //     const user = await User.findOne({ email: email });
@@ -656,7 +656,7 @@
 //   }
 // });
 
-// router.get("/notification-information-for-admin", async (req, res) => {
+// router.get("/notification-information-for-admin", requireAdminAuth, async (req, res) => {
 //   try {
 //     const notifications = await AdminNotifs.find({});
 //     res.json(notifications);
@@ -1869,7 +1869,7 @@ router.get("/user-information-for-admin", (req, res) => {
   }
 });
 
-router.get("/user-information-for-admin-better", async (req, res) => {
+router.get("/user-information-for-admin-better", requireAdminAuth, async (req, res) => {
   const { email } = req.query;
   try {
     const user = await User.findOne({ email: email });
@@ -1886,7 +1886,7 @@ router.get("/user-information-for-admin-better", async (req, res) => {
   }
 });
 
-router.get("/notification-information-for-admin", async (req, res) => {
+router.get("/notification-information-for-admin", requireAdminAuth, async (req, res) => {
   try {
     const notifications = await AdminNotifs.find({});
     res.json(notifications);
