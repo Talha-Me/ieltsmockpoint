@@ -2223,17 +2223,10 @@ router.get("/admin/qa-check", requireAdminAuth, async (req, res) => {
 router.get("/admin/accounts", requireAdminAuth, async (req, res) => {
   try {
     const q = String(req.query.search || "").trim();
+    const filterType = String(req.query.filter || "all").toLowerCase();
+    const sortType = String(req.query.sort || "newest").toLowerCase();
     const limitParam = String(req.query.limit || "200").toLowerCase();
     const rowLimit = limitParam === "all" ? 5000 : Math.min(5000, Math.max(50, parseInt(limitParam, 10) || 200));
-
-    const filter = q
-      ? {
-          $or: [
-            { name: { $regex: q, $options: "i" } },
-            { email: { $regex: q, $options: "i" } }
-          ]
-        }
-      : {};
 
     const nowUtc = new Date();
     const BD_OFFSET_MS = 6 * 60 * 60 * 1000;
@@ -2241,11 +2234,49 @@ router.get("/admin/accounts", requireAdminAuth, async (req, res) => {
     const startOfTodayBdUtc = new Date(
       Date.UTC(nowBd.getUTCFullYear(), nowBd.getUTCMonth(), nowBd.getUTCDate()) - BD_OFFSET_MS
     );
+    const startOf7dBdUtc = new Date(startOfTodayBdUtc.getTime() - 6 * 24 * 60 * 60 * 1000);
 
-    const [accounts, matchedCount, totalCount, googleCount, localCount, premiumCount, todayCount] = await Promise.all([
+    const andClauses = [];
+    if (q) {
+      andClauses.push({
+        $or: [
+          { name: { $regex: q, $options: "i" } },
+          { email: { $regex: q, $options: "i" } }
+        ]
+      });
+    }
+    if (filterType === "premium") {
+      andClauses.push({
+        isPremium: true,
+        $or: [{ premiumExpiresAt: null }, { premiumExpiresAt: { $gt: nowUtc } }]
+      });
+    } else if (filterType === "free") {
+      andClauses.push({
+        $or: [
+          { isPremium: { $ne: true } },
+          { premiumExpiresAt: { $lte: nowUtc } }
+        ]
+      });
+    } else if (filterType === "google") {
+      andClauses.push({ provider: "google" });
+    } else if (filterType === "local") {
+      andClauses.push({ provider: { $ne: "google" } });
+    } else if (filterType === "today") {
+      andClauses.push({ createdAt: { $gte: startOfTodayBdUtc } });
+    } else if (filterType === "7d") {
+      andClauses.push({ createdAt: { $gte: startOf7dBdUtc } });
+    }
+
+    const filter = andClauses.length ? { $and: andClauses } : {};
+    let sortSpec = { createdAt: -1 };
+    if (sortType === "oldest") sortSpec = { createdAt: 1 };
+    else if (sortType === "name") sortSpec = { name: 1, createdAt: -1 };
+    else if (sortType === "premium") sortSpec = { isPremium: -1, createdAt: -1 };
+
+    const [accountsRaw, matchedCount, totalCount, googleCount, localCount, premiumCount, todayCount, weekCount] = await Promise.all([
       Account.find(filter)
         .select("name email provider role isPremium plan premiumExpiresAt paymentProvider lastTransactionId createdAt")
-        .sort({ createdAt: -1 })
+        .sort(sortSpec)
         .limit(rowLimit)
         .lean(),
       Account.countDocuments(filter),
@@ -2256,8 +2287,66 @@ router.get("/admin/accounts", requireAdminAuth, async (req, res) => {
         isPremium: true,
         $or: [{ premiumExpiresAt: null }, { premiumExpiresAt: { $gt: nowUtc } }]
       }),
-      Account.countDocuments({ createdAt: { $gte: startOfTodayBdUtc } })
+      Account.countDocuments({ createdAt: { $gte: startOfTodayBdUtc } }),
+      Account.countDocuments({ createdAt: { $gte: startOf7dBdUtc } })
     ]);
+
+    // Enrich returned accounts with real test activity stats from StudentTestRecord
+    const emails = accountsRaw.map(a => String(a.email || "").toLowerCase().trim()).filter(Boolean);
+    const activityMap = new Map();
+    if (emails.length) {
+      try {
+        const agg = await StudentTestRecord.aggregate([
+          { $match: { userEmail: { $in: emails } } },
+          {
+            $group: {
+              _id: { $toLower: "$userEmail" },
+              testsCount: { $sum: 1 },
+              avgBand: {
+                $avg: {
+                  $let: {
+                    vars: {
+                      b: {
+                        $ifNull: [
+                          "$overallBand",
+                          { $ifNull: ["$listeningBand", { $ifNull: ["$readingBand", { $ifNull: ["$writingBand", "$speakingBand"] }] }] }
+                        ]
+                      }
+                    },
+                    in: { $cond: [{ $gt: ["$$b", 0] }, "$$b", null] }
+                  }
+                }
+              },
+              lastActiveAt: { $max: "$createdAt" }
+            }
+          }
+        ]);
+        for (const row of agg) {
+          activityMap.set(row._id, {
+            testsCount: row.testsCount || 0,
+            avgBand: row.avgBand ? Math.round(row.avgBand * 10) / 10 : null,
+            lastActiveAt: row.lastActiveAt || null
+          });
+        }
+      } catch (aggErr) {
+        console.warn("Account activity enrichment skipped:", aggErr.message);
+      }
+    }
+
+    let accounts = accountsRaw.map(a => {
+      const em = String(a.email || "").toLowerCase().trim();
+      const act = activityMap.get(em) || { testsCount: 0, avgBand: null, lastActiveAt: null };
+      return {
+        ...a,
+        testsCount: act.testsCount,
+        avgBand: act.avgBand,
+        lastActiveAt: act.lastActiveAt
+      };
+    });
+
+    if (sortType === "active") {
+      accounts.sort((a, b) => (b.testsCount || 0) - (a.testsCount || 0));
+    }
 
     return res.json({
       success: true,
@@ -2268,7 +2357,8 @@ router.get("/admin/accounts", requireAdminAuth, async (req, res) => {
         google: googleCount,
         local: localCount,
         premium: premiumCount,
-        today: todayCount
+        today: todayCount,
+        week: weekCount
       }
     });
   } catch (err) {
