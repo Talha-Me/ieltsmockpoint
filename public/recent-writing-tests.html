@@ -640,6 +640,21 @@ footer{border-top:1px solid var(--line);padding:56px 0 32px;background:var(--sur
   opacity: 0.55 !important;
   pointer-events: none !important;
 }
+.btn-outline.is-part-locked {
+  background: rgba(241, 246, 253, 0.9) !important;
+  border-color: #cbd5e1 !important;
+  color: #64748b !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.btn-outline.is-part-locked:hover {
+  border-color: rgba(224, 32, 45, 0.4) !important;
+  color: #e0202d !important;
+  background: #fef2f2 !important;
+}
 .card-center-lock {
   position: absolute;
   top: 46%;
@@ -1766,11 +1781,30 @@ function closeUnlockModal() {
 window.openUnlockModal = openUnlockModal;
 window.closeUnlockModal = closeUnlockModal;
 
+function isRecentWritingPartLocked(partIdx) {
+  if (recentPhase === 1) return false;
+  let user = null;
+  try { user = JSON.parse(localStorage.getItem('user') || 'null'); } catch(e) {}
+  const isLoggedIn = !!(user && (user.email || user.name));
+  const isPremium = !!(user && (user.isPremium || user.role === 'admin' || user.plan === 'premium'));
+  if (recentPhase === 2 && isLoggedIn) return false;
+  if (recentPhase === 3 && isPremium) return false;
+  const allowedParts = recentSettings.freePartsPerTest !== undefined ? Number(recentSettings.freePartsPerTest) : 1;
+  return partIdx >= allowedParts;
+}
+
 function applyRecentTestsPhaseQuotas() {
   for (let t = 1; t <= 30; t++) {
     const card = document.getElementById('card-2026-' + t);
     if (!card) continue;
     card.querySelectorAll('.card-center-lock, .card-bottom-unlock').forEach(el => el.remove());
+    const taskBtns = card.querySelectorAll('.card-actions a.btn-outline');
+    taskBtns.forEach((btn, idx) => {
+      if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+      btn.classList.remove('is-part-locked');
+      btn.innerHTML = btn.dataset.origHtml;
+      btn.onclick = null;
+    });
     if (isRecentWritingTestLocked(t)) {
       card.classList.add('is-locked');
       card.onclick = function(e) { e.preventDefault(); openUnlockModal(); };
@@ -1779,6 +1813,13 @@ function applyRecentTestsPhaseQuotas() {
     } else {
       card.classList.remove('is-locked');
       card.onclick = null;
+      taskBtns.forEach((btn, idx) => {
+        if (isRecentWritingPartLocked(idx)) {
+          btn.classList.add('is-part-locked');
+          btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> ' + btn.dataset.origHtml;
+          btn.onclick = function(e) { e.preventDefault(); e.stopPropagation(); openUnlockModal(); };
+        }
+      });
     }
   }
 }

@@ -519,6 +519,42 @@ a{color:inherit;}
 .qtype-ico{color:var(--blue);display:flex;align-items:center;}
 .qtype-tag{font-size:.72rem;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line);padding:3px 7px;border-radius:6px;}
 .qtype-btn:hover .qtype-tag{background:var(--blue-light);border-color:#bfdbfe;color:var(--blue);}
+.part-row.locked, .qtype-btn.locked {
+  background: rgba(241, 246, 253, 0.85) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-color: #dbeafe !important;
+  color: #64748b !important;
+  cursor: pointer;
+}
+.part-row.locked .part-badge { background: #e0edfe !important; color: #64748b !important; }
+.part-row.locked .part-name, .part-row.locked .part-sub { color: #64748b !important; }
+.part-row.locked:hover, .qtype-btn.locked:hover {
+  border-color: rgba(224, 32, 45, 0.35) !important;
+  background: #fef2f2 !important;
+  transform: translateY(-1px);
+}
+.ps-lock-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  color: #0b2b52;
+  flex-shrink: 0;
+  transition: all .2s ease;
+}
+.part-row.locked:hover .ps-lock-glass, .qtype-btn.locked:hover .ps-lock-glass {
+  border-color: rgba(224, 32, 45, 0.4);
+  color: #e0202d;
+  transform: scale(1.08);
+}
 
 /* SEO CONTENT & FACTS SECTION */
 .seo{padding:70px 0;border-top:1px solid var(--line);background:#fff;}
@@ -3211,22 +3247,41 @@ function openPracticeModal(book, test) {
     <div class="parts-list">
   `;
 
-  cfg.passages.forEach(p => {
-    html += `
-      <a href="/cambridge-reading-v2?book=${book}&test=${test}&part=${p.part}" class="part-row">
-        <div class="part-row-left">
-          <div class="part-badge">${p.num}</div>
-          <div>
-            <div class="part-name">${p.title}</div>
-            <div class="part-sub">${p.sub}</div>
+  cfg.passages.forEach((p, idx) => {
+    const pLocked = isRecentPartLocked(idx);
+    if (!pLocked) {
+      html += `
+        <a href="/cambridge-reading-v2?book=${book}&test=${test}&part=${p.part}" class="part-row">
+          <div class="part-row-left">
+            <div class="part-badge">${p.num}</div>
+            <div>
+              <div class="part-name">${p.title}</div>
+              <div class="part-sub">${p.sub}</div>
+            </div>
+          </div>
+          <div class="part-row-right">
+            <span class="part-qtag">${p.q}</span>
+            <svg class="part-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </a>
+      `;
+    } else {
+      html += `
+        <div class="part-row locked" onclick="openUnlockModal()" title="Locked passage">
+          <div class="part-row-left">
+            <div class="part-badge">${p.num}</div>
+            <div>
+              <div class="part-name">${p.title}</div>
+              <div class="part-sub">${p.sub}</div>
+            </div>
+          </div>
+          <div class="part-row-right">
+            <span class="part-qtag">${p.q}</span>
+            ${recentLockGlassSvg}
           </div>
         </div>
-        <div class="part-row-right">
-          <span class="part-qtag">${p.q}</span>
-          <svg class="part-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-        </div>
-      </a>
-    `;
+      `;
+    }
   });
 
   html += `
@@ -3241,18 +3296,36 @@ function openPracticeModal(book, test) {
     <div class="qtype-grid">
   `;
 
-  cfg.qtypes.forEach(q => {
-    html += `
-      <a href="/cambridge-reading-v2?book=${book}&test=${test}&section=${q.sec}" class="qtype-btn">
-        <div class="qtype-info">
-          <span class="qtype-ico">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          </span>
-          <span>${q.title}</span>
+  cfg.qtypes.forEach((q, idx) => {
+    const qLocked = isRecentQTypeLocked(idx);
+    if (!qLocked) {
+      html += `
+        <a href="/cambridge-reading-v2?book=${book}&test=${test}&section=${q.sec}" class="qtype-btn">
+          <div class="qtype-info">
+            <span class="qtype-ico">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+            <span>${q.title}</span>
+          </div>
+          <span class="qtype-tag">${q.q}</span>
+        </a>
+      `;
+    } else {
+      html += `
+        <div class="qtype-btn locked" onclick="openUnlockModal()" title="Locked question type">
+          <div class="qtype-info">
+            <span class="qtype-ico" style="color:#94a3b8;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+            <span>${q.title}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="qtype-tag">${q.q}</span>
+            ${recentLockGlassSvg}
+          </div>
         </div>
-        <span class="qtype-tag">${q.q}</span>
-      </a>
-    `;
+      `;
+    }
   });
 
   html += `</div>`;
@@ -3294,6 +3367,26 @@ function isRecentTestLocked(testNo) {
   return Number(testNo) > freeRecent;
 }
 
+function isRecentPartLocked(idx) {
+  if (recentPhase === 1) return false;
+  const user = getRecentUserAccessState();
+  if (recentPhase === 2 && user.isLoggedIn) return false;
+  if (recentPhase === 3 && user.isPremium) return false;
+  const allowed = recentSettings.freePartsPerTest !== undefined ? Number(recentSettings.freePartsPerTest) : 1;
+  return idx >= allowed;
+}
+
+function isRecentQTypeLocked(idx) {
+  if (recentPhase === 1) return false;
+  const user = getRecentUserAccessState();
+  if (recentPhase === 2 && user.isLoggedIn) return false;
+  if (recentPhase === 3 && user.isPremium) return false;
+  const allowed = recentSettings.freeQuestionTypesPerTest !== undefined ? Number(recentSettings.freeQuestionTypesPerTest) : 0;
+  return idx >= allowed;
+}
+
+const recentLockGlassSvg = '<span class="ps-lock-glass" title="Locked item"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>';
+
 function openUnlockModal(phaseOverride) {
   const phase = phaseOverride || recentPhase;
   const uModal = document.getElementById('psUnlockModal');
@@ -3334,11 +3427,12 @@ function openUnlockModal(phaseOverride) {
       iconWrap.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
     }
     if (tagBadge) { tagBadge.style.background = '#eaf2fd'; tagBadge.style.color = '#1565c9'; tagBadge.textContent = 'FREE ACCOUNT REQUIRED'; }
-    if (titleEl) titleEl.textContent = 'Sign In to Unlock Tests 3–5';
+    if (titleEl) titleEl.textContent = 'Sign In to Unlock All 30 Tests';
     if (descEl) descEl.textContent = 'Create a free account or sign in to practice all 30 Recent Reading Actual Tests with complete passage evidence and answers.';
     if (primaryBtn) { primaryBtn.href = '/login?redirect=' + currUrl; primaryBtn.innerHTML = '<span>Sign In / Create Free Account</span> &rarr;'; }
     if (secondaryAction) { secondaryAction.style.display = 'none'; }
   }
+  uModal.style.zIndex = '200000';
   uModal.classList.add('open');
 }
 

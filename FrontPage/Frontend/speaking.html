@@ -890,50 +890,84 @@ footer {
 <script src="/auth-nav.js"></script>
 
 <style id="speaking-quota-lock-styles">
-/* Glassy Lock Badge & Disabled Action for Speaking Cards */
+/* Soft Ice-Blue Frosted Blur-Glass Lock for Speaking Cards */
 .sp-card.is-locked {
-  position: relative;
+  position: relative !important;
+  background: #f1f6fd !important;
+  border: 1.5px solid #dbeafe !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 18px rgba(21, 101, 201, 0.05) !important;
   transition: transform 0.2s, box-shadow 0.2s;
 }
-.sp-card.is-locked .btn-red {
-  background: #f1f5f9 !important;
-  color: #475569 !important;
-  border: 1px solid #cbd5e1 !important;
+.sp-card.is-locked .sp-title,
+.sp-card.is-locked .sp-cue {
+  opacity: 0.72;
+}
+.sp-card.is-locked .sp-card-actions a.btn-red {
+  background: rgba(224, 32, 45, 0.42) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  border: none !important;
   box-shadow: none !important;
-  cursor: pointer !important;
+  pointer-events: none !important;
 }
-.sp-card.is-locked .btn-red:hover {
-  background: #e2e8f0 !important;
-  color: #0f172a !important;
+.sp-card.is-locked .sp-card-actions .part-wrap {
+  opacity: 0.52 !important;
+  pointer-events: none !important;
 }
-.sp-card-glass-lock {
+.sp-card .card-center-lock {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.92);
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  pointer-events: none;
+}
+.sp-card .center-lock-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1.5px solid rgba(148, 163, 184, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.98);
+  box-shadow: 0 10px 26px rgba(21, 101, 201, 0.18), 0 2px 6px rgba(0, 0, 0, 0.04);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
-  z-index: 5;
-  cursor: pointer;
-  transition: transform 0.2s, background 0.2s;
+  transition: all 0.25s ease;
 }
-.sp-card-glass-lock:hover {
+.sp-card .center-lock-circle svg {
+  fill: #0b2b52 !important;
+  width: 24px !important;
+  height: 24px !important;
+  display: block;
+}
+.sp-card.is-locked:hover .center-lock-circle {
   transform: scale(1.08);
-  background: #ffffff;
+  box-shadow: 0 14px 32px rgba(224, 32, 45, 0.22);
+  border-color: rgba(224, 32, 45, 0.35);
 }
-.sp-card-glass-lock svg {
-  width: 18px;
-  height: 18px;
-  stroke: #0b2b52;
+.sp-card.is-locked:hover .center-lock-circle svg {
+  fill: #e0202d !important;
 }
+.sp-card .card-bottom-unlock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: #64748b;
+  user-select: none;
+}
+.sp-card .card-bottom-unlock svg {
+  stroke: #64748b;
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0;
+}
+.sp-card.is-locked:hover .card-bottom-unlock { color: #e0202d; }
+.sp-card.is-locked:hover .card-bottom-unlock svg { stroke: #e0202d; }
 
 /* Modal overlay */
 .ps-modal-overlay {
@@ -3204,22 +3238,21 @@ async function checkAndApplySpeakingQuotas() {
 
 function lockSpeakingCard(card, testNo, phase) {
   card.classList.add('is-locked');
-  card.querySelectorAll('.sp-card-glass-lock').forEach(el => el.remove());
+  card.querySelectorAll('.sp-card-glass-lock, .card-center-lock, .card-bottom-unlock').forEach(el => el.remove());
 
-  const lockBadge = document.createElement('div');
-  lockBadge.className = 'sp-card-glass-lock';
-  lockBadge.title = phase === 3 ? 'Premium required' : 'Login required';
-  lockBadge.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
-  lockBadge.onclick = (e) => {
+  const btnLabel = phase === 3 ? 'Unlock Premium' : 'Unlock Test';
+  card.insertAdjacentHTML('beforeend',
+    '<div class="card-center-lock" aria-hidden="true"><div class="center-lock-circle"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></div></div>' +
+    '<div class="card-bottom-unlock"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg><span>' + btnLabel + ' &rsaquo;</span></div>'
+  );
+  card.onclick = (e) => {
     e.preventDefault();
-    e.stopPropagation();
     openUnlockModal(phase);
   };
-  card.appendChild(lockBadge);
 
   const mainBtn = card.querySelector('.sp-card-actions a.btn-red');
   if (mainBtn) {
-    mainBtn.innerHTML = (phase === 3 ? 'Unlock Premium' : 'Unlock Test') + ' &rarr;';
+    mainBtn.innerHTML = btnLabel + ' &rarr;';
     mainBtn.onclick = (e) => {
       e.preventDefault();
       openUnlockModal(phase);
