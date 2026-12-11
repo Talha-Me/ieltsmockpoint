@@ -4257,6 +4257,67 @@ router.post("/admin/push/send", requireAdminAuth, async (req, res) => {
   }
 });
 
+// Upload custom Email Campaign banner image directly to Cloudflare R2
+router.post("/admin/upload-email-banner", requireAdminAuth, async (req, res) => {
+  try {
+    const dataUrl = String(req.body?.dataUrl || "");
+    const rawName = String(req.body?.filename || "banner.png").replace(/[^a-zA-Z0-9._-]/g, "_");
+    const m = dataUrl.match(/^data:(image\/(?:png|jpeg|jpg|webp|gif));base64,(.+)$/i);
+    if (!m) {
+      return res.status(400).json({ success: false, message: "Please select a valid PNG, JPG, WEBP, or GIF image." });
+    }
+    const contentType = m[1].toLowerCase();
+    const body = Buffer.from(m[2], "base64");
+    if (body.length > 5 * 1024 * 1024) {
+      return res.status(400).json({ success: false, message: "Image must be under 5 MB." });
+    }
+
+    const endpoint = (process.env.R2_ENDPOINT || `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`).replace(/\/+$/, "");
+    const bucket = process.env.R2_BUCKET;
+    const accessKey = process.env.R2_ACCESS_KEY_ID;
+    const secretKey = process.env.R2_SECRET_ACCESS_KEY;
+    const publicUrl = (process.env.R2_PUBLIC_URL || "").replace(/\/+$/, "");
+    if (!bucket || !accessKey || !secretKey || !publicUrl) {
+      return res.status(500).json({ success: false, message: "R2 credentials not configured in .env" });
+    }
+
+    const key = `email-banners/${Date.now()}-${rawName}`;
+    const host = new URL(endpoint).host;
+    const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, "");
+    const dateStamp = amzDate.slice(0, 8);
+    const hmac = (k, msg) => crypto.createHmac("sha256", k).update(msg).digest();
+    const sha256Hex = (b) => crypto.createHash("sha256").update(b).digest("hex");
+
+    const canonicalUri = `/${bucket}/${key}`;
+    const payloadHash = sha256Hex(body);
+    const canonicalHeaders = `host:${host}\nx-amz-content-sha256:${payloadHash}\nx-amz-date:${amzDate}\n`;
+    const signedHeaders = "host;x-amz-content-sha256;x-amz-date";
+    const canonicalRequest = `PUT\n${canonicalUri}\n\n${canonicalHeaders}\n${signedHeaders}\n${payloadHash}`;
+    const credentialScope = `${dateStamp}/auto/s3/aws4_request`;
+    const stringToSign = `AWS4-HMAC-SHA256\n${amzDate}\n${credentialScope}\n${sha256Hex(canonicalRequest)}`;
+    const kSigning = hmac(hmac(hmac(hmac("AWS4" + secretKey, dateStamp), "auto"), "s3"), "aws4_request");
+    const signature = crypto.createHmac("sha256", kSigning).update(stringToSign).digest("hex");
+
+    const r2Res = await fetch(`${endpoint}${canonicalUri}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": contentType,
+        "x-amz-content-sha256": payloadHash,
+        "x-amz-date": amzDate,
+        Authorization: `AWS4-HMAC-SHA256 Credential=${accessKey}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`
+      },
+      body
+    });
+    if (!r2Res.ok) {
+      return res.status(500).json({ success: false, message: "R2 upload failed: " + r2Res.status });
+    }
+    return res.json({ success: true, url: `${publicUrl}/${key}` });
+  } catch (err) {
+    console.error("Email banner upload error:", err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 router.get("/admin/broadcast-audiences", requireAdminAuth, async (req, res) => {
   try {
     const nowUtc = new Date();
@@ -4419,7 +4480,7 @@ router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
         ? "linear-gradient(135deg,#065f46 0%,#059669 100%)"
         : "linear-gradient(135deg,#0b2b52 0%,#1565c9 100%)";
       const heroVisual = safeImg
-        ? `<img src="${safeImg}" alt="IELTS Mockpoint" style="width:100%;max-height:240px;object-fit:cover;display:block;border-radius:14px;border:1px solid #e2e8f0;">`
+        ? `<img src="${safeImg}" alt="IELTS Mockpoint" style="width:100%;height:auto;display:block;border-radius:14px;border:1px solid #e2e8f0;">`
         : `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${themeGrad};border-radius:14px;overflow:hidden;">
              <tr><td style="padding:24px 22px;text-align:center;">
                <span style="display:inline-block;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);color:#fde68a;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:12px;">${safeBadge}</span>

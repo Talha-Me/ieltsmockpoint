@@ -1294,8 +1294,14 @@ h1, h2, h3, h4, .brand-font {
               <input type="text" id="bcCtaUrl" class="form-control form-control-sm" value="https://ieltsmockpoint.com/daily-exams">
             </div>
             <div class="col-sm-4">
-              <label class="form-label small fw-bold mb-1">Custom Image (Opt.)</label>
-              <input type="text" id="bcBannerImg" class="form-control form-control-sm" oninput="updateBcPreview()" placeholder="https://...">
+              <label class="form-label small fw-bold mb-1">Banner Picture (Upload or URL)</label>
+              <div class="input-group input-group-sm">
+                <input type="text" id="bcBannerImg" class="form-control" oninput="updateBcPreview()" placeholder="https://... or upload">
+                <label class="btn btn-outline-primary mb-0" title="Upload Picture from PC" style="cursor:pointer;">
+                  <i class="fa fa-upload"></i>
+                  <input type="file" id="bcBannerFile" accept="image/*" class="d-none" onchange="uploadBcBannerImage(this)">
+                </label>
+              </div>
             </div>
           </div>
 
@@ -1471,7 +1477,7 @@ function updateBcPreview() {
   const prevVis = document.getElementById('bcPrevVisual');
   if (prevVis) {
     prevVis.innerHTML = img
-      ? `<img src="${img}" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;" alt="Banner">`
+      ? `<img src="${img}" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid #e2e8f0;" alt="Banner">`
       : `<div class="bc-anim-banner" style="background:${grad};border-radius:12px;padding:16px 14px;text-align:center;color:#fff;">
            <span style="display:inline-block;background:rgba(255,255,255,.18);color:#fde68a;font-size:9px;font-weight:800;padding:3px 9px;border-radius:999px;margin-bottom:7px;letter-spacing:.8px;">${badge}</span>
            <div style="font-weight:800;font-size:14px;margin-bottom:10px;">Authentic Computer-Delivered IELTS</div>
@@ -1488,6 +1494,37 @@ function updateBcPreview() {
   const bEl = document.getElementById('bcPrevBtn'); if (bEl) bEl.innerHTML = btnTxt + ' &rarr;';
 }
 
+async function uploadBcBannerImage(input) {
+  const file = input?.files?.[0];
+  if (!file) return;
+  const box = document.getElementById('bcResultBox');
+  if (box) box.innerHTML = '<div class="text-muted">Uploading image to Cloudflare R2...</div>';
+  try {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    const res = await fetch('/api/admin/upload-email-banner', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ filename: file.name, dataUrl })
+    });
+    const d = await res.json();
+    if (d && d.success && d.url) {
+      document.getElementById('bcBannerImg').value = d.url;
+      updateBcPreview();
+      if (box) box.innerHTML = '<div class="alert alert-success py-1 mb-0">Banner picture uploaded to R2!</div>';
+    } else {
+      if (box) box.innerHTML = `<div class="alert alert-danger py-1 mb-0">${d.message || 'Upload failed'}</div>`;
+    }
+  } catch (e) {
+    if (box) box.innerHTML = `<div class="alert alert-danger py-1 mb-0">${e.message}</div>`;
+  }
+}
+
 function applyBcTemplate(type) {
   const sub = document.getElementById('bcSubject');
   const head = document.getElementById('bcHeadline');
@@ -1499,7 +1536,7 @@ function applyBcTemplate(type) {
   const T = {
     update: ['navy', 'NEW PLATFORM UPDATE', 'New Interactive IELTS Simulator & Band Tracker is Live!', 'Experience the Real Computer-Delivered IELTS Exam', "We just upgraded IELTS Mockpoint with split-screen Reading evidence highlights, Listening transcripts, and instant AI Writing & Speaking Band 0–9 feedback.\n\nTry a full mock or single-skill test free today!", 'Explore New Simulator', 'https://ieltsmockpoint.com/mocks'],
     offer: ['red', 'SPECIAL OFFER', 'Limited-Time IELTS Mockpoint VIP Access Offer', 'Unlock Unlimited AI Evaluations & Full Mocks', "Get unlimited AI Writing Task 1 & 2 grading, 50+ AI Speaking interviews, and all Recent 2026 Real Tests at our special student rate.", 'Claim Special Offer', 'https://ieltsmockpoint.com/pricing'],
-    daily: ['navy', 'DAILY CHALLENGE', "Today's Free IELTS Daily Exam Challenge is Live!", "Compete on Today's Global IELTS Leaderboard", "Today's 40-question Reading & Listening Daily Exams (Academic & GT) are now live!\n\nTake today's timed exam in real Computer-Delivered format and get your instant Band score.", "Take Today's Free Exam", 'https://ieltsmockpoint.com/daily-exams'],
+    daily: ['navy', 'DAILY CHALLENGE · 00:00 UTC', "Today's Free IELTS Daily Exam is Live — Test Your Band Score Now!", "Can You Top Today's Global IELTS Leaderboard?", "Today's 40-question IELTS Reading & Listening Daily Exams (Academic & General Training) are now live!\n\n✓ Real Computer-Delivered IELTS interface\n✓ Instant Band 0.0–9.0 score & full answer explanations\n✓ 1 official ranked attempt per day — compete worldwide", "Take Today's Free Exam", 'https://ieltsmockpoint.com/daily-exams', 'https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/email-banners/daily-exams-preview.jpg'],
     cambridge: ['navy', '100% FREE LIBRARY', 'Practise All Cambridge IELTS 12–21 Tests 100% Free', 'Complete Cambridge 12–21 Academic & GT Library', "Practise Cambridge IELTS Books 12 to 21 completely free on IELTS Mockpoint with split-screen Reading, Listening transcripts, and instant trap explanations.", 'Open Cambridge Library', 'https://ieltsmockpoint.com/cambridge-reading'],
     speaking: ['emerald', 'AI EXAMINER', 'Test Your IELTS Speaking Band Free with Our AI Examiner', 'Speak with an Interactive AI Examiner Anytime', "Practise full 3-Part IELTS Speaking interviews (including 1-minute Cue Card prep) anytime with our interactive AI Speaking Examiner and get an instant Band 0–9 breakdown.", 'Start AI Speaking Test', 'https://ieltsmockpoint.com/speaking'],
     writing: ['navy', 'AI WRITING GRADER', 'Get Instant Band 0–9 Feedback on Your IELTS Essays', 'Instant 4-Criteria Grading + Band 9.0 Model', "Submit any Task 1 chart/letter or Task 2 essay and get Task Achievement, Coherence, Lexical, and Grammar scores plus sentence upgrades in seconds.", 'Grade My Essay Free', 'https://ieltsmockpoint.com/cambridge-writing'],
@@ -1508,6 +1545,8 @@ function applyBcTemplate(type) {
   }[type];
   if (!T) return;
   theme.value = T[0]; badge.value = T[1]; sub.value = T[2]; head.value = T[3]; msg.value = T[4]; btn.value = T[5]; url.value = T[6];
+  const bImg = document.getElementById('bcBannerImg');
+  if (bImg) bImg.value = T[7] || '';
   updateBcPreview();
 }
 
