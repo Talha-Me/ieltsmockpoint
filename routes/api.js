@@ -4267,11 +4267,21 @@ router.get("/admin/broadcast-audiences", requireAdminAuth, async (req, res) => {
     );
     const startOf7dBdUtc = new Date(startOfTodayBdUtc.getTime() - 6 * 24 * 60 * 60 * 1000);
 
-    const [allCount, freeCount, todayCount, recent7dCount] = await Promise.all([
+    const [allCount, freeCount, todayCount, recent7dCount, recentActiveEmails, allActiveEmails] = await Promise.all([
       Account.countDocuments({}),
       Account.countDocuments({ isPremium: { $ne: true } }),
       Account.countDocuments({ createdAt: { $gte: startOfTodayBdUtc } }),
-      Account.countDocuments({ createdAt: { $gte: startOf7dBdUtc } })
+      Account.countDocuments({ createdAt: { $gte: startOf7dBdUtc } }),
+      StudentTestRecord.distinct("userEmail", { createdAt: { $gte: startOf7dBdUtc } }),
+      StudentTestRecord.distinct("userEmail", {})
+    ]);
+
+    const recentActiveSet = recentActiveEmails.map((e) => String(e || "").toLowerCase().trim()).filter(Boolean);
+    const allActiveSet = allActiveEmails.map((e) => String(e || "").toLowerCase().trim()).filter(Boolean);
+
+    const [inactive7dCount, zeroTestCount] = await Promise.all([
+      Account.countDocuments({ createdAt: { $lt: startOf7dBdUtc }, email: { $nin: recentActiveSet } }),
+      Account.countDocuments({ email: { $nin: allActiveSet } })
     ]);
 
     return res.json({
@@ -4280,7 +4290,9 @@ router.get("/admin/broadcast-audiences", requireAdminAuth, async (req, res) => {
         all: allCount,
         free: freeCount,
         today: todayCount,
-        recent7d: recent7dCount
+        recent7d: recent7dCount,
+        inactive7d: inactive7dCount,
+        zerotest: zeroTestCount
       }
     });
   } catch (err) {
@@ -4315,6 +4327,7 @@ router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
     const ctaText = String(req.body?.ctaText || "Start Free Practice").trim();
     const ctaUrl = String(req.body?.ctaUrl || "https://ieltsmockpoint.com/daily-exams").trim();
     const bannerImage = String(req.body?.bannerImage || "").trim();
+    const bannerTheme = String(req.body?.bannerTheme || "navy").trim();
     const maxLimit = Math.min(300, Math.max(1, parseInt(req.body?.limit || "250", 10) || 250));
     const skipCount = Math.max(0, parseInt(req.body?.skip || "0", 10) || 0);
 
@@ -4360,6 +4373,17 @@ router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
         filter.createdAt = { $gte: startOfTodayBdUtc };
       } else if (audience === "recent7d") {
         filter.createdAt = { $gte: startOf7dBdUtc };
+      } else if (audience === "inactive7d") {
+        const recentActive = (await StudentTestRecord.distinct("userEmail", { createdAt: { $gte: startOf7dBdUtc } }))
+          .map((e) => String(e || "").toLowerCase().trim())
+          .filter(Boolean);
+        filter.createdAt = { $lt: startOf7dBdUtc };
+        filter.email = { $nin: recentActive };
+      } else if (audience === "zerotest") {
+        const allActive = (await StudentTestRecord.distinct("userEmail", {}))
+          .map((e) => String(e || "").toLowerCase().trim())
+          .filter(Boolean);
+        filter.email = { $nin: allActive };
       }
       matchedTotal = await Account.countDocuments(filter);
       recipients = await Account.find(filter, "email name")
@@ -4389,9 +4413,14 @@ router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
       const safeBadge = escHtml(badgeText);
       const safeMsg = escHtml(message).replace(/\n/g, "<br>");
       const safeImg = bannerImage ? escHtml(bannerImage) : "";
+      const themeGrad = bannerTheme === "red"
+        ? "linear-gradient(135deg,#991b1b 0%,#e0202d 100%)"
+        : bannerTheme === "emerald"
+        ? "linear-gradient(135deg,#065f46 0%,#059669 100%)"
+        : "linear-gradient(135deg,#0b2b52 0%,#1565c9 100%)";
       const heroVisual = safeImg
         ? `<img src="${safeImg}" alt="IELTS Mockpoint" style="width:100%;max-height:240px;object-fit:cover;display:block;border-radius:14px;border:1px solid #e2e8f0;">`
-        : `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:linear-gradient(135deg,#0b2b52 0%,#1565c9 100%);border-radius:14px;overflow:hidden;">
+        : `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${themeGrad};border-radius:14px;overflow:hidden;">
              <tr><td style="padding:24px 22px;text-align:center;">
                <span style="display:inline-block;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);color:#fde68a;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:12px;">${safeBadge}</span>
                <div style="color:#ffffff;font-size:20px;font-weight:800;line-height:1.25;margin-bottom:16px;">Authentic Computer-Delivered IELTS</div>

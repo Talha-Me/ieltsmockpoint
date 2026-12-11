@@ -654,6 +654,18 @@ h1, h2, h3, h4, .brand-font {
   align-items: center;
   gap: 8px;
 }
+@keyframes bcPulseGlow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.92}}
+.bc-anim-banner{animation:bcPulseGlow 3.2s ease-in-out infinite;}
+.bc-aud-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px;}
+@media(max-width:768px){.bc-aud-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.bc-aud-chip{
+  border:1.5px solid #e2e8f0;background:#fff;border-radius:11px;padding:8px 10px;
+  text-align:left;cursor:pointer;transition:all .16s ease;
+}
+.bc-aud-chip:hover{border-color:#93c5fd;background:#f8fbff;}
+.bc-aud-chip.active{border-color:#1565c9;background:#eff6ff;box-shadow:0 4px 12px rgba(21,101,201,.12);}
+.bc-aud-chip b{display:block;font-size:.76rem;color:#0b2b52;line-height:1.2;}
+.bc-aud-chip span{font-size:.7rem;color:#64748b;font-weight:700;}
 </style>
 </head>
 <body>
@@ -1133,168 +1145,189 @@ h1, h2, h3, h4, .brand-font {
     <div id="candToast"><i class="fa fa-circle-check text-success"></i><span id="candToastMsg">Done</span></div>
   </section>
 
-  <!-- SECTION 5: CHROME WEB PUSH & BREVO EMAIL BROADCAST -->
+  <!-- SECTION 5: CHROME WEB PUSH & SMART EMAIL CAMPAIGN STUDIO -->
   <section id="sec-notifications" class="admin-sec d-none">
-    <div class="row g-4">
-      <!-- Chrome Web Push -->
-      <div class="col-lg-5">
-        <div class="cand-shell h-100">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <div class="d-flex align-items-center gap-2">
-              <div class="cand-hero-icon" style="width:42px;height:42px;font-size:1rem;"><i class="fa fa-bell"></i></div>
-              <div>
-                <h5 class="fw-bold mb-0" style="color:var(--navy);">Chrome Web Push</h5>
-                <small class="text-muted">100% Free &amp; Unlimited Browser Alerts</small>
-              </div>
-            </div>
-            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-bold" id="pushSubCount">-- Subscribers</span>
+    <!-- Top: Chrome Web Push Compact Bar -->
+    <div class="cand-shell mb-4">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <div class="cand-hero-icon" style="width:40px;height:40px;font-size:.95rem;"><i class="fa fa-bell"></i></div>
+          <div>
+            <h5 class="fw-bold mb-0" style="color:var(--navy);">Chrome Web Push Notifications</h5>
+            <small class="text-muted">100% Free &amp; Unlimited Instant Browser Alerts</small>
           </div>
-          <div class="mb-3">
-            <label class="form-label small fw-bold">Notification Title</label>
-            <input type="text" id="pushTitle" class="form-control form-control-sm" value="New Daily IELTS Exam Live!" maxlength="80">
-          </div>
-          <div class="mb-3">
-            <label class="form-label small fw-bold">Message</label>
-            <textarea id="pushBody" class="form-control form-control-sm" rows="3" placeholder="e.g. Today's 40-question Reading & Listening challenge is live. Test your Band score now!"></textarea>
-          </div>
-          <div class="mb-3">
-            <label class="form-label small fw-bold">Target Page URL</label>
-            <input type="text" id="pushUrl" class="form-control form-control-sm" value="/daily-exams">
-          </div>
-          <button type="button" class="btn btn-primary w-100 fw-bold rounded-pill" id="btnSendPush" onclick="sendChromePush()">
-            <i class="fa fa-paper-plane me-1"></i> Send Chrome Push Now
+        </div>
+        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-bold" id="pushSubCount">-- Subscribers</span>
+      </div>
+      <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold mb-1">Title</label>
+          <input type="text" id="pushTitle" class="form-control form-control-sm" value="New Daily IELTS Exam Live!" maxlength="80">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold mb-1">Message</label>
+          <input type="text" id="pushBody" class="form-control form-control-sm" placeholder="Today's 40-Q Reading & Listening challenge is live!">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold mb-1">Target URL</label>
+          <input type="text" id="pushUrl" class="form-control form-control-sm" value="/daily-exams">
+        </div>
+        <div class="col-md-2">
+          <button type="button" class="btn btn-primary btn-sm w-100 fw-bold rounded-pill py-2" id="btnSendPush" onclick="sendChromePush()">
+            <i class="fa fa-paper-plane me-1"></i> Send Push
           </button>
-          <div id="pushResultBox" class="mt-3 small"></div>
+        </div>
+      </div>
+      <div id="pushResultBox" class="mt-2 small"></div>
+    </div>
+
+    <!-- Bottom: Smart Email Campaign Studio (Composer + Live Gmail Preview) -->
+    <div class="cand-shell">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-3 border-bottom">
+        <div class="d-flex align-items-center gap-2">
+          <div class="cand-hero-icon" style="width:42px;height:42px;font-size:1rem;background:linear-gradient(135deg,#059669,#10b981);"><i class="fa fa-envelope-open-text"></i></div>
+          <div>
+            <h5 class="fw-bold mb-0" style="color:var(--navy);">Smart Email Campaign Studio</h5>
+            <small class="text-muted">Brevo 300/day Free • Smart Segments, Auto-Batches &amp; Branded MP Preview</small>
+          </div>
+        </div>
+        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fw-bold" id="bcLoadedBadge">Loading emails...</span>
+      </div>
+
+      <!-- Visual Target Audience Selector -->
+      <div class="mb-2 small fw-bold text-uppercase text-muted" style="font-size:0.72rem;">1. Select Target Audience</div>
+      <input type="hidden" id="bcAudience" value="test">
+      <div class="bc-aud-grid" id="bcAudGrid">
+        <button type="button" class="bc-aud-chip active" data-aud="test" onclick="selectBcAudience('test', this)"><b>Test to Myself</b><span>1 email (Safe Test)</span></button>
+        <button type="button" class="bc-aud-chip" data-aud="today" onclick="selectBcAudience('today', this)"><b>Today's Joiners</b><span id="bcCntToday">--</span></button>
+        <button type="button" class="bc-aud-chip" data-aud="recent7d" onclick="selectBcAudience('recent7d', this)"><b>Last 7 Days</b><span id="bcCntRecent7d">--</span></button>
+        <button type="button" class="bc-aud-chip" data-aud="inactive7d" onclick="selectBcAudience('inactive7d', this)"><b>Inactive 7+ Days</b><span id="bcCntInactive">--</span></button>
+        <button type="button" class="bc-aud-chip" data-aud="zerotest" onclick="selectBcAudience('zerotest', this)"><b>Zero-Test Signups</b><span id="bcCntZero">--</span></button>
+        <button type="button" class="bc-aud-chip" data-aud="free" onclick="selectBcAudience('free', this)"><b>Free Candidates</b><span id="bcCntFree">--</span></button>
+        <button type="button" class="bc-aud-chip" data-aud="all" onclick="selectBcAudience('all', this)"><b>All Students</b><span id="bcCntAll">--</span></button>
+        <button type="button" class="bc-aud-chip" data-aud="custom" onclick="selectBcAudience('custom', this)"><b>Custom List / Date</b><span>Emails or Range</span></button>
+      </div>
+
+      <!-- Auto-Batches & Test/Custom Controls -->
+      <div class="row g-2 mb-3">
+        <div class="col-md-6" id="bcTestEmailWrap">
+          <label class="form-label small fw-bold mb-1">Test Email Address</label>
+          <input type="email" id="bcTestEmail" class="form-control form-control-sm" value="ieltsmockpoint@gmail.com">
+        </div>
+        <div class="col-md-6 d-none" id="bcBatchLimitWrap">
+          <label class="form-label small fw-bold mb-1">Batch Limit &amp; Skip (Brevo Cap: 300/day)</label>
+          <div class="input-group input-group-sm">
+            <input type="number" id="bcLimit" class="form-control" value="250" min="1" max="300">
+            <span class="input-group-text">Skip</span>
+            <input type="number" id="bcSkip" class="form-control" value="0" min="0">
+          </div>
         </div>
       </div>
 
-      <!-- Brevo Email Broadcast Studio -->
-      <div class="col-lg-7">
-        <div class="cand-shell h-100">
-          <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-            <div class="d-flex align-items-center gap-2">
-              <div class="cand-hero-icon" style="width:42px;height:42px;font-size:1rem;background:linear-gradient(135deg,#059669,#10b981);"><i class="fa fa-envelope-open-text"></i></div>
-              <div>
-                <h5 class="fw-bold mb-0" style="color:var(--navy);">Smart Email Campaign Studio</h5>
-                <small class="text-muted">Brevo 300/day Free • Auto-Batches + Branded MP Design</small>
-              </div>
-            </div>
-            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fw-bold" id="bcLoadedBadge">Loading emails...</span>
-          </div>
+      <div id="bcAutoBatchesBox" class="d-none mb-3 p-2 rounded-3" style="background:#f8fafc;border:1px solid #e2e8f0;">
+        <div class="small fw-bold text-muted mb-1" style="font-size:0.72rem;">AUTO-GENERATED BATCHES (250 per day — click to select):</div>
+        <div id="bcBatchPills" class="d-flex flex-wrap gap-1"></div>
+      </div>
 
-          <!-- Quick Topic Presets -->
+      <div id="bcCustomBox" class="d-none mb-3 p-2 rounded-3" style="background:#f8fafc;border:1px solid #e2e8f0;">
+        <label class="form-label small fw-bold mb-1">Paste Custom Emails (comma or newline separated)</label>
+        <textarea id="bcCustomEmails" class="form-control form-control-sm mb-2" rows="2" placeholder="student1@gmail.com, student2@gmail.com"></textarea>
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label small text-muted mb-0" style="font-size:0.72rem;">Or Joined From</label><input type="date" id="bcCustomFrom" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="form-label small text-muted mb-0" style="font-size:0.72rem;">Joined To</label><input type="date" id="bcCustomTo" class="form-control form-control-sm"></div>
+        </div>
+      </div>
+
+      <!-- 2-Column Composer + Live Preview -->
+      <div class="row g-4 mt-1">
+        <div class="col-lg-6">
+          <div class="mb-2 small fw-bold text-uppercase text-muted" style="font-size:0.72rem;">2. Choose Preset or Write Custom</div>
           <div class="d-flex gap-1 flex-wrap mb-3">
-            <span class="small text-muted fw-bold me-1 align-self-center">Presets:</span>
-            <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 rounded-pill" style="font-size:0.73rem;" onclick="applyBcTemplate('update')">New Update</button>
-            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 rounded-pill" style="font-size:0.73rem;" onclick="applyBcTemplate('offer')">Special Offer</button>
-            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill" style="font-size:0.73rem;" onclick="applyBcTemplate('daily')">Daily Exam</button>
-            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill" style="font-size:0.73rem;" onclick="applyBcTemplate('cambridge')">Cambridge 21</button>
-            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill" style="font-size:0.73rem;" onclick="applyBcTemplate('speaking')">AI Speaking</button>
+            <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2 rounded-pill" style="font-size:0.72rem;" onclick="applyBcTemplate('update')">New Update</button>
+            <button type="button" class="btn btn-outline-danger btn-sm py-1 px-2 rounded-pill" style="font-size:0.72rem;" onclick="applyBcTemplate('offer')">Special Offer</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2 rounded-pill" style="font-size:0.72rem;" onclick="applyBcTemplate('daily')">Daily Exam</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2 rounded-pill" style="font-size:0.72rem;" onclick="applyBcTemplate('cambridge')">Cambridge 12–21</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2 rounded-pill" style="font-size:0.72rem;" onclick="applyBcTemplate('speaking')">AI Speaking</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2 rounded-pill" style="font-size:0.72rem;" onclick="applyBcTemplate('writing')">AI Writing</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2 rounded-pill" style="font-size:0.72rem;" onclick="applyBcTemplate('fullmock')">Full Mock</button>
+            <button type="button" class="btn btn-outline-success btn-sm py-1 px-2 rounded-pill" style="font-size:0.72rem;" onclick="applyBcTemplate('winback')">Win-Back</button>
           </div>
 
-          <!-- Audience & Auto-Batch Selector -->
           <div class="row g-2 mb-2">
-            <div class="col-sm-6">
-              <label class="form-label small fw-bold">Target Audience</label>
-              <select id="bcAudience" class="form-select form-select-sm" onchange="onBcAudienceChange()">
-                <option value="test">Test Email Only (Send to Myself)</option>
-                <option value="today">Today's Joiners (0)</option>
-                <option value="recent7d">Last 7 Days Joiners (0)</option>
-                <option value="free">Free Candidates (0)</option>
-                <option value="all">All Registered Students (0)</option>
-                <option value="custom">Custom (Emails or Date Range)</option>
+            <div class="col-sm-7">
+              <label class="form-label small fw-bold mb-1">Email Subject (Inbox Title)</label>
+              <input type="text" id="bcSubject" class="form-control form-control-sm" oninput="updateBcPreview()" placeholder="e.g. New IELTS Simulator Update!">
+            </div>
+            <div class="col-sm-5">
+              <label class="form-label small fw-bold mb-1">Banner Theme</label>
+              <select id="bcBannerTheme" class="form-select form-select-sm" onchange="updateBcPreview()">
+                <option value="navy">Navy Simulator</option>
+                <option value="red">Red Urgent Offer</option>
+                <option value="emerald">Emerald Band 9</option>
               </select>
-            </div>
-            <div class="col-sm-6" id="bcTestEmailWrap">
-              <label class="form-label small fw-bold">Test Email Address</label>
-              <input type="email" id="bcTestEmail" class="form-control form-control-sm" value="ieltsmockpoint@gmail.com">
-            </div>
-            <div class="col-sm-6 d-none" id="bcBatchLimitWrap">
-              <label class="form-label small fw-bold">Selected Batch Size (Max 300/day)</label>
-              <div class="input-group input-group-sm">
-                <input type="number" id="bcLimit" class="form-control" value="250" min="1" max="300">
-                <span class="input-group-text">Skip</span>
-                <input type="number" id="bcSkip" class="form-control" value="0" min="0">
-              </div>
-            </div>
-          </div>
-
-          <!-- Auto-Generated Batch Pills -->
-          <div id="bcAutoBatchesBox" class="d-none mb-3 p-2 rounded-3" style="background:#f8fafc;border:1px solid #e2e8f0;">
-            <div class="small fw-bold text-muted mb-1" style="font-size:0.72rem;">AUTO-GENERATED BATCHES (Click a batch to send 250/day safely):</div>
-            <div id="bcBatchPills" class="d-flex flex-wrap gap-1"></div>
-          </div>
-
-          <!-- Custom Audience Box -->
-          <div id="bcCustomBox" class="d-none mb-3 p-2 rounded-3" style="background:#f8fafc;border:1px solid #e2e8f0;">
-            <label class="form-label small fw-bold mb-1">Paste Custom Emails (comma or newline separated)</label>
-            <textarea id="bcCustomEmails" class="form-control form-control-sm mb-2" rows="2" placeholder="student1@gmail.com, student2@gmail.com"></textarea>
-            <div class="row g-2">
-              <div class="col-6">
-                <label class="form-label small text-muted mb-0" style="font-size:0.72rem;">Or Joined From</label>
-                <input type="date" id="bcCustomFrom" class="form-control form-control-sm">
-              </div>
-              <div class="col-6">
-                <label class="form-label small text-muted mb-0" style="font-size:0.72rem;">Joined To</label>
-                <input type="date" id="bcCustomTo" class="form-control form-control-sm">
-              </div>
             </div>
           </div>
 
           <div class="row g-2 mb-2">
             <div class="col-sm-7">
-              <label class="form-label small fw-bold">Email Subject (Gmail Inbox Title)</label>
-              <input type="text" id="bcSubject" class="form-control form-control-sm" oninput="updateBcPreview()" placeholder="e.g. New IELTS Simulator Update + Free Mock!">
+              <label class="form-label small fw-bold mb-1">Bold Card Headline</label>
+              <input type="text" id="bcHeadline" class="form-control form-control-sm" oninput="updateBcPreview()" placeholder="e.g. Boost Your IELTS Band Today">
             </div>
             <div class="col-sm-5">
-              <label class="form-label small fw-bold">Banner Badge</label>
+              <label class="form-label small fw-bold mb-1">Banner Badge</label>
               <input type="text" id="bcBadge" class="form-control form-control-sm" value="NEW UPDATE" oninput="updateBcPreview()">
             </div>
           </div>
+
           <div class="mb-2">
-            <label class="form-label small fw-bold">Bold Card Headline</label>
-            <input type="text" id="bcHeadline" class="form-control form-control-sm" oninput="updateBcPreview()" placeholder="e.g. Boost Your IELTS Band Score Today">
+            <label class="form-label small fw-bold mb-1">Email Message</label>
+            <textarea id="bcMessage" class="form-control form-control-sm" rows="4" oninput="updateBcPreview()" placeholder="Write your offer, update, or announcement here..."></textarea>
           </div>
-          <div class="mb-2">
-            <label class="form-label small fw-bold">Email Message</label>
-            <textarea id="bcMessage" class="form-control form-control-sm" rows="3" oninput="updateBcPreview()" placeholder="Write your offer, update, or announcement here..."></textarea>
-          </div>
+
           <div class="row g-2 mb-3">
             <div class="col-sm-4">
-              <label class="form-label small fw-bold">Button Text</label>
+              <label class="form-label small fw-bold mb-1">Button Text</label>
               <input type="text" id="bcCtaText" class="form-control form-control-sm" value="Start Free Now" oninput="updateBcPreview()">
             </div>
             <div class="col-sm-4">
-              <label class="form-label small fw-bold">Button Link</label>
+              <label class="form-label small fw-bold mb-1">Button Link</label>
               <input type="text" id="bcCtaUrl" class="form-control form-control-sm" value="https://ieltsmockpoint.com/daily-exams">
             </div>
             <div class="col-sm-4">
-              <label class="form-label small fw-bold">Custom Banner Image (Optional)</label>
-              <input type="text" id="bcBannerImg" class="form-control form-control-sm" oninput="updateBcPreview()" placeholder="https://... (optional)">
+              <label class="form-label small fw-bold mb-1">Custom Image (Opt.)</label>
+              <input type="text" id="bcBannerImg" class="form-control form-control-sm" oninput="updateBcPreview()" placeholder="https://...">
             </div>
           </div>
 
-          <button type="button" class="btn btn-success w-100 fw-bold rounded-pill mb-3" id="btnSendBc" onclick="sendBrevoBroadcast()">
+          <button type="button" class="btn btn-success w-100 fw-bold rounded-pill py-2" id="btnSendBc" onclick="sendBrevoBroadcast()">
             <i class="fa fa-paper-plane me-1"></i> Send Email Broadcast
           </button>
-          <div id="bcResultBox" class="mb-3 small"></div>
+          <div id="bcResultBox" class="mt-2 small"></div>
+        </div>
 
-          <!-- Live Branded Email Preview -->
-          <div class="p-3 rounded-4" style="background:#f4f7fb;border:1px solid #e2e8f0;">
-            <div class="small fw-bold text-muted mb-2" style="font-size:0.72rem;"><i class="fa fa-eye me-1"></i> LIVE GMAIL PREVIEW</div>
-            <div style="max-width:440px;margin:0 auto;background:#fff;border-radius:14px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 6px 18px rgba(11,43,82,.06);">
+        <!-- Live Gmail Frame Preview -->
+        <div class="col-lg-6">
+          <div class="p-3 rounded-4 h-100" style="background:#f4f7fb;border:1px solid #e2e8f0;">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-muted" style="font-size:0.72rem;"><i class="fa fa-eye me-1"></i> LIVE GMAIL INBOX PREVIEW</span>
+              <span class="badge bg-white text-dark border" style="font-size:0.68rem;">Mobile &amp; Desktop Ready</span>
+            </div>
+            <div style="background:#fff;border-radius:16px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 10px 26px rgba(11,43,82,.07);">
               <div style="padding:12px 16px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;">
                 <div style="display:flex;align-items:center;gap:8px;">
-                  <img src="/mpfavicon.png" width="24" height="24" style="border-radius:6px;" alt="MP">
-                  <strong style="font-size:13px;color:#0b2b52;">IELTS Mockpoint</strong>
+                  <img src="/mpfavicon.png" width="26" height="26" style="border-radius:7px;" alt="MP">
+                  <div>
+                    <strong style="font-size:13px;color:#0b2b52;display:block;line-height:1.1;">IELTS Mockpoint</strong>
+                    <span style="font-size:10px;color:#64748b;">ieltsmockpoint@gmail.com</span>
+                  </div>
                 </div>
-                <span style="font-size:10px;font-weight:700;color:#1565c9;background:#eaf2fd;padding:2px 8px;border-radius:999px;">CD Exam Simulator</span>
+                <span style="font-size:10px;font-weight:700;color:#1565c9;background:#eaf2fd;padding:3px 9px;border-radius:999px;">CD Simulator</span>
               </div>
-              <div style="padding:12px 16px 6px;" id="bcPrevVisual"></div>
-              <div style="padding:10px 18px 18px;text-align:center;">
-                <div id="bcPrevHeadline" style="font-weight:800;font-size:16px;color:#0b2b52;margin-bottom:6px;">Your Headline Here</div>
-                <div id="bcPrevMsg" style="font-size:12px;color:#475569;line-height:1.5;margin-bottom:14px;">Your email message preview will appear here...</div>
-                <span id="bcPrevBtn" style="display:inline-block;background:#1565c9;color:#fff;font-size:12px;font-weight:700;padding:8px 20px;border-radius:8px;">Start Free Now &rarr;</span>
+              <div style="padding:14px 16px 6px;" id="bcPrevVisual"></div>
+              <div style="padding:12px 20px 20px;text-align:center;">
+                <div id="bcPrevHeadline" style="font-weight:800;font-size:17px;color:#0b2b52;margin-bottom:6px;line-height:1.25;">Your Headline Here</div>
+                <div id="bcPrevMsg" style="font-size:12.5px;color:#475569;line-height:1.55;margin-bottom:16px;">Your email message preview will appear here...</div>
+                <span id="bcPrevBtn" style="display:inline-block;background:#1565c9;color:#fff;font-size:12.5px;font-weight:700;padding:9px 22px;border-radius:9px;box-shadow:0 6px 14px rgba(21,101,201,.24);">Start Free Now &rarr;</span>
               </div>
             </div>
           </div>
@@ -1350,7 +1383,7 @@ async function sendChromePush() {
   }
 }
 
-let _bcCounts = { all: 0, free: 0, today: 0, recent7d: 0 };
+let _bcCounts = { all: 0, free: 0, today: 0, recent7d: 0, inactive7d: 0, zerotest: 0 };
 
 async function loadBroadcastAudiences() {
   try {
@@ -1360,17 +1393,22 @@ async function loadBroadcastAudiences() {
       _bcCounts = d.counts;
       const badge = document.getElementById('bcLoadedBadge');
       if (badge) badge.textContent = (_bcCounts.all || 0) + ' Emails Loaded';
-      const sel = document.getElementById('bcAudience');
-      if (sel) {
-        const opt = (val, lbl) => { const o = sel.querySelector(`option[value="${val}"]`); if (o) o.textContent = lbl; };
-        opt('today', `Today's Joiners (${_bcCounts.today || 0})`);
-        opt('recent7d', `Last 7 Days Joiners (${_bcCounts.recent7d || 0})`);
-        opt('free', `Free Candidates (${_bcCounts.free || 0})`);
-        opt('all', `All Registered Students (${_bcCounts.all || 0})`);
-      }
+      const setS = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = (v || 0) + ' emails'; };
+      setS('bcCntToday', _bcCounts.today);
+      setS('bcCntRecent7d', _bcCounts.recent7d);
+      setS('bcCntInactive', _bcCounts.inactive7d);
+      setS('bcCntZero', _bcCounts.zerotest);
+      setS('bcCntFree', _bcCounts.free);
+      setS('bcCntAll', _bcCounts.all);
       renderAutoBatches();
     }
   } catch (e) {}
+}
+
+function selectBcAudience(aud, btn) {
+  document.getElementById('bcAudience').value = aud;
+  document.querySelectorAll('#bcAudGrid .bc-aud-chip').forEach(c => c.classList.toggle('active', c === btn));
+  onBcAudienceChange();
 }
 
 function renderAutoBatches() {
@@ -1423,19 +1461,25 @@ function updateBcPreview() {
   const msg = document.getElementById('bcMessage')?.value?.trim() || 'Your email message preview will appear here...';
   const btnTxt = document.getElementById('bcCtaText')?.value?.trim() || 'Start Free Now';
   const img = document.getElementById('bcBannerImg')?.value?.trim() || '';
+  const theme = document.getElementById('bcBannerTheme')?.value || 'navy';
+  const grad = theme === 'red'
+    ? 'linear-gradient(135deg,#991b1b,#e0202d)'
+    : theme === 'emerald'
+    ? 'linear-gradient(135deg,#065f46,#059669)'
+    : 'linear-gradient(135deg,#0b2b52,#1565c9)';
 
   const prevVis = document.getElementById('bcPrevVisual');
   if (prevVis) {
     prevVis.innerHTML = img
-      ? `<img src="${img}" style="width:100%;max-height:150px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;" alt="Banner">`
-      : `<div style="background:linear-gradient(135deg,#0b2b52,#1565c9);border-radius:10px;padding:14px;text-align:center;color:#fff;">
-           <span style="display:inline-block;background:rgba(255,255,255,.16);color:#fde68a;font-size:9px;font-weight:800;padding:2px 8px;border-radius:999px;margin-bottom:6px;">${badge}</span>
-           <div style="font-weight:800;font-size:13px;margin-bottom:8px;">Authentic Computer-Delivered IELTS</div>
-           <div style="display:flex;justify-content:center;gap:4px;flex-wrap:wrap;font-size:9px;font-weight:800;">
-             <span style="background:#fff;color:#0b2b52;padding:3px 7px;border-radius:5px;">Listening</span>
-             <span style="background:#fff;color:#0b2b52;padding:3px 7px;border-radius:5px;">Reading</span>
-             <span style="background:#e0202d;color:#fff;padding:3px 7px;border-radius:5px;">Writing AI</span>
-             <span style="background:#fff;color:#0b2b52;padding:3px 7px;border-radius:5px;">Speaking AI</span>
+      ? `<img src="${img}" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;" alt="Banner">`
+      : `<div class="bc-anim-banner" style="background:${grad};border-radius:12px;padding:16px 14px;text-align:center;color:#fff;">
+           <span style="display:inline-block;background:rgba(255,255,255,.18);color:#fde68a;font-size:9px;font-weight:800;padding:3px 9px;border-radius:999px;margin-bottom:7px;letter-spacing:.8px;">${badge}</span>
+           <div style="font-weight:800;font-size:14px;margin-bottom:10px;">Authentic Computer-Delivered IELTS</div>
+           <div style="display:flex;justify-content:center;gap:5px;flex-wrap:wrap;font-size:9.5px;font-weight:800;">
+             <span style="background:#fff;color:#0b2b52;padding:4px 8px;border-radius:6px;">Listening</span>
+             <span style="background:#fff;color:#0b2b52;padding:4px 8px;border-radius:6px;">Reading</span>
+             <span style="background:#e0202d;color:#fff;padding:4px 8px;border-radius:6px;">Writing AI</span>
+             <span style="background:#fff;color:#0b2b52;padding:4px 8px;border-radius:6px;">Speaking AI</span>
            </div>
          </div>`;
   }
@@ -1448,45 +1492,22 @@ function applyBcTemplate(type) {
   const sub = document.getElementById('bcSubject');
   const head = document.getElementById('bcHeadline');
   const badge = document.getElementById('bcBadge');
+  const theme = document.getElementById('bcBannerTheme');
   const msg = document.getElementById('bcMessage');
   const btn = document.getElementById('bcCtaText');
   const url = document.getElementById('bcCtaUrl');
-  if (type === 'update') {
-    badge.value = 'NEW PLATFORM UPDATE';
-    sub.value = 'New Interactive IELTS Simulator & Band Tracker is Live!';
-    head.value = 'Experience the Real Computer-Delivered IELTS Exam';
-    msg.value = "We just upgraded IELTS Mockpoint with split-screen Reading evidence highlights, Listening transcripts, and instant AI Writing & Speaking Band 0–9 feedback.\n\nTry a full mock or single-skill test free today!";
-    btn.value = 'Explore New Simulator';
-    url.value = 'https://ieltsmockpoint.com/mocks';
-  } else if (type === 'offer') {
-    badge.value = 'SPECIAL OFFER';
-    sub.value = 'Limited-Time IELTS Mockpoint VIP Access Offer';
-    head.value = 'Unlock Unlimited AI Evaluations & Full Mocks';
-    msg.value = "Get unlimited AI Writing Task 1 & 2 grading, 50+ AI Speaking interviews, and all Recent 2026 Real Tests at our special student rate.";
-    btn.value = 'Claim Special Offer';
-    url.value = 'https://ieltsmockpoint.com/pricing';
-  } else if (type === 'daily') {
-    badge.value = 'DAILY CHALLENGE';
-    sub.value = "Today's Free IELTS Daily Exam Challenge is Live!";
-    head.value = 'Compete on Today\'s Global IELTS Leaderboard';
-    msg.value = "Today's 40-question Reading & Listening Daily Exams (Academic & GT) are now live!\n\nTake today's timed exam in real Computer-Delivered format and get your instant Band score.";
-    btn.value = "Take Today's Free Exam";
-    url.value = 'https://ieltsmockpoint.com/daily-exams';
-  } else if (type === 'cambridge') {
-    badge.value = '100% FREE LIBRARY';
-    sub.value = 'Practise All Cambridge IELTS 12–21 Tests 100% Free';
-    head.value = 'Complete Cambridge 12–21 Academic & GT Library';
-    msg.value = "Practise Cambridge IELTS Books 12 to 21 completely free on IELTS Mockpoint with split-screen Reading, Listening transcripts, and instant trap explanations.";
-    btn.value = 'Open Cambridge Library';
-    url.value = 'https://ieltsmockpoint.com/cambridge-reading';
-  } else if (type === 'speaking') {
-    badge.value = 'AI EXAMINER';
-    sub.value = 'Test Your IELTS Speaking Band Free with Our AI Examiner';
-    head.value = 'Speak with an Interactive AI Examiner Anytime';
-    msg.value = "Practise full 3-Part IELTS Speaking interviews (including 1-minute Cue Card prep) anytime with our interactive AI Speaking Examiner and get an instant Band 0–9 breakdown.";
-    btn.value = 'Start AI Speaking Test';
-    url.value = 'https://ieltsmockpoint.com/speaking';
-  }
+  const T = {
+    update: ['navy', 'NEW PLATFORM UPDATE', 'New Interactive IELTS Simulator & Band Tracker is Live!', 'Experience the Real Computer-Delivered IELTS Exam', "We just upgraded IELTS Mockpoint with split-screen Reading evidence highlights, Listening transcripts, and instant AI Writing & Speaking Band 0–9 feedback.\n\nTry a full mock or single-skill test free today!", 'Explore New Simulator', 'https://ieltsmockpoint.com/mocks'],
+    offer: ['red', 'SPECIAL OFFER', 'Limited-Time IELTS Mockpoint VIP Access Offer', 'Unlock Unlimited AI Evaluations & Full Mocks', "Get unlimited AI Writing Task 1 & 2 grading, 50+ AI Speaking interviews, and all Recent 2026 Real Tests at our special student rate.", 'Claim Special Offer', 'https://ieltsmockpoint.com/pricing'],
+    daily: ['navy', 'DAILY CHALLENGE', "Today's Free IELTS Daily Exam Challenge is Live!", "Compete on Today's Global IELTS Leaderboard", "Today's 40-question Reading & Listening Daily Exams (Academic & GT) are now live!\n\nTake today's timed exam in real Computer-Delivered format and get your instant Band score.", "Take Today's Free Exam", 'https://ieltsmockpoint.com/daily-exams'],
+    cambridge: ['navy', '100% FREE LIBRARY', 'Practise All Cambridge IELTS 12–21 Tests 100% Free', 'Complete Cambridge 12–21 Academic & GT Library', "Practise Cambridge IELTS Books 12 to 21 completely free on IELTS Mockpoint with split-screen Reading, Listening transcripts, and instant trap explanations.", 'Open Cambridge Library', 'https://ieltsmockpoint.com/cambridge-reading'],
+    speaking: ['emerald', 'AI EXAMINER', 'Test Your IELTS Speaking Band Free with Our AI Examiner', 'Speak with an Interactive AI Examiner Anytime', "Practise full 3-Part IELTS Speaking interviews (including 1-minute Cue Card prep) anytime with our interactive AI Speaking Examiner and get an instant Band 0–9 breakdown.", 'Start AI Speaking Test', 'https://ieltsmockpoint.com/speaking'],
+    writing: ['navy', 'AI WRITING GRADER', 'Get Instant Band 0–9 Feedback on Your IELTS Essays', 'Instant 4-Criteria Grading + Band 9.0 Model', "Submit any Task 1 chart/letter or Task 2 essay and get Task Achievement, Coherence, Lexical, and Grammar scores plus sentence upgrades in seconds.", 'Grade My Essay Free', 'https://ieltsmockpoint.com/cambridge-writing'],
+    fullmock: ['red', 'FULL 4-SKILL MOCK', 'Take a Full 3-Hour Computer-Delivered IELTS Mock Free', 'Are You Ready for Your Real IELTS Exam Day?', "Sit a complete Listening, Reading, Writing & Speaking mock exam under real timing and see your predicted overall Band score immediately.", 'Start Full Mock Now', 'https://ieltsmockpoint.com/mocks'],
+    winback: ['emerald', 'WE MISS YOU', 'Your Free IELTS Band 8+ Practice Plan is Waiting', 'Continue Your IELTS Preparation Free Today', "You haven't taken a test in the last few days! Jump back in with a quick 15-minute Reading passage or Speaking Cue Card to keep your target Band score on track.", 'Resume My Practice', 'https://ieltsmockpoint.com/dashboard']
+  }[type];
+  if (!T) return;
+  theme.value = T[0]; badge.value = T[1]; sub.value = T[2]; head.value = T[3]; msg.value = T[4]; btn.value = T[5]; url.value = T[6];
   updateBcPreview();
 }
 
@@ -1498,6 +1519,7 @@ async function sendBrevoBroadcast() {
   const subject = document.getElementById('bcSubject')?.value?.trim();
   const headline = document.getElementById('bcHeadline')?.value?.trim() || subject;
   const badgeText = document.getElementById('bcBadge')?.value?.trim() || 'IELTS MOCKPOINT UPDATE';
+  const bannerTheme = document.getElementById('bcBannerTheme')?.value || 'navy';
   const message = document.getElementById('bcMessage')?.value?.trim();
   const ctaText = document.getElementById('bcCtaText')?.value?.trim();
   const ctaUrl = document.getElementById('bcCtaUrl')?.value?.trim();
@@ -1521,7 +1543,7 @@ async function sendBrevoBroadcast() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
-      body: JSON.stringify({ audience, testEmail, limit, skip, subject, headline, badgeText, message, ctaText, ctaUrl, bannerImage, customEmails, customFrom, customTo })
+      body: JSON.stringify({ audience, testEmail, limit, skip, subject, headline, badgeText, bannerTheme, message, ctaText, ctaUrl, bannerImage, customEmails, customFrom, customTo })
     });
     const d = await res.json();
     if (d && d.success) {
