@@ -349,13 +349,14 @@
     '#hd .nav-links{display:flex;align-items:center;gap:20px;margin:0;padding:0}',
     '#hd .nav-links>a,#hd .nav-links>.nav-dd>.nav-dd-trigger{display:inline-flex;align-items:center;gap:4px;font-family:"Inter",system-ui,-apple-system,sans-serif;font-size:.92rem;line-height:1.4;color:var(--muted,#5d708c);text-decoration:none;font-weight:500;position:relative;padding:4px 0;margin:0;white-space:nowrap;transition:color .2s}',
     '#hd .nav-links>a::after,#hd .nav-links>.nav-dd>.nav-dd-trigger::after{content:"";position:absolute;left:0;bottom:-2px;width:0;height:2px;background:var(--red,#e0202d);transition:width .2s}',
-    '#hd .nav-links>a:hover,#hd .nav-links>a.current,#hd .nav-links>a.cur,#hd .nav-links>.nav-dd>.nav-dd-trigger:hover,#hd .nav-links>.nav-dd>.nav-dd-trigger.current,#hd .nav-links>.nav-dd>.nav-dd-trigger.cur,#hd .nav-links>.nav-dd:not(.dd-closed):hover>.nav-dd-trigger,#hd .nav-links>.nav-dd:not(.dd-closed):focus-within>.nav-dd-trigger{color:var(--navy,#0b2b52);font-weight:500;text-shadow:0 0 .35px currentColor}',
-    '#hd .nav-links>a:hover::after,#hd .nav-links>a.current::after,#hd .nav-links>a.cur::after,#hd .nav-links>.nav-dd>.nav-dd-trigger:hover::after,#hd .nav-links>.nav-dd>.nav-dd-trigger.current::after,#hd .nav-links>.nav-dd>.nav-dd-trigger.cur::after,#hd .nav-links>.nav-dd:not(.dd-closed):hover>.nav-dd-trigger::after,#hd .nav-links>.nav-dd:not(.dd-closed):focus-within>.nav-dd-trigger::after{width:100%}',
+    '#hd .nav-links>a:hover,#hd .nav-links>a.current,#hd .nav-links>a.cur,#hd .nav-links>.nav-dd>.nav-dd-trigger:hover,#hd .nav-links>.nav-dd>.nav-dd-trigger.current,#hd .nav-links>.nav-dd>.nav-dd-trigger.cur,#hd .nav-links>.nav-dd:not(.dd-closed):hover>.nav-dd-trigger,#hd .nav-links>.nav-dd:not(.dd-closed):focus-within>.nav-dd-trigger,#hd .nav-links>.nav-dd.dd-open>.nav-dd-trigger{color:var(--navy,#0b2b52);font-weight:500;text-shadow:0 0 .35px currentColor}',
+    '#hd .nav-links>a:hover::after,#hd .nav-links>a.current::after,#hd .nav-links>a.cur::after,#hd .nav-links>.nav-dd>.nav-dd-trigger:hover::after,#hd .nav-links>.nav-dd>.nav-dd-trigger.current::after,#hd .nav-links>.nav-dd>.nav-dd-trigger.cur::after,#hd .nav-links>.nav-dd:not(.dd-closed):hover>.nav-dd-trigger::after,#hd .nav-links>.nav-dd:not(.dd-closed):focus-within>.nav-dd-trigger::after,#hd .nav-links>.nav-dd.dd-open>.nav-dd-trigger::after{width:100%}',
     '#hd .nav-dd{position:relative;display:inline-flex;align-items:center}',
+    '#hd .nav-dd-trigger{cursor:pointer}',
     '#hd .nav-caret{width:12px;height:12px;flex-shrink:0;opacity:.72;margin-top:1px;transition:transform .2s ease,opacity .2s ease,color .2s ease}',
-    '#hd .nav-dd:not(.dd-closed):hover>.nav-dd-trigger .nav-caret,#hd .nav-dd:not(.dd-closed):focus-within>.nav-dd-trigger .nav-caret{transform:rotate(180deg);opacity:1;color:var(--red,#e0202d)}',
+    '#hd .nav-dd:not(.dd-closed):hover>.nav-dd-trigger .nav-caret,#hd .nav-dd:not(.dd-closed):focus-within>.nav-dd-trigger .nav-caret,#hd .nav-dd.dd-open>.nav-dd-trigger .nav-caret{transform:rotate(180deg);opacity:1;color:var(--red,#e0202d)}',
     '#hd .nav-dd-menu{position:absolute;top:100%;left:-12px;padding-top:12px;min-width:214px;z-index:160;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);transition:opacity .18s ease,transform .18s cubic-bezier(.2,.8,.2,1),visibility .18s}',
-    '#hd .nav-dd:not(.dd-closed):hover>.nav-dd-menu,#hd .nav-dd:not(.dd-closed):focus-within>.nav-dd-menu{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}',
+    '#hd .nav-dd:not(.dd-closed):hover>.nav-dd-menu,#hd .nav-dd:not(.dd-closed):focus-within>.nav-dd-menu,#hd .nav-dd.dd-open>.nav-dd-menu{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}',
     '#hd .nav-dd-card{background:#fff;border:1px solid var(--line,#e3e9f3);border-radius:14px;padding:7px;box-shadow:0 18px 42px rgba(11,43,82,.14),0 4px 12px rgba(11,43,82,.06);display:flex;flex-direction:column;gap:2px;position:relative}',
     '#hd .nav-dd-card::before{content:"";position:absolute;top:-6px;left:26px;width:10px;height:10px;background:#fff;border-top:1px solid var(--line,#e3e9f3);border-left:1px solid var(--line,#e3e9f3);transform:rotate(45deg)}',
     '#hd .nav-links>.nav-dd:last-child>.nav-dd-menu{left:auto;right:-12px}',
@@ -612,17 +613,49 @@
       hd.classList.toggle('scrolled', window.scrollY > 10);
 
       hd.querySelectorAll('.nav-dd').forEach(function (dd) {
+        var trigger = dd.querySelector('.nav-dd-trigger');
+        if (trigger) {
+          trigger.onclick = function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var isOpen = dd.classList.contains('dd-open');
+            hd.querySelectorAll('.nav-dd.dd-open').forEach(function (other) {
+              if (other !== dd) other.classList.remove('dd-open');
+            });
+            if (isOpen) {
+              dd.classList.remove('dd-open');
+              dd.classList.add('dd-closed');
+              if (typeof trigger.blur === 'function') trigger.blur();
+            } else {
+              dd.classList.remove('dd-closed');
+              dd.classList.add('dd-open');
+            }
+          };
+        }
         dd.onmouseleave = function () {
           dd.classList.remove('dd-closed');
+          dd.classList.remove('dd-open');
         };
         dd.querySelectorAll('.nav-dd-menu a').forEach(function (item) {
           item.onclick = function () {
+            dd.classList.remove('dd-open');
             dd.classList.add('dd-closed');
             if (typeof item.blur === 'function') item.blur();
             setTimeout(function () { highlightActiveLinks(); }, 30);
           };
         });
       });
+
+      if (!window.__mpNavOutsideBound) {
+        window.__mpNavOutsideBound = true;
+        document.addEventListener('click', function (e) {
+          if (!e.target || !e.target.closest || !e.target.closest('#hd .nav-dd')) {
+            document.querySelectorAll('#hd .nav-dd.dd-open').forEach(function (dd) {
+              dd.classList.remove('dd-open');
+            });
+          }
+        });
+      }
     }
 
     if (openBtn) {
