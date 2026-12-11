@@ -677,19 +677,30 @@
     }
 
     if (sb) {
-      sb.querySelectorAll('.sb-dd-btn').forEach(function (btn) {
-        btn.onclick = function (e) {
+      function toggleSidebarGroup(group) {
+        if (!group) return;
+        var willOpen = !group.classList.contains('open');
+        sb.querySelectorAll('.sb-dd.open').forEach(function (other) {
+          if (other !== group) {
+            other.classList.remove('open');
+            var ob = other.querySelector('.sb-dd-btn');
+            if (ob) ob.setAttribute('aria-expanded', 'false');
+          }
+        });
+        group.classList.toggle('open', willOpen);
+        var btn = group.querySelector('.sb-dd-btn');
+        if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+      }
+
+      sb.querySelectorAll('.sb-dd-btn, .sb-dd-link').forEach(function (trigger) {
+        trigger.onclick = function (e) {
           e.preventDefault();
           e.stopPropagation();
-          var group = btn.closest('.sb-dd');
-          if (!group) return;
-          var willOpen = !group.classList.contains('open');
-          group.classList.toggle('open', willOpen);
-          btn.setAttribute('aria-expanded', String(willOpen));
+          toggleSidebarGroup(trigger.closest('.sb-dd'));
         };
       });
 
-      sb.querySelectorAll('a').forEach(function (a) {
+      sb.querySelectorAll('a:not(.sb-dd-link)').forEach(function (a) {
         a.onclick = function () {
           setMenu(false);
         };
