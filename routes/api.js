@@ -4257,6 +4257,37 @@ router.post("/admin/push/send", requireAdminAuth, async (req, res) => {
   }
 });
 
+router.get("/admin/broadcast-audiences", requireAdminAuth, async (req, res) => {
+  try {
+    const nowUtc = new Date();
+    const BD_OFFSET_MS = 6 * 60 * 60 * 1000;
+    const nowBd = new Date(nowUtc.getTime() + BD_OFFSET_MS);
+    const startOfTodayBdUtc = new Date(
+      Date.UTC(nowBd.getUTCFullYear(), nowBd.getUTCMonth(), nowBd.getUTCDate()) - BD_OFFSET_MS
+    );
+    const startOf7dBdUtc = new Date(startOfTodayBdUtc.getTime() - 6 * 24 * 60 * 60 * 1000);
+
+    const [allCount, freeCount, todayCount, recent7dCount] = await Promise.all([
+      Account.countDocuments({}),
+      Account.countDocuments({ isPremium: { $ne: true } }),
+      Account.countDocuments({ createdAt: { $gte: startOfTodayBdUtc } }),
+      Account.countDocuments({ createdAt: { $gte: startOf7dBdUtc } })
+    ]);
+
+    return res.json({
+      success: true,
+      counts: {
+        all: allCount,
+        free: freeCount,
+        today: todayCount,
+        recent7d: recent7dCount
+      }
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
   try {
     const host = process.env.BROADCAST_EMAIL_HOST || "smtp-relay.brevo.com";
@@ -4274,16 +4305,30 @@ router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
 
     const audience = String(req.body?.audience || "test").toLowerCase();
     const testEmail = String(req.body?.testEmail || "").trim().toLowerCase();
+    const customEmailsRaw = String(req.body?.customEmails || "").trim();
+    const customFrom = String(req.body?.customFrom || "").trim();
+    const customTo = String(req.body?.customTo || "").trim();
     const subject = String(req.body?.subject || "").trim();
+    const headline = String(req.body?.headline || subject || "").trim();
+    const badgeText = String(req.body?.badgeText || "IELTS MOCKPOINT UPDATE").trim();
     const message = String(req.body?.message || "").trim();
     const ctaText = String(req.body?.ctaText || "Start Free Practice").trim();
     const ctaUrl = String(req.body?.ctaUrl || "https://ieltsmockpoint.com/daily-exams").trim();
+    const bannerImage = String(req.body?.bannerImage || "").trim();
     const maxLimit = Math.min(300, Math.max(1, parseInt(req.body?.limit || "250", 10) || 250));
     const skipCount = Math.max(0, parseInt(req.body?.skip || "0", 10) || 0);
 
     if (!subject || !message) {
       return res.status(400).json({ success: false, message: "Subject and message are required." });
     }
+
+    const nowUtc = new Date();
+    const BD_OFFSET_MS = 6 * 60 * 60 * 1000;
+    const nowBd = new Date(nowUtc.getTime() + BD_OFFSET_MS);
+    const startOfTodayBdUtc = new Date(
+      Date.UTC(nowBd.getUTCFullYear(), nowBd.getUTCMonth(), nowBd.getUTCDate()) - BD_OFFSET_MS
+    );
+    const startOf7dBdUtc = new Date(startOfTodayBdUtc.getTime() - 6 * 24 * 60 * 60 * 1000);
 
     let recipients = [];
     let matchedTotal = 0;
@@ -4293,12 +4338,28 @@ router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
       }
       recipients = [{ email: testEmail, name: "Admin Test" }];
       matchedTotal = 1;
+    } else if (audience === "custom") {
+      if (customEmailsRaw) {
+        const list = customEmailsRaw.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter((e) => e.includes("@"));
+        const unique = [...new Set(list)].slice(0, 300);
+        recipients = unique.map((email) => ({ email, name: "Candidate" }));
+        matchedTotal = unique.length;
+      } else {
+        const dateFilter = {};
+        if (customFrom) dateFilter.$gte = new Date(customFrom + "T00:00:00.000Z");
+        if (customTo) dateFilter.$lte = new Date(customTo + "T23:59:59.999Z");
+        const filter = Object.keys(dateFilter).length ? { createdAt: dateFilter } : {};
+        matchedTotal = await Account.countDocuments(filter);
+        recipients = await Account.find(filter, "email name").sort({ createdAt: -1 }).skip(skipCount).limit(maxLimit).lean();
+      }
     } else {
       const filter = {};
       if (audience === "free") {
         filter.isPremium = { $ne: true };
+      } else if (audience === "today") {
+        filter.createdAt = { $gte: startOfTodayBdUtc };
       } else if (audience === "recent7d") {
-        filter.createdAt = { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) };
+        filter.createdAt = { $gte: startOf7dBdUtc };
       }
       matchedTotal = await Account.countDocuments(filter);
       recipients = await Account.find(filter, "email name")
@@ -4309,7 +4370,7 @@ router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
     }
 
     if (!recipients.length) {
-      return res.json({ success: true, sent: 0, failed: 0, message: "No recipients matched." });
+      return res.json({ success: true, sent: 0, failed: 0, matchedTotal: 0, message: "No recipients matched." });
     }
 
     const transporter = nodemailer.createTransport({
@@ -4323,23 +4384,55 @@ router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
       String(s || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
 
     const buildHtml = (name) => {
-      const safeName = escHtml(name || "Student");
+      const safeName = escHtml(name || "Candidate");
+      const safeHeadline = escHtml(headline || subject);
+      const safeBadge = escHtml(badgeText);
       const safeMsg = escHtml(message).replace(/\n/g, "<br>");
+      const safeImg = bannerImage ? escHtml(bannerImage) : "";
+      const heroVisual = safeImg
+        ? `<img src="${safeImg}" alt="IELTS Mockpoint" style="width:100%;max-height:240px;object-fit:cover;display:block;border-radius:14px;border:1px solid #e2e8f0;">`
+        : `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:linear-gradient(135deg,#0b2b52 0%,#1565c9 100%);border-radius:14px;overflow:hidden;">
+             <tr><td style="padding:24px 22px;text-align:center;">
+               <span style="display:inline-block;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);color:#fde68a;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:12px;">${safeBadge}</span>
+               <div style="color:#ffffff;font-size:20px;font-weight:800;line-height:1.25;margin-bottom:16px;">Authentic Computer-Delivered IELTS</div>
+               <table role="presentation" cellspacing="0" cellpadding="0" align="center" style="margin:0 auto;">
+                 <tr>
+                   <td style="padding:6px 10px;background:#ffffff;border-radius:8px;color:#0b2b52;font-size:11px;font-weight:800;">Listening</td>
+                   <td width="6"></td>
+                   <td style="padding:6px 10px;background:#ffffff;border-radius:8px;color:#0b2b52;font-size:11px;font-weight:800;">Reading</td>
+                   <td width="6"></td>
+                   <td style="padding:6px 10px;background:#e0202d;border-radius:8px;color:#ffffff;font-size:11px;font-weight:800;">Writing AI</td>
+                   <td width="6"></td>
+                   <td style="padding:6px 10px;background:#ffffff;border-radius:8px;color:#0b2b52;font-size:11px;font-weight:800;">Speaking AI</td>
+                 </tr>
+               </table>
+             </td></tr>
+           </table>`;
+
       return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#f4f7fb;font-family:'Segoe UI',Arial,sans-serif;color:#1e293b;">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:28px 14px;background:#f4f7fb;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:32px 14px;background:#f4f7fb;">
           <tr><td align="center">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 10px 28px rgba(11,43,82,.07);">
-              <tr><td style="background:linear-gradient(135deg,#0b2b52,#1565c9);padding:24px;text-align:center;">
-                <h1 style="margin:0;color:#fff;font-size:22px;font-weight:800;">IELTS Mockpoint</h1>
-                <p style="margin:5px 0 0;color:#dbeafe;font-size:12px;">Official CD IELTS Exam Simulator</p>
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 12px 34px rgba(11,43,82,.08);">
+              <tr><td style="padding:20px 26px 12px;border-bottom:1px solid #f1f5f9;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                  <tr>
+                    <td style="vertical-align:middle;">
+                      <img src="https://ieltsmockpoint.com/mpfavicon.png" width="32" height="32" alt="MP" style="vertical-align:middle;border-radius:8px;margin-right:10px;">
+                      <span style="font-size:17px;font-weight:800;color:#0b2b52;vertical-align:middle;">IELTS Mockpoint</span>
+                    </td>
+                    <td align="right" style="vertical-align:middle;">
+                      <span style="font-size:11px;font-weight:700;color:#1565c9;background:#eaf2fd;padding:4px 10px;border-radius:999px;">CD Exam Simulator</span>
+                    </td>
+                  </tr>
+                </table>
               </td></tr>
-              <tr><td style="padding:28px 26px;">
-                <p style="margin:0 0 12px;font-size:15px;color:#0b2b52;">Hello <strong>${safeName}</strong>,</p>
-                <div style="font-size:14px;line-height:1.68;color:#334155;margin-bottom:24px;">${safeMsg}</div>
-                <div style="text-align:center;margin:22px 0;">
-                  <a href="${escHtml(ctaUrl)}" style="display:inline-block;background:#e0202d;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 26px;border-radius:10px;">${escHtml(ctaText)} &rarr;</a>
-                </div>
-                <p style="margin:20px 0 0;font-size:11px;color:#94a3b8;text-align:center;">You received this because you registered at ieltsmockpoint.com</p>
+              <tr><td style="padding:20px 26px 8px;">${heroVisual}</td></tr>
+              <tr><td style="padding:18px 28px 28px;text-align:center;">
+                <h1 style="margin:0 0 12px;color:#0b2b52;font-size:23px;font-weight:800;line-height:1.25;">${safeHeadline}</h1>
+                <p style="margin:0 0 10px;font-size:14px;color:#475569;">Hi <strong>${safeName}</strong>,</p>
+                <div style="font-size:15px;line-height:1.68;color:#334155;margin:0 auto 24px;max-width:460px;">${safeMsg}</div>
+                <a href="${escHtml(ctaUrl)}" style="display:inline-block;background:#1565c9;color:#ffffff;text-decoration:none;font-weight:800;font-size:15px;padding:13px 32px;border-radius:10px;box-shadow:0 6px 18px rgba(21,101,201,.28);">${escHtml(ctaText)} &rarr;</a>
+                <p style="margin:24px 0 0;font-size:11px;color:#94a3b8;line-height:1.5;">You are receiving this email because you registered at <a href="https://ieltsmockpoint.com" style="color:#1565c9;text-decoration:none;">ieltsmockpoint.com</a>.</p>
               </td></tr>
             </table>
           </td></tr>
