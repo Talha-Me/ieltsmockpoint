@@ -3386,25 +3386,38 @@ router.post("/student/record-test", async (req, res) => {
     if (!userEmail || userEmail === "guest@ieltsmockpoint.com") {
       try {
         const b = req.body || {};
+        const guestStatus = (b.status === "in-progress" || b.status === "in_progress") ? "in-progress" : "completed";
         const guestBands = [b.listeningBand, b.readingBand, b.writingBand, b.speakingBand]
           .map(Number)
           .filter(v => !isNaN(v) && v > 0);
         const calcBand = b.overallBand
           ? Number(b.overallBand)
           : (guestBands.length ? Math.round((guestBands.reduce((a, c) => a + c, 0) / guestBands.length) * 2) / 2 : null);
-        await GuestTestAttempt.create({
-          sessionKey: String(req.sessionID || "guest").slice(0, 48),
+        const sKey = String(req.sessionID || "guest").slice(0, 48);
+        const tId = String(b.testId || "");
+        const guestPayload = {
+          sessionKey: sKey,
           testType: String(b.testType || "Full Mock"),
           module: b.module || null,
-          testId: String(b.testId || ""),
+          testId: tId,
           title: String(b.title || b.testId || "IELTS Test"),
           listeningBand: b.listeningBand != null ? Number(b.listeningBand) : null,
           readingBand: b.readingBand != null ? Number(b.readingBand) : null,
           writingBand: b.writingBand != null ? Number(b.writingBand) : null,
           speakingBand: b.speakingBand != null ? Number(b.speakingBand) : null,
           overallBand: calcBand,
+          status: guestStatus,
           completedAt: new Date()
-        });
+        };
+        if (tId) {
+          await GuestTestAttempt.findOneAndUpdate(
+            { sessionKey: sKey, testId: tId },
+            { $set: guestPayload },
+            { upsert: true, new: true }
+          );
+        } else {
+          await GuestTestAttempt.create(guestPayload);
+        }
       } catch (gErr) {
         console.warn("GuestTestAttempt log notice:", gErr.message);
       }
@@ -3730,16 +3743,17 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
       }
     }
 
-    if (statusFilter !== "in-progress") {
-      for (const g of guestAttempts) {
-        const evTime = g.completedAt || g.createdAt;
-        if (!evTime) continue;
-        const ts = new Date(evTime).getTime();
-        if (inWindow(ts, startDate, endDate)) {
-          unified.push({ ...g, userEmail: "Guest Visitor", _status: "completed", _isGuest: true, _evTime: new Date(ts) });
-        } else if (prevStartDate && inWindow(ts, prevStartDate, prevEndDate)) {
-          prevCounts.totalTests++;
-        }
+    for (const g of guestAttempts) {
+      const gst = g.status === "in-progress" ? "in-progress" : "completed";
+      if (statusFilter === "completed" && gst !== "completed") continue;
+      if (statusFilter === "in-progress" && gst !== "in-progress") continue;
+      const evTime = g.completedAt || g.createdAt;
+      if (!evTime) continue;
+      const ts = new Date(evTime).getTime();
+      if (inWindow(ts, startDate, endDate)) {
+        unified.push({ ...g, userEmail: "Guest Visitor", _status: gst, _isGuest: true, _evTime: new Date(ts) });
+      } else if (prevStartDate && inWindow(ts, prevStartDate, prevEndDate)) {
+        prevCounts.totalTests++;
       }
     }
 

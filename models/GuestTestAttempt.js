@@ -12,6 +12,7 @@ const guestTestAttemptSchema = new mongoose.Schema(
     writingBand: { type: Number, default: null },
     speakingBand: { type: Number, default: null },
     overallBand: { type: Number, default: null },
+    status: { type: String, default: "completed" },
     completedAt: { type: Date, default: Date.now, index: true }
   },
   { timestamps: true }

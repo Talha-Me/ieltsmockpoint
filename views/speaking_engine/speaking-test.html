@@ -2807,9 +2807,36 @@
       playExaminerVoice(pick.key, pick.text, done);
     }
 
-    function handlePart2TimeUp() {
+    async function handlePart2TimeUp() {
       if (currentStage !== 'part2_speak') return;
-      const answer = stopRecording();
+      let answer = stopRecording();
+      const audioBlob = await stopMediaRecorderAsync();
+      if ((!answer || answer.trim().length < 3) && audioBlob && audioBlob.size > 800) {
+        try {
+          const b64 = await blobToBase64(audioBlob);
+          const trRes = await fetch('/api/transcribe-speaking', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              audioBase64: b64,
+              mimeType: audioBlob.type || 'audio/webm',
+              testId: currentTest ? currentTest.id : '',
+              part: 'part2_speak'
+            })
+          });
+          const trData = await trRes.json();
+          if (trData && trData.success && trData.text) answer = trData.text.trim();
+        } catch (_) {}
+      }
+      if (audioBlob && audioBlob.size > 800) {
+        try {
+          candidateAudioClips.push({
+            label: 'Part 2 – Long Turn',
+            url: URL.createObjectURL(audioBlob),
+            transcript: answer || '(Audio recorded)'
+          });
+        } catch (_) {}
+      }
       candidateAnswers['p2_response'] = answer;
       const msg = "Thank you. Your two minutes are up. Can I have the task card back, please?";
       const qEl = document.getElementById('examinerQuestionText');
@@ -2861,7 +2888,7 @@
             module: 'speaking',
             testId: 'speaking-test-' + currentTest.id + '-' + selectedMode,
             title: currentTest.title + ' (' + mLabel + ')',
-            status: 'in_progress'
+            status: 'in-progress'
           })
         }).catch(() => {});
       } catch (_) {}
