@@ -4281,12 +4281,13 @@ router.post("/admin/upload-email-banner", requireAdminAuth, async (req, res) => 
       return res.status(500).json({ success: false, message: "R2 credentials not configured in .env" });
     }
 
+    const nodeCrypto = require("crypto");
     const key = `email-banners/${Date.now()}-${rawName}`;
     const host = new URL(endpoint).host;
     const amzDate = new Date().toISOString().replace(/[:-]|\.\d{3}/g, "");
     const dateStamp = amzDate.slice(0, 8);
-    const hmac = (k, msg) => crypto.createHmac("sha256", k).update(msg).digest();
-    const sha256Hex = (b) => crypto.createHash("sha256").update(b).digest("hex");
+    const hmac = (k, msg) => nodeCrypto.createHmac("sha256", k).update(msg).digest();
+    const sha256Hex = (b) => nodeCrypto.createHash("sha256").update(b).digest("hex");
 
     const canonicalUri = `/${bucket}/${key}`;
     const payloadHash = sha256Hex(body);
@@ -4296,7 +4297,7 @@ router.post("/admin/upload-email-banner", requireAdminAuth, async (req, res) => 
     const credentialScope = `${dateStamp}/auto/s3/aws4_request`;
     const stringToSign = `AWS4-HMAC-SHA256\n${amzDate}\n${credentialScope}\n${sha256Hex(canonicalRequest)}`;
     const kSigning = hmac(hmac(hmac(hmac("AWS4" + secretKey, dateStamp), "auto"), "s3"), "aws4_request");
-    const signature = crypto.createHmac("sha256", kSigning).update(stringToSign).digest("hex");
+    const signature = nodeCrypto.createHmac("sha256", kSigning).update(stringToSign).digest("hex");
 
     const r2Res = await fetch(`${endpoint}${canonicalUri}`, {
       method: "PUT",
