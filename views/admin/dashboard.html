@@ -1181,6 +1181,12 @@ h1, h2, h3, h4, .brand-font {
             </div>
             <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fw-bold">Brevo SMTP Ready</span>
           </div>
+          <div class="d-flex gap-1 flex-wrap mb-3">
+            <span class="small text-muted fw-bold me-1 align-self-center">Quick Templates:</span>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill" style="font-size:0.74rem;" onclick="applyBcTemplate('daily')">Daily Exam</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill" style="font-size:0.74rem;" onclick="applyBcTemplate('cambridge')">Cambridge 21</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill" style="font-size:0.74rem;" onclick="applyBcTemplate('speaking')">AI Speaking</button>
+          </div>
           <div class="row g-2 mb-3">
             <div class="col-sm-6">
               <label class="form-label small fw-bold">Target Audience</label>
@@ -1195,9 +1201,13 @@ h1, h2, h3, h4, .brand-font {
               <label class="form-label small fw-bold">Test Email Address</label>
               <input type="email" id="bcTestEmail" class="form-control form-control-sm" value="ieltsmockpoint@gmail.com">
             </div>
-            <div class="col-sm-6 d-none" id="bcLimitWrap">
-              <label class="form-label small fw-bold">Max Emails (Brevo Cap: 300/day)</label>
+            <div class="col-sm-3 d-none" id="bcLimitWrap">
+              <label class="form-label small fw-bold">Batch Limit (Max 300)</label>
               <input type="number" id="bcLimit" class="form-control form-control-sm" value="250" min="1" max="300">
+            </div>
+            <div class="col-sm-3 d-none" id="bcSkipWrap">
+              <label class="form-label small fw-bold">Skip (Offset)</label>
+              <input type="number" id="bcSkip" class="form-control form-control-sm" value="0" min="0" step="50" title="Day 1: 0, Day 2: 250, Day 3: 500">
             </div>
           </div>
           <div class="mb-2">
@@ -1276,12 +1286,37 @@ function toggleBcTestEmail() {
   const aud = document.getElementById('bcAudience')?.value;
   document.getElementById('bcTestEmailWrap')?.classList.toggle('d-none', aud !== 'test');
   document.getElementById('bcLimitWrap')?.classList.toggle('d-none', aud === 'test');
+  document.getElementById('bcSkipWrap')?.classList.toggle('d-none', aud === 'test');
+}
+
+function applyBcTemplate(type) {
+  const sub = document.getElementById('bcSubject');
+  const msg = document.getElementById('bcMessage');
+  const btn = document.getElementById('bcCtaText');
+  const url = document.getElementById('bcCtaUrl');
+  if (type === 'daily') {
+    sub.value = "Today's Free IELTS Daily Exam Challenge is Live!";
+    msg.value = "Today's 40-question Reading & Listening Daily Exams (Academic & GT) are now live!\n\nTake today's timed exam in real Computer-Delivered format, get your instant Band 0.0–9.0 score, and climb the global leaderboard.";
+    btn.value = "Take Today's Free Exam";
+    url.value = "https://ieltsmockpoint.com/daily-exams";
+  } else if (type === 'cambridge') {
+    sub.value = "Practise All Cambridge IELTS 12–21 Tests 100% Free";
+    msg.value = "Did you know you can practise Cambridge IELTS Books 12 to 21 (Academic & General Training) completely free on IELTS Mockpoint?\n\nIncludes full split-screen Reading, Listening with transcripts, and instant trap explanations.";
+    btn.value = "Open Cambridge Library";
+    url.value = "https://ieltsmockpoint.com/cambridge-reading";
+  } else if (type === 'speaking') {
+    sub.value = "Test Your IELTS Speaking Band Free with Our AI Examiner";
+    msg.value = "Practise full 3-Part IELTS Speaking interviews (including 1-minute Cue Card prep) anytime with our interactive AI Speaking Examiner and get an instant Band 0–9 breakdown.";
+    btn.value = "Start AI Speaking Test";
+    url.value = "https://ieltsmockpoint.com/speaking";
+  }
 }
 
 async function sendBrevoBroadcast() {
   const audience = document.getElementById('bcAudience')?.value || 'test';
   const testEmail = document.getElementById('bcTestEmail')?.value?.trim();
   const limit = document.getElementById('bcLimit')?.value || 250;
+  const skip = document.getElementById('bcSkip')?.value || 0;
   const subject = document.getElementById('bcSubject')?.value?.trim();
   const message = document.getElementById('bcMessage')?.value?.trim();
   const ctaText = document.getElementById('bcCtaText')?.value?.trim();
@@ -1293,7 +1328,7 @@ async function sendBrevoBroadcast() {
     box.innerHTML = '<div class="alert alert-warning py-2 mb-0">Subject and message are required.</div>';
     return;
   }
-  if (audience !== 'test' && !confirm(`Send this email to up to ${limit} (${audience}) students via Brevo?`)) return;
+  if (audience !== 'test' && !confirm(`Send this email to up to ${limit} (${audience}, skip=${skip}) students via Brevo?`)) return;
 
   btn.disabled = true;
   box.innerHTML = '<div class="text-muted">Sending emails via Brevo SMTP... Please wait.</div>';
@@ -1302,11 +1337,13 @@ async function sendBrevoBroadcast() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
-      body: JSON.stringify({ audience, testEmail, limit, subject, message, ctaText, ctaUrl })
+      body: JSON.stringify({ audience, testEmail, limit, skip, subject, message, ctaText, ctaUrl })
     });
     const d = await res.json();
     if (d && d.success) {
-      box.innerHTML = `<div class="alert alert-success py-2 mb-0">Broadcast complete! Sent: <strong>${d.sent}</strong>, Failed: ${d.failed || 0}.</div>`;
+      const nextSkip = Number(skip) + Number(d.total || 0);
+      const batchNote = d.matchedTotal > nextSkip ? ` (Next batch skip: <strong>${nextSkip}</strong> of ${d.matchedTotal})` : '';
+      box.innerHTML = `<div class="alert alert-success py-2 mb-0">Broadcast complete! Sent: <strong>${d.sent}</strong>, Failed: ${d.failed || 0}.${batchNote}</div>`;
     } else {
       box.innerHTML = `<div class="alert alert-danger py-2 mb-0">${d.message || 'Broadcast failed'}</div>`;
     }
@@ -1684,12 +1721,13 @@ async function saveSystemSettings() {
 }
 
 function switchAdminSection(sec) {
-  const valid = ['overview', 'access', 'builders', 'candidates'];
+  const valid = ['overview', 'access', 'builders', 'candidates', 'notifications'];
   const target = valid.includes(sec) ? sec : 'overview';
   document.querySelectorAll('.admin-sec').forEach(el => el.classList.add('d-none'));
   const activeEl = document.getElementById('sec-' + target);
   if (activeEl) activeEl.classList.remove('d-none');
   document.querySelectorAll('.sidebar-link[data-sec]').forEach(a => a.classList.toggle('active', a.getAttribute('data-sec') === target));
+  if (target === 'notifications') loadPushStats();
   try { history.replaceState(null, '', '#' + target); } catch (e) {}
   return false;
 }

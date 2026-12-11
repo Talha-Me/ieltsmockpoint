@@ -4279,17 +4279,20 @@ router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
     const ctaText = String(req.body?.ctaText || "Start Free Practice").trim();
     const ctaUrl = String(req.body?.ctaUrl || "https://ieltsmockpoint.com/daily-exams").trim();
     const maxLimit = Math.min(300, Math.max(1, parseInt(req.body?.limit || "250", 10) || 250));
+    const skipCount = Math.max(0, parseInt(req.body?.skip || "0", 10) || 0);
 
     if (!subject || !message) {
       return res.status(400).json({ success: false, message: "Subject and message are required." });
     }
 
     let recipients = [];
+    let matchedTotal = 0;
     if (audience === "test") {
       if (!testEmail || !testEmail.includes("@")) {
         return res.status(400).json({ success: false, message: "Please enter a valid test email address." });
       }
       recipients = [{ email: testEmail, name: "Admin Test" }];
+      matchedTotal = 1;
     } else {
       const filter = {};
       if (audience === "free") {
@@ -4297,8 +4300,10 @@ router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
       } else if (audience === "recent7d") {
         filter.createdAt = { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) };
       }
+      matchedTotal = await Account.countDocuments(filter);
       recipients = await Account.find(filter, "email name")
         .sort({ createdAt: -1 })
+        .skip(skipCount)
         .limit(maxLimit)
         .lean();
     }
@@ -4359,7 +4364,7 @@ router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
       }
     }
 
-    return res.json({ success: true, total: recipients.length, sent, failed });
+    return res.json({ success: true, total: recipients.length, matchedTotal, sent, failed });
   } catch (err) {
     console.error("Broadcast email error:", err);
     return res.status(500).json({ success: false, message: err.message || "Broadcast failed" });

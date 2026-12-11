@@ -805,4 +805,71 @@
   } else {
     loadPartials();
   }
+  // Chrome Web Push Notification Opt-In (Non-intrusive bottom-left pill)
+  (function initWebPushOptIn() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+    if (Notification.permission === 'denied') return;
+    if (location.pathname.startsWith('/admin') || location.pathname.startsWith('/test3')) return;
+
+    function urlBase64ToUint8Array(base64String) {
+      var padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+      var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      var rawData = window.atob(base64);
+      var outputArray = new Uint8Array(rawData.length);
+      for (var i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+      return outputArray;
+    }
+
+    async function subscribeUser() {
+      var reg = await navigator.serviceWorker.register('/sw.js');
+      var existing = await reg.pushManager.getSubscription();
+      if (existing) return existing;
+      var keyRes = await fetch('/api/push/vapid-public-key');
+      var keyData = await keyRes.json();
+      if (!keyData || !keyData.publicKey) return null;
+      var sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
+      });
+      await fetch('/api/push/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subscription: sub })
+      });
+      return sub;
+    }
+
+    if (Notification.permission === 'granted') {
+      subscribeUser().catch(function () {});
+      return;
+    }
+
+    var dismissedAt = Number(localStorage.getItem('mp_push_dismissed_at') || 0);
+    if (dismissedAt && Date.now() - dismissedAt < 7 * 24 * 60 * 60 * 1000) return;
+
+    setTimeout(function () {
+      if (document.getElementById('mpPushBanner')) return;
+      var box = document.createElement('div');
+      box.id = 'mpPushBanner';
+      box.style.cssText = 'position:fixed;left:18px;bottom:18px;z-index:9990;background:#0b2b52;color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 14px 34px rgba(11,43,82,.28);border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;gap:12px;max-width:340px;font-family:Inter,sans-serif;font-size:13px;';
+      box.innerHTML =
+        '<div style="flex:1;line-height:1.35;"><strong style="display:block;font-size:13.5px;">Daily IELTS Exam Alerts</strong><span style="opacity:.82;font-size:12px;">Get notified when new tests go live</span></div>' +
+        '<button type="button" id="mpPushAllowBtn" style="background:#e0202d;color:#fff;border:none;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;">Allow</button>' +
+        '<button type="button" id="mpPushLaterBtn" style="background:transparent;color:#cbd5e1;border:none;font-size:16px;cursor:pointer;padding:2px 4px;" aria-label="Close">&times;</button>';
+      document.body.appendChild(box);
+
+      document.getElementById('mpPushLaterBtn').onclick = function () {
+        localStorage.setItem('mp_push_dismissed_at', String(Date.now()));
+        box.remove();
+      };
+      document.getElementById('mpPushAllowBtn').onclick = async function () {
+        try {
+          var perm = await Notification.requestPermission();
+          if (perm === 'granted') await subscribeUser();
+        } catch (e) {}
+        localStorage.setItem('mp_push_dismissed_at', String(Date.now()));
+        box.remove();
+      };
+    }, 5000);
+  })();
 })();
