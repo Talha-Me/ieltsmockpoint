@@ -4481,7 +4481,7 @@ router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
         ? "linear-gradient(135deg,#065f46 0%,#059669 100%)"
         : "linear-gradient(135deg,#0b2b52 0%,#1565c9 100%)";
       const heroVisual = safeImg
-        ? `<img src="${safeImg}" alt="IELTS Mockpoint" style="width:100%;height:auto;display:block;border-radius:14px;border:1px solid #e2e8f0;">`
+        ? `<a href="${escHtml(ctaUrl)}" target="_blank" style="display:block;text-decoration:none;"><img src="${safeImg}" alt="IELTS Mockpoint" style="width:100%;height:auto;display:block;border-radius:14px;border:1px solid #e2e8f0;border-style:none;"></a>`
         : `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${themeGrad};border-radius:14px;overflow:hidden;">
              <tr><td style="padding:24px 22px;text-align:center;">
                <span style="display:inline-block;background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);color:#fde68a;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:12px;">${safeBadge}</span>
