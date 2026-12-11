@@ -915,12 +915,6 @@ function showFinalComprehensiveResultModal(writingData, reason) {
   // Mount main website Navbar & Footer cleanly inside Full Mock Result Report
   (async function mountSiteNavAndFooter() {
     try {
-      if (!document.getElementById("mp-shared-nav-css")) {
-        const s = document.createElement("script");
-        s.id = "mp-shared-nav-script";
-        s.src = "/shared-layout.js";
-        document.head.appendChild(s);
-      }
       const [navRes, footRes] = await Promise.all([
         fetch("/navbar").then(r => r.ok ? r.text() : ""),
         fetch("/footer").then(r => r.ok ? r.text() : "")
@@ -933,11 +927,19 @@ function showFinalComprehensiveResultModal(writingData, reason) {
       if (footMount && footRes) {
         footMount.innerHTML = footRes;
       }
-      if (!document.getElementById("mp-auth-nav-script")) {
-        const a = document.createElement("script");
-        a.id = "mp-auth-nav-script";
-        a.src = "/auth-nav.js";
-        document.body.appendChild(a);
+      if (!document.getElementById("mp-shared-nav-script")) {
+        const s = document.createElement("script");
+        s.id = "mp-shared-nav-script";
+        s.src = "/shared-layout.js";
+        s.onload = () => {
+          if (!document.getElementById("mp-auth-nav-script")) {
+            const a = document.createElement("script");
+            a.id = "mp-auth-nav-script";
+            a.src = "/auth-nav.js";
+            document.body.appendChild(a);
+          }
+        };
+        document.head.appendChild(s);
       }
     } catch (e) {}
   })();
