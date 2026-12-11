@@ -692,13 +692,17 @@
         if (btn) btn.setAttribute('aria-expanded', String(willOpen));
       }
 
-      sb.querySelectorAll('.sb-dd-btn, .sb-dd-link').forEach(function (trigger) {
-        trigger.onclick = function (e) {
+      if (!sb.__mpSbCaptureBound) {
+        sb.__mpSbCaptureBound = true;
+        sb.addEventListener('click', function (e) {
+          var trigger = e.target && e.target.closest ? e.target.closest('.sb-dd-btn, .sb-dd-link') : null;
+          if (!trigger || !sb.contains(trigger)) return;
           e.preventDefault();
           e.stopPropagation();
+          e.stopImmediatePropagation();
           toggleSidebarGroup(trigger.closest('.sb-dd'));
-        };
-      });
+        }, true);
+      }
 
       sb.querySelectorAll('a:not(.sb-dd-link)').forEach(function (a) {
         a.onclick = function () {
