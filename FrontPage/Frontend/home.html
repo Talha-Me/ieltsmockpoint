@@ -806,20 +806,67 @@ section{padding:76px 0;border-top:1px solid var(--line);}
 }
 .sim-shot-wrap{
   position:relative;
-  background:#f8fafc;
+  background:#ffffff;
   aspect-ratio:16/10;
   overflow:hidden;
 }
 .sim-shot-wrap img{
   width:100%;
   height:100%;
-  object-fit:cover;
+  object-fit:contain;
   object-position:top center;
   display:block;
-  transition:transform .35s ease, opacity .25s ease;
+  background:#fff;
+  transition:opacity .22s ease;
 }
+.sim-live-panel{
+  position:absolute;
+  inset:0;
+  background:#f8fafc;
+  padding:14px 16px;
+  display:none;
+  flex-direction:column;
+  justify-content:space-between;
+  overflow:hidden;
+  text-align:left;
+}
+.sim-live-panel.active{display:flex;}
+.slp-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-bottom:8px;border-bottom:1px solid #e2e8f0;
+}
+.slp-title{font-family:'Sora',sans-serif;font-size:.76rem;font-weight:800;color:var(--navy);}
+.slp-pill{
+  font-size:.66rem;font-weight:800;padding:3px 9px;border-radius:999px;
+  background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap;
+}
+.slp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.slp-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;}
+.slp-box{
+  background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;
+}
+.slp-box strong{display:block;font-family:'Sora',sans-serif;font-size:.74rem;color:var(--navy);}
+.slp-box span{display:block;font-size:.64rem;color:var(--muted);margin-top:2px;line-height:1.35;}
+.slp-score-hero{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:linear-gradient(135deg,#0b2b52,#1565c9);color:#fff;
+  border-radius:12px;padding:10px 14px;margin-top:6px;
+}
+.slp-band-big{
+  font-family:'Sora',sans-serif;font-size:1.35rem;font-weight:800;line-height:1;
+}
+.slp-crit{
+  background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:7px 8px;text-align:center;
+}
+.slp-crit b{display:block;font-family:'Sora',sans-serif;font-size:.82rem;color:var(--blue);}
+.slp-crit small{font-size:.6rem;font-weight:700;color:var(--muted);text-transform:uppercase;}
+.slp-diff{
+  background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;font-size:.68rem;line-height:1.45;
+}
+.slp-diff .old{color:#b91c1c;background:#fef2f2;padding:2px 6px;border-radius:5px;text-decoration:line-through;display:inline-block;margin-bottom:4px;}
+.slp-diff .new{color:#047857;background:#ecfdf5;padding:2px 6px;border-radius:5px;font-weight:600;display:block;}
 .sim-card:hover .sim-shot-wrap img{
-  transform:scale(1.015);
+  transform:none;
 }
 .sim-shot-badge{
   position:absolute;
@@ -1760,7 +1807,8 @@ footer {
                 <span class="sim-mode-tag" id="sim-tag-reading">Exam Mode</span>
               </div>
               <div class="sim-shot-wrap">
-                <img src="https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/reading-sim.png" alt="IELTS Mockpoint Split-Screen Reading Exam Simulator" loading="lazy">
+                <img id="sim-img-reading" src="https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/reading-exam-1440.png" alt="IELTS Mockpoint Split-Screen Reading Exam Simulator" loading="lazy">
+                <div class="sim-live-panel" id="sim-panel-reading"></div>
                 <span class="sim-shot-badge" id="sim-badge-reading"><i></i>60:00 Timer · Split-Screen Passage</span>
               </div>
             </div>
@@ -1799,7 +1847,8 @@ footer {
                 <span class="sim-mode-tag" id="sim-tag-listening">Exam Mode</span>
               </div>
               <div class="sim-shot-wrap">
-                <img src="https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/listening-sim.png" alt="IELTS Mockpoint Listening Exam Simulator" loading="lazy">
+                <img id="sim-img-listening" src="https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/listening-exam-1440.png" alt="IELTS Mockpoint Listening Exam Simulator" loading="lazy">
+                <div class="sim-live-panel" id="sim-panel-listening"></div>
                 <span class="sim-shot-badge" id="sim-badge-listening"><i></i>Continuous Audio · Parts 1–4</span>
               </div>
             </div>
@@ -1838,7 +1887,8 @@ footer {
                 <span class="sim-mode-tag" id="sim-tag-writing">Task 1 &amp; 2</span>
               </div>
               <div class="sim-shot-wrap">
-                <img src="https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/writing-sim.png" alt="IELTS Mockpoint Writing Simulator & AI Evaluator" loading="lazy">
+                <img id="sim-img-writing" src="https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/writing-exam-1440.png" alt="IELTS Mockpoint Writing Simulator & AI Evaluator" loading="lazy">
+                <div class="sim-live-panel" id="sim-panel-writing"></div>
                 <span class="sim-shot-badge" id="sim-badge-writing"><i></i>60:00 Timer · Live Word Counter</span>
               </div>
             </div>
@@ -1877,7 +1927,8 @@ footer {
                 <span class="sim-mode-tag" id="sim-tag-speaking">Full 3-Part</span>
               </div>
               <div class="sim-shot-wrap">
-                <img src="https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/speaking-sim.png" alt="IELTS Mockpoint AI Speaking Examiner" loading="lazy">
+                <img id="sim-img-speaking" src="https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/speaking-exam-1440.png" alt="IELTS Mockpoint AI Speaking Examiner" loading="lazy">
+                <div class="sim-live-panel" id="sim-panel-speaking"></div>
                 <span class="sim-shot-badge" id="sim-badge-speaking"><i></i>Live AI Voice Interview · Parts 1–3</span>
               </div>
             </div>
@@ -2292,24 +2343,41 @@ function upd(){
 ids.forEach(k=>document.getElementById(k+'S').addEventListener('input',upd));
 upd();
 
-// Interactive Simulator Showcase Mode Switcher
+// Interactive Simulator Showcase Mode Switcher (Real 1440x900 R2 Screenshots + Interactive Mode Screens)
 const SIM_MODES = {
   reading: [
     {
       tag: 'Exam Mode',
       badge: '60:00 Timer · Split-Screen Passage',
+      img: 'https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/reading-exam-1440.png',
       desc: 'Real exam conditions. Passage on the left, questions on the right, and a 60-minute countdown at the top — exactly as on test day.',
       bullets: ['60-minute official countdown timer', 'Highlight passage text & add notes', 'Flag questions & jump across 40 Qs']
     },
     {
       tag: 'Practice Mode',
       badge: 'Passage-by-Passage & Q-Type Drills',
+      panelHtml: `
+        <div class="slp-head">
+          <span class="slp-title">Reading Practice Mode · Choose Passage or Question Type</span>
+          <span class="slp-pill">Untimed / Focus Mode</span>
+        </div>
+        <div class="slp-grid2">
+          <div class="slp-box"><strong>Passage 1 (Q1–13)</strong><span>Focused single-passage split-screen with instant check.</span></div>
+          <div class="slp-box"><strong>Passage 2 (Q14–26)</strong><span>Drill Matching Headings &amp; Summary Completion.</span></div>
+          <div class="slp-box"><strong>True / False / Not Given</strong><span>Targeted Q-Type set with distractor notes.</span></div>
+          <div class="slp-box"><strong>Passage 3 (Q27–40)</strong><span>Academic inference &amp; Yes/No/Not Given drill.</span></div>
+        </div>
+        <div class="slp-box" style="margin-top:8px;background:#eff6ff;border-color:#bfdbfe;">
+          <strong style="color:#1565c9;">Progress Saved Automatically</strong>
+          <span>Resume anytime from your Student Dashboard or check accuracy by question type.</span>
+        </div>`,
       desc: 'Drill a single passage or target specific question types like True/False/Not Given and Matching Headings at your own pace.',
       bullets: ['Practise Passage 1, 2, or 3 separately', 'Targeted question-type drills', 'Save progress & resume anytime']
     },
     {
       tag: 'Review & Trap',
       badge: 'Exact Evidence & Trap Explanations',
+      img: 'https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/reading-review-1440.png',
       desc: 'After submitting, see every right and wrong answer highlighted directly in the passage alongside examiner trap explanations.',
       bullets: ['Passage evidence auto-highlighted', 'Why distractors trap candidates', 'Instant Band 0.0–9.0 conversion']
     }
@@ -2318,18 +2386,35 @@ const SIM_MODES = {
     {
       tag: 'Exam Mode',
       badge: 'Continuous Audio · Parts 1–4',
+      img: 'https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/listening-exam-1440.png',
       desc: 'Continuous 4-part IELTS audio with authentic instructions, live volume control, and instant Band 0.0–9.0 scoring.',
       bullets: ['All 4 parts · 40 real exam questions', 'Part-by-part & question-type drills', 'Full audio transcript & distractor review']
     },
     {
       tag: 'Part & Q-Type',
       badge: 'Auto-Stops at Section End',
+      panelHtml: `
+        <div class="slp-head">
+          <span class="slp-title">Listening Practice · Part &amp; Question-Type Slicer</span>
+          <span class="slp-pill">Auto-Stop Audio</span>
+        </div>
+        <div class="slp-grid2">
+          <div class="slp-box"><strong>Part 1 · Everyday Form</strong><span>Q1–10 · Numbers, spelling &amp; self-correction traps.</span></div>
+          <div class="slp-box"><strong>Part 2 · Map Labelling</strong><span>Q11–20 · Direction words &amp; speaker cues.</span></div>
+          <div class="slp-box"><strong>Part 3 · Academic MCQ</strong><span>Q21–30 · Agreement/disagreement distractors.</span></div>
+          <div class="slp-box"><strong>Part 4 · Lecture Notes</strong><span>Q31–40 · One-word completion under exam speed.</span></div>
+        </div>
+        <div class="slp-box" style="margin-top:8px;background:#fef3c7;border-color:#fde68a;">
+          <strong style="color:#92400e;">Section Audio Auto-Stops</strong>
+          <span>Audio jumps straight to your chosen question range and stops cleanly at the end.</span>
+        </div>`,
       desc: 'Focus on Part 1–4 individually or drill Form Completion, Map Labelling, and Multiple Choice with auto-stop audio.',
       bullets: ['Focused Part 1, 2, 3, or 4 practice', 'Question-type audio slicing', 'Clean CD IELTS answer boxes']
     },
     {
       tag: 'Transcript Mode',
       badge: 'Synced Audio Script & Answer Proof',
+      img: 'https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/listening-review-1440.png',
       desc: 'Read the full audio transcript with every answer highlighted where the speaker said it, and catch self-correction traps.',
       bullets: ['Full transcript for every part', 'Speaker trap & distractor notes', 'Instant raw score to Band 9.0']
     }
@@ -2338,18 +2423,52 @@ const SIM_MODES = {
     {
       tag: 'Task 1 & 2',
       badge: '60:00 Timer · Live Word Counter',
+      img: 'https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/writing-exam-1440.png',
       desc: 'Side-by-side prompt & essay editor with live word count, Task 1 charts/letters, and official 4-criteria AI Band evaluation.',
       bullets: ['Academic Charts, Maps & GT Letters', 'Instant TA, CC, LR & GRA Band Breakdown', 'Sentence-level upgrades & Band 9 Model']
     },
     {
       tag: 'AI Band 0–9',
       badge: '4-Criteria Examiner Scoring',
+      panelHtml: `
+        <div class="slp-head">
+          <span class="slp-title">AI Examiner Evaluation Report</span>
+          <span class="slp-pill">Evaluated in 4s</span>
+        </div>
+        <div class="slp-score-hero">
+          <div><div style="font-size:.66rem;opacity:.8;text-transform:uppercase;font-weight:700;">Overall Writing Band</div><div style="font-size:.76rem;opacity:.9;">Calibrated to Official IDP / BC Rubrics</div></div>
+          <div class="slp-band-big">Band 7.5</div>
+        </div>
+        <div class="slp-grid4">
+          <div class="slp-crit"><b>7.5</b><small>Task Ach.</small></div>
+          <div class="slp-crit"><b>7.5</b><small>Coherence</small></div>
+          <div class="slp-crit"><b>7.0</b><small>Lexical</small></div>
+          <div class="slp-crit"><b>7.5</b><small>Grammar</small></div>
+        </div>
+        <div class="slp-box" style="margin-top:8px;">
+          <strong>Examiner Summary Feedback</strong>
+          <span>Clear overview &amp; well-supported arguments. Upgrade repetitive connectors and add precise academic collocations to reach Band 8.0+.</span>
+        </div>`,
       desc: 'Get realistic IELTS examiner scoring across Task Achievement, Coherence & Cohesion, Lexical Resource, and Grammar.',
       bullets: ['Calibrated to official IDP/BC rubrics', 'Detailed criterion-by-criterion notes', 'Actionable score-boosting fixes']
     },
     {
       tag: 'Band 9 Model',
       badge: 'Line-by-Line Upgrades + Model',
+      panelHtml: `
+        <div class="slp-head">
+          <span class="slp-title">Sentence Upgrades &amp; Band 9.0 Model Essay</span>
+          <span class="slp-pill">Band 9.0 Sample</span>
+        </div>
+        <div class="slp-diff" style="margin-top:8px;">
+          <div style="font-weight:700;color:var(--navy);margin-bottom:4px;">Sentence Upgrade #1 (Lexical + Grammar)</div>
+          <span class="old">Many people think technology is bad for students' focus.</span>
+          <span class="new">✓ Critics contend that excessive screen exposure undermines sustained academic concentration.</span>
+        </div>
+        <div class="slp-box" style="margin-top:8px;background:#f0fdf4;border-color:#bbf7d0;">
+          <strong style="color:#047857;">Complete Band 9.0 Rewrite Included</strong>
+          <span>Every evaluation includes high-band lexical upgrades (meaning + example) and a full Band 9.0 model response tailored to your prompt.</span>
+        </div>`,
       desc: 'Compare your essay against a Band 9.0 rewrite and inspect specific sentence corrections & vocabulary upgrades.',
       bullets: ['4+ specific sentence upgrades', 'High-band lexical collocations', 'Complete Band 9.0 sample essay']
     }
@@ -2358,18 +2477,51 @@ const SIM_MODES = {
     {
       tag: 'Full 3-Part',
       badge: 'Live AI Voice Interview · Parts 1–3',
+      img: 'https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/speaking-exam-1440.png',
       desc: 'Practise realistic Part 1, Part 2 Cue Card (1-min prep), and Part 3 follow-up interviews with instant band scoring.',
       bullets: ['50+ Full Speaking Tests & Cue Cards', 'Real-time voice transcription & timer', 'Fluency, Lexical & Grammar feedback']
     },
     {
       tag: 'Part-by-Part',
       badge: 'Focused Part 1 / Cue Card / Part 3',
+      panelHtml: `
+        <div class="slp-head">
+          <span class="slp-title">Speaking Part 2 · Cue Card (1-Min Prep Timer)</span>
+          <span class="slp-pill">00:54 Prep</span>
+        </div>
+        <div class="slp-box" style="margin-top:8px;border-left:4px solid #059669;">
+          <strong>Describe a memorable journey you made</strong>
+          <span>• Where you went and who you travelled with<br>• What you saw and experienced along the way<br>• Why this journey remains memorable to you</span>
+        </div>
+        <div class="slp-grid2">
+          <div class="slp-box"><strong>Part 1 (4–5 min)</strong><span>Familiar hometown, study &amp; lifestyle Qs.</span></div>
+          <div class="slp-box"><strong>Part 3 (4–5 min)</strong><span>Abstract follow-up discussion with AI examiner.</span></div>
+        </div>`,
       desc: 'Need to polish just Part 2 Cue Cards or Part 3 abstract discussions? Launch any individual Speaking part in one click.',
       bullets: ['Dedicated 1-minute Cue Card prep timer', 'Part 3 follow-up depth practice', 'Audio playback & transcript saved']
     },
     {
       tag: 'Band Report',
       badge: 'FC · LR · GRA · Pronunciation Score',
+      panelHtml: `
+        <div class="slp-head">
+          <span class="slp-title">AI Speaking Examiner · Official Band Report</span>
+          <span class="slp-pill">Instant Transcript</span>
+        </div>
+        <div class="slp-score-hero" style="background:linear-gradient(135deg,#065f46,#059669);">
+          <div><div style="font-size:.66rem;opacity:.85;text-transform:uppercase;font-weight:700;">Speaking Band Score</div><div style="font-size:.76rem;opacity:.92;">Parts 1, 2 &amp; 3 Full Evaluation</div></div>
+          <div class="slp-band-big">Band 7.5</div>
+        </div>
+        <div class="slp-grid4">
+          <div class="slp-crit"><b style="color:#059669;">7.5</b><small>Fluency</small></div>
+          <div class="slp-crit"><b style="color:#059669;">7.5</b><small>Lexical</small></div>
+          <div class="slp-crit"><b style="color:#059669;">7.0</b><small>Grammar</small></div>
+          <div class="slp-crit"><b style="color:#059669;">7.5</b><small>Pronunc.</small></div>
+        </div>
+        <div class="slp-box" style="margin-top:8px;">
+          <strong>Examiner Tip to Reach Band 8.0+</strong>
+          <span>Natural pacing with zero long pauses. Extend Part 3 answers using contrast markers (e.g., "Admittedly...", "Having said that...").</span>
+        </div>`,
       desc: 'Receive an instant examiner-style Speaking report with Band 0.0–9.0, fluency analysis, and natural phrasing upgrades.',
       bullets: ['4 official Speaking criteria scores', 'Filler-word & pacing insights', 'Band 8+ sample phrasing suggestions']
     }
@@ -2386,6 +2538,9 @@ window.setSimMode = function(skill, idx, btn) {
   const bulletsEl = document.getElementById('sim-bullets-' + skill);
   const tagEl = document.getElementById('sim-tag-' + skill);
   const badgeEl = document.getElementById('sim-badge-' + skill);
+  const imgEl = document.getElementById('sim-img-' + skill);
+  const panelEl = document.getElementById('sim-panel-' + skill);
+
   if (descEl) descEl.textContent = cfg.desc;
   if (tagEl) tagEl.textContent = cfg.tag;
   if (badgeEl) badgeEl.innerHTML = '<i></i>' + cfg.badge;
@@ -2393,6 +2548,15 @@ window.setSimMode = function(skill, idx, btn) {
     bulletsEl.innerHTML = cfg.bullets.map(t =>
       '<li><span class="sim-chk"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>' + t + '</li>'
     ).join('');
+  }
+  if (cfg.img) {
+    if (imgEl) { imgEl.src = cfg.img; imgEl.style.display = 'block'; }
+    if (panelEl) { panelEl.classList.remove('active'); panelEl.innerHTML = ''; }
+    if (badgeEl) badgeEl.style.display = 'inline-flex';
+  } else if (cfg.panelHtml) {
+    if (imgEl) imgEl.style.display = 'none';
+    if (panelEl) { panelEl.innerHTML = cfg.panelHtml; panelEl.classList.add('active'); }
+    if (badgeEl) badgeEl.style.display = 'none';
   }
 };
 </script>
