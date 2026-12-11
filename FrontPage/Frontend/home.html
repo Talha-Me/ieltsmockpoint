@@ -1323,7 +1323,7 @@ footer {
               <button type="button" class="sim-mode-btn" onclick="setSimMode('practice', 2, this, true)">Writing</button>
               <button type="button" class="sim-mode-btn" onclick="setSimMode('practice', 3, this, true)">Speaking</button>
             </div>
-            <div class="sim-browser">
+            <div class="sim-browser-ring is-cycling"><div class="sim-browser">
               <div class="sim-browser-bar">
                 <div class="sim-dots"><i></i><i></i><i></i></div>
                 <div class="sim-url" id="sim-url-practice">ieltsmockpoint.com/cambridge-listening</div>
@@ -1333,7 +1333,7 @@ footer {
                 <img id="sim-img-practice" src="https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/home/c1-listening.jpg" alt="IELTS Mockpoint Practice Mode" loading="lazy">
                 <span class="sim-shot-badge" id="sim-badge-practice"><i></i>Listening Practice · Parts &amp; Question Types</span>
               </div>
-            </div>
+            </div></div>
           </div>
         </article>
 
@@ -1362,7 +1362,7 @@ footer {
               <button type="button" class="sim-mode-btn" onclick="setSimMode('review', 1, this, true)">Reading Review</button>
               <button type="button" class="sim-mode-btn" onclick="setSimMode('review', 2, this, true)">Writing AI Eval</button>
             </div>
-            <div class="sim-browser">
+            <div class="sim-browser-ring is-cycling"><div class="sim-browser">
               <div class="sim-browser-bar">
                 <div class="sim-dots"><i></i><i></i><i></i></div>
                 <div class="sim-url" id="sim-url-review">ieltsmockpoint.com/listening-review</div>
@@ -1372,7 +1372,7 @@ footer {
                 <img id="sim-img-review" src="https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/home/c2-listening-review.jpg" alt="IELTS Mockpoint After-Test Review" loading="lazy">
                 <span class="sim-shot-badge" id="sim-badge-review"><i></i>Synced Transcript &amp; Answer Proof</span>
               </div>
-            </div>
+            </div></div>
           </div>
         </article>
 
@@ -1402,7 +1402,7 @@ footer {
               <button type="button" class="sim-mode-btn" onclick="setSimMode('fullmock', 2, this, true)">Full Writing</button>
               <button type="button" class="sim-mode-btn" onclick="setSimMode('fullmock', 3, this, true)">Dashboard</button>
             </div>
-            <div class="sim-browser">
+            <div class="sim-browser-ring is-cycling"><div class="sim-browser">
               <div class="sim-browser-bar">
                 <div class="sim-dots"><i></i><i></i><i></i></div>
                 <div class="sim-url" id="sim-url-fullmock">ieltsmockpoint.com/listening-test</div>
@@ -1412,7 +1412,7 @@ footer {
                 <img id="sim-img-fullmock" src="https://pub-f88da22cc9ae4937a6641b7ee1702c05.r2.dev/showcase/home/c3-listening-full.jpg" alt="IELTS Mockpoint Full Mock Simulator" loading="lazy">
                 <span class="sim-shot-badge" id="sim-badge-fullmock"><i></i>Full Mock · Listening (40 Qs)</span>
               </div>
-            </div>
+            </div></div>
           </div>
         </article>
       </div>
@@ -1963,7 +1963,11 @@ window.setSimMode = function(skill, idx, btn, userInitiated) {
   if (!list || !list[idx]) return;
   const cfg = list[idx];
   _simState[skill] = idx;
-  if (userInitiated) _simPaused[skill] = true;
+  if (userInitiated) {
+    _simPaused[skill] = true;
+    const cRing = (btn ? btn.closest('.sim-card') : null)?.querySelector('.sim-browser-ring');
+    if (cRing) cRing.classList.remove('is-cycling');
+  }
 
   const card = btn ? btn.closest('.sim-card') : document.querySelector('.sim-card[data-skill="' + skill + '"]');
   if (card) {
@@ -1997,6 +2001,14 @@ window.setSimMode = function(skill, idx, btn, userInitiated) {
     imgEl.onload = () => { imgEl.style.opacity = '1'; };
     setTimeout(() => { imgEl.style.opacity = '1'; }, 180);
   }
+  if (!userInitiated && card) {
+    const ring = card.querySelector('.sim-browser-ring');
+    if (ring) {
+      ring.classList.remove('is-cycling');
+      void ring.offsetWidth;
+      ring.classList.add('is-cycling');
+    }
+  }
 };
 
 // Auto-cycle each card smoothly every 4 seconds unless user clicked a tab
@@ -2006,7 +2018,7 @@ setInterval(() => {
     const nextIdx = (_simState[skill] + 1) % SIM_MODES[skill].length;
     window.setSimMode(skill, nextIdx, null, false);
   });
-}, 4000);
+}, 5000);
 </script>
 </body>
 </html>
