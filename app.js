@@ -1056,6 +1056,8 @@ app.use(
     setHeaders: (res, filePath) => {
       if (/\.(?:png|jpe?g|webp|avif|svg|ico|woff2?|ttf|mp3|ogg|wav)$/i.test(filePath)) {
         res.setHeader("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
+      } else if (/(?:shared-layout|auth-nav)\.js$/i.test(filePath)) {
+        res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
       } else if (/\.(?:css|js)$/i.test(filePath)) {
         res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
       } else if (/\.html?$/i.test(filePath)) {

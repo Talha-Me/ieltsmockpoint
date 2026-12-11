@@ -572,6 +572,13 @@
     }
 
     if (newSb) {
+      var allSbs = document.querySelectorAll('#sb');
+      if (allSbs.length > 1) {
+        for (var si = 1; si < allSbs.length; si++) {
+          allSbs[si].remove();
+        }
+        existingSb = allSbs[0];
+      }
       if (!existingSb) {
         var anchorHd = document.getElementById('hd');
         if (anchorHd && anchorHd.parentNode) {
@@ -588,6 +595,13 @@
       }
     }
 
+    var allOvs = document.querySelectorAll('#ov');
+    if (allOvs.length > 1) {
+      for (var oi = 1; oi < allOvs.length; oi++) {
+        allOvs[oi].remove();
+      }
+      existingOv = allOvs[0];
+    }
     if (newOv && !existingOv) {
       var anchorSb = document.getElementById('sb') || document.getElementById('hd');
       if (anchorSb && anchorSb.parentNode) {
@@ -609,29 +623,73 @@
     var openBtn = document.getElementById('openMenu');
     var closeBtn = document.getElementById('closeMenu');
 
-    if (hd) {
-      hd.classList.toggle('scrolled', window.scrollY > 10);
+    if (!window.__mpGlobalNavCaptureBound) {
+      window.__mpGlobalNavCaptureBound = true;
+      document.addEventListener('click', function (e) {
+        if (!e.target || !e.target.closest) return;
 
-      hd.querySelectorAll('.nav-dd').forEach(function (dd) {
-        var trigger = dd.querySelector('.nav-dd-trigger');
-        if (trigger) {
-          trigger.onclick = function (e) {
-            e.preventDefault();
-            e.stopPropagation();
+        // 1. Mobile sidebar dropdown triggers (#sb .sb-dd-link or .sb-dd-btn)
+        var sbTrigger = e.target.closest('#sb .sb-dd-btn, #sb .sb-dd-link');
+        if (sbTrigger) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          var curSb = sbTrigger.closest('#sb');
+          var group = sbTrigger.closest('.sb-dd');
+          if (curSb && group) {
+            var willOpen = !group.classList.contains('open');
+            curSb.querySelectorAll('.sb-dd.open').forEach(function (other) {
+              if (other !== group) {
+                other.classList.remove('open');
+                var ob = other.querySelector('.sb-dd-btn');
+                if (ob) ob.setAttribute('aria-expanded', 'false');
+              }
+            });
+            group.classList.toggle('open', willOpen);
+            var btn = group.querySelector('.sb-dd-btn');
+            if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+          }
+          return;
+        }
+
+        // 2. Desktop navbar dropdown triggers (#hd .nav-dd-trigger)
+        var hdTrigger = e.target.closest('#hd .nav-dd-trigger');
+        if (hdTrigger) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          var curHd = hdTrigger.closest('#hd');
+          var dd = hdTrigger.closest('.nav-dd');
+          if (curHd && dd) {
             var isOpen = dd.classList.contains('dd-open');
-            hd.querySelectorAll('.nav-dd.dd-open').forEach(function (other) {
+            curHd.querySelectorAll('.nav-dd.dd-open').forEach(function (other) {
               if (other !== dd) other.classList.remove('dd-open');
             });
             if (isOpen) {
               dd.classList.remove('dd-open');
               dd.classList.add('dd-closed');
-              if (typeof trigger.blur === 'function') trigger.blur();
+              if (typeof hdTrigger.blur === 'function') hdTrigger.blur();
             } else {
               dd.classList.remove('dd-closed');
               dd.classList.add('dd-open');
             }
-          };
+          }
+          return;
         }
+
+        // 3. Click outside desktop dropdowns closes any open desktop dropdown
+        if (!e.target.closest('#hd .nav-dd')) {
+          document.querySelectorAll('#hd .nav-dd.dd-open').forEach(function (dd) {
+            dd.classList.remove('dd-open');
+          });
+        }
+      }, true);
+    }
+
+    if (hd) {
+      hd.classList.toggle('scrolled', window.scrollY > 10);
+
+      hd.querySelectorAll('.nav-dd').forEach(function (dd) {
         dd.onmouseleave = function () {
           dd.classList.remove('dd-closed');
           dd.classList.remove('dd-open');
@@ -645,17 +703,6 @@
           };
         });
       });
-
-      if (!window.__mpNavOutsideBound) {
-        window.__mpNavOutsideBound = true;
-        document.addEventListener('click', function (e) {
-          if (!e.target || !e.target.closest || !e.target.closest('#hd .nav-dd')) {
-            document.querySelectorAll('#hd .nav-dd.dd-open').forEach(function (dd) {
-              dd.classList.remove('dd-open');
-            });
-          }
-        });
-      }
     }
 
     if (openBtn) {
@@ -677,33 +724,6 @@
     }
 
     if (sb) {
-      function toggleSidebarGroup(group) {
-        if (!group) return;
-        var willOpen = !group.classList.contains('open');
-        sb.querySelectorAll('.sb-dd.open').forEach(function (other) {
-          if (other !== group) {
-            other.classList.remove('open');
-            var ob = other.querySelector('.sb-dd-btn');
-            if (ob) ob.setAttribute('aria-expanded', 'false');
-          }
-        });
-        group.classList.toggle('open', willOpen);
-        var btn = group.querySelector('.sb-dd-btn');
-        if (btn) btn.setAttribute('aria-expanded', String(willOpen));
-      }
-
-      if (!sb.__mpSbCaptureBound) {
-        sb.__mpSbCaptureBound = true;
-        sb.addEventListener('click', function (e) {
-          var trigger = e.target && e.target.closest ? e.target.closest('.sb-dd-btn, .sb-dd-link') : null;
-          if (!trigger || !sb.contains(trigger)) return;
-          e.preventDefault();
-          e.stopPropagation();
-          e.stopImmediatePropagation();
-          toggleSidebarGroup(trigger.closest('.sb-dd'));
-        }, true);
-      }
-
       sb.querySelectorAll('a:not(.sb-dd-link)').forEach(function (a) {
         a.onclick = function () {
           setMenu(false);
