@@ -665,22 +665,19 @@ function showFinalComprehensiveResultModal(writingData, reason) {
 
   const html = `
     <div id="instant-result-modal" class="bc-result">
-      <!-- Sticky Glass Topbar -->
-      <header class="bc-topbar">
+      <div id="mpResultNavbarMount"></div>
+      <aside class="sidebar" id="sb" aria-hidden="true"></aside>
+      <div class="overlay" id="ov"></div>
+      <!-- Score Report Action Sub-bar -->
+      <header class="bc-topbar" style="position:relative;top:0;z-index:20;">
         <div class="bc-topbar-inner">
           <div class="bc-topbar-left">
-            <img src="/Brandlogo.png" alt="IELTS Mockpoint" class="bc-brand-logo">
-            <span class="bc-topbar-divider" aria-hidden="true"></span>
             <div>
               <h1 class="bc-topbar-title">${escapeHtml(mockDisplayTitle)} — Score Report</h1>
               <div class="bc-topbar-sub">${escapeHtml(subtitle)}</div>
             </div>
           </div>
           <div class="bc-topbar-actions">
-            <button id="bc-print-report-btn" class="bc-btn bc-btn-blue" type="button">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-              Print / PDF
-            </button>
             <button id="bc-open-dashboard-btn" class="bc-btn bc-btn-navy" type="button">
               Full Review &amp; Highlights &rarr;
             </button>
@@ -844,6 +841,7 @@ function showFinalComprehensiveResultModal(writingData, reason) {
           ${buildWritingPanelHtml(tasks)}
         </div>
       </div>
+      <div id="mpResultFooterMount"></div>
     </div>
   `;
 
@@ -914,11 +912,35 @@ function showFinalComprehensiveResultModal(writingData, reason) {
 
   applyView();
 
-  // Print / Save PDF
-  const printBtn = document.getElementById("bc-print-report-btn");
-  if (printBtn) {
-    printBtn.addEventListener("click", () => window.print());
-  }
+  // Mount main website Navbar & Footer cleanly inside Full Mock Result Report
+  (async function mountSiteNavAndFooter() {
+    try {
+      if (!document.getElementById("mp-shared-nav-css")) {
+        const s = document.createElement("script");
+        s.id = "mp-shared-nav-script";
+        s.src = "/shared-layout.js";
+        document.head.appendChild(s);
+      }
+      const [navRes, footRes] = await Promise.all([
+        fetch("/navbar").then(r => r.ok ? r.text() : ""),
+        fetch("/footer").then(r => r.ok ? r.text() : "")
+      ]);
+      const navMount = document.getElementById("mpResultNavbarMount");
+      if (navMount && navRes) {
+        navMount.innerHTML = `<header id="hd">${navRes}</header>`;
+      }
+      const footMount = document.getElementById("mpResultFooterMount");
+      if (footMount && footRes) {
+        footMount.innerHTML = footRes;
+      }
+      if (!document.getElementById("mp-auth-nav-script")) {
+        const a = document.createElement("script");
+        a.id = "mp-auth-nav-script";
+        a.src = "/auth-nav.js";
+        document.body.appendChild(a);
+      }
+    } catch (e) {}
+  })();
 
   // Sign-In Required Popup helper for guest review clicks
   function showSignInReviewPopup() {
