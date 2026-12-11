@@ -19,12 +19,21 @@
   <script src="https://kit.fontawesome.com/a2e0f1f6a2.js" crossorigin="anonymous"></script>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="/shared-layout.js"></script>
+  <script src="/auth-nav.js"></script>
   <script src="auth.js" defer></script>
   <script src="result.js" defer></script>
 
   <style>
     :root {
-      --accent: #2eb8b8;
+      --navy: #0b2b52;
+      --blue: #1565c9;
+      --blue-light: #eaf2fd;
+      --red: #e0202d;
+      --surface: #f4f7fb;
+      --line: #e3e9f3;
+      --muted: #5d708c;
+      --accent: #1565c9;
       --accent-light: #e0f2f2;
       --accent-dark: #1f8f8f;
       --bg: #f8fbff;
@@ -257,42 +266,16 @@ footer {
 
 <body>
 
-  <header>
-    <div class="container nav">
-      <a href="/" class="logo">
-        <img src="Brandlogo.png" style="height:44px;object-fit:contain;" alt="IELTS Mockpoint">
-        <div class="logo-text">
-          <span class="brand">IELTS</span><small>MOCKPOINT</small>
-        </div>
+  <header id="hd">
+    <nav class="wrap" aria-label="Main navigation">
+      <a href="/" class="brand" title="IELTS Mockpoint">
+        <img src="/Brandlogo.png" width="138" height="46" alt="IELTS Mockpoint">
+        <span class="txt"><i></i>IELTS Mockpoint</span>
       </a>
-
-      <nav class="nav-links desktop-only">
-        <a href="/">Home</a>
-        <a href="/mocks">IELTS MOCK TEST</a>
-        <a href="/contact">Contact</a>
-      </nav>
-
-      <div class="auth-group desktop-only">
-        <a href="profile.html" class="btn-primary" id="profileBtn" style="display:none;">Profile</a>
-      </div>
-
-      <button class="mobile-toggle" onclick="toggleMenu()">
-        <i class="fas fa-bars"></i>
-      </button>
-    </div>
-  </header>
-
-  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMenu()"></div>
-  <aside class="sidebar" id="sidebar">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:40px;">
-      <span style="font-weight:800; font-size:1.5rem; color:var(--accent);">UKA</span>
-      <button onclick="toggleMenu()" style="background:none; border:none; font-size:1.5rem;">&times;</button>
-    </div>
-    <nav>
-      <a href="/" style="display:block; margin-bottom:20px; text-decoration:none; font-weight:700; color:var(--text-main);">Home</a>
-      <a href="profile.html" style="display:block; margin-bottom:20px; text-decoration:none; font-weight:700; color:var(--accent);">Profile</a>
     </nav>
-  </aside>
+  </header>
+  <aside class="sidebar" id="sb" aria-hidden="true"></aside>
+  <div class="overlay" id="ov"></div>
 
   <main>
     <div class="result-container">
@@ -326,9 +309,10 @@ footer {
 
       <p id="resultDetails">Calculating your performance...</p>
 
-      <button onclick="downloadPDF()" class="pdf-btn">
-        <i class="fas fa-file-pdf"></i> Download Result PDF
-      </button>
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px;">
+        <a href="/dashboard" class="pdf-btn" style="text-decoration:none;background:#1565c9;">View Full Dashboard &rarr;</a>
+        <a href="/mocks" class="pdf-btn" style="text-decoration:none;background:#0b2b52;">Take Another Mock &rarr;</a>
+      </div>
     </div>
   </main>
 
