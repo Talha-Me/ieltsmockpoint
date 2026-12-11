@@ -6,7 +6,25 @@ const Groq = require("groq-sdk");
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 const DailyAiUsage = require("../models/DailyAiUsage");
 const SystemSettings = require("../models/SystemSettings");
+const AiEvalLog = require("../models/AiEvalLog");
 const { getVerifiedUserAccess } = require("../utils/phaseGuard");
+
+function recordAiEvalLog(payload) {
+  try {
+    AiEvalLog.create({
+      type: payload.type || "writing",
+      status: payload.status || "success",
+      provider: String(payload.provider || "").slice(0, 40),
+      model: String(payload.model || "").slice(0, 80),
+      durationMs: Number(payload.durationMs || 0),
+      error: String(payload.error || "").slice(0, 500),
+      testId: String(payload.testId || "").slice(0, 120),
+      part: String(payload.part || "").slice(0, 60),
+      userEmail: String(payload.userEmail || "Guest").slice(0, 160),
+      createdAt: new Date()
+    }).catch(() => {});
+  } catch (_) {}
+}
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
@@ -409,6 +427,9 @@ async function evaluateSingleEssay(topic, essay, explicitTaskType) {
     `Provide up to 4 specific sentence-level corrections/upgrades from the candidate's actual text in "corrections", 2-3 specific strengths in "strengths", and calibrate scores faithfully to real IELTS official band descriptors.`
   ].join("\n\n");
 
+  const evalStart = Date.now();
+  const attemptErrors = [];
+
   // 1. Primary Groq Engine (low temperature for consistent examiner calibration)
   const groqModels = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
   for (const modelName of groqModels) {
@@ -427,8 +448,11 @@ async function evaluateSingleEssay(topic, essay, explicitTaskType) {
         `Groq Writing (${modelName})`
       );
       const parsed = JSON.parse(completion.choices[0].message.content);
-      return normalizeEvaluation(parsed);
+      const normalized = normalizeEvaluation(parsed);
+      normalized._meta = { provider: "groq", model: modelName, durationMs: Date.now() - evalStart, fallback: false };
+      return normalized;
     } catch (groqErr) {
+      attemptErrors.push(`Groq(${modelName}): ${groqErr.message}`);
       console.warn(`Groq (${modelName}) failed:`, groqErr.message);
     }
   }
@@ -451,14 +475,17 @@ async function evaluateSingleEssay(topic, essay, explicitTaskType) {
         `Gemini Writing (${gemModel})`
       );
       const text = result.response.text();
-      return normalizeEvaluation(JSON.parse(text));
+      const normalized = normalizeEvaluation(JSON.parse(text));
+      normalized._meta = { provider: "gemini", model: gemModel, durationMs: Date.now() - evalStart, fallback: false };
+      return normalized;
     } catch (gemErr) {
+      attemptErrors.push(`Gemini(${gemModel}): ${gemErr.message}`);
       console.warn(`Gemini (${gemModel}) Writing fallback failed:`, gemErr.message);
     }
   }
 
   // 3. Resilient Fallback (Guaranteed to never crash candidate tests)
-  return normalizeEvaluation({
+  const fb = normalizeEvaluation({
     band_score: 6.5,
     task_response: { score: 6.5, comment: "Addressed all parts of the task with clear relevant ideas." },
     coherence_cohesion: { score: 6.5, comment: "Organised logically with a clear progression throughout." },
@@ -473,6 +500,14 @@ async function evaluateSingleEssay(topic, essay, explicitTaskType) {
       { phrase: "Substantial impact", meaning: "A large or meaningful effect", example: "Technological innovation has had a substantial impact on contemporary working practices." }
     ]
   });
+  fb._meta = {
+    provider: "fallback",
+    model: "fallback",
+    durationMs: Date.now() - evalStart,
+    fallback: true,
+    error: attemptErrors.join(" | ")
+  };
+  return fb;
 }
 
 // Query daily AI quota status for live UI indicators
@@ -547,8 +582,32 @@ router.post(["/evaluate-essay", "/api/evaluate-essay"], async (req, res) => {
     }
 
     const evaluation = await evaluateSingleEssay(topic || "IELTS Writing Task", essay, taskType);
+    const fp = getClientFingerprints(req);
+    const meta = evaluation && evaluation._meta;
+    if (meta) delete evaluation._meta;
+    recordAiEvalLog({
+      type: "writing",
+      status: meta && !meta.fallback ? "success" : "failed",
+      provider: meta ? meta.provider : "unknown",
+      model: meta ? meta.model : "",
+      durationMs: meta ? meta.durationMs : 0,
+      error: meta && meta.fallback ? meta.error : "",
+      testId: req.body?.testId || "",
+      part: taskType || "single",
+      userEmail: fp.userEmail || "Guest"
+    });
     res.json({ success: true, data: evaluation, remaining: guard.remaining });
   } catch (error) {
+    const fp = getClientFingerprints(req);
+    recordAiEvalLog({
+      type: "writing",
+      status: "failed",
+      provider: "error",
+      error: error.message || "Writing evaluation failed",
+      testId: req.body?.testId || "",
+      part: req.body?.taskType || "single",
+      userEmail: fp.userEmail || "Guest"
+    });
     console.error("Single Evaluate Route Error:", error);
     res.status(500).json({ success: false, message: error.message || "Evaluation failed." });
   }
@@ -573,6 +632,26 @@ router.post(["/evaluate-writing-all", "/api/evaluate-writing-all"], async (req, 
       evaluateSingleEssay(task1.question, task1.essay, task1.taskType || "task1"),
       evaluateSingleEssay(task2.question, task2.essay, task2.taskType || "task2")
     ]);
+    const fp = getClientFingerprints(req);
+    [
+      { ev: eval1, part: task1.taskType || "task1" },
+      { ev: eval2, part: task2.taskType || "task2" }
+    ].forEach(({ ev, part }) => {
+      if (!ev || ev.not_submitted) return;
+      const meta = ev._meta;
+      if (meta) delete ev._meta;
+      recordAiEvalLog({
+        type: "writing",
+        status: meta && !meta.fallback ? "success" : "failed",
+        provider: meta ? meta.provider : "unknown",
+        model: meta ? meta.model : "",
+        durationMs: meta ? meta.durationMs : 0,
+        error: meta && meta.fallback ? meta.error : "",
+        testId: req.body?.testId || "full-writing",
+        part,
+        userEmail: fp.userEmail || "Guest"
+      });
+    });
 
     const t1Band = (!eval1.not_submitted && typeof eval1.overall_band === 'number' && eval1.overall_band > 0) ? eval1.overall_band : 0;
     const t2Band = (!eval2.not_submitted && typeof eval2.overall_band === 'number' && eval2.overall_band > 0) ? eval2.overall_band : 0;
@@ -596,6 +675,16 @@ router.post(["/evaluate-writing-all", "/api/evaluate-writing-all"], async (req, 
       }
     });
   } catch (err) {
+    const fp = getClientFingerprints(req);
+    recordAiEvalLog({
+      type: "writing",
+      status: "failed",
+      provider: "error",
+      error: err.message || "Full mock writing evaluation failed",
+      testId: req.body?.testId || "full-writing",
+      part: "all",
+      userEmail: fp.userEmail || "Guest"
+    });
     console.error("Full Mock Route Error:", err);
     res.status(500).json({ success: false, message: "AI evaluation failed" });
   }
@@ -765,6 +854,9 @@ async function evaluateSpeakingInterview(speakingData) {
 
   const fullPrompt = sections.join("\n");
 
+  const evalStart = Date.now();
+  const attemptErrors = [];
+
   // 1. Primary Engine: Groq
   const groqModels = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
   for (const modelName of groqModels) {
@@ -783,8 +875,11 @@ async function evaluateSpeakingInterview(speakingData) {
         `Groq Speaking (${modelName})`
       );
       const parsed = parseSafeJson(completion.choices[0].message.content);
-      return normalizeSpeakingEvaluation(parsed);
+      const normalized = normalizeSpeakingEvaluation(parsed);
+      normalized._meta = { provider: "groq", model: modelName, durationMs: Date.now() - evalStart, fallback: false };
+      return normalized;
     } catch (groqErr) {
+      attemptErrors.push(`Groq(${modelName}): ${groqErr.message}`);
       console.warn(`Groq Speaking (${modelName}) failed:`, groqErr.message);
     }
   }
@@ -807,14 +902,17 @@ async function evaluateSpeakingInterview(speakingData) {
         `Gemini Speaking (${gemModel})`
       );
       const text = result.response.text();
-      return normalizeSpeakingEvaluation(parseSafeJson(text));
+      const normalized = normalizeSpeakingEvaluation(parseSafeJson(text));
+      normalized._meta = { provider: "gemini", model: gemModel, durationMs: Date.now() - evalStart, fallback: false };
+      return normalized;
     } catch (gemErr) {
+      attemptErrors.push(`Gemini(${gemModel}): ${gemErr.message}`);
       console.warn(`Gemini (${gemModel}) Speaking fallback failed:`, gemErr.message);
     }
   }
 
   // 3. Resilient Fallback (Guaranteed to never crash candidate tests)
-  return normalizeSpeakingEvaluation({
+  const spFb = normalizeSpeakingEvaluation({
     overall_band: 6.5,
     fluency_coherence: { score: 6.5, comment: "Demonstrated consistent conversational flow with appropriate discourse markers, though slight hesitation occurred when formulating complex ideas." },
     lexical_resource: { score: 6.5, comment: "Showed a competent range of topic vocabulary. Upgrading everyday adjectives to idiomatic collocations will readily lift you to Band 7.5+." },
@@ -864,6 +962,14 @@ async function evaluateSpeakingInterview(speakingData) {
       }
     ]
   });
+  spFb._meta = {
+    provider: "fallback",
+    model: "fallback",
+    durationMs: Date.now() - evalStart,
+    fallback: true,
+    error: attemptErrors.join(" | ")
+  };
+  return spFb;
 }
 
 function normalizeSpeakingEvaluation(raw) {
@@ -933,10 +1039,129 @@ router.post(["/evaluate-speaking", "/api/evaluate-speaking"], async (req, res) =
     }
 
     const evaluation = await evaluateSpeakingInterview({ testId, part, answers });
+    const fp = getClientFingerprints(req);
+    const meta = evaluation && evaluation._meta;
+    if (meta) delete evaluation._meta;
+    recordAiEvalLog({
+      type: "speaking",
+      status: meta && !meta.fallback ? "success" : "failed",
+      provider: meta ? meta.provider : "unknown",
+      model: meta ? meta.model : "",
+      durationMs: meta ? meta.durationMs : 0,
+      error: meta && meta.fallback ? meta.error : "",
+      testId: testId || "",
+      part: part || "full",
+      userEmail: fp.userEmail || "Guest"
+    });
     res.json({ success: true, data: evaluation, remaining: guard.remaining });
   } catch (error) {
+    const fp = getClientFingerprints(req);
+    recordAiEvalLog({
+      type: "speaking",
+      status: "failed",
+      provider: "error",
+      error: error.message || "Speaking evaluation failed",
+      testId: req.body?.testId || "",
+      part: req.body?.part || "full",
+      userEmail: fp.userEmail || "Guest"
+    });
     console.error("Speaking Evaluation Error:", error);
     res.status(500).json({ success: false, message: error.message || "Speaking evaluation failed." });
+  }
+});
+
+// Universal Audio Transcription Fallback for Speaking (works on Firefox / iOS / In-App Browsers)
+router.post(["/transcribe-speaking", "/api/transcribe-speaking"], async (req, res) => {
+  const start = Date.now();
+  const fp = getClientFingerprints(req);
+  try {
+    const { audioBase64, mimeType, testId, part } = req.body || {};
+    if (!audioBase64 || typeof audioBase64 !== "string") {
+      return res.status(400).json({ success: false, message: "No audio data provided." });
+    }
+    const cleanB64 = audioBase64.replace(/^data:[^;]+;base64,/, "");
+    const buf = Buffer.from(cleanB64, "base64");
+    if (!buf || buf.length < 256) {
+      return res.json({ success: true, text: "" });
+    }
+    const safeMime = String(mimeType || "audio/webm").split(";")[0].trim() || "audio/webm";
+    const ext = safeMime.includes("mp4") || safeMime.includes("m4a") ? "m4a" : (safeMime.includes("ogg") ? "ogg" : "webm");
+
+    // 1. Primary: Groq Whisper
+    try {
+      const audioFile = new File([buf], `speech.${ext}`, { type: safeMime });
+      const transcription = await withTimeout(
+        groq.audio.transcriptions.create({
+          file: audioFile,
+          model: "whisper-large-v3-turbo",
+          language: "en",
+          response_format: "json"
+        }),
+        20000,
+        "Groq Whisper Transcribe"
+      );
+      const text = String(transcription?.text || "").trim();
+      recordAiEvalLog({
+        type: "transcribe",
+        status: "success",
+        provider: "groq",
+        model: "whisper-large-v3-turbo",
+        durationMs: Date.now() - start,
+        testId: testId || "",
+        part: part || "",
+        userEmail: fp.userEmail || "Guest"
+      });
+      return res.json({ success: true, text, provider: "groq" });
+    } catch (groqErr) {
+      console.warn("Groq Whisper transcribe failed:", groqErr.message);
+    }
+
+    // 2. Fallback: Gemini Audio
+    try {
+      const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash-lite" });
+      const gemRes = await withTimeout(
+        model.generateContent([
+          { inlineData: { mimeType: safeMime, data: cleanB64 } },
+          "Transcribe the exact English spoken words from this IELTS Speaking audio recording. Output ONLY the plain verbatim transcript with no commentary."
+        ]),
+        20000,
+        "Gemini Audio Transcribe"
+      );
+      const text = String(gemRes?.response?.text() || "").trim();
+      recordAiEvalLog({
+        type: "transcribe",
+        status: "success",
+        provider: "gemini",
+        model: "gemini-3.5-flash-lite",
+        durationMs: Date.now() - start,
+        testId: testId || "",
+        part: part || "",
+        userEmail: fp.userEmail || "Guest"
+      });
+      return res.json({ success: true, text, provider: "gemini" });
+    } catch (gemErr) {
+      recordAiEvalLog({
+        type: "transcribe",
+        status: "failed",
+        provider: "error",
+        durationMs: Date.now() - start,
+        error: gemErr.message || "Transcription failed",
+        testId: testId || "",
+        part: part || "",
+        userEmail: fp.userEmail || "Guest"
+      });
+      return res.status(502).json({ success: false, message: "Audio transcription failed." });
+    }
+  } catch (err) {
+    recordAiEvalLog({
+      type: "transcribe",
+      status: "failed",
+      provider: "error",
+      durationMs: Date.now() - start,
+      error: err.message || "Transcription error",
+      userEmail: fp.userEmail || "Guest"
+    });
+    return res.status(500).json({ success: false, message: "Transcription server error." });
   }
 });
 

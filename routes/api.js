@@ -3606,7 +3606,8 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
       accountDocsWindow,
       totalAccounts,
       premiumAccounts,
-      aiUsageWindow
+      aiUsageWindow,
+      aiEvalLogs
     ] = await Promise.all([
       StudentTestRecord.find(recordQuery, {
         userEmail: 1,
@@ -3631,7 +3632,8 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
         isPremium: true,
         $or: [{ premiumExpiresAt: null }, { premiumExpiresAt: { $gt: nowUtc } }]
       }),
-      DailyAiUsage.find(aiDateQuery, { writingCount: 1, speakingCount: 1, totalCount: 1, date: 1, updatedAt: 1 }).lean()
+      DailyAiUsage.find(aiDateQuery, { writingCount: 1, speakingCount: 1, totalCount: 1, date: 1, updatedAt: 1 }).lean(),
+      require("../models/AiEvalLog").find(hasDateFilter ? { createdAt: dateCond } : {}).sort({ createdAt: -1 }).limit(500).lean()
     ]);
 
     const inWindow = (ts, s, e) => {
@@ -3837,7 +3839,9 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
       recent: { total: 0, completed: 0, inProgress: 0, reading: 0, listening: 0, writing: 0 },
       dailyExams: { total: 0, completed: 0, inProgress: 0, academic: 0, gt: 0 },
       practiceHub: { total: 0, completed: 0, inProgress: 0, reading: 0, listening: 0, writing: 0 },
-      aiEvaluations: { writingRecords: 0, speakingRecords: 0, writingApiCalls, speakingApiCalls, totalApiCalls }
+      speaking: { total: 0, completed: 0, inProgress: 0, fullTest: 0, part1: 0, part2: 0, part3: 0 },
+      aiEvaluations: { writingRecords: 0, speakingRecords: 0, writingApiCalls, speakingApiCalls, totalApiCalls },
+      aiHealth: null
     };
 
     const uniqueEmails = new Set();
@@ -3981,6 +3985,13 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
         dayBucket.recent++;
       } else if (c.catKey === "speaking") {
         stats.aiEvaluations.speakingRecords++;
+        stats.speaking.total++;
+        if (isComp) stats.speaking.completed++; else stats.speaking.inProgress++;
+        const spMeta = `${c.idStr} ${cleanTitle} ${r.testType || ""}`.toLowerCase();
+        if (/part\s*1|[-_]p1\b/i.test(spMeta)) stats.speaking.part1++;
+        else if (/part\s*2|[-_]p2\b/i.test(spMeta)) stats.speaking.part2++;
+        else if (/part\s*3|[-_]p3\b/i.test(spMeta)) stats.speaking.part3++;
+        else stats.speaking.fullTest++;
         dayBucket.other++;
       } else if (c.catKey === "cambridge") {
         stats.cambridge.total++;
@@ -4028,6 +4039,69 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
     }
 
     stats.users.uniqueActiveStudents = uniqueEmails.size;
+
+    // Aggregate AI Health & Failure Telemetry
+    const aiHealth = {
+      writing: { total: 0, success: 0, failed: 0, avgMs: 0, _msSum: 0, _msCnt: 0 },
+      speaking: { total: 0, success: 0, failed: 0, avgMs: 0, _msSum: 0, _msCnt: 0 },
+      transcribe: { total: 0, success: 0, failed: 0, avgMs: 0, _msSum: 0, _msCnt: 0 },
+      totalCalls: 0,
+      totalSuccess: 0,
+      totalFailed: 0,
+      successRatePct: 100,
+      models: [],
+      recentErrors: []
+    };
+    const modelMap = new Map();
+    for (const log of (aiEvalLogs || [])) {
+      const t = log.type === "speaking" ? "speaking" : (log.type === "transcribe" ? "transcribe" : "writing");
+      const bucket = aiHealth[t];
+      bucket.total++;
+      aiHealth.totalCalls++;
+      if (log.status === "success") {
+        bucket.success++;
+        aiHealth.totalSuccess++;
+      } else {
+        bucket.failed++;
+        aiHealth.totalFailed++;
+        if (aiHealth.recentErrors.length < 15) {
+          aiHealth.recentErrors.push({
+            type: t,
+            provider: log.provider || "error",
+            model: log.model || "",
+            error: log.error || "Unknown AI error",
+            testId: log.testId || "",
+            part: log.part || "",
+            userEmail: log.userEmail || "Guest",
+            at: log.createdAt
+          });
+        }
+      }
+      const dMs = Number(log.durationMs || 0);
+      if (dMs > 0) {
+        bucket._msSum += dMs;
+        bucket._msCnt++;
+      }
+      const mKey = `${log.provider || "unknown"}:${log.model || "unknown"}`;
+      if (!modelMap.has(mKey)) {
+        modelMap.set(mKey, { provider: log.provider || "unknown", model: log.model || "unknown", count: 0, success: 0, failed: 0 });
+      }
+      const mEntry = modelMap.get(mKey);
+      mEntry.count++;
+      if (log.status === "success") mEntry.success++; else mEntry.failed++;
+    }
+    ["writing", "speaking", "transcribe"].forEach((k) => {
+      const b = aiHealth[k];
+      b.avgMs = b._msCnt ? Math.round(b._msSum / b._msCnt) : 0;
+      delete b._msSum;
+      delete b._msCnt;
+    });
+    aiHealth.successRatePct = aiHealth.totalCalls > 0
+      ? Math.round((aiHealth.totalSuccess / aiHealth.totalCalls) * 100)
+      : 100;
+    aiHealth.models = Array.from(modelMap.values()).sort((a, b) => b.count - a.count);
+    stats.aiHealth = aiHealth;
+
     const dailySeries = Array.from(dailyMap.values()).sort((a, b) => a.date.localeCompare(b.date));
 
     // Finalize Feature Popularity Ranking (Most Used -> Least Used)

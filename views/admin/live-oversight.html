@@ -916,6 +916,85 @@
     </div>
   </div>
 
+  <!-- ROW 5B: AI SPEAKING BREAKDOWN + AI WRITING & SPEAKING HEALTH MONITOR -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-4">
+      <div class="ov-card clickable-card" onclick="drillDownToFeed('speaking', 'all', 'all')">
+        <div class="ov-eyebrow">
+          <span>AI Speaking Practice</span>
+          <i class="fa fa-microphone text-danger"></i>
+        </div>
+        <div class="d-flex align-items-baseline justify-content-between mb-2">
+          <div class="ov-big-num" id="spTotal">0</div>
+          <span class="small text-muted">Done: <strong id="spComp">0</strong> &bull; Drop-off: <strong class="text-warning" id="spDrop">0</strong></span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="mini-chip bg-danger-subtle text-danger">Full Test: <span id="spFull">0</span></span>
+          <span class="mini-chip">Part 1: <span id="spP1">0</span></span>
+          <span class="mini-chip">Part 2: <span id="spP2">0</span></span>
+          <span class="mini-chip">Part 3: <span id="spP3">0</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="ov-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div>
+            <h6 class="fw-bold mb-0" style="color: var(--navy);"><i class="fa fa-heart-pulse text-danger me-2"></i>AI Writing &amp; Speaking Health Monitor</h6>
+            <span class="small text-muted">Live AI submissions, model usage, latency &amp; failure alerts</span>
+          </div>
+          <span id="aiHealthBadge" class="badge bg-success-subtle text-success px-3 py-2 fw-bold">100% Healthy</span>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-4">
+            <div class="p-2 rounded-3 border bg-light">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small fw-bold text-primary"><i class="fa fa-pen-nib me-1"></i>Writing AI</span>
+                <span class="small text-muted" id="aiWMs">0 ms</span>
+              </div>
+              <div class="fs-5 fw-bold" style="color:var(--navy);" id="aiWTotal">0</div>
+              <div class="small" style="font-size:0.74rem;">
+                <span class="text-success fw-semibold">OK: <span id="aiWSuccess">0</span></span> &bull;
+                <span class="text-danger fw-semibold">Fail: <span id="aiWFailed">0</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-2 rounded-3 border bg-light">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small fw-bold text-danger"><i class="fa fa-microphone me-1"></i>Speaking AI</span>
+                <span class="small text-muted" id="aiSMs">0 ms</span>
+              </div>
+              <div class="fs-5 fw-bold" style="color:var(--navy);" id="aiSTotal">0</div>
+              <div class="small" style="font-size:0.74rem;">
+                <span class="text-success fw-semibold">OK: <span id="aiSSuccess">0</span></span> &bull;
+                <span class="text-danger fw-semibold">Fail: <span id="aiSFailed">0</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="p-2 rounded-3 border bg-light">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small fw-bold text-success"><i class="fa fa-wave-square me-1"></i>Audio Transcribe</span>
+                <span class="small text-muted" id="aiTMs">0 ms</span>
+              </div>
+              <div class="fs-5 fw-bold" style="color:var(--navy);" id="aiTTotal">0</div>
+              <div class="small" style="font-size:0.74rem;">
+                <span class="text-success fw-semibold">OK: <span id="aiTSuccess">0</span></span> &bull;
+                <span class="text-danger fw-semibold">Fail: <span id="aiTFailed">0</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="aiModelChips" class="d-flex flex-wrap gap-1 mb-2"></div>
+        <div id="aiErrorBox" class="small text-muted" style="font-size:0.78rem;">No AI failures recorded in this period.</div>
+      </div>
+    </div>
+  </div>
+
   <!-- ROW 6: TOP 12 INDIVIDUAL TESTS & TOP 12 POWER STUDENTS LEADERBOARDS -->
   <div class="row g-3 mb-4">
     <!-- Top 12 Individual Tests -->
@@ -1232,6 +1311,7 @@
 
       renderInsights(data.insights || {});
       renderStats(data.stats || {}, data.comparisons || null);
+      renderSpeakingAndAiHealth((data.stats || {}).speaking || {}, (data.stats || {}).aiHealth || null);
       cachedFeatureRanking = Array.isArray(data.featureRanking) ? data.featureRanking : [];
       renderFeatureRanking();
       renderSkillChart(data.skillBreakdown || []);
@@ -1375,6 +1455,70 @@
     setElText('hubRead', hub.reading ?? 0);
     setElText('hubList', hub.listening ?? 0);
     setElText('hubWrit', hub.writing ?? 0);
+  }
+
+  function renderSpeakingAndAiHealth(sp, ah) {
+    sp = sp || {};
+    setElText('spTotal', sp.total ?? 0);
+    setElText('spComp', sp.completed ?? 0);
+    setElText('spDrop', sp.inProgress ?? 0);
+    setElText('spFull', sp.fullTest ?? 0);
+    setElText('spP1', sp.part1 ?? 0);
+    setElText('spP2', sp.part2 ?? 0);
+    setElText('spP3', sp.part3 ?? 0);
+
+    ah = ah || {};
+    const w = ah.writing || {};
+    const s = ah.speaking || {};
+    const t = ah.transcribe || {};
+    setElText('aiWTotal', w.total ?? 0);
+    setElText('aiWSuccess', w.success ?? 0);
+    setElText('aiWFailed', w.failed ?? 0);
+    setElText('aiWMs', (w.avgMs ?? 0) + ' ms');
+
+    setElText('aiSTotal', s.total ?? 0);
+    setElText('aiSSuccess', s.success ?? 0);
+    setElText('aiSFailed', s.failed ?? 0);
+    setElText('aiSMs', (s.avgMs ?? 0) + ' ms');
+
+    setElText('aiTTotal', t.total ?? 0);
+    setElText('aiTSuccess', t.success ?? 0);
+    setElText('aiTFailed', t.failed ?? 0);
+    setElText('aiTMs', (t.avgMs ?? 0) + ' ms');
+
+    const badge = document.getElementById('aiHealthBadge');
+    if (badge) {
+      const rate = ah.successRatePct ?? 100;
+      const fails = ah.totalFailed ?? 0;
+      if (fails === 0) {
+        badge.className = 'badge bg-success-subtle text-success px-3 py-2 fw-bold';
+        badge.textContent = (ah.totalCalls || 0) > 0 ? (rate + '% Healthy (' + ah.totalCalls + ' calls)') : '100% Healthy (No calls yet)';
+      } else {
+        badge.className = 'badge bg-danger-subtle text-danger px-3 py-2 fw-bold';
+        badge.textContent = rate + '% Success • ' + fails + ' Failed';
+      }
+    }
+
+    const chipsBox = document.getElementById('aiModelChips');
+    if (chipsBox) {
+      const models = Array.isArray(ah.models) ? ah.models : [];
+      chipsBox.innerHTML = models.map(m =>
+        `<span class="mini-chip">${esc(m.provider)} / <strong>${esc(m.model)}</strong>: ${m.count}${m.failed ? ` (<span class="text-danger">${m.failed} fail</span>)` : ''}</span>`
+      ).join('');
+    }
+
+    const errBox = document.getElementById('aiErrorBox');
+    if (errBox) {
+      const errs = Array.isArray(ah.recentErrors) ? ah.recentErrors : [];
+      if (!errs.length) {
+        errBox.innerHTML = '<span class="text-success fw-semibold"><i class="fa fa-circle-check me-1"></i>No AI failures or fallbacks recorded in this period.</span>';
+      } else {
+        errBox.innerHTML = '<div class="fw-bold text-danger mb-1">Recent AI Failures / Fallbacks:</div>' +
+          '<div class="table-responsive" style="max-height:150px;overflow-y:auto;"><table class="table table-sm mb-0" style="font-size:0.75rem;"><thead><tr><th>Type</th><th>Student</th><th>Error</th><th>Time (BD)</th></tr></thead><tbody>' +
+          errs.map(er => `<tr><td><span class="badge bg-danger-subtle text-danger">${esc(er.type)}</span></td><td>${esc(er.userEmail || 'Guest')}</td><td class="text-danger">${esc(er.error)}</td><td>${esc(fmtBdTime(er.at))}</td></tr>`).join('') +
+          '</tbody></table></div>';
+      }
+    }
   }
 
   function renderFeatureRanking() {

@@ -2519,6 +2519,9 @@
     let audioCtx = null;
     let analyserNode = null;
     let micMediaStream = null;
+    let mediaRecorder = null;
+    let recordedAudioChunks = [];
+    const candidateAudioClips = [];
     let isRecordingState = false;
     let currentAccumulatedSpeech = '';
 
@@ -2678,6 +2681,20 @@
       if (recognition) {
         try { recognition.start(); } catch(e){}
       }
+      if (micMediaStream && typeof MediaRecorder !== 'undefined') {
+        try {
+          recordedAudioChunks = [];
+          const mimePref = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m));
+          mediaRecorder = mimePref ? new MediaRecorder(micMediaStream, { mimeType: mimePref }) : new MediaRecorder(micMediaStream);
+          mediaRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) recordedAudioChunks.push(ev.data);
+          };
+          mediaRecorder.start(250);
+        } catch (recErr) {
+          console.warn('MediaRecorder start note:', recErr);
+          mediaRecorder = null;
+        }
+      }
       if (analyserNode) {
         monitorMicAudioLevel();
       }
@@ -2708,6 +2725,38 @@
       }
 
       return answer;
+    }
+
+    function stopMediaRecorderAsync() {
+      return new Promise((resolve) => {
+        if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+          if (recordedAudioChunks.length > 0) {
+            const b = new Blob(recordedAudioChunks, { type: (mediaRecorder && mediaRecorder.mimeType) || 'audio/webm' });
+            recordedAudioChunks = [];
+            return resolve(b);
+          }
+          return resolve(null);
+        }
+        const rec = mediaRecorder;
+        const chunks = recordedAudioChunks;
+        recordedAudioChunks = [];
+        rec.onstop = () => {
+          try {
+            const b = chunks.length > 0 ? new Blob(chunks, { type: rec.mimeType || 'audio/webm' }) : null;
+            resolve(b);
+          } catch (e) { resolve(null); }
+        };
+        try { rec.stop(); } catch (e) { resolve(null); }
+      });
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result || ''));
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
     }
 
     function updateSpeakingTimer() {
@@ -2797,6 +2846,25 @@
       document.getElementById('introScreen').style.display = 'none';
       document.getElementById('examScreen').style.display = 'flex';
       initSpeechRecognition();
+
+      // Track Speaking Start / In-Progress for Live Oversight & Drop-off analytics
+      try {
+        const uStr = localStorage.getItem('user') || localStorage.getItem('ielts_user');
+        const u = uStr ? JSON.parse(uStr) : null;
+        const mLabel = selectedMode === '1' ? 'Part 1 Practice' : (selectedMode === '2' ? 'Part 2 Cue Card' : (selectedMode === '3' ? 'Part 3 Discussion' : 'Full Test'));
+        fetch('/api/student/record-test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: u ? u.email : '',
+            testType: 'Speaking Practice',
+            module: 'speaking',
+            testId: 'speaking-test-' + currentTest.id + '-' + selectedMode,
+            title: currentTest.title + ' (' + mLabel + ')',
+            status: 'in_progress'
+          })
+        }).catch(() => {});
+      } catch (_) {}
 
       const exName = (selectedGender === 'female') ? 'Dr. Sarah Jenkins' : 'Dr. Oliver Bennett';
       const qTextElem = document.getElementById('examinerQuestionText');
@@ -2977,8 +3045,46 @@
     }
 
     // Submit Answer & Transition
-    function submitCurrentAnswer() {
-      const answer = stopRecording();
+    async function submitCurrentAnswer() {
+      let answer = stopRecording();
+      const audioBlob = await stopMediaRecorderAsync();
+
+      const submitBtn = document.getElementById('btnSubmitAnswer');
+      const prevBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+
+      // Universal Audio Fallback: if Web Speech API didn't capture text, transcribe recorded audio on server
+      if ((!answer || answer.trim().length < 3) && audioBlob && audioBlob.size > 800) {
+        try {
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-soundwave"></i> Transcribing voice...';
+          }
+          const b64 = await blobToBase64(audioBlob);
+          const trRes = await fetch('/api/transcribe-speaking', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              audioBase64: b64,
+              mimeType: audioBlob.type || 'audio/webm',
+              testId: currentTest ? currentTest.id : '',
+              part: currentStage
+            })
+          });
+          const trData = await trRes.json();
+          if (trData && trData.success && trData.text) {
+            answer = trData.text.trim();
+            const disp = document.getElementById('speechDisplay');
+            if (disp) disp.textContent = answer;
+          }
+        } catch (trErr) {
+          console.warn('Server audio transcription note:', trErr);
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = prevBtnHtml;
+          }
+        }
+      }
 
       if (!answer || answer.trim().length < 3) {
         const proceed = confirm(
@@ -2990,6 +3096,19 @@
           startRecording();
           return;
         }
+      }
+
+      if (audioBlob && audioBlob.size > 800) {
+        try {
+          const stageLabel = currentStage === 'part1'
+            ? `Part 1 – Q${currentQIndex + 1}`
+            : (currentStage === 'part2_speak' ? 'Part 2 – Long Turn' : `Part 3 – Q${currentQIndex + 1}`);
+          candidateAudioClips.push({
+            label: stageLabel,
+            url: URL.createObjectURL(audioBlob),
+            transcript: answer || '(Audio recorded)'
+          });
+        } catch (_) {}
       }
 
       if (currentStage === 'part1') {
@@ -3186,20 +3305,63 @@
         `).join('');
       }
 
-      // Render Model Spoken Answers if present
+      // Render Candidate Voice Playback Clips (Self-Review)
       const mWrap = document.getElementById('resModelAnswersList');
       const mBlock = document.getElementById('resModelAnswersBlock');
+      if (mBlock && candidateAudioClips.length > 0) {
+        let recBlock = document.getElementById('resMyRecordingsBlock');
+        if (!recBlock) {
+          recBlock = document.createElement('div');
+          recBlock.id = 'resMyRecordingsBlock';
+          recBlock.style.cssText = 'background:#fff;border:1.5px solid #dbeafe;border-radius:16px;padding:18px 20px;margin-bottom:20px;';
+          mBlock.insertAdjacentElement('beforebegin', recBlock);
+        }
+        recBlock.innerHTML = `
+          <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:1rem;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:8px;">
+            <i class="bi bi-mic-fill" style="color:#e0202d;"></i> Your Recorded Voice Playback (${candidateAudioClips.length} Clips)
+          </div>
+          <div style="display:grid;gap:10px;">
+            ${candidateAudioClips.map(cl => `
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;">
+                <div style="font-weight:700;font-size:0.84rem;color:var(--navy);margin-bottom:6px;">${cl.label}</div>
+                <audio controls preload="metadata" src="${cl.url}" style="width:100%;height:34px;"></audio>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // Render Model Spoken Answers if present
       if (mWrap && mBlock) {
         if (ev.ideal_responses && ev.ideal_responses.length > 0) {
           mBlock.style.display = 'block';
-          mWrap.innerHTML = ev.ideal_responses.map(m => `
+          mWrap.innerHTML = ev.ideal_responses.map((m, idx) => `
             <div class="st-model-ans-card">
-              <div class="st-model-q"><i class="bi bi-chat-quote-fill" style="color:var(--blue);"></i> <span>Question: "${m.question}"</span></div>
+              <div class="st-model-q" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span><i class="bi bi-chat-quote-fill" style="color:var(--blue);"></i> Question: "${m.question}"</span>
+                <button type="button" class="btn-play-band9" data-idx="${idx}" style="background:#eff6ff;color:#1565c9;border:1px solid #bfdbfe;border-radius:999px;padding:4px 12px;font-size:0.76rem;font-weight:700;cursor:pointer;">
+                  <i class="bi bi-volume-up-fill"></i> Listen Band 9 Model
+                </button>
+              </div>
               ${m.candidate_attempt ? '<div style="font-size:0.82rem; color:#64748b; margin-bottom:8px;"><strong>Your summary:</strong> ' + m.candidate_attempt + '</div>' : ''}
               <div class="st-model-spoken"><strong>Band 9.0 Spoken Response:</strong> "${m.band_9_model}"</div>
               ${m.pro_tip ? '<div class="st-model-tip"><i class="bi bi-info-circle-fill" style="color:var(--blue); margin-right:4px;"></i><strong>Examiner Tip:</strong> ' + m.pro_tip + '</div>' : ''}
             </div>
           `).join('');
+          mWrap.querySelectorAll('.btn-play-band9').forEach(btn => {
+            btn.onclick = () => {
+              const item = ev.ideal_responses[Number(btn.dataset.idx)];
+              if (!item || !('speechSynthesis' in window)) return;
+              window.speechSynthesis.cancel();
+              const u = new SpeechSynthesisUtterance(item.band_9_model);
+              u.lang = 'en-GB';
+              u.rate = 0.96;
+              const voices = window.speechSynthesis.getVoices();
+              const gb = voices.find(v => /en[-_]GB/i.test(v.lang));
+              if (gb) u.voice = gb;
+              window.speechSynthesis.speak(u);
+            };
+          });
         } else {
           mBlock.style.display = 'none';
         }
