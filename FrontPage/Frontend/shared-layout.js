@@ -805,11 +805,11 @@
   } else {
     loadPartials();
   }
-  // Chrome Web Push Notification Opt-In (Non-intrusive bottom-left pill)
+  // Chrome Web Push Notification Opt-In (Persistent until subscribed; Guests -> Login -> Auto-Allow)
   (function initWebPushOptIn() {
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
     if (Notification.permission === 'denied') return;
-    if (location.pathname.startsWith('/admin') || location.pathname.startsWith('/test3')) return;
+    if (location.pathname.startsWith('/admin') || location.pathname.startsWith('/test3') || location.pathname === '/login' || location.pathname === '/register') return;
 
     function urlBase64ToUint8Array(base64String) {
       var padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -820,34 +820,39 @@
       return outputArray;
     }
 
-    async function subscribeUser() {
+    async function getAuthUser() {
+      try {
+        var r = await fetch('/auth/me', { credentials: 'same-origin' });
+        if (!r.ok) return null;
+        var d = await r.json();
+        return (d && d.user && d.user.email) ? d.user : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function subscribeUser(userEmail) {
       var reg = await navigator.serviceWorker.register('/sw.js');
-      var existing = await reg.pushManager.getSubscription();
-      if (existing) return existing;
-      var keyRes = await fetch('/api/push/vapid-public-key');
-      var keyData = await keyRes.json();
-      if (!keyData || !keyData.publicKey) return null;
-      var sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
-      });
+      var sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        var keyRes = await fetch('/api/push/vapid-public-key');
+        var keyData = await keyRes.json();
+        if (!keyData || !keyData.publicKey) return null;
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
+        });
+      }
       await fetch('/api/push/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subscription: sub })
+        credentials: 'same-origin',
+        body: JSON.stringify({ subscription: sub, email: userEmail || null })
       });
       return sub;
     }
 
-    if (Notification.permission === 'granted') {
-      subscribeUser().catch(function () {});
-      return;
-    }
-
-    var dismissedAt = Number(localStorage.getItem('mp_push_dismissed_at') || 0);
-    if (dismissedAt && Date.now() - dismissedAt < 7 * 24 * 60 * 60 * 1000) return;
-
-    setTimeout(function () {
+    function showBanner(authUser) {
       if (document.getElementById('mpPushBanner')) return;
       var box = document.createElement('div');
       box.id = 'mpPushBanner';
@@ -859,17 +864,57 @@
       document.body.appendChild(box);
 
       document.getElementById('mpPushLaterBtn').onclick = function () {
-        localStorage.setItem('mp_push_dismissed_at', String(Date.now()));
         box.remove();
       };
       document.getElementById('mpPushAllowBtn').onclick = async function () {
+        if (!authUser) {
+          localStorage.setItem('mp_pending_push_allow', '1');
+          var redir = encodeURIComponent(location.pathname + location.search);
+          location.href = '/login?redirect=' + redir;
+          return;
+        }
         try {
           var perm = await Notification.requestPermission();
-          if (perm === 'granted') await subscribeUser();
+          if (perm === 'granted') await subscribeUser(authUser.email);
         } catch (e) {}
-        localStorage.setItem('mp_push_dismissed_at', String(Date.now()));
         box.remove();
       };
-    }, 5000);
+    }
+
+    (async function run() {
+      var authUser = await getAuthUser();
+      var hasSub = false;
+      try {
+        var reg = await navigator.serviceWorker.getRegistration('/sw.js');
+        if (reg) {
+          var existingSub = await reg.pushManager.getSubscription();
+          if (existingSub && Notification.permission === 'granted') {
+            hasSub = true;
+            if (authUser) subscribeUser(authUser.email).catch(function () {});
+          }
+        }
+      } catch (e) {}
+
+      if (hasSub) {
+        localStorage.removeItem('mp_pending_push_allow');
+        return;
+      }
+
+      // If guest clicked Allow -> logged in -> auto-trigger Allow immediately
+      if (authUser && localStorage.getItem('mp_pending_push_allow') === '1') {
+        localStorage.removeItem('mp_pending_push_allow');
+        try {
+          var perm = await Notification.requestPermission();
+          if (perm === 'granted') {
+            await subscribeUser(authUser.email);
+            return;
+          }
+        } catch (e) {}
+      }
+
+      setTimeout(function () {
+        showBanner(authUser);
+      }, 2500);
+    })();
   })();
 })();
