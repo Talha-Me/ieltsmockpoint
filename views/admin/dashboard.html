@@ -45,6 +45,7 @@ h1, h2, h3, h4, .brand-font {
   display: flex;
   flex-direction: column;
   z-index: 100;
+  overflow-y: auto;
   box-shadow: 4px 0 20px rgba(0,0,0,0.1);
 }
 .admin-logo {
@@ -706,28 +707,16 @@ h1, h2, h3, h4, .brand-font {
     <span>IELTS Point</span>
   </a>
 
-  <div class="nav-group-title">Dashboard Sections</div>
+  <div class="nav-group-title">Admin Command Center</div>
   <a href="#overview" data-sec="overview" onclick="return switchAdminSection('overview')" class="sidebar-link active"><i class="fa fa-chart-line"></i> <span>Overview &amp; Metrics</span></a>
   <a href="#access" data-sec="access" onclick="return switchAdminSection('access')" class="sidebar-link"><i class="fa fa-sliders"></i> <span>Access &amp; Quotas</span></a>
   <a href="#builders" data-sec="builders" onclick="return switchAdminSection('builders')" class="sidebar-link"><i class="fa fa-toolbox"></i> <span>Content &amp; Builders</span></a>
   <a href="#candidates" data-sec="candidates" onclick="return switchAdminSection('candidates')" class="sidebar-link"><i class="fa fa-users-gear"></i> <span>Candidate Accounts</span></a>
   <a href="#notifications" data-sec="notifications" onclick="return switchAdminSection('notifications')" class="sidebar-link"><i class="fa fa-bell"></i> <span>Push &amp; Email Broadcast</span></a>
+
+  <div class="nav-group-title">Monitoring</div>
   <a href="/admin/live-oversight" class="sidebar-link"><i class="fa fa-tower-broadcast"></i> <span>Live Website Oversight</span></a>
   <a href="/admin/qa-monitor" class="sidebar-link"><i class="fa fa-shield-halved"></i> <span>System QA Monitor</span></a>
-  <a href="/" target="_blank" class="sidebar-link"><i class="fa fa-globe"></i> <span>Live Website</span></a>
-
-  <div class="nav-group-title">Content Engines</div>
-  <a href="/blog-builder" class="sidebar-link"><i class="fa fa-pen-nib"></i> <span>Blog Creator</span></a>
-  <a href="/lesson-builder" class="sidebar-link"><i class="fa fa-book-open"></i> <span>Skill Masterclass</span></a>
-  <a href="/reading-builder" class="sidebar-link"><i class="fa fa-file-alt"></i> <span>Reading Sets</span></a>
-  <a href="/listening-builder" class="sidebar-link"><i class="fa fa-headphones"></i> <span>Listening Sets</span></a>
-  <a href="/writing-builder" class="sidebar-link"><i class="fa fa-keyboard"></i> <span>Writing Sets</span></a>
-
-  <div class="nav-group-title">Cambridge Simulators</div>
-  <a href="/admin/full-mock-builder" class="sidebar-link"><i class="fa fa-layer-group"></i> <span>Full Mock Tests</span></a>
-  <a href="/admin/cambridge-listening-builder" class="sidebar-link"><i class="fa fa-microphone"></i> <span>Full Listening</span></a>
-  <a href="/admin/cambridge-reading-builder" class="sidebar-link"><i class="fa fa-book-reader"></i> <span>Full Reading</span></a>
-  <a href="/admin/cambridge-writing-builder" class="sidebar-link"><i class="fa fa-align-left"></i> <span>Full Writing</span></a>
 
   <div class="sidebar-footer">
     <a href="/admin_superAdmin" class="sidebar-link text-danger mb-1"><i class="fa fa-user-shield"></i> <span>Super Admin</span></a>
