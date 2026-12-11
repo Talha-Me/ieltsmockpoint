@@ -699,6 +699,7 @@ h1, h2, h3, h4, .brand-font {
   <a href="#access" data-sec="access" onclick="return switchAdminSection('access')" class="sidebar-link"><i class="fa fa-sliders"></i> <span>Access &amp; Quotas</span></a>
   <a href="#builders" data-sec="builders" onclick="return switchAdminSection('builders')" class="sidebar-link"><i class="fa fa-toolbox"></i> <span>Content &amp; Builders</span></a>
   <a href="#candidates" data-sec="candidates" onclick="return switchAdminSection('candidates')" class="sidebar-link"><i class="fa fa-users-gear"></i> <span>Candidate Accounts</span></a>
+  <a href="#notifications" data-sec="notifications" onclick="return switchAdminSection('notifications')" class="sidebar-link"><i class="fa fa-bell"></i> <span>Push &amp; Email Broadcast</span></a>
   <a href="/admin/live-oversight" class="sidebar-link"><i class="fa fa-tower-broadcast"></i> <span>Live Website Oversight</span></a>
   <a href="/admin/qa-monitor" class="sidebar-link"><i class="fa fa-shield-halved"></i> <span>System QA Monitor</span></a>
   <a href="/" target="_blank" class="sidebar-link"><i class="fa fa-globe"></i> <span>Live Website</span></a>
@@ -1131,11 +1132,191 @@ h1, h2, h3, h4, .brand-font {
     </div>
     <div id="candToast"><i class="fa fa-circle-check text-success"></i><span id="candToastMsg">Done</span></div>
   </section>
+
+  <!-- SECTION 5: CHROME WEB PUSH & BREVO EMAIL BROADCAST -->
+  <section id="sec-notifications" class="admin-sec d-none">
+    <div class="row g-4">
+      <!-- Chrome Web Push -->
+      <div class="col-lg-5">
+        <div class="cand-shell h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <div class="cand-hero-icon" style="width:42px;height:42px;font-size:1rem;"><i class="fa fa-bell"></i></div>
+              <div>
+                <h5 class="fw-bold mb-0" style="color:var(--navy);">Chrome Web Push</h5>
+                <small class="text-muted">100% Free &amp; Unlimited Browser Alerts</small>
+              </div>
+            </div>
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fw-bold" id="pushSubCount">-- Subscribers</span>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Notification Title</label>
+            <input type="text" id="pushTitle" class="form-control form-control-sm" value="New Daily IELTS Exam Live!" maxlength="80">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Message</label>
+            <textarea id="pushBody" class="form-control form-control-sm" rows="3" placeholder="e.g. Today's 40-question Reading & Listening challenge is live. Test your Band score now!"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Target Page URL</label>
+            <input type="text" id="pushUrl" class="form-control form-control-sm" value="/daily-exams">
+          </div>
+          <button type="button" class="btn btn-primary w-100 fw-bold rounded-pill" id="btnSendPush" onclick="sendChromePush()">
+            <i class="fa fa-paper-plane me-1"></i> Send Chrome Push Now
+          </button>
+          <div id="pushResultBox" class="mt-3 small"></div>
+        </div>
+      </div>
+
+      <!-- Brevo Email Broadcast -->
+      <div class="col-lg-7">
+        <div class="cand-shell h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <div class="cand-hero-icon" style="width:42px;height:42px;font-size:1rem;background:linear-gradient(135deg,#059669,#10b981);"><i class="fa fa-envelope-open-text"></i></div>
+              <div>
+                <h5 class="fw-bold mb-0" style="color:var(--navy);">Brevo Email Broadcast</h5>
+                <small class="text-muted">Dedicated 300/day Free Sender (OTP Gmail stays 100% safe)</small>
+              </div>
+            </div>
+            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 fw-bold">Brevo SMTP Ready</span>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label small fw-bold">Target Audience</label>
+              <select id="bcAudience" class="form-select form-select-sm" onchange="toggleBcTestEmail()">
+                <option value="test">Test Email Only (Send to Myself)</option>
+                <option value="recent7d">Joined Last 7 Days</option>
+                <option value="free">Free Candidates</option>
+                <option value="all">All Registered Students (Newest First)</option>
+              </select>
+            </div>
+            <div class="col-sm-6" id="bcTestEmailWrap">
+              <label class="form-label small fw-bold">Test Email Address</label>
+              <input type="email" id="bcTestEmail" class="form-control form-control-sm" value="ieltsmockpoint@gmail.com">
+            </div>
+            <div class="col-sm-6 d-none" id="bcLimitWrap">
+              <label class="form-label small fw-bold">Max Emails (Brevo Cap: 300/day)</label>
+              <input type="number" id="bcLimit" class="form-control form-control-sm" value="250" min="1" max="300">
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-bold">Email Subject</label>
+            <input type="text" id="bcSubject" class="form-control form-control-sm" placeholder="e.g. Today's Free IELTS Mock Test + Band 9 Evaluation">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-bold">Email Message</label>
+            <textarea id="bcMessage" class="form-control form-control-sm" rows="4" placeholder="Write your announcement here..."></textarea>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-sm-5">
+              <label class="form-label small fw-bold">Button Text</label>
+              <input type="text" id="bcCtaText" class="form-control form-control-sm" value="Take Today's Free Exam">
+            </div>
+            <div class="col-sm-7">
+              <label class="form-label small fw-bold">Button Link</label>
+              <input type="text" id="bcCtaUrl" class="form-control form-control-sm" value="https://ieltsmockpoint.com/daily-exams">
+            </div>
+          </div>
+          <button type="button" class="btn btn-success w-100 fw-bold rounded-pill" id="btnSendBc" onclick="sendBrevoBroadcast()">
+            <i class="fa fa-paper-plane me-1"></i> Send Email Broadcast
+          </button>
+          <div id="bcResultBox" class="mt-3 small"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 // --- Server-Side Session Authentication Logic ---
+async function loadPushStats() {
+  try {
+    const res = await fetch('/api/admin/push/stats', { credentials: 'same-origin' });
+    const d = await res.json();
+    if (d && d.success) {
+      const el = document.getElementById('pushSubCount');
+      if (el) el.textContent = (d.count || 0) + ' Subscribers';
+    }
+  } catch (e) {}
+}
+
+async function sendChromePush() {
+  const title = document.getElementById('pushTitle')?.value?.trim();
+  const body = document.getElementById('pushBody')?.value?.trim();
+  const url = document.getElementById('pushUrl')?.value?.trim() || '/daily-exams';
+  const box = document.getElementById('pushResultBox');
+  const btn = document.getElementById('btnSendPush');
+  if (!body) { if (box) box.innerHTML = '<div class="alert alert-warning py-2 mb-0">Please enter a notification message.</div>'; return; }
+  btn.disabled = true;
+  if (box) box.innerHTML = '<div class="text-muted">Sending Chrome push notifications...</div>';
+  try {
+    const res = await fetch('/api/admin/push/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ title, body, url })
+    });
+    const d = await res.json();
+    if (d && d.success) {
+      box.innerHTML = `<div class="alert alert-success py-2 mb-0">Sent to <strong>${d.sent}</strong> devices (Total: ${d.total}, Expired cleaned: ${d.removed}).</div>`;
+      loadPushStats();
+    } else {
+      box.innerHTML = `<div class="alert alert-danger py-2 mb-0">${d.message || 'Failed to send push'}</div>`;
+    }
+  } catch (err) {
+    box.innerHTML = `<div class="alert alert-danger py-2 mb-0">${err.message}</div>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function toggleBcTestEmail() {
+  const aud = document.getElementById('bcAudience')?.value;
+  document.getElementById('bcTestEmailWrap')?.classList.toggle('d-none', aud !== 'test');
+  document.getElementById('bcLimitWrap')?.classList.toggle('d-none', aud === 'test');
+}
+
+async function sendBrevoBroadcast() {
+  const audience = document.getElementById('bcAudience')?.value || 'test';
+  const testEmail = document.getElementById('bcTestEmail')?.value?.trim();
+  const limit = document.getElementById('bcLimit')?.value || 250;
+  const subject = document.getElementById('bcSubject')?.value?.trim();
+  const message = document.getElementById('bcMessage')?.value?.trim();
+  const ctaText = document.getElementById('bcCtaText')?.value?.trim();
+  const ctaUrl = document.getElementById('bcCtaUrl')?.value?.trim();
+  const box = document.getElementById('bcResultBox');
+  const btn = document.getElementById('btnSendBc');
+
+  if (!subject || !message) {
+    box.innerHTML = '<div class="alert alert-warning py-2 mb-0">Subject and message are required.</div>';
+    return;
+  }
+  if (audience !== 'test' && !confirm(`Send this email to up to ${limit} (${audience}) students via Brevo?`)) return;
+
+  btn.disabled = true;
+  box.innerHTML = '<div class="text-muted">Sending emails via Brevo SMTP... Please wait.</div>';
+  try {
+    const res = await fetch('/api/admin/broadcast-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ audience, testEmail, limit, subject, message, ctaText, ctaUrl })
+    });
+    const d = await res.json();
+    if (d && d.success) {
+      box.innerHTML = `<div class="alert alert-success py-2 mb-0">Broadcast complete! Sent: <strong>${d.sent}</strong>, Failed: ${d.failed || 0}.</div>`;
+    } else {
+      box.innerHTML = `<div class="alert alert-danger py-2 mb-0">${d.message || 'Broadcast failed'}</div>`;
+    }
+  } catch (err) {
+    box.innerHTML = `<div class="alert alert-danger py-2 mb-0">${err.message}</div>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 async function checkAuthStatus() {
   const overlay = document.getElementById('authOverlay');
   try {
@@ -1146,6 +1327,7 @@ async function checkAuthStatus() {
       loadMetrics();
       loadSystemSettings();
       loadCandidateAccounts();
+      loadPushStats();
       return;
     }
   } catch (e) {}
@@ -1172,6 +1354,7 @@ async function handleAdminLogin(e) {
       loadMetrics();
       loadSystemSettings();
       loadCandidateAccounts();
+      loadPushStats();
     } else {
       alertBox.classList.remove('d-none');
     }

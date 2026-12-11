@@ -4148,4 +4148,222 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
   }
 });
 
+// =========================================================================
+// CHROME WEB PUSH & BREVO EMAIL BROADCAST (Dedicated, Safe from OTP Gmail)
+// =========================================================================
+const webpush = require("web-push");
+const nodemailer = require("nodemailer");
+const PushSubscription = require("../models/PushSubscription");
+
+if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
+  webpush.setVapidDetails(
+    process.env.VAPID_SUBJECT || "mailto:ieltsmockpoint@gmail.com",
+    process.env.VAPID_PUBLIC_KEY,
+    process.env.VAPID_PRIVATE_KEY
+  );
+}
+
+router.get("/push/vapid-public-key", (req, res) => {
+  return res.json({
+    success: true,
+    publicKey: process.env.VAPID_PUBLIC_KEY || ""
+  });
+});
+
+router.post("/push/subscribe", async (req, res) => {
+  try {
+    const sub = req.body && req.body.subscription ? req.body.subscription : req.body;
+    if (!sub || !sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) {
+      return res.status(400).json({ success: false, message: "Invalid push subscription" });
+    }
+    const sessUser = req.session && (req.session.user || req.session.candidate);
+    const userEmail = (sessUser && sessUser.email) || req.body?.email || null;
+    await PushSubscription.findOneAndUpdate(
+      { endpoint: sub.endpoint },
+      {
+        endpoint: sub.endpoint,
+        keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth },
+        userEmail: userEmail ? String(userEmail).toLowerCase().trim() : null,
+        userAgent: String(req.headers["user-agent"] || "").slice(0, 240)
+      },
+      { upsert: true, new: true }
+    );
+    return res.json({ success: true });
+  } catch (err) {
+    console.error("Push subscribe error:", err.message);
+    return res.status(500).json({ success: false, message: "Failed to save subscription" });
+  }
+});
+
+router.get("/admin/push/stats", requireAdminAuth, async (req, res) => {
+  try {
+    const count = await PushSubscription.countDocuments({});
+    return res.json({ success: true, count });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post("/admin/push/send", requireAdminAuth, async (req, res) => {
+  try {
+    if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
+      return res.status(400).json({ success: false, message: "VAPID keys not configured in .env" });
+    }
+    const title = String(req.body?.title || "IELTS Mockpoint").trim();
+    const body = String(req.body?.body || "").trim();
+    const url = String(req.body?.url || "/daily-exams").trim();
+    if (!body) {
+      return res.status(400).json({ success: false, message: "Notification message is required." });
+    }
+
+    const subs = await PushSubscription.find({}).lean();
+    const payload = JSON.stringify({
+      title,
+      body,
+      url,
+      icon: "/mpfavicon.png",
+      badge: "/mpfavicon.png"
+    });
+
+    let sent = 0;
+    let removed = 0;
+    let failed = 0;
+    const staleEndpoints = [];
+
+    await Promise.all(
+      subs.map(async (s) => {
+        try {
+          await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, payload);
+          sent++;
+        } catch (err) {
+          if (err && (err.statusCode === 410 || err.statusCode === 404)) {
+            staleEndpoints.push(s.endpoint);
+            removed++;
+          } else {
+            failed++;
+          }
+        }
+      })
+    );
+
+    if (staleEndpoints.length) {
+      await PushSubscription.deleteMany({ endpoint: { $in: staleEndpoints } });
+    }
+
+    return res.json({ success: true, total: subs.length, sent, removed, failed });
+  } catch (err) {
+    console.error("Admin push send error:", err);
+    return res.status(500).json({ success: false, message: "Failed to send push notifications" });
+  }
+});
+
+router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
+  try {
+    const host = process.env.BROADCAST_EMAIL_HOST || "smtp-relay.brevo.com";
+    const port = Number(process.env.BROADCAST_EMAIL_PORT || 587);
+    const user = process.env.BROADCAST_EMAIL_USER;
+    const pass = process.env.BROADCAST_EMAIL_PASS;
+    const fromEmail = process.env.BROADCAST_FROM_EMAIL || "ieltsmockpoint@gmail.com";
+
+    if (!user || !pass) {
+      return res.status(400).json({
+        success: false,
+        message: "BROADCAST_EMAIL_USER / BROADCAST_EMAIL_PASS not configured in .env"
+      });
+    }
+
+    const audience = String(req.body?.audience || "test").toLowerCase();
+    const testEmail = String(req.body?.testEmail || "").trim().toLowerCase();
+    const subject = String(req.body?.subject || "").trim();
+    const message = String(req.body?.message || "").trim();
+    const ctaText = String(req.body?.ctaText || "Start Free Practice").trim();
+    const ctaUrl = String(req.body?.ctaUrl || "https://ieltsmockpoint.com/daily-exams").trim();
+    const maxLimit = Math.min(300, Math.max(1, parseInt(req.body?.limit || "250", 10) || 250));
+
+    if (!subject || !message) {
+      return res.status(400).json({ success: false, message: "Subject and message are required." });
+    }
+
+    let recipients = [];
+    if (audience === "test") {
+      if (!testEmail || !testEmail.includes("@")) {
+        return res.status(400).json({ success: false, message: "Please enter a valid test email address." });
+      }
+      recipients = [{ email: testEmail, name: "Admin Test" }];
+    } else {
+      const filter = {};
+      if (audience === "free") {
+        filter.isPremium = { $ne: true };
+      } else if (audience === "recent7d") {
+        filter.createdAt = { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) };
+      }
+      recipients = await Account.find(filter, "email name")
+        .sort({ createdAt: -1 })
+        .limit(maxLimit)
+        .lean();
+    }
+
+    if (!recipients.length) {
+      return res.json({ success: true, sent: 0, failed: 0, message: "No recipients matched." });
+    }
+
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: { user, pass }
+    });
+
+    const escHtml = (s) =>
+      String(s || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    const buildHtml = (name) => {
+      const safeName = escHtml(name || "Student");
+      const safeMsg = escHtml(message).replace(/\n/g, "<br>");
+      return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#f4f7fb;font-family:'Segoe UI',Arial,sans-serif;color:#1e293b;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:28px 14px;background:#f4f7fb;">
+          <tr><td align="center">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 10px 28px rgba(11,43,82,.07);">
+              <tr><td style="background:linear-gradient(135deg,#0b2b52,#1565c9);padding:24px;text-align:center;">
+                <h1 style="margin:0;color:#fff;font-size:22px;font-weight:800;">IELTS Mockpoint</h1>
+                <p style="margin:5px 0 0;color:#dbeafe;font-size:12px;">Official CD IELTS Exam Simulator</p>
+              </td></tr>
+              <tr><td style="padding:28px 26px;">
+                <p style="margin:0 0 12px;font-size:15px;color:#0b2b52;">Hello <strong>${safeName}</strong>,</p>
+                <div style="font-size:14px;line-height:1.68;color:#334155;margin-bottom:24px;">${safeMsg}</div>
+                <div style="text-align:center;margin:22px 0;">
+                  <a href="${escHtml(ctaUrl)}" style="display:inline-block;background:#e0202d;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 26px;border-radius:10px;">${escHtml(ctaText)} &rarr;</a>
+                </div>
+                <p style="margin:20px 0 0;font-size:11px;color:#94a3b8;text-align:center;">You received this because you registered at ieltsmockpoint.com</p>
+              </td></tr>
+            </table>
+          </td></tr>
+        </table>
+      </body></html>`;
+    };
+
+    let sent = 0;
+    let failed = 0;
+    for (const r of recipients) {
+      if (!r.email) continue;
+      try {
+        await transporter.sendMail({
+          from: `"IELTS Mockpoint" <${fromEmail}>`,
+          to: r.email,
+          subject,
+          html: buildHtml(r.name)
+        });
+        sent++;
+      } catch (e) {
+        failed++;
+      }
+    }
+
+    return res.json({ success: true, total: recipients.length, sent, failed });
+  } catch (err) {
+    console.error("Broadcast email error:", err);
+    return res.status(500).json({ success: false, message: err.message || "Broadcast failed" });
+  }
+});
+
 module.exports = router;
