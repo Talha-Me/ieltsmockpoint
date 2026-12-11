@@ -18,7 +18,11 @@ const accountSchema = new mongoose.Schema(
     plan: { type: String, enum: ["free", "1m", "3m", "6m", "premium"], default: "free" },
     premiumExpiresAt: { type: Date, default: null },
     paymentProvider: { type: String, default: null },
-    lastTransactionId: { type: String, default: null }
+    lastTransactionId: { type: String, default: null },
+    // Single-Device Active Session Lock
+    activeSessionToken: { type: String, default: null, index: true },
+    activeSessionAt: { type: Date, default: null },
+    activeSessionDevice: { type: String, default: "" }
   },
   { timestamps: true }
 );

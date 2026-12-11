@@ -2465,7 +2465,8 @@ router.post("/admin/system-settings", requireAdminAuth, async (req, res) => {
       loginReminderEnabled,
       loginReminderMode,
       welcomePopupEnabled,
-      cambridgeAlwaysFree
+      cambridgeAlwaysFree,
+      singleSessionEnabled
     } = req.body;
 
     const parseNum = (val, fallback) => {
@@ -2499,6 +2500,7 @@ router.post("/admin/system-settings", requireAdminAuth, async (req, res) => {
       updateFields.loginReminderMode = loginReminderMode;
     }
     if (welcomePopupEnabled !== undefined) updateFields.welcomePopupEnabled = !!welcomePopupEnabled;
+    if (singleSessionEnabled !== undefined) updateFields.singleSessionEnabled = !!singleSessionEnabled;
 
     const updated = await SystemSettings.findOneAndUpdate(
       { key: "global_config" },
@@ -2508,6 +2510,7 @@ router.post("/admin/system-settings", requireAdminAuth, async (req, res) => {
     _cachedSettings = updated;
     _cachedSettingsTime = Date.now();
     try { require("../utils/phaseGuard").invalidateSettingsCache(); } catch (_) {}
+    try { require("../utils/sessionGuard").invalidateSessionSettingsCache(); } catch (_) {}
 
     return res.json({ success: true, settings: updated });
   } catch (err) {

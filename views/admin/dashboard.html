@@ -891,6 +891,13 @@ h1, h2, h3, h4, .brand-font {
             <option value="off">Off (Disabled)</option>
           </select>
         </div>
+        <div class="col-sm-6 col-md-4 col-xl-2">
+          <label class="form-label small fw-bold text-muted">Single-Device Login Lock</label>
+          <select id="cfgSingleSessionEnabled" class="form-select form-select-sm">
+            <option value="true">On (1 Device at a Time)</option>
+            <option value="false">Off (Multiple Devices)</option>
+          </select>
+        </div>
         <div class="col-sm-6 col-md-4 col-xl-2 d-flex align-items-end">
           <button type="button" class="btn btn-primary btn-sm w-100 py-2 fw-bold rounded-pill" onclick="saveSystemSettings()" id="saveSettingsBtn">
             <i class="fa fa-floppy-disk me-1"></i> Save Changes
@@ -1887,6 +1894,7 @@ async function loadSystemSettings() {
       if (document.getElementById('cfgPremiumMocks')) document.getElementById('cfgPremiumMocks').value = s.freePremiumMocksCount ?? 1;
       if (document.getElementById('cfgGeneralMocks')) document.getElementById('cfgGeneralMocks').value = s.freeGeneralMocksCount ?? 1;
       if (document.getElementById('cfgWelcomePopupEnabled')) document.getElementById('cfgWelcomePopupEnabled').value = (s.welcomePopupEnabled === false ? 'false' : 'true');
+      if (document.getElementById('cfgSingleSessionEnabled')) document.getElementById('cfgSingleSessionEnabled').value = (s.singleSessionEnabled === false ? 'false' : 'true');
       if (document.getElementById('cfgPartsPerTest')) document.getElementById('cfgPartsPerTest').value = s.freePartsPerTest ?? 1;
       if (document.getElementById('cfgQuestionTypes')) document.getElementById('cfgQuestionTypes').value = s.freeQuestionTypesPerTest ?? 0;
       if (document.getElementById('cfgHubSets')) document.getElementById('cfgHubSets').value = s.freePracticeHubSets ?? 2;
@@ -1926,6 +1934,7 @@ async function saveSystemSettings() {
     freeAiWritingPerDay: Number(document.getElementById('cfgAiWriting')?.value ?? 1),
     loginReminderEnabled: (document.getElementById('cfgLoginReminderBehavior')?.value || 'every_time') !== 'off',
     loginReminderMode: (document.getElementById('cfgLoginReminderBehavior')?.value === 'once_per_session') ? 'once_per_session' : 'every_time',
+    singleSessionEnabled: (document.getElementById('cfgSingleSessionEnabled')?.value !== 'false'),
     cambridgeAlwaysFree: true
   };
 

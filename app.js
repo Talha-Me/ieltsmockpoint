@@ -1007,6 +1007,7 @@ app.use(
     }
   })
 );
+  app.use(require("./utils/sessionGuard").enforceSingleActiveSession);
   app.use(userAuthRoutes);
   app.use(require("./routes/dailyExams"));
   app.use(require("./utils/phaseGuard").enforceDirectUrlPhaseGuard);

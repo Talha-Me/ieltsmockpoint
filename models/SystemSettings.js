@@ -19,6 +19,7 @@ const systemSettingsSchema = new mongoose.Schema(
     loginReminderMode: { type: String, enum: ["every_time", "once_per_session"], default: "every_time" },
     welcomePopupEnabled: { type: Boolean, default: true },
     cambridgeAlwaysFree: { type: Boolean, default: true },
+    singleSessionEnabled: { type: Boolean, default: true },
     updatedBy: { type: String, default: "admin" }
   },
   { timestamps: true }

@@ -7,6 +7,7 @@ const Account = require("../models/Account");
 const EmailVerification = require("../models/EmailVerification");
 const { sendOtpEmail } = require("../services/otpMailService");
 const { validateAuthenticEmail } = require("../utils/emailGuard");
+const { parseDeviceLabel } = require("../utils/sessionGuard");
 
 const router = express.Router();
 
@@ -29,10 +30,20 @@ const publicUser = (a) => {
   };
 };
 
-// session e user rekhe dei (app.js e express-session already ache)
-function startSession(req, account) {
+// session e user rekhe dei (app.js e express-session already ache) + Single Active Session token
+async function startSession(req, account) {
+  const sessionToken = crypto.randomBytes(24).toString("hex");
+  const deviceLabel = parseDeviceLabel(req);
+  await Account.findByIdAndUpdate(account._id, {
+    $set: {
+      activeSessionToken: sessionToken,
+      activeSessionAt: new Date(),
+      activeSessionDevice: deviceLabel
+    }
+  });
   return new Promise((resolve, reject) => {
     req.session.user = publicUser(account);
+    req.session.sessionToken = sessionToken;
     req.session.save((err) => (err ? reject(err) : resolve()));
   });
 }
@@ -545,12 +556,29 @@ router.post("/auth/reset", async (req, res) => {
 // ---------------------------------------------------------------------------
 // Extra: logout + current user
 // ---------------------------------------------------------------------------
-router.post("/logout", (req, res) => {
+router.post("/logout", async (req, res) => {
+  try {
+    const uid = req.session && req.session.user && (req.session.user.id || req.session.user._id);
+    const token = req.session && req.session.sessionToken;
+    if (uid && token) {
+      await Account.updateOne(
+        { _id: uid, activeSessionToken: token },
+        { $set: { activeSessionToken: null } }
+      );
+    }
+  } catch (err) {}
   req.session.destroy(() => res.json({ success: true }));
 });
 
 router.get("/auth/me", async (req, res) => {
   try {
+    if (req.sessionReplaced) {
+      return res.status(401).json({
+        success: false,
+        reason: "session_replaced",
+        message: "You were signed out because your account was logged in on another device."
+      });
+    }
     if (!req.session || !req.session.user) return res.status(401).json({ success: false });
     const uid = req.session.user.id || req.session.user._id;
     if (uid) {

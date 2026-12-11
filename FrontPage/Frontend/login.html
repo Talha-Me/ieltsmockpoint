@@ -1419,6 +1419,7 @@ document.getElementById('togglePassword').addEventListener('click',()=>{
 const msgBox=document.getElementById('formMsg');
 function showMsg(t){msgBox.textContent=t;msgBox.classList.add('show');}
 function hideMsg(){msgBox.classList.remove('show');}
+try{if(new URLSearchParams(window.location.search).get('reason')==='session_replaced'){showMsg("You were signed out on your previous device because your account was logged in from another device.");}}catch(e){}
 
 async function postJSON(url,body){
   const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(body)});

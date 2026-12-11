@@ -185,16 +185,61 @@
     }
   }
 
-  function verifySession() {
-    if (authFetchStarted) return;
+  var lastVerifyAt = 0;
+
+  function showSessionReplacedToast() {
+    if (document.getElementById('mp-session-replaced-toast')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'mp-session-replaced-toast';
+    wrap.setAttribute('role', 'alert');
+    wrap.style.cssText = 'position:fixed;top:16px;right:16px;z-index:99999;max-width:360px;background:#0b2b52;color:#fff;padding:14px 16px;border-radius:14px;box-shadow:0 16px 40px rgba(11,43,82,.28);border:1px solid rgba(255,255,255,.15);font-family:"Inter",system-ui,sans-serif;font-size:.87rem;line-height:1.45;display:flex;flex-direction:column;gap:8px';
+    wrap.innerHTML = '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">'
+      + '<strong style="font-size:.92rem;color:#fde68a">Signed out on this device</strong>'
+      + '<button type="button" aria-label="Dismiss" style="background:none;border:none;color:#cbd5e1;font-size:18px;line-height:1;cursor:pointer;padding:0">&times;</button>'
+      + '</div>'
+      + '<div style="color:#e2e8f0">Your account was logged in from another device. Only 1 active device is allowed at a time.</div>'
+      + '<div style="display:flex;gap:10px;align-items:center">'
+      + '<a href="/login?reason=session_replaced" style="background:#e0202d;color:#fff;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:700;font-size:.82rem">Sign in again</a>'
+      + '</div>';
+    var closeBtn = wrap.querySelector('button');
+    if (closeBtn) closeBtn.onclick = function () { wrap.remove(); };
+    (document.body || document.documentElement).appendChild(wrap);
+    setTimeout(function () { if (wrap.parentNode) wrap.remove(); }, 10000);
+  }
+
+  function handleSessionReplaced() {
+    activeUser = null;
+    try {
+      localStorage.removeItem('user');
+      localStorage.removeItem('token');
+    } catch (e) {}
+    var p = (window.location.pathname || '').toLowerCase();
+    if (/^\/(?:dashboard|student-dashboard|candidate-dashboard|profile)(?:\.html)?$/.test(p)) {
+      window.location.href = '/login?reason=session_replaced';
+      return;
+    }
+    try { sessionStorage.setItem('mp_session_replaced_notice', '1'); } catch (e) {}
+    window.location.reload();
+  }
+
+  function verifySession(force) {
+    if (authFetchStarted && !force) return;
     authFetchStarted = true;
+    lastVerifyAt = Date.now();
 
     fetch('/auth/me', { credentials: 'same-origin' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (data && data.user) {
+      .then(function (r) {
+        return r.json().catch(function () { return null; }).then(function (data) {
+          return { ok: r.ok, status: r.status, data: data };
+        });
+      })
+      .then(function (res) {
+        var data = res && res.data;
+        if (res && res.ok && data && data.user) {
           try { localStorage.setItem('user', JSON.stringify(data.user)); } catch (e) {}
           render(data.user);
+        } else if (data && data.reason === 'session_replaced') {
+          handleSessionReplaced();
         } else if (activeUser) {
           // Session expired on server; clear stale cache cleanly
           activeUser = null;
@@ -209,11 +254,23 @@
   }
 
   function start() {
+    try {
+      if (sessionStorage.getItem('mp_session_replaced_notice') === '1') {
+        sessionStorage.removeItem('mp_session_replaced_notice');
+        showSessionReplacedToast();
+      }
+    } catch (e) {}
     var u = activeUser || getCachedUser();
     if (u) render(u);
     document.documentElement.classList.remove('an-cached-auth');
-    verifySession();
+    verifySession(false);
   }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && activeUser && Date.now() - lastVerifyAt > 15000) {
+      verifySession(true);
+    }
+  });
 
   // Expose hook so shared-layout.js can re-apply auth UI if #hd / #sb is ever replaced
   window.initAuthNav = start;
