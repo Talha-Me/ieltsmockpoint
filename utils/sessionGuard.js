@@ -73,6 +73,7 @@ async function enforceSingleActiveSession(req, res, next) {
     if (account.activeSessionToken && account.activeSessionToken !== req.session.sessionToken) {
       req.session.user = null;
       req.session.sessionToken = null;
+      req.session.sessionReplacedAt = Date.now();
       req.sessionReplaced = true;
       res.setHeader("X-Session-Replaced", "1");
 

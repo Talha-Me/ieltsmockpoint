@@ -572,7 +572,12 @@ router.post("/logout", async (req, res) => {
 
 router.get("/auth/me", async (req, res) => {
   try {
-    if (req.sessionReplaced) {
+    const recentlyReplaced = Boolean(
+      req.sessionReplaced ||
+      (req.session && req.session.sessionReplacedAt && Date.now() - req.session.sessionReplacedAt < 60000)
+    );
+    if (recentlyReplaced) {
+      if (req.session) req.session.sessionReplacedAt = null;
       return res.status(401).json({
         success: false,
         reason: "session_replaced",

@@ -188,6 +188,10 @@
   var lastVerifyAt = 0;
 
   function showSessionReplacedToast() {
+    if (!document.body) {
+      document.addEventListener('DOMContentLoaded', showSessionReplacedToast, { once: true });
+      return;
+    }
     if (document.getElementById('mp-session-replaced-toast')) return;
     var wrap = document.createElement('div');
     wrap.id = 'mp-session-replaced-toast';
