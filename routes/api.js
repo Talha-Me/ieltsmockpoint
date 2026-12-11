@@ -4646,4 +4646,281 @@ router.post("/admin/broadcast-email", requireAdminAuth, async (req, res) => {
   }
 });
 
+// =========================================================================
+// ADMIN DEEP WRITING & SPEAKING AI ANALYTICS MONITOR
+// =========================================================================
+router.get("/admin/ai-monitor", requireAdminAuth, async (req, res) => {
+  try {
+    const range = String(req.query.range || "7d").toLowerCase();
+    const typeFilter = String(req.query.type || "all").toLowerCase(); // all | writing | speaking | transcribe
+    const statusFilter = String(req.query.status || "all").toLowerCase(); // all | success | failed
+    const fromParam = String(req.query.from || "").trim();
+    const toParam = String(req.query.to || "").trim();
+
+    const BD_OFFSET_MS = 6 * 60 * 60 * 1000;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const nowUtc = new Date();
+    const nowBd = new Date(nowUtc.getTime() + BD_OFFSET_MS);
+    const startOfTodayBdUtc = new Date(
+      Date.UTC(nowBd.getUTCFullYear(), nowBd.getUTCMonth(), nowBd.getUTCDate()) - BD_OFFSET_MS
+    );
+    const toBdDateKey = (dt) => new Date(new Date(dt).getTime() + BD_OFFSET_MS).toISOString().slice(0, 10);
+
+    let startDate = null;
+    let endDate = null;
+    if (range === "today") {
+      startDate = startOfTodayBdUtc;
+    } else if (range === "yesterday") {
+      startDate = new Date(startOfTodayBdUtc.getTime() - DAY_MS);
+      endDate = new Date(startOfTodayBdUtc.getTime() - 1);
+    } else if (range === "7d") {
+      startDate = new Date(startOfTodayBdUtc.getTime() - 6 * DAY_MS);
+    } else if (range === "30d") {
+      startDate = new Date(startOfTodayBdUtc.getTime() - 29 * DAY_MS);
+    } else if (range === "custom") {
+      if (fromParam) {
+        const [y, m, d] = fromParam.split("-").map(Number);
+        if (y && m && d) startDate = new Date(Date.UTC(y, m - 1, d) - BD_OFFSET_MS);
+      }
+      if (toParam) {
+        const [y, m, d] = toParam.split("-").map(Number);
+        if (y && m && d) endDate = new Date(Date.UTC(y, m - 1, d + 1) - BD_OFFSET_MS - 1);
+      }
+    }
+
+    const hasDateFilter = Boolean(startDate || endDate);
+    const dateCond = {};
+    if (startDate) dateCond.$gte = startDate;
+    if (endDate) dateCond.$lte = endDate;
+
+    const AiEvalLog = require("../models/AiEvalLog");
+    const wsFilter = {
+      $or: [
+        { module: { $in: ["writing", "speaking"] } },
+        { testType: /writing|speaking/i },
+        { testId: /writing|speaking/i }
+      ]
+    };
+    const recQuery = hasDateFilter
+      ? { $and: [wsFilter, { $or: [{ completedAt: dateCond }, { lastSavedAt: dateCond }, { createdAt: dateCond }] }] }
+      : wsFilter;
+    const guestQuery = hasDateFilter ? { $and: [wsFilter, { completedAt: dateCond }] } : wsFilter;
+
+    const [logs, studentRecs, guestRecs, quotaRows] = await Promise.all([
+      AiEvalLog.find(hasDateFilter ? { createdAt: dateCond } : {}).sort({ createdAt: -1 }).limit(1000).lean(),
+      StudentTestRecord.find(recQuery, {
+        userEmail: 1, testId: 1, title: 1, testType: 1, module: 1,
+        writingBand: 1, speakingBand: 1, overallBand: 1, status: 1,
+        completedAt: 1, lastSavedAt: 1, createdAt: 1
+      }).lean(),
+      GuestTestAttempt.find(guestQuery).lean(),
+      DailyAiUsage.find(hasDateFilter ? { updatedAt: dateCond } : {}, { writingCount: 1, speakingCount: 1, totalCount: 1, date: 1 }).lean()
+    ]);
+
+    const summary = {
+      writing: { submissions: 0, completed: 0, inProgress: 0, avgBand: 0, _bSum: 0, _bCnt: 0, aiCalls: 0, aiSuccess: 0, aiFailed: 0, avgMs: 0, _msSum: 0, _msCnt: 0 },
+      speaking: { started: 0, completed: 0, dropoff: 0, dropoffPct: 0, avgBand: 0, _bSum: 0, _bCnt: 0, aiCalls: 0, aiSuccess: 0, aiFailed: 0, avgMs: 0, _msSum: 0, _msCnt: 0, fullTest: 0, part1: 0, part2: 0, part3: 0 },
+      transcribe: { aiCalls: 0, aiSuccess: 0, aiFailed: 0, avgMs: 0, _msSum: 0, _msCnt: 0 },
+      overall: { totalAiCalls: 0, totalSuccess: 0, totalFailed: 0, successRatePct: 100, quotaWritingCalls: 0, quotaSpeakingCalls: 0 }
+    };
+
+    for (const q of quotaRows) {
+      summary.overall.quotaWritingCalls += Number(q.writingCount || 0);
+      summary.overall.quotaSpeakingCalls += Number(q.speakingCount || 0);
+    }
+
+    const dailyMap = new Map();
+    const ensureDay = (k) => {
+      if (!dailyMap.has(k)) dailyMap.set(k, { date: k, writingSub: 0, speakingSub: 0, aiSuccess: 0, aiFailed: 0 });
+      return dailyMap.get(k);
+    };
+    if (range === "7d" || range === "30d") {
+      const days = range === "7d" ? 7 : 30;
+      for (let i = days - 1; i >= 0; i--) ensureDay(toBdDateKey(new Date(startOfTodayBdUtc.getTime() - i * DAY_MS)));
+    }
+
+    const modelMap = new Map();
+    const filteredLogs = [];
+    for (const log of logs) {
+      const t = log.type === "speaking" ? "speaking" : (log.type === "transcribe" ? "transcribe" : "writing");
+      const st = log.status === "failed" ? "failed" : "success";
+      const bucket = summary[t];
+      bucket.aiCalls++;
+      summary.overall.totalAiCalls++;
+      if (st === "success") {
+        bucket.aiSuccess++;
+        summary.overall.totalSuccess++;
+      } else {
+        bucket.aiFailed++;
+        summary.overall.totalFailed++;
+      }
+      const dMs = Number(log.durationMs || 0);
+      if (dMs > 0) { bucket._msSum += dMs; bucket._msCnt++; }
+
+      if (log.createdAt) {
+        const dbk = ensureDay(toBdDateKey(log.createdAt));
+        if (st === "success") dbk.aiSuccess++; else dbk.aiFailed++;
+      }
+
+      const mk = `${t}::${log.provider || "unknown"}::${log.model || "unknown"}`;
+      if (!modelMap.has(mk)) {
+        modelMap.set(mk, { type: t, provider: log.provider || "unknown", model: log.model || "unknown", count: 0, success: 0, failed: 0, _msSum: 0, _msCnt: 0 });
+      }
+      const me = modelMap.get(mk);
+      me.count++;
+      if (st === "success") me.success++; else me.failed++;
+      if (dMs > 0) { me._msSum += dMs; me._msCnt++; }
+
+      if ((typeFilter === "all" || typeFilter === t) && (statusFilter === "all" || statusFilter === st)) {
+        if (filteredLogs.length < 200) {
+          filteredLogs.push({
+            type: t,
+            status: st,
+            provider: log.provider || "",
+            model: log.model || "",
+            durationMs: dMs,
+            error: log.error || "",
+            testId: log.testId || "",
+            part: log.part || "",
+            userEmail: log.userEmail || "Guest",
+            at: log.createdAt
+          });
+        }
+      }
+    }
+
+    const bandBuckets = ["4.0", "4.5", "5.0", "5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5", "9.0"];
+    const bandMap = new Map(bandBuckets.map(b => [b, { band: b, writing: 0, speaking: 0 }]));
+    const snapHalf = (v) => {
+      const n = Number(v);
+      if (!n || isNaN(n) || n < 1) return null;
+      const clamped = Math.max(4.0, Math.min(9.0, Math.round(n * 2) / 2));
+      return clamped.toFixed(1);
+    };
+
+    const topWritingMap = new Map();
+    const topSpeakingMap = new Map();
+    const submissions = [];
+
+    const allRecs = [
+      ...studentRecs.map(r => ({ ...r, _isGuest: false })),
+      ...guestRecs.map(g => ({ ...g, userEmail: "Guest Visitor", _isGuest: true }))
+    ].sort((a, b) => new Date(b.completedAt || b.lastSavedAt || b.createdAt || 0) - new Date(a.completedAt || a.lastSavedAt || a.createdAt || 0));
+
+    for (const r of allRecs) {
+      const mod = String(r.module || "").toLowerCase();
+      const comb = `${r.testId || ""} ${r.title || ""} ${r.testType || ""} ${mod}`.toLowerCase();
+      const isSpeak = mod.includes("speak") || comb.includes("speaking");
+      const kind = isSpeak ? "speaking" : "writing";
+      const st = r.status === "in-progress" ? "in-progress" : "completed";
+      const evAt = r.completedAt || r.lastSavedAt || r.createdAt;
+      const band = Number(isSpeak ? (r.speakingBand || r.overallBand || 0) : (r.writingBand || r.overallBand || 0));
+      const cleanTitle = String(r.title || r.testId || (isSpeak ? "Speaking Test" : "Writing Test")).trim();
+
+      if (evAt) {
+        const dbk = ensureDay(toBdDateKey(evAt));
+        if (isSpeak) dbk.speakingSub++; else dbk.writingSub++;
+      }
+
+      if (isSpeak) {
+        summary.speaking.started++;
+        if (st === "completed") summary.speaking.completed++; else summary.speaking.dropoff++;
+        if (/part\s*1|[-_]p1\b/i.test(comb)) summary.speaking.part1++;
+        else if (/part\s*2|[-_]p2\b/i.test(comb)) summary.speaking.part2++;
+        else if (/part\s*3|[-_]p3\b/i.test(comb)) summary.speaking.part3++;
+        else summary.speaking.fullTest++;
+        if (band > 0) { summary.speaking._bSum += band; summary.speaking._bCnt++; }
+        const bk = snapHalf(band);
+        if (bk && bandMap.has(bk)) bandMap.get(bk).speaking++;
+
+        const sk = cleanTitle.toLowerCase();
+        if (!topSpeakingMap.has(sk)) topSpeakingMap.set(sk, { title: cleanTitle, total: 0, completed: 0, dropoff: 0, _bSum: 0, _bCnt: 0 });
+        const se = topSpeakingMap.get(sk);
+        se.total++;
+        if (st === "completed") se.completed++; else se.dropoff++;
+        if (band > 0) { se._bSum += band; se._bCnt++; }
+      } else {
+        summary.writing.submissions++;
+        if (st === "completed") summary.writing.completed++; else summary.writing.inProgress++;
+        if (band > 0) { summary.writing._bSum += band; summary.writing._bCnt++; }
+        const bk = snapHalf(band);
+        if (bk && bandMap.has(bk)) bandMap.get(bk).writing++;
+
+        const wk = cleanTitle.toLowerCase();
+        if (!topWritingMap.has(wk)) topWritingMap.set(wk, { title: cleanTitle, total: 0, completed: 0, _bSum: 0, _bCnt: 0 });
+        const we = topWritingMap.get(wk);
+        we.total++;
+        if (st === "completed") we.completed++;
+        if (band > 0) { we._bSum += band; we._bCnt++; }
+      }
+
+      if (submissions.length < 150) {
+        submissions.push({
+          kind,
+          userEmail: r.userEmail || "Guest Visitor",
+          isGuest: Boolean(r._isGuest),
+          title: cleanTitle,
+          status: st,
+          band: band > 0 ? band.toFixed(1) : "--",
+          at: evAt
+        });
+      }
+    }
+
+    summary.writing.avgBand = summary.writing._bCnt ? Number((summary.writing._bSum / summary.writing._bCnt).toFixed(1)) : 0;
+    summary.writing.avgMs = summary.writing._msCnt ? Math.round(summary.writing._msSum / summary.writing._msCnt) : 0;
+    delete summary.writing._bSum; delete summary.writing._bCnt; delete summary.writing._msSum; delete summary.writing._msCnt;
+
+    summary.speaking.avgBand = summary.speaking._bCnt ? Number((summary.speaking._bSum / summary.speaking._bCnt).toFixed(1)) : 0;
+    summary.speaking.avgMs = summary.speaking._msCnt ? Math.round(summary.speaking._msSum / summary.speaking._msCnt) : 0;
+    summary.speaking.dropoffPct = summary.speaking.started > 0 ? Math.round((summary.speaking.dropoff / summary.speaking.started) * 100) : 0;
+    delete summary.speaking._bSum; delete summary.speaking._bCnt; delete summary.speaking._msSum; delete summary.speaking._msCnt;
+
+    summary.transcribe.avgMs = summary.transcribe._msCnt ? Math.round(summary.transcribe._msSum / summary.transcribe._msCnt) : 0;
+    delete summary.transcribe._msSum; delete summary.transcribe._msCnt;
+
+    summary.overall.successRatePct = summary.overall.totalAiCalls > 0
+      ? Math.round((summary.overall.totalSuccess / summary.overall.totalAiCalls) * 100)
+      : 100;
+
+    const modelBreakdown = Array.from(modelMap.values())
+      .map(m => ({
+        type: m.type,
+        provider: m.provider,
+        model: m.model,
+        count: m.count,
+        success: m.success,
+        failed: m.failed,
+        successRatePct: m.count ? Math.round((m.success / m.count) * 100) : 100,
+        avgMs: m._msCnt ? Math.round(m._msSum / m._msCnt) : 0
+      }))
+      .sort((a, b) => b.count - a.count);
+
+    const topWritingPrompts = Array.from(topWritingMap.values())
+      .map(w => ({ title: w.title, total: w.total, completed: w.completed, avgBand: w._bCnt ? Number((w._bSum / w._bCnt).toFixed(1)) : 0 }))
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 10);
+
+    const topSpeakingTests = Array.from(topSpeakingMap.values())
+      .map(s => ({ title: s.title, total: s.total, completed: s.completed, dropoff: s.dropoff, avgBand: s._bCnt ? Number((s._bSum / s._bCnt).toFixed(1)) : 0 }))
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 10);
+
+    return res.json({
+      success: true,
+      summary,
+      dailySeries: Array.from(dailyMap.values()).sort((a, b) => a.date.localeCompare(b.date)),
+      modelBreakdown,
+      bandDistribution: Array.from(bandMap.values()),
+      topWritingPrompts,
+      topSpeakingTests,
+      aiLogs: filteredLogs,
+      submissions
+    });
+  } catch (err) {
+    console.error("AI Monitor Analytics Error:", err);
+    return res.status(500).json({ success: false, error: err.message || "Failed to load AI monitor" });
+  }
+});
+
 module.exports = router;

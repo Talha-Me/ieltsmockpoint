@@ -3363,6 +3363,9 @@ app.get(["/admin/qa-monitor", "/admin/qa"], (req, res) => {
 app.get(["/admin/live-oversight", "/admin/oversight"], (req, res) => {
   res.sendFile(path.join(__dirname, "views", "admin", "live-oversight.html"));
 });
+app.get(["/admin/ai-monitor", "/admin/speaking-writing-monitor"], (req, res) => {
+  res.sendFile(path.join(__dirname, "views", "admin", "ai-monitor.html"));
+});
 
 app.get(["/pricing", "/pricing.html"], (req, res) => {
   res.sendFile(path.join(__dirname, "FrontPage", "Frontend", "pricing.html"));

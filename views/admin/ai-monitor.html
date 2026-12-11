@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Writing &amp; Speaking AI Monitor | IELTS Mockpoint Admin</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #0b2b52;
+      --navy-deep: #071d38;
+      --blue: #1565c9;
+      --blue-light: #eaf2fd;
+      --red: #e0202d;
+      --emerald: #059669;
+      --amber: #d97706;
+      --surface: #f4f7fb;
+      --border: #e3e9f3;
+      --muted: #5d708c;
+      --sidebar-w: 256px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--surface); font-family: 'Inter', system-ui, sans-serif; color: #1e293b; overflow-x: hidden; }
+    h1, h2, h3, h4, h5, h6 { font-family: 'Sora', 'Inter', sans-serif; }
+
+    .admin-sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
+      color: #fff; display: flex; flex-direction: column; z-index: 1040;
+      padding: 18px 14px; overflow-y: auto; transition: transform 0.28s ease;
+    }
+    .admin-logo {
+      display: flex; align-items: center; gap: 10px; font-family: 'Sora', sans-serif;
+      font-weight: 800; font-size: 1.08rem; color: #fff; text-decoration: none;
+      padding: 6px 10px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px;
+    }
+    .admin-logo i { color: #38bdf8; }
+    .nav-group-title { font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: rgba(255,255,255,0.45); padding: 12px 10px 4px; }
+    .sidebar-link {
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 9px;
+      color: rgba(255,255,255,0.8); text-decoration: none; font-size: 0.85rem; font-weight: 500;
+      transition: all 0.16s ease; cursor: pointer;
+    }
+    .sidebar-link:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .sidebar-link.active { background: var(--blue); color: #fff; font-weight: 700; box-shadow: 0 6px 16px rgba(21,101,201,0.35); }
+    .sidebar-link i { width: 17px; text-align: center; }
+    .sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); }
+
+    .admin-main { margin-left: var(--sidebar-w); padding: 24px 28px 60px; min-height: 100vh; }
+    @media (max-width: 991.98px) {
+      .admin-sidebar { transform: translateX(-100%); }
+      .admin-sidebar.show { transform: translateX(0); }
+      .admin-main { margin-left: 0; padding: 18px 14px 50px; }
+    }
+
+    .card-panel {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 20px; box-shadow: 0 4px 16px rgba(11,43,82,0.04); height: 100%;
+    }
+    .kpi-num { font-family: 'Sora', sans-serif; font-size: 1.95rem; font-weight: 800; color: var(--navy); line-height: 1.1; }
+    .mini-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px;
+      border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+      background: #f1f5f9; color: #334155;
+    }
+    .range-btn {
+      border: 1px solid var(--border); background: #fff; color: #334155;
+      border-radius: 999px; padding: 6px 13px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .range-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .range-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .live-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; display: inline-block; box-shadow: 0 0 0 4px rgba(16,185,129,0.2); animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.45} }
+
+    #authOverlay {
+      position: fixed; inset: 0; background: rgba(7,29,56,0.85); backdrop-filter: blur(8px);
+      z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .auth-card { background: #fff; border-radius: 20px; padding: 30px; max-width: 400px; width: 100%; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+  </style>
+</head>
+<body>
+
+<div id="authOverlay">
+  <div class="auth-card">
+    <h5 class="fw-bold mb-1" style="color:var(--navy);"><i class="fa fa-robot text-primary me-2"></i>Admin AI Monitor Login</h5>
+    <p class="small text-muted mb-3">Sign in with your admin credentials to inspect Writing &amp; Speaking AI telemetry.</p>
+    <div id="authErr" class="alert alert-danger py-2 small d-none"></div>
+    <div class="mb-2">
+      <label class="form-label small fw-bold">Username</label>
+      <input type="text" id="admUser" class="form-control form-control-sm" placeholder="Admin username" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label small fw-bold">Password</label>
+      <input type="password" id="admPass" class="form-control form-control-sm" placeholder="Password" onkeydown="if(event.key==='Enter')adminLogin()" />
+    </div>
+    <button type="button" class="btn btn-primary w-100 fw-bold rounded-pill" onclick="adminLogin()">Unlock AI Monitor</button>
+  </div>
+</div>
+
+<aside class="admin-sidebar" id="adminSidebar">
+  <a href="/admin" class="admin-logo">
+    <i class="fa fa-graduation-cap"></i>
+    <span>IELTS Point</span>
+  </a>
+
+  <div class="nav-group-title">Dashboard Sections</div>
+  <a href="/admin/#overview" class="sidebar-link"><i class="fa fa-chart-line"></i> <span>Overview &amp; Metrics</span></a>
+  <a href="/admin/#access" class="sidebar-link"><i class="fa fa-sliders"></i> <span>Access &amp; Quotas</span></a>
+  <a href="/admin/#builders" class="sidebar-link"><i class="fa fa-toolbox"></i> <span>Content &amp; Builders</span></a>
+  <a href="/admin/#candidates" class="sidebar-link"><i class="fa fa-users-gear"></i> <span>Candidate Accounts</span></a>
+  <a href="/admin/live-oversight" class="sidebar-link"><i class="fa fa-tower-broadcast"></i> <span>Live Website Oversight</span></a>
+  <a href="/admin/ai-monitor" class="sidebar-link active"><i class="fa fa-robot"></i> <span>Writing &amp; Speaking AI</span></a>
+  <a href="/admin/qa-monitor" class="sidebar-link"><i class="fa fa-shield-halved"></i> <span>System QA Monitor</span></a>
+  <a href="/" target="_blank" class="sidebar-link"><i class="fa fa-globe"></i> <span>Live Website</span></a>
+
+  <div class="sidebar-footer">
+    <a href="/admin" class="sidebar-link text-info mb-1"><i class="fa fa-arrow-left"></i> <span>Back to Command</span></a>
+    <a onclick="adminLogout()" class="sidebar-link text-warning"><i class="fa fa-right-from-bracket"></i> <span>Lock Dashboard</span></a>
+  </div>
+</aside>
+
+<main class="admin-main">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <button class="btn btn-sm btn-outline-secondary d-lg-none" onclick="document.getElementById('adminSidebar').classList.toggle('show')"><i class="fa fa-bars"></i></button>
+        <span class="live-dot"></span>
+        <span class="small fw-bold text-uppercase" style="color:var(--emerald);letter-spacing:0.08em;">Deep AI Telemetry (BD Time UTC+6)</span>
+      </div>
+      <h3 class="fw-bold mb-1" style="color:var(--navy);">Writing &amp; Speaking AI Deep Analytics</h3>
+      <p class="small text-muted mb-0">Track every Writing &amp; Speaking submission, Groq/Gemini/Whisper model latency, failure alerts &amp; drop-offs.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <span id="lastSyncBadge" class="badge bg-light text-dark border px-3 py-2">Ready</span>
+      <button class="btn btn-primary btn-sm rounded-pill px-3 fw-bold" id="refreshBtn" onclick="loadAiMonitor()">
+        <i class="fa fa-rotate me-1"></i> Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters Bar -->
+  <div class="card-panel mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        <span class="small fw-bold text-muted me-1">Date:</span>
+        <button class="range-btn" data-range="today" onclick="setRange('today')">Today</button>
+        <button class="range-btn" data-range="yesterday" onclick="setRange('yesterday')">Yesterday</button>
+        <button class="range-btn active" data-range="7d" onclick="setRange('7d')">Last 7 Days</button>
+        <button class="range-btn" data-range="30d" onclick="setRange('30d')">Last 30 Days</button>
+        <button class="range-btn" data-range="all" onclick="setRange('all')">All Time</button>
+        <button class="range-btn" data-range="custom" onclick="setRange('custom')"><i class="fa fa-calendar me-1"></i>Custom</button>
+        <div id="customDateWrap" class="d-none d-flex align-items-center gap-2 ms-1">
+          <input type="date" id="customFrom" class="form-control form-control-sm" style="width:auto;" />
+          <span class="small text-muted">to</span>
+          <input type="date" id="customTo" class="form-control form-control-sm" style="width:auto;" />
+          <button class="btn btn-sm btn-dark rounded-pill px-3" onclick="loadAiMonitor()">Apply</button>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        <select id="filterType" class="form-select form-select-sm" style="width:auto;" onchange="loadAiMonitor()">
+          <option value="all">All AI Types</option>
+          <option value="writing">Writing AI</option>
+          <option value="speaking">Speaking AI</option>
+          <option value="transcribe">Audio Transcribe</option>
+        </select>
+        <select id="filterStatus" class="form-select form-select-sm" style="width:auto;" onchange="loadAiMonitor()">
+          <option value="all">All Statuses</option>
+          <option value="success">Success Only</option>
+          <option value="failed">Failed / Fallback Only</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="errBanner" class="alert alert-danger d-none mb-4"></div>
+
+  <!-- Top KPI Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+      <div class="card-panel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-bold text-uppercase text-muted">Writing Submissions</span>
+          <i class="fa fa-pen-nib text-primary"></i>
+        </div>
+        <div class="kpi-num mb-2" id="kpiWSub">0</div>
+        <div class="d-flex flex-wrap gap-1">
+          <span class="mini-chip">Done: <strong id="kpiWComp">0</strong></span>
+          <span class="mini-chip">Avg Band: <strong id="kpiWBand">0.0</strong></span>
+          <span class="mini-chip">AI Calls: <strong id="kpiWCalls">0</strong></span>
+          <span class="mini-chip">Latency: <strong id="kpiWMs">0ms</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+      <div class="card-panel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-bold text-uppercase text-muted">Speaking Sessions</span>
+          <i class="fa fa-microphone text-danger"></i>
+        </div>
+        <div class="kpi-num mb-2" id="kpiSStart">0</div>
+        <div class="d-flex flex-wrap gap-1">
+          <span class="mini-chip bg-success-subtle text-success">Done: <strong id="kpiSComp">0</strong></span>
+          <span class="mini-chip bg-warning-subtle text-warning">Drop-off: <strong id="kpiSDrop">0</strong> (<span id="kpiSDropPct">0%</span>)</span>
+          <span class="mini-chip">Avg Band: <strong id="kpiSBand">0.0</strong></span>
+          <span class="mini-chip">Latency: <strong id="kpiSMs">0ms</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+      <div class="card-panel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-bold text-uppercase text-muted">AI Engine Health</span>
+          <i class="fa fa-heart-pulse text-success"></i>
+        </div>
+        <div class="kpi-num mb-2" id="kpiRate">100%</div>
+        <div class="d-flex flex-wrap gap-1">
+          <span class="mini-chip">Total Calls: <strong id="kpiTotalCalls">0</strong></span>
+          <span class="mini-chip bg-success-subtle text-success">OK: <strong id="kpiOkCalls">0</strong></span>
+          <span class="mini-chip bg-danger-subtle text-danger">Fail: <strong id="kpiFailCalls">0</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+      <div class="card-panel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-bold text-uppercase text-muted">Speaking Parts &amp; Audio</span>
+          <i class="fa fa-wave-square text-info"></i>
+        </div>
+        <div class="kpi-num mb-2" id="kpiTCalls">0</div>
+        <div class="d-flex flex-wrap gap-1">
+          <span class="mini-chip">Full: <strong id="kpiSFull">0</strong></span>
+          <span class="mini-chip">P1: <strong id="kpiSP1">0</strong></span>
+          <span class="mini-chip">P2: <strong id="kpiSP2">0</strong></span>
+          <span class="mini-chip">P3: <strong id="kpiSP3">0</strong></span>
+          <span class="mini-chip">Transcribe OK: <strong id="kpiTOk">0</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-7">
+      <div class="card-panel">
+        <h6 class="fw-bold mb-1" style="color:var(--navy);">Daily Writing vs Speaking &amp; AI Failures</h6>
+        <p class="small text-muted mb-3">Submission volume and AI error trend (Bangladesh Time)</p>
+        <div style="height:260px;"><canvas id="trendChart"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card-panel">
+        <h6 class="fw-bold mb-1" style="color:var(--navy);">Writing vs Speaking Band Distribution</h6>
+        <p class="small text-muted mb-3">How students score across Band 4.0 to 9.0</p>
+        <div style="height:260px;"><canvas id="bandChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model Performance & Top Tests -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-4">
+      <div class="card-panel">
+        <h6 class="fw-bold mb-2" style="color:var(--navy);"><i class="fa fa-microchip text-primary me-2"></i>AI Model Performance</h6>
+        <div class="table-responsive" style="max-height:280px;overflow-y:auto;">
+          <table class="table table-sm align-middle mb-0" style="font-size:0.78rem;">
+            <thead class="table-light"><tr><th>Type</th><th>Model</th><th>Calls</th><th>OK%</th><th>Avg ms</th></tr></thead>
+            <tbody id="modelTableBody"><tr><td colspan="5" class="text-muted text-center py-3">No data</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card-panel">
+        <h6 class="fw-bold mb-2" style="color:var(--navy);"><i class="fa fa-pen text-primary me-2"></i>Top Writing Prompts</h6>
+        <div class="table-responsive" style="max-height:280px;overflow-y:auto;">
+          <table class="table table-sm align-middle mb-0" style="font-size:0.78rem;">
+            <thead class="table-light"><tr><th>Writing Test</th><th>Sub</th><th>Done</th><th>Band</th></tr></thead>
+            <tbody id="topWritingBody"><tr><td colspan="4" class="text-muted text-center py-3">No data</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card-panel">
+        <h6 class="fw-bold mb-2" style="color:var(--navy);"><i class="fa fa-microphone text-danger me-2"></i>Top Speaking Tests</h6>
+        <div class="table-responsive" style="max-height:280px;overflow-y:auto;">
+          <table class="table table-sm align-middle mb-0" style="font-size:0.78rem;">
+            <thead class="table-light"><tr><th>Speaking Test</th><th>Start</th><th>Drop</th><th>Band</th></tr></thead>
+            <tbody id="topSpeakingBody"><tr><td colspan="4" class="text-muted text-center py-3">No data</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live AI Execution & Error Log -->
+  <div class="card-panel mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <div>
+        <h6 class="fw-bold mb-0" style="color:var(--navy);"><i class="fa fa-terminal text-danger me-2"></i>Live AI Execution &amp; Failure Log</h6>
+        <span class="small text-muted">Every Writing, Speaking &amp; Audio Transcription API call with status, latency &amp; error details</span>
+      </div>
+      <input type="text" id="logSearch" class="form-control form-control-sm" style="max-width:240px;" placeholder="Search student, model or error..." oninput="renderLogsTable()" />
+    </div>
+    <div class="table-responsive" style="max-height:360px;overflow-y:auto;">
+      <table class="table table-sm table-hover align-middle mb-0" style="font-size:0.8rem;">
+        <thead class="table-light sticky-top">
+          <tr><th>Type</th><th>Student</th><th>Test / Part</th><th>Provider / Model</th><th>Latency</th><th>Status</th><th>Error / Note</th><th>Time (BD)</th></tr>
+        </thead>
+        <tbody id="aiLogsBody"><tr><td colspan="8" class="text-muted text-center py-4">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Student Submissions Feed -->
+  <div class="card-panel">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <div>
+        <h6 class="fw-bold mb-0" style="color:var(--navy);"><i class="fa fa-list-check text-primary me-2"></i>Recent Writing &amp; Speaking Student Activity</h6>
+        <span class="small text-muted">Completed &amp; In-Progress (Drop-off) submissions</span>
+      </div>
+      <input type="text" id="subSearch" class="form-control form-control-sm" style="max-width:240px;" placeholder="Search student or test..." oninput="renderSubmissionsTable()" />
+    </div>
+    <div class="table-responsive" style="max-height:360px;overflow-y:auto;">
+      <table class="table table-sm table-hover align-middle mb-0" style="font-size:0.8rem;">
+        <thead class="table-light sticky-top">
+          <tr><th>Skill</th><th>Student</th><th>Test Title</th><th>Status</th><th>Band</th><th>Time (BD)</th></tr>
+        </thead>
+        <tbody id="subBody"><tr><td colspan="6" class="text-muted text-center py-4">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script>
+  let currentRange = '7d';
+  let cachedLogs = [];
+  let cachedSubs = [];
+  let trendChart = null;
+  let bandChart = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+  function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+  function fmtBd(dt) {
+    if (!dt) return '--';
+    return new Date(dt).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
+  }
+
+  function setRange(r) {
+    currentRange = r;
+    document.querySelectorAll('.range-btn').forEach(b => b.classList.toggle('active', b.dataset.range === r));
+    const cw = document.getElementById('customDateWrap');
+    if (cw) cw.classList.toggle('d-none', r !== 'custom');
+    if (r !== 'custom') loadAiMonitor();
+  }
+
+  async function adminLogin() {
+    const username = document.getElementById('admUser').value.trim();
+    const password = document.getElementById('admPass').value;
+    const errEl = document.getElementById('authErr');
+    errEl.classList.add('d-none');
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        document.getElementById('authOverlay').style.display = 'none';
+        loadAiMonitor();
+      } else {
+        errEl.textContent = data.error || 'Invalid credentials';
+        errEl.classList.remove('d-none');
+      }
+    } catch (e) {
+      errEl.textContent = 'Connection error';
+      errEl.classList.remove('d-none');
+    }
+  }
+
+  async function adminLogout() {
+    try { await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' }); } catch (e) {}
+    document.getElementById('authOverlay').style.display = 'flex';
+  }
+
+  async function loadAiMonitor() {
+    const btn = document.getElementById('refreshBtn');
+    const errBanner = document.getElementById('errBanner');
+    if (errBanner) errBanner.classList.add('d-none');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i> Loading...'; }
+
+    const type = document.getElementById('filterType')?.value || 'all';
+    const status = document.getElementById('filterStatus')?.value || 'all';
+    let url = `/api/admin/ai-monitor?range=${encodeURIComponent(currentRange)}&type=${encodeURIComponent(type)}&status=${encodeURIComponent(status)}`;
+    if (currentRange === 'custom') {
+      const f = document.getElementById('customFrom')?.value || '';
+      const t = document.getElementById('customTo')?.value || '';
+      if (f) url += '&from=' + encodeURIComponent(f);
+      if (t) url += '&to=' + encodeURIComponent(t);
+    }
+
+    try {
+      const res = await fetch(url, { credentials: 'same-origin' });
+      if (res.status === 401) {
+        document.getElementById('authOverlay').style.display = 'flex';
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok || !data || !data.success) throw new Error((data && data.error) || 'Failed to load');
+
+      const s = data.summary || {};
+      const w = s.writing || {}, sp = s.speaking || {}, tr = s.transcribe || {}, ov = s.overall || {};
+
+      setText('kpiWSub', w.submissions ?? 0);
+      setText('kpiWComp', w.completed ?? 0);
+      setText('kpiWBand', (w.avgBand || 0).toFixed(1));
+      setText('kpiWCalls', w.aiCalls ?? 0);
+      setText('kpiWMs', (w.avgMs ?? 0) + 'ms');
+
+      setText('kpiSStart', sp.started ?? 0);
+      setText('kpiSComp', sp.completed ?? 0);
+      setText('kpiSDrop', sp.dropoff ?? 0);
+      setText('kpiSDropPct', (sp.dropoffPct ?? 0) + '%');
+      setText('kpiSBand', (sp.avgBand || 0).toFixed(1));
+      setText('kpiSMs', (sp.avgMs ?? 0) + 'ms');
+
+      setText('kpiRate', (ov.successRatePct ?? 100) + '%');
+      setText('kpiTotalCalls', ov.totalAiCalls ?? 0);
+      setText('kpiOkCalls', ov.totalSuccess ?? 0);
+      setText('kpiFailCalls', ov.totalFailed ?? 0);
+
+      setText('kpiTCalls', tr.aiCalls ?? 0);
+      setText('kpiSFull', sp.fullTest ?? 0);
+      setText('kpiSP1', sp.part1 ?? 0);
+      setText('kpiSP2', sp.part2 ?? 0);
+      setText('kpiSP3', sp.part3 ?? 0);
+      setText('kpiTOk', tr.aiSuccess ?? 0);
+
+      renderTrendChart(data.dailySeries || []);
+      renderBandChart(data.bandDistribution || []);
+      renderModels(data.modelBreakdown || []);
+      renderTopWriting(data.topWritingPrompts || []);
+      renderTopSpeaking(data.topSpeakingTests || []);
+
+      cachedLogs = Array.isArray(data.aiLogs) ? data.aiLogs : [];
+      cachedSubs = Array.isArray(data.submissions) ? data.submissions : [];
+      renderLogsTable();
+      renderSubmissionsTable();
+
+      setText('lastSyncBadge', 'Updated ' + new Date().toLocaleTimeString());
+    } catch (err) {
+      if (errBanner) { errBanner.textContent = err.message; errBanner.classList.remove('d-none'); }
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa fa-rotate me-1"></i> Refresh'; }
+    }
+  }
+
+  function renderTrendChart(series) {
+    const c = document.getElementById('trendChart');
+    if (!c || typeof Chart === 'undefined') return;
+    if (trendChart) trendChart.destroy();
+    trendChart = new Chart(c, {
+      type: 'bar',
+      data: {
+        labels: series.map(x => x.date),
+        datasets: [
+          { label: 'Writing Submissions', data: series.map(x => x.writingSub), backgroundColor: '#1565c9', borderRadius: 4 },
+          { label: 'Speaking Sessions', data: series.map(x => x.speakingSub), backgroundColor: '#e0202d', borderRadius: 4 },
+          { label: 'AI Failures', data: series.map(x => x.aiFailed), backgroundColor: '#f59e0b', borderRadius: 4 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+  }
+
+  function renderBandChart(dist) {
+    const c = document.getElementById('bandChart');
+    if (!c || typeof Chart === 'undefined') return;
+    if (bandChart) bandChart.destroy();
+    bandChart = new Chart(c, {
+      type: 'bar',
+      data: {
+        labels: dist.map(x => 'Band ' + x.band),
+        datasets: [
+          { label: 'Writing', data: dist.map(x => x.writing), backgroundColor: '#1565c9', borderRadius: 4 },
+          { label: 'Speaking', data: dist.map(x => x.speaking), backgroundColor: '#e0202d', borderRadius: 4 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+  }
+
+  function renderModels(list) {
+    const tb = document.getElementById('modelTableBody');
+    if (!tb) return;
+    if (!list.length) { tb.innerHTML = '<tr><td colspan="5" class="text-muted text-center py-3">No AI calls logged yet</td></tr>'; return; }
+    tb.innerHTML = list.map(m => `
+      <tr>
+        <td><span class="badge bg-light text-dark border">${esc(m.type)}</span></td>
+        <td class="fw-semibold">${esc(m.model)}</td>
+        <td>${m.count}</td>
+        <td class="${m.successRatePct >= 95 ? 'text-success' : 'text-danger'} fw-bold">${m.successRatePct}%</td>
+        <td>${m.avgMs}ms</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderTopWriting(list) {
+    const tb = document.getElementById('topWritingBody');
+    if (!tb) return;
+    if (!list.length) { tb.innerHTML = '<tr><td colspan="4" class="text-muted text-center py-3">No writing submissions</td></tr>'; return; }
+    tb.innerHTML = list.map(w => `
+      <tr>
+        <td class="fw-semibold">${esc(w.title)}</td>
+        <td>${w.total}</td>
+        <td>${w.completed}</td>
+        <td class="fw-bold text-primary">${w.avgBand ? w.avgBand.toFixed(1) : '--'}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderTopSpeaking(list) {
+    const tb = document.getElementById('topSpeakingBody');
+    if (!tb) return;
+    if (!list.length) { tb.innerHTML = '<tr><td colspan="4" class="text-muted text-center py-3">No speaking sessions</td></tr>'; return; }
+    tb.innerHTML = list.map(s => `
+      <tr>
+        <td class="fw-semibold">${esc(s.title)}</td>
+        <td>${s.total}</td>
+        <td class="text-warning fw-bold">${s.dropoff}</td>
+        <td class="fw-bold text-danger">${s.avgBand ? s.avgBand.toFixed(1) : '--'}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderLogsTable() {
+    const tb = document.getElementById('aiLogsBody');
+    if (!tb) return;
+    const q = (document.getElementById('logSearch')?.value || '').toLowerCase().trim();
+    const rows = cachedLogs.filter(r => !q || `${r.userEmail} ${r.model} ${r.error} ${r.testId} ${r.type}`.toLowerCase().includes(q));
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="8" class="text-muted text-center py-4">No AI execution logs found for this filter.</td></tr>'; return; }
+    tb.innerHTML = rows.map(r => `
+      <tr>
+        <td><span class="badge ${r.type === 'speaking' ? 'bg-danger-subtle text-danger' : (r.type === 'transcribe' ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary')}">${esc(r.type)}</span></td>
+        <td>${esc(r.userEmail || 'Guest')}</td>
+        <td>${esc(r.testId || '--')} ${r.part ? `<span class="text-muted">(${esc(r.part)})</span>` : ''}</td>
+        <td><span class="fw-semibold">${esc(r.provider)}</span> / ${esc(r.model || '--')}</td>
+        <td>${r.durationMs ? r.durationMs + 'ms' : '--'}</td>
+        <td>${r.status === 'success' ? '<span class="badge bg-success-subtle text-success">OK</span>' : '<span class="badge bg-danger-subtle text-danger">FAILED</span>'}</td>
+        <td class="text-danger small">${esc(r.error || '—')}</td>
+        <td class="text-muted">${esc(fmtBd(r.at))}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderSubmissionsTable() {
+    const tb = document.getElementById('subBody');
+    if (!tb) return;
+    const q = (document.getElementById('subSearch')?.value || '').toLowerCase().trim();
+    const rows = cachedSubs.filter(r => !q || `${r.userEmail} ${r.title} ${r.kind}`.toLowerCase().includes(q));
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="6" class="text-muted text-center py-4">No Writing or Speaking submissions in this period.</td></tr>'; return; }
+    tb.innerHTML = rows.map(r => `
+      <tr>
+        <td><span class="badge ${r.kind === 'speaking' ? 'bg-danger-subtle text-danger' : 'bg-primary-subtle text-primary'}">${esc(r.kind)}</span></td>
+        <td>${esc(r.userEmail)}</td>
+        <td class="fw-semibold">${esc(r.title)}</td>
+        <td>${r.status === 'completed' ? '<span class="badge bg-success-subtle text-success">Completed</span>' : '<span class="badge bg-warning-subtle text-warning">In-Progress</span>'}</td>
+        <td class="fw-bold">${esc(r.band)}</td>
+        <td class="text-muted">${esc(fmtBd(r.at))}</td>
+      </tr>
+    `).join('');
+  }
+
+  (async function init() {
+    try {
+      const sRes = await fetch('/api/admin/session', { credentials: 'same-origin' });
+      const sData = await sRes.json();
+      if (!sData || !sData.authenticated) {
+        document.getElementById('authOverlay').style.display = 'flex';
+        return;
+      }
+      loadAiMonitor();
+      setInterval(loadAiMonitor, 30000);
+    } catch (e) {
+      document.getElementById('authOverlay').style.display = 'flex';
+    }
+  })();
+</script>
+</body>
+</html>
