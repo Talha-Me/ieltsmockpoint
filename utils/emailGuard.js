@@ -32,7 +32,7 @@ const EXTRA_TEMP_DOMAINS = [
   "incognitomail.org", "mailnull.com", "mytrashmail.com", "otherinbox.com",
   "quickinbox.com", "rhyta.com", "teleworm.com", "teleworm.us", "dayrep.com",
   "einrot.com", "fleckens.hu", "gustr.com", "jourrapide.com", "superrito.com",
-  "cuvox.de", "armyspy.com", "ethereal.email", "mailtrap.io"
+  "cuvox.de", "armyspy.com", "ethereal.email", "mailtrap.io", "sparkance.com"
 ];
 
 const DISPOSABLE_SET = new Set(
@@ -70,6 +70,42 @@ const TEMP_PATTERNS = [
 
 const MX_CACHE = new Map();
 const MX_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+const LIVE_DISPOSABLE_CACHE = new Map();
+const LIVE_DISPOSABLE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+async function checkLiveDisposableApis(email, domain) {
+  const cached = LIVE_DISPOSABLE_CACHE.get(domain);
+  if (cached && Date.now() - cached.time < LIVE_DISPOSABLE_TTL_MS) {
+    return cached.isDisposable;
+  }
+
+  let isDisposable = false;
+  try {
+    const fetchWithTimeout = (url) => {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 2500);
+      return fetch(url, { signal: ctrl.signal })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+        .finally(() => clearTimeout(t));
+    };
+
+    const [debounceRes, kickboxRes] = await Promise.all([
+      fetchWithTimeout(`https://disposable.debounce.io/?email=${encodeURIComponent(email)}`),
+      fetchWithTimeout(`https://open.kickbox.com/v1/disposable/${encodeURIComponent(domain)}`)
+    ]);
+
+    if (
+      (debounceRes && (debounceRes.disposable === true || debounceRes.disposable === "true")) ||
+      (kickboxRes && (kickboxRes.disposable === true || kickboxRes.disposable === "true"))
+    ) {
+      isDisposable = true;
+    }
+  } catch (_) {}
+
+  LIVE_DISPOSABLE_CACHE.set(domain, { isDisposable, time: Date.now() });
+  return isDisposable;
+}
 
 function isAcademicOrGovTld(domain) {
   return /\.(edu|gov|ac\.[a-z]{2}|edu\.[a-z]{2}|gov\.[a-z]{2})$/i.test(domain);
@@ -184,6 +220,17 @@ async function validateAuthenticEmail(rawEmail) {
       allowed: false,
       code: "INVALID_EMAIL_DOMAIN",
       message: "This email domain cannot receive emails or does not exist. Please use a valid permanent email address."
+    };
+  }
+
+  // Layer 5: Real-time Disposable Domain Threat-Intel API (catches brand-new rotating domains like sparkance.com)
+  const isLiveDisposable = await checkLiveDisposableApis(email, domain);
+  if (isLiveDisposable) {
+    DISPOSABLE_SET.add(domain);
+    return {
+      allowed: false,
+      code: "TEMP_MAIL_BLOCKED",
+      message: "Temporary or disposable email addresses are strictly not allowed. Please use a permanent email (e.g., Gmail, Outlook, Yahoo, iCloud)."
     };
   }
 
