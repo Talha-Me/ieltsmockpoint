@@ -2024,23 +2024,23 @@ mark.cl-user-note-hl:hover,
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
-  height: 27px;
-  background: #ffffff;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 5px;
-  margin: 1px 3px;
+  height: auto;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  margin: 1px 2px;
   padding: 0;
   box-sizing: border-box;
   white-space: nowrap;
   transition: all 0.15s ease;
   position: relative;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .cr-inline-q:focus-within {
-  border-color: #2563eb;
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
 }
 
 .cr-inline-badge,
@@ -2108,25 +2108,54 @@ mark.cl-user-note-hl:hover,
   font-size: 0.88rem !important;
 }
 
-/* Inline Fill-in-the-Blank Input (inside .cr-inline-q badge) */
+/* Inline Fill-in-the-Blank Input (Official CD IELTS Exam Style — number centered inside box) */
 .cr-inline-q .cr-blank-input,
 .cr-inline-q .cr-input-blank {
-  border: none !important;
+  border: 1.5px solid #94a3b8 !important;
   outline: none !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  height: 100% !important;
-  padding: 0 6px !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  background: #ffffff !important;
+  height: 28px !important;
+  padding: 2px 10px !important;
   font-family: inherit;
-  font-size: 0.88rem !important;
+  font-size: 0.9rem !important;
   font-weight: 600;
   color: #0f172a !important;
-  width: 90px !important;
-  min-width: 60px !important;
-  max-width: 130px !important;
-  border-top-right-radius: 3.5px;
-  border-bottom-right-radius: 3.5px;
-  margin: 0 !important;
+  text-align: center !important;
+  width: 130px !important;
+  min-width: 110px !important;
+  max-width: 170px !important;
+  border-radius: 4px !important;
+  margin: 0 3px !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.cr-inline-q .cr-blank-input:focus,
+.cr-inline-q .cr-input-blank:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.18) !important;
+}
+
+.cr-inline-q .cr-blank-input::placeholder,
+.cr-inline-q .cr-input-blank::placeholder {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+  text-align: center !important;
+}
+
+.cr-inline-q.rv-correct .cr-blank-input,
+.cr-inline-q.rv-correct .cr-input-blank {
+  border-color: #16a34a !important;
+  background: #f0fdf4 !important;
+  color: #15803d !important;
+}
+
+.cr-inline-q.rv-wrong .cr-blank-input,
+.cr-inline-q.rv-wrong .cr-input-blank {
+  border-color: #dc2626 !important;
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
 }
 
 /* Post-submission Highlight States */

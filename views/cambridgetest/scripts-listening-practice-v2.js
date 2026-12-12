@@ -1599,7 +1599,7 @@
     return text.replace(/\[(?:blank|drop)\s*:\s*(\d+)\]/gi, (match, qid) => {
       const val = userAnswers[qid] || "";
       const displayVal = val ? (getFullOptionForQuestion(qid, val) || val) : "";
-      return `<span class="cl-q-badge" id="badge-${qid}">${qid}</span><input type="text" class="cl-text-input" data-qid="${qid}" value="${escapeAttr(displayVal)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
+      return `<input type="text" class="cl-text-input cl-gap-input" id="badge-${qid}" data-qid="${qid}" placeholder="${qid}" value="${escapeAttr(displayVal)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">`;
     });
   }
 
@@ -1709,7 +1709,7 @@
           const ids = group.ids || group.questionIds || [];
           html += `<div class="cl-sentence-wrap" style="display:flex; flex-direction:column; gap:12px; margin-top:14px;">`;
           ids.forEach(id => {
-            html += `<div class="cl-sentence-item" style="line-height:2.3; font-size:15.5px; padding:8px 0; border-bottom:1px dashed var(--line);"><span class="cl-q-badge" id="badge-${id}">${id}</span> <input type="text" class="cl-text-input" data-qid="${id}" value="${escapeAttr(userAnswers[id] || "")}"></div>`;
+            html += `<div class="cl-sentence-item" style="line-height:2.3; font-size:15.5px; padding:8px 0; border-bottom:1px dashed var(--line);"><input type="text" class="cl-text-input cl-gap-input" id="badge-${id}" data-qid="${id}" placeholder="${id}" value="${escapeAttr(userAnswers[id] || "")}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>`;
           });
           html += `</div>`;
         }
@@ -1838,7 +1838,7 @@
     questions.forEach(q => {
       const txt = q.text || q.question || "";
       const hasBlank = /\[(?:blank|drop)\s*:\s*\d+\]/i.test(txt);
-      const content = hasBlank ? replaceBlanks(txt) : `<span class="cl-q-badge" id="badge-${q.id}">${q.id}</span> <span>${escapeHtml(txt)}</span> <input type="text" class="cl-text-input" data-qid="${q.id}" value="${escapeAttr(userAnswers[q.id] || "")}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin-left:8px;">`;
+      const content = hasBlank ? replaceBlanks(txt) : `<span>${escapeHtml(txt)}</span> <input type="text" class="cl-text-input cl-gap-input" id="badge-${q.id}" data-qid="${q.id}" placeholder="${q.id}" value="${escapeAttr(userAnswers[q.id] || "")}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="margin-left:8px;">`;
       out += `<div class="cl-sentence-item" style="line-height:2.3; font-size:15.5px; padding:8px 0; border-bottom:1px dashed var(--line);">${content}</div>`;
     });
     out += `</div>`;

@@ -1162,14 +1162,14 @@
         if (sec.subheading) {
           const parsedSub = sanitizeAllowedHtml(sec.subheading).replace(/\[(?:blank|drop):(\d+)\]/g, (match, qId) => {
             const val = userAnswers[qId] || '';
-            return `<span class="cr-inline-q" id="qItem-${qId}"><span class="cr-inline-badge" id="badge-q-${qId}">${qId}</span><input type="text" class="cr-blank-input" data-qid="${qId}" value="${escapeAttr(val)}" autocomplete="off" spellcheck="false" placeholder=""></span>`;
+            return `<span class="cr-inline-q" id="qItem-${qId}"><input type="text" class="cr-blank-input" id="badge-q-${qId}" data-qid="${qId}" value="${escapeAttr(val)}" autocomplete="off" spellcheck="false" placeholder="${qId}"></span>`;
           });
           out += `<div style="font-family:'Sora',sans-serif; font-weight:700; color:var(--navy); margin:14px 0 6px; font-size:1.02rem; line-height:2.1;">${parsedSub}</div>`;
         }
         (sec.points || []).forEach(pt => {
           let parsedLine = sanitizeAllowedHtml(pt).replace(/\[(?:blank|drop):(\d+)\]/g, (match, qId) => {
             const val = userAnswers[qId] || '';
-            return `<span class="cr-inline-q" id="qItem-${qId}"><span class="cr-inline-badge" id="badge-q-${qId}">${qId}</span><input type="text" class="cr-blank-input" data-qid="${qId}" value="${escapeAttr(val)}" autocomplete="off" spellcheck="false" placeholder=""></span>`;
+            return `<span class="cr-inline-q" id="qItem-${qId}"><input type="text" class="cr-blank-input" id="badge-q-${qId}" data-qid="${qId}" value="${escapeAttr(val)}" autocomplete="off" spellcheck="false" placeholder="${qId}"></span>`;
           });
           out += `<div class="cr-note-line" style="margin-bottom:8px; line-height:2.1;">• ${parsedLine}</div>`;
         });
@@ -1196,7 +1196,7 @@
 
         let parsedLine = sanitizeAllowedHtml(cleanText).replace(/\[(?:blank|drop):(\d+)\]/g, (match, qId) => {
           const val = userAnswers[qId] || '';
-          return `<span class="cr-inline-q" id="qItem-${qId}"><span class="cr-inline-badge" id="badge-q-${qId}">${qId}</span><input type="text" class="cr-blank-input" data-qid="${qId}" value="${escapeAttr(val)}" autocomplete="off" spellcheck="false" placeholder=""></span>`;
+          return `<span class="cr-inline-q" id="qItem-${qId}"><input type="text" class="cr-blank-input" id="badge-q-${qId}" data-qid="${qId}" value="${escapeAttr(val)}" autocomplete="off" spellcheck="false" placeholder="${qId}"></span>`;
         });
 
         if (isSentenceType) {
@@ -1243,7 +1243,7 @@
         let cellHtml = sanitizeAllowedHtml(String(cell || ''));
         cellHtml = cellHtml.replace(/\[(?:blank|drop):(\d+)\]/g, (match, qId) => {
           const val = userAnswers[qId] || '';
-          return `<span class="cr-inline-q" id="qItem-${qId}"><span class="cr-inline-badge" id="badge-q-${qId}">${qId}</span><input type="text" class="cr-blank-input" data-qid="${qId}" value="${escapeAttr(val)}" autocomplete="off" spellcheck="false" placeholder=""></span>`;
+          return `<span class="cr-inline-q" id="qItem-${qId}"><input type="text" class="cr-blank-input" id="badge-q-${qId}" data-qid="${qId}" value="${escapeAttr(val)}" autocomplete="off" spellcheck="false" placeholder="${qId}"></span>`;
         });
         out += `<td style="padding:12px 14px; font-size:14px; vertical-align:top; line-height:2.1;">${cellHtml}</td>`;
       });
@@ -1286,7 +1286,7 @@
     rawSteps.forEach((st, idx) => {
       let stepHtml = sanitizeAllowedHtml(String(st || '')).replace(/\[(?:blank|drop):(\d+)\]/g, (match, qId) => {
         const val = userAnswers[qId] || '';
-        return `<span class="cr-inline-q" id="qItem-${qId}"><span class="cr-inline-badge" id="badge-q-${qId}">${qId}</span><input type="text" class="cr-blank-input" data-qid="${qId}" value="${escapeAttr(val)}" autocomplete="off" spellcheck="false" placeholder=""></span>`;
+        return `<span class="cr-inline-q" id="qItem-${qId}"><input type="text" class="cr-blank-input" id="badge-q-${qId}" data-qid="${qId}" value="${escapeAttr(val)}" autocomplete="off" spellcheck="false" placeholder="${qId}"></span>`;
       });
 
       out += `
@@ -1361,7 +1361,7 @@
         // Standard summary completion without word bank (type words from passage)
         parsedLine = parsedLine.replace(/\[(?:blank|drop):(\d+)\]/g, (match, qId) => {
           const val = userAnswers[qId] || '';
-          return `<span class="cr-inline-q" id="qItem-${qId}"><span class="cr-inline-badge" id="badge-q-${qId}">${qId}</span><input type="text" class="cr-blank-input" data-qid="${qId}" value="${escapeAttr(val)}" autocomplete="off" spellcheck="false" placeholder=""></span>`;
+          return `<span class="cr-inline-q" id="qItem-${qId}"><input type="text" class="cr-blank-input" id="badge-q-${qId}" data-qid="${qId}" value="${escapeAttr(val)}" autocomplete="off" spellcheck="false" placeholder="${qId}"></span>`;
         });
       } else {
         // Summary completion with Word Bank (Drag & Drop or Click-to-Select)
