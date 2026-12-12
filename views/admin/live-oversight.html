@@ -1458,6 +1458,11 @@
     setElText('hubWrit', hub.writing ?? 0);
   }
 
+  function fmtBdTime(dt) {
+    if (!dt) return '--';
+    return new Date(dt).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
+  }
+
   function renderSpeakingAndAiHealth(sp, ah) {
     sp = sp || {};
     setElText('spTotal', sp.total ?? 0);
