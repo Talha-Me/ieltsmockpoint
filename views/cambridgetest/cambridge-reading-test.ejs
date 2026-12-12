@@ -1731,16 +1731,34 @@
       const sel = window.getSelection();
       if (sel && sel.rangeCount > 0) {
         const range = sel.getRangeAt(0);
-        const span = document.createElement("span");
-        span.className = "highlight-wrapper";
-        try {
-          range.surroundContents(span);
-        } catch (err) {
-          // selection crosses multiple elements: highlight each text piece separately
-          const frag = range.extractContents();
-          span.appendChild(frag);
-          range.insertNode(span);
+        const hlGroupId = "hl-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
+        const skipSel = "input,textarea,select,button,svg,.cr-qnum-badge,.cl-qnum-badge,.mp-q-num-pill,.highlight-wrapper,[contenteditable='true']";
+        const root = range.commonAncestorContainer.nodeType === 1
+          ? range.commonAncestorContainer
+          : (range.commonAncestorContainer.parentElement || document.body);
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        const targets = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          if (!node.nodeValue || !/\S/.test(node.nodeValue)) continue;
+          const p = node.parentElement;
+          if (!p || p.closest(skipSel)) continue;
+          try { if (!range.intersectsNode(node)) continue; } catch (_) { continue; }
+          targets.push(node);
         }
+        targets.forEach((textNode) => {
+          const start = (textNode === range.startContainer) ? range.startOffset : 0;
+          const end = (textNode === range.endContainer) ? range.endOffset : textNode.nodeValue.length;
+          if (start >= end || !/\S/.test(textNode.nodeValue.slice(start, end))) return;
+          let targetNode = textNode;
+          if (start > 0) targetNode = targetNode.splitText(start);
+          if (end - start < targetNode.nodeValue.length) targetNode.splitText(end - start);
+          const span = document.createElement("span");
+          span.className = "highlight-wrapper";
+          span.dataset.hlGroup = hlGroupId;
+          targetNode.parentNode.insertBefore(span, targetNode);
+          span.appendChild(targetNode);
+        });
         sel.removeAllRanges();
         markerBtn.style.display = "none";
       }
@@ -1756,9 +1774,17 @@
         e.stopPropagation();
       } else if (e.target === unhighlightPopup) {
         if (targetWrapper) {
-          const parent = targetWrapper.parentNode;
-          while (targetWrapper.firstChild) parent.insertBefore(targetWrapper.firstChild, targetWrapper);
-          parent.removeChild(targetWrapper);
+          const grp = targetWrapper.dataset && targetWrapper.dataset.hlGroup;
+          const all = grp ? Array.from(document.querySelectorAll(`.highlight-wrapper[data-hl-group="${grp}"]`)) : [targetWrapper];
+          const parents = new Set();
+          all.forEach((el) => {
+            const parent = el.parentNode;
+            if (!parent) return;
+            parents.add(parent);
+            while (el.firstChild) parent.insertBefore(el.firstChild, el);
+            parent.removeChild(el);
+          });
+          parents.forEach((p) => { try { p.normalize(); } catch (_) {} });
           targetWrapper = null;
         }
         unhighlightPopup.style.display = "none";
