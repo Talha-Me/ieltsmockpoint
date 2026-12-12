@@ -275,7 +275,7 @@ router.post("/login", async (req, res) => {
     if (!EMAIL_RE.test(email) || !password) {
       return res.status(400).json({ success: false, message: "Email and password are required." });
     }
-    const emailCheck = await validateAuthenticEmail(email);
+    const emailCheck = await validateAuthenticEmail(email, { strictAllowlist: false });
     if (!emailCheck.allowed) {
       return res.status(403).json({ success: false, code: emailCheck.code, message: emailCheck.message });
     }

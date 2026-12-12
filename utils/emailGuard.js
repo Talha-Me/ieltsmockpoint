@@ -39,21 +39,50 @@ const DISPOSABLE_SET = new Set(
   [...pkgDomains, ...pkgWildcards, ...EXTRA_TEMP_DOMAINS].map((d) => String(d).toLowerCase().trim())
 );
 
-// Trusted mainstream & university providers (fast-path, 0ms DNS overhead)
+// Trusted mainstream & regional email providers (fast-path, 0ms DNS overhead)
 const TRUSTED_DOMAINS = new Set([
+  // Google
   "gmail.com", "googlemail.com",
-  "outlook.com", "hotmail.com", "live.com", "msn.com", "hotmail.co.uk", "outlook.co.uk",
-  "yahoo.com", "yahoo.co.uk", "yahoo.co.in", "yahoo.com.br", "yahoo.fr", "yahoo.de", "ymail.com", "rocketmail.com",
+  // Microsoft
+  "outlook.com", "hotmail.com", "live.com", "msn.com",
+  "hotmail.co.uk", "hotmail.fr", "hotmail.de", "hotmail.it", "hotmail.es",
+  "outlook.co.uk", "outlook.de", "outlook.fr", "outlook.sa", "outlook.in", "outlook.jp",
+  // Yahoo
+  "yahoo.com", "yahoo.co.uk", "yahoo.co.in", "yahoo.ca", "yahoo.com.au",
+  "yahoo.com.br", "yahoo.fr", "yahoo.de", "yahoo.co.jp", "yahoo.co.id",
+  "ymail.com", "rocketmail.com",
+  // Apple
   "icloud.com", "me.com", "mac.com",
-  "proton.me", "protonmail.com", "pm.me",
-  "zoho.com", "zohomail.com", "aol.com",
-  "yandex.com", "yandex.ru", "ya.ru",
-  "mail.ru", "bk.ru", "inbox.ru", "list.ru",
-  "gmx.com", "gmx.de", "gmx.net", "web.de", "t-online.de",
-  "fastmail.com", "qq.com", "163.com", "126.com",
-  "naver.com", "daum.net", "hanmail.net",
-  "orange.fr", "free.fr", "sfr.fr", "libero.it", "ukr.net", "wp.pl", "seznam.cz"
+  // Privacy & Global Providers
+  "proton.me", "protonmail.com", "protonmail.ch", "pm.me",
+  "tutanota.com", "tuta.io", "tuta.com",
+  "zoho.com", "zohomail.com", "zohomail.in",
+  "fastmail.com", "fastmail.fm", "aol.com", "mail.com",
+  "gmx.com", "gmx.de", "gmx.net", "gmx.at", "gmx.ch", "web.de", "t-online.de",
+  // CIS / Uzbekistan / Azerbaijan / Russia
+  "yandex.com", "yandex.ru", "yandex.uz", "ya.ru",
+  "mail.ru", "bk.ru", "inbox.ru", "list.ru", "rambler.ru",
+  // Asia & South Asia
+  "qq.com", "163.com", "126.com", "sina.com", "foxmail.com",
+  "naver.com", "daum.net", "hanmail.net", "kakao.com", "rediffmail.com",
+  // Europe / UK / Canada / Australia ISPs
+  "orange.fr", "free.fr", "sfr.fr", "laposte.net", "libero.it", "virgilio.it",
+  "ukr.net", "wp.pl", "o2.pl", "onet.pl", "interia.pl", "seznam.cz",
+  "btinternet.com", "virginmedia.com", "sky.com", "shaw.ca", "rogers.com",
+  "telus.net", "optusnet.com.au", "bigpond.com"
 ]);
+
+// Reputable enterprise MX hosts allowed for custom/university/company domains
+const REPUTABLE_MX_SUFFIXES = [
+  "google.com", "googlemail.com",
+  "outlook.com", "protection.outlook.com",
+  "zoho.com", "zohomail.com", "zoho.in",
+  "protonmail.ch", "proton.me",
+  "fastmail.com", "messagingengine.com",
+  "yandex.net", "yandex.ru",
+  "yahoodns.net", "icloud.com",
+  "mimecast.com", "pphosted.com", "messagelabs.com"
+];
 
 // Keyword patterns in domain name or MX server hostname that indicate temp-mail infrastructure
 const TEMP_PATTERNS = [
@@ -145,8 +174,14 @@ async function checkMxRecords(domain) {
         const exch = String(r.exchange || "").toLowerCase().replace(/\.$/, "");
         return matchesDisposableDomain(exch) || matchesTempPattern(exch);
       });
+      const hasReputableMx = records.some((r) => {
+        const exch = String(r.exchange || "").toLowerCase().replace(/\.$/, "");
+        return REPUTABLE_MX_SUFFIXES.some((sfx) => exch === sfx || exch.endsWith("." + sfx));
+      });
       if (badMx) {
-        result = { valid: false, suspiciousMx: true, reason: "TEMP_MX" };
+        result = { valid: false, suspiciousMx: true, hasReputableMx: false, reason: "TEMP_MX" };
+      } else {
+        result = { valid: true, suspiciousMx: false, hasReputableMx };
       }
     }
   } catch (err) {
@@ -164,7 +199,8 @@ async function checkMxRecords(domain) {
  * Strict 4-layer validation to block temporary / disposable emails
  * and Gmail '+' alias spam before sending OTP or allowing login.
  */
-async function validateAuthenticEmail(rawEmail) {
+async function validateAuthenticEmail(rawEmail, options = {}) {
+  const strictAllowlist = options.strictAllowlist !== false;
   const email = String(rawEmail || "").trim().toLowerCase();
   const atIdx = email.lastIndexOf("@");
   if (atIdx < 1 || atIdx === email.length - 1) {
@@ -231,6 +267,15 @@ async function validateAuthenticEmail(rawEmail) {
       allowed: false,
       code: "TEMP_MAIL_BLOCKED",
       message: "Temporary or disposable email addresses are strictly not allowed. Please use a permanent email (e.g., Gmail, Outlook, Yahoo, iCloud)."
+    };
+  }
+
+  // Layer 6: Strict Allowlist on Registration (only trusted providers, .edu/.gov, or Google/Microsoft/Zoho/Proton MX)
+  if (strictAllowlist && !mx.hasReputableMx) {
+    return {
+      allowed: false,
+      code: "UNTRUSTED_EMAIL_PROVIDER",
+      message: "Please register with a trusted email provider (Gmail, Outlook, Hotmail, Yahoo, iCloud, Proton) or an official university/work email."
     };
   }
 
