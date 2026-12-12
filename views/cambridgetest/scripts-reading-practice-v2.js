@@ -2678,6 +2678,50 @@
     activeTargetHighlight = null;
   }
 
+  const HL_SKIP_SELECTOR = "input,textarea,select,button,svg,.cr-qnum-badge,.cl-qnum-badge,.mp-q-num-pill,.cr-section-practice-badge,.cl-section-practice-badge,.cr-flag-btn,.cl-flag-btn,[contenteditable='true'],.cr-user-hl,.cr-user-highlight,.cl-user-highlight,.cr-user-note-hl,.cl-user-note-hl";
+
+  function wrapTextNodesInRange(range, markClass, titleText, noteId, hlGroupId) {
+    const root = range.commonAncestorContainer.nodeType === 1
+      ? range.commonAncestorContainer
+      : (range.commonAncestorContainer.parentElement || document.body);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const targets = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || !/\S/.test(node.nodeValue)) continue;
+      const parentEl = node.parentElement;
+      if (!parentEl || parentEl.closest(HL_SKIP_SELECTOR)) continue;
+      try {
+        if (!range.intersectsNode(node)) continue;
+      } catch (_) { continue; }
+      targets.push(node);
+    }
+
+    const createdMarks = [];
+    for (const textNode of targets) {
+      let start = (textNode === range.startContainer) ? range.startOffset : 0;
+      let end = (textNode === range.endContainer) ? range.endOffset : textNode.nodeValue.length;
+      if (start >= end) continue;
+      const slice = textNode.nodeValue.slice(start, end);
+      if (!/\S/.test(slice)) continue;
+
+      let targetNode = textNode;
+      if (start > 0) targetNode = targetNode.splitText(start);
+      if (end - start < targetNode.nodeValue.length) targetNode.splitText(end - start);
+
+      const mark = document.createElement("mark");
+      mark.className = markClass;
+      mark.title = titleText;
+      mark.dataset.hlGroup = hlGroupId;
+      if (noteId) mark.dataset.noteId = noteId;
+
+      targetNode.parentNode.insertBefore(mark, targetNode);
+      mark.appendChild(targetNode);
+      createdMarks.push(mark);
+    }
+    return createdMarks;
+  }
+
   function highlightCurrentSelection(isNote) {
     const sel = window.getSelection();
     let range = savedSelectionRange;
@@ -2690,27 +2734,12 @@
     if (!text) return;
 
     const noteId = isNote ? ("cr-note-" + Date.now() + "-" + Math.floor(Math.random() * 1000)) : null;
-    let mark = null;
+    const hlGroupId = "hl-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
+    const markClass = isNote ? "cr-user-hl cr-user-highlight cr-user-note-hl cl-user-highlight cl-user-note-hl" : "cr-user-hl cr-user-highlight cl-user-highlight";
+    const titleText = isNote ? "Click to view / delete note" : "Click to delete highlight";
 
-    try {
-      mark = document.createElement("mark");
-      mark.className = isNote ? "cr-user-hl cr-user-highlight cr-user-note-hl cl-user-highlight cl-user-note-hl" : "cr-user-hl cr-user-highlight cl-user-highlight";
-      mark.title = isNote ? "Click to view / delete note" : "Click to delete highlight";
-      if (isNote) mark.dataset.noteId = noteId;
-      range.surroundContents(mark);
-    } catch (e) {
-      try {
-        const fragment = range.extractContents();
-        mark = document.createElement("mark");
-        mark.className = isNote ? "cr-user-hl cr-user-highlight cr-user-note-hl cl-user-highlight cl-user-note-hl" : "cr-user-hl cr-user-highlight cl-user-highlight";
-        mark.title = isNote ? "Click to view / delete note" : "Click to delete highlight";
-        if (isNote) mark.dataset.noteId = noteId;
-        mark.appendChild(fragment);
-        range.insertNode(mark);
-      } catch (err) {
-        console.warn("Could not wrap selection:", err);
-      }
-    }
+    const marks = wrapTextNodesInRange(range, markClass, titleText, noteId, hlGroupId);
+    const mark = marks[0] || null;
 
     if (sel) sel.removeAllRanges();
     savedSelectionRange = null;
@@ -2835,12 +2864,17 @@
 
   function removeUserHighlight(markEl) {
     if (!markEl || !markEl.parentNode) return;
-    const parent = markEl.parentNode;
-    while (markEl.firstChild) {
-      parent.insertBefore(markEl.firstChild, markEl);
-    }
-    parent.removeChild(markEl);
-    parent.normalize();
+    const grp = markEl.dataset && markEl.dataset.hlGroup;
+    const targets = grp ? Array.from(document.querySelectorAll(`mark[data-hl-group="${grp}"]`)) : [markEl];
+    const parents = new Set();
+    targets.forEach(m => {
+      if (!m || !m.parentNode) return;
+      const p = m.parentNode;
+      parents.add(p);
+      while (m.firstChild) p.insertBefore(m.firstChild, m);
+      p.removeChild(m);
+    });
+    parents.forEach(p => { try { p.normalize(); } catch (_) {} });
     hideHighlightTooltip();
   }
 

@@ -766,41 +766,49 @@ function hideHighlightTooltip() {
   activeTargetHighlight = null;
 }
 
+const HL_SKIP_SELECTOR = "input,textarea,select,button,svg,.cr-qnum-badge,.cl-qnum-badge,.mp-q-num-pill,[contenteditable='true'],.cr-user-hl,.cr-user-highlight,.cl-user-highlight,.cr-user-note-hl,.cl-user-note-hl";
+
 function highlightCurrentSelection(isNote) {
   if (!savedSelectionRange) return;
   const range = savedSelectionRange;
 
   const noteId = isNote ? `note_${Date.now()}_${Math.random().toString(36).substr(2, 6)}` : null;
+  const hlGroupId = `hl-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
   const excerpt = isNote ? range.toString().trim() : "";
 
   try {
-    const mark = document.createElement("mark");
-    mark.className = isNote ? "cr-user-note-hl" : "cr-user-hl";
-    if (isNote) {
-      mark.dataset.noteId = noteId;
+    const root = range.commonAncestorContainer.nodeType === 1
+      ? range.commonAncestorContainer
+      : (range.commonAncestorContainer.parentElement || document.body);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const targets = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.nodeValue || !/\S/.test(node.nodeValue)) continue;
+      const parentEl = node.parentElement;
+      if (!parentEl || parentEl.closest(HL_SKIP_SELECTOR)) continue;
+      try {
+        if (!range.intersectsNode(node)) continue;
+      } catch (_) { continue; }
+      targets.push(node);
     }
 
-    mark.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (isNote && mark.dataset.noteId) {
-        openNotesSidebar(mark.dataset.noteId);
-      } else {
-        showUnhighlightTooltip(mark);
-      }
-    });
+    const createdMarks = [];
+    for (const textNode of targets) {
+      let start = (textNode === range.startContainer) ? range.startOffset : 0;
+      let end = (textNode === range.endContainer) ? range.endOffset : textNode.nodeValue.length;
+      if (start >= end) continue;
+      const slice = textNode.nodeValue.slice(start, end);
+      if (!/\S/.test(slice)) continue;
 
-    range.surroundContents(mark);
+      let targetNode = textNode;
+      if (start > 0) targetNode = targetNode.splitText(start);
+      if (end - start < targetNode.nodeValue.length) targetNode.splitText(end - start);
 
-    if (isNote) {
-      createNoteEntry(noteId, excerpt, mark);
-    }
-  } catch (err) {
-    try {
       const mark = document.createElement("mark");
       mark.className = isNote ? "cr-user-note-hl" : "cr-user-hl";
+      mark.dataset.hlGroup = hlGroupId;
       if (isNote) mark.dataset.noteId = noteId;
-      mark.appendChild(range.extractContents());
-      range.insertNode(mark);
 
       mark.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -811,12 +819,16 @@ function highlightCurrentSelection(isNote) {
         }
       });
 
-      if (isNote) {
-        createNoteEntry(noteId, excerpt, mark);
-      }
-    } catch (e2) {
-      console.error("Highlighting selection failed:", e2);
+      targetNode.parentNode.insertBefore(mark, targetNode);
+      mark.appendChild(targetNode);
+      createdMarks.push(mark);
     }
+
+    if (isNote && createdMarks.length > 0) {
+      createNoteEntry(noteId, excerpt, createdMarks[0]);
+    }
+  } catch (err) {
+    console.error("Highlighting selection failed:", err);
   }
 
   hideHighlightTooltip();
@@ -939,11 +951,17 @@ function updateNotesBadge() {
 
 function removeUserHighlight(markEl) {
   if (!markEl || !markEl.parentNode) return;
-  const parent = markEl.parentNode;
-  while (markEl.firstChild) {
-    parent.insertBefore(markEl.firstChild, markEl);
-  }
-  parent.removeChild(markEl);
+  const grp = markEl.dataset && markEl.dataset.hlGroup;
+  const targets = grp ? Array.from(document.querySelectorAll(`mark[data-hl-group="${grp}"]`)) : [markEl];
+  const parents = new Set();
+  targets.forEach(m => {
+    if (!m || !m.parentNode) return;
+    const p = m.parentNode;
+    parents.add(p);
+    while (m.firstChild) p.insertBefore(m.firstChild, m);
+    p.removeChild(m);
+  });
+  parents.forEach(p => { try { p.normalize(); } catch (_) {} });
   hideHighlightTooltip();
 }
 
