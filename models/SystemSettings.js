@@ -20,6 +20,10 @@ const systemSettingsSchema = new mongoose.Schema(
     welcomePopupEnabled: { type: Boolean, default: true },
     cambridgeAlwaysFree: { type: Boolean, default: true },
     singleSessionEnabled: { type: Boolean, default: true },
+    promoBannerEnabled: { type: Boolean, default: true },
+    promoBannerText: { type: String, default: "Take today's {link} — fresh tests every day, ranked on the leaderboards." },
+    promoBannerLinkText: { type: String, default: "IELTS exams" },
+    promoBannerUrl: { type: String, default: "/daily-exams" },
     updatedBy: { type: String, default: "admin" }
   },
   { timestamps: true }

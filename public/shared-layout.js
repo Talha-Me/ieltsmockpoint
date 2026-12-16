@@ -316,6 +316,62 @@
     } catch (e) {}
   }
 
+  function escPromoHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderPracticePromoBanner(settings) {
+    try {
+      if (!settings || settings.promoBannerEnabled === false) {
+        var oldEl = document.getElementById('mpPracticePromoStrip');
+        if (oldEl) oldEl.remove();
+        return;
+      }
+      var p = (window.location.pathname || '/').toLowerCase();
+      var showOnPage = /^\/(?:cambridge-listening|cambridge-gt-listening|cambridge-reading|cambridge-gt-reading|cambridge-writing|cambridge-gt-writing|recent-listening-tests|recent-reading-tests|recent-writing-tests|listening-exercises|reading-exercises|writing-exercises|practice-hub|speaking)(?:\.html)?\/?$/i.test(p);
+      if (!showOnPage) return;
+
+      var renderIntoDom = function() {
+        if (document.getElementById('mpPracticePromoStrip')) return;
+        var rawText = String(settings.promoBannerText || "Take today's {link} — fresh tests every day, ranked on the leaderboards.").trim();
+        var linkText = String(settings.promoBannerLinkText || "IELTS exams").trim();
+        var rawUrl = String(settings.promoBannerUrl || "/daily-exams").trim();
+        var safeUrl = (/^(?:\/|https?:\/\/)/i.test(rawUrl)) ? rawUrl : "/daily-exams";
+
+        var linkHtml = '<a href="' + escPromoHtml(safeUrl) + '" style="color:#e0202d;font-weight:800;text-decoration:underline;text-underline-offset:3px;">' + escPromoHtml(linkText) + '</a>';
+        var bodyHtml = rawText.indexOf('{link}') !== -1
+          ? escPromoHtml(rawText).replace(/\{link\}/g, linkHtml)
+          : (escPromoHtml(rawText) + ' ' + linkHtml);
+
+        var wrap = document.createElement('div');
+        wrap.id = 'mpPracticePromoStrip';
+        wrap.style.cssText = 'max-width:1140px;margin:18px auto 6px;padding:0 24px;box-sizing:border-box;width:100%;';
+        wrap.innerHTML = '<div style="display:flex;align-items:center;gap:12px;background:#ffffff;border:1px solid #e2e8f0;border-left:4px solid #e0202d;border-radius:8px;padding:13px 18px;box-shadow:0 3px 12px rgba(11,43,82,0.05);font-family:\'Inter\',system-ui,-apple-system,sans-serif;font-size:0.95rem;line-height:1.45;color:#0f172a;font-weight:600;flex-wrap:wrap;">'
+          + '<span style="display:inline-flex;align-items:center;justify-content:center;color:#e0202d;flex-shrink:0;" aria-hidden="true">'
+          + '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1zm12 8H5v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9zM7 13h4v4H7v-4z"/></svg>'
+          + '</span>'
+          + '<span style="flex:1;min-width:200px;">' + bodyHtml + '</span>'
+          + '</div>';
+
+        var anchor = document.querySelector('.hero, .page-hero, .sub-hero, .hero-banner, .hero-sec, header.page-header')
+          || document.getElementById('hd');
+        if (anchor && anchor.parentNode) {
+          anchor.insertAdjacentElement('afterend', wrap);
+        } else if (document.body) {
+          document.body.insertAdjacentElement('afterbegin', wrap);
+        }
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderIntoDom, { once: true });
+      } else {
+        renderIntoDom();
+      }
+    } catch (e) {}
+  }
+
   function syncFooterPricingLinkShared() {
     fetch('/api/system-settings')
       .then(function(r) { return r.json(); })
@@ -323,6 +379,7 @@
         if (d && d.success && d.settings) {
           mpSystemSettingsCache = d.settings;
           window.__mpSystemSettings = d.settings;
+          renderPracticePromoBanner(d.settings);
           // Welcome popup disabled for now (can be re-enabled later)
           var isPhase3 = Number(d.settings.currentPhase) === 3;
           var els = document.querySelectorAll('.footer-pricing-link, #footer-pricing-link');

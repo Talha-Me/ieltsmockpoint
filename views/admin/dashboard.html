@@ -899,6 +899,34 @@ h1, h2, h3, h4, .brand-font {
             <option value="false">Off (Multiple Devices)</option>
           </select>
         </div>
+        <div class="col-12 mt-3 pt-3 border-top">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <label class="form-label small fw-bold text-primary mb-0"><i class="fa fa-bullhorn me-1"></i> Top Practice Promo Strip (Cambridge, GT, Recent &amp; Practice Pages)</label>
+            <div class="d-flex flex-wrap gap-1">
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:0.72rem;" onclick="applyPromoPreset('daily')">Preset: Daily Exams</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:0.72rem;" onclick="applyPromoPreset('fullmock')">Preset: Full Mocks</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:0.72rem;" onclick="applyPromoPreset('speaking')">Preset: AI Speaking</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size:0.72rem;" onclick="applyPromoPreset('gtmock')">Preset: GT Full Mock</button>
+            </div>
+          </div>
+          <div class="row g-2">
+            <div class="col-sm-6 col-md-2">
+              <select id="cfgPromoBannerEnabled" class="form-select form-select-sm">
+                <option value="true">On (Visible)</option>
+                <option value="false">Off (Hidden)</option>
+              </select>
+            </div>
+            <div class="col-sm-6 col-md-5">
+              <input type="text" id="cfgPromoBannerText" class="form-control form-control-sm" placeholder="Use {link} where clickable text goes" value="Take today's {link} — fresh tests every day, ranked on the leaderboards.">
+            </div>
+            <div class="col-sm-6 col-md-2">
+              <input type="text" id="cfgPromoBannerLinkText" class="form-control form-control-sm" placeholder="Link text" value="IELTS exams">
+            </div>
+            <div class="col-sm-6 col-md-3">
+              <input type="text" id="cfgPromoBannerUrl" class="form-control form-control-sm" placeholder="Target URL e.g. /daily-exams" value="/daily-exams">
+            </div>
+          </div>
+        </div>
         <div class="col-sm-6 col-md-4 col-xl-2 d-flex align-items-end">
           <button type="button" class="btn btn-primary btn-sm w-100 py-2 fw-bold rounded-pill" onclick="saveSystemSettings()" id="saveSettingsBtn">
             <i class="fa fa-floppy-disk me-1"></i> Save Changes
@@ -1896,6 +1924,10 @@ async function loadSystemSettings() {
       if (document.getElementById('cfgGeneralMocks')) document.getElementById('cfgGeneralMocks').value = s.freeGeneralMocksCount ?? 1;
       if (document.getElementById('cfgWelcomePopupEnabled')) document.getElementById('cfgWelcomePopupEnabled').value = (s.welcomePopupEnabled === false ? 'false' : 'true');
       if (document.getElementById('cfgSingleSessionEnabled')) document.getElementById('cfgSingleSessionEnabled').value = (s.singleSessionEnabled === false ? 'false' : 'true');
+      if (document.getElementById('cfgPromoBannerEnabled')) document.getElementById('cfgPromoBannerEnabled').value = (s.promoBannerEnabled === false ? 'false' : 'true');
+      if (document.getElementById('cfgPromoBannerText')) document.getElementById('cfgPromoBannerText').value = s.promoBannerText || "Take today's {link} — fresh tests every day, ranked on the leaderboards.";
+      if (document.getElementById('cfgPromoBannerLinkText')) document.getElementById('cfgPromoBannerLinkText').value = s.promoBannerLinkText || "IELTS exams";
+      if (document.getElementById('cfgPromoBannerUrl')) document.getElementById('cfgPromoBannerUrl').value = s.promoBannerUrl || "/daily-exams";
       if (document.getElementById('cfgPartsPerTest')) document.getElementById('cfgPartsPerTest').value = s.freePartsPerTest ?? 1;
       if (document.getElementById('cfgQuestionTypes')) document.getElementById('cfgQuestionTypes').value = s.freeQuestionTypesPerTest ?? 0;
       if (document.getElementById('cfgHubSets')) document.getElementById('cfgHubSets').value = s.freePracticeHubSets ?? 2;
@@ -1912,6 +1944,21 @@ async function loadSystemSettings() {
   } catch(e) {
     console.error('Failed to load system settings:', e);
   }
+}
+
+function applyPromoPreset(kind) {
+  const presets = {
+    daily: { text: "Take today's {link} — fresh tests every day, ranked on the leaderboards.", link: "IELTS exams", url: "/daily-exams" },
+    fullmock: { text: "Ready for real exam stamina? Try a {link} with instant Band 0–9 scoring.", link: "Free Full 3-Module Mock", url: "/mocks" },
+    speaking: { text: "Practice live with our {link} — get instant fluency, grammar & Band 9 feedback.", link: "3D AI Speaking Examiner", url: "/speaking" },
+    gtmock: { text: "Preparing for Canada PR / CLB 9? Take a {link} under real CD conditions.", link: "General Training Full Mock", url: "/general-academic-full-mock" }
+  };
+  const p = presets[kind];
+  if (!p) return;
+  if (document.getElementById('cfgPromoBannerEnabled')) document.getElementById('cfgPromoBannerEnabled').value = 'true';
+  if (document.getElementById('cfgPromoBannerText')) document.getElementById('cfgPromoBannerText').value = p.text;
+  if (document.getElementById('cfgPromoBannerLinkText')) document.getElementById('cfgPromoBannerLinkText').value = p.link;
+  if (document.getElementById('cfgPromoBannerUrl')) document.getElementById('cfgPromoBannerUrl').value = p.url;
 }
 
 async function saveSystemSettings() {
@@ -1936,6 +1983,10 @@ async function saveSystemSettings() {
     loginReminderEnabled: (document.getElementById('cfgLoginReminderBehavior')?.value || 'every_time') !== 'off',
     loginReminderMode: (document.getElementById('cfgLoginReminderBehavior')?.value === 'once_per_session') ? 'once_per_session' : 'every_time',
     singleSessionEnabled: (document.getElementById('cfgSingleSessionEnabled')?.value !== 'false'),
+    promoBannerEnabled: (document.getElementById('cfgPromoBannerEnabled')?.value !== 'false'),
+    promoBannerText: document.getElementById('cfgPromoBannerText')?.value || "Take today's {link} — fresh tests every day, ranked on the leaderboards.",
+    promoBannerLinkText: document.getElementById('cfgPromoBannerLinkText')?.value || "IELTS exams",
+    promoBannerUrl: document.getElementById('cfgPromoBannerUrl')?.value || "/daily-exams",
     cambridgeAlwaysFree: true
   };
 

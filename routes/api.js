@@ -2466,7 +2466,11 @@ router.post("/admin/system-settings", requireAdminAuth, async (req, res) => {
       loginReminderMode,
       welcomePopupEnabled,
       cambridgeAlwaysFree,
-      singleSessionEnabled
+      singleSessionEnabled,
+      promoBannerEnabled,
+      promoBannerText,
+      promoBannerLinkText,
+      promoBannerUrl
     } = req.body;
 
     const parseNum = (val, fallback) => {
@@ -2501,6 +2505,10 @@ router.post("/admin/system-settings", requireAdminAuth, async (req, res) => {
     }
     if (welcomePopupEnabled !== undefined) updateFields.welcomePopupEnabled = !!welcomePopupEnabled;
     if (singleSessionEnabled !== undefined) updateFields.singleSessionEnabled = !!singleSessionEnabled;
+    if (promoBannerEnabled !== undefined) updateFields.promoBannerEnabled = !!promoBannerEnabled;
+    if (promoBannerText !== undefined) updateFields.promoBannerText = String(promoBannerText || "").trim().slice(0, 260);
+    if (promoBannerLinkText !== undefined) updateFields.promoBannerLinkText = String(promoBannerLinkText || "").trim().slice(0, 80);
+    if (promoBannerUrl !== undefined) updateFields.promoBannerUrl = String(promoBannerUrl || "").trim().slice(0, 240);
 
     const updated = await SystemSettings.findOneAndUpdate(
       { key: "global_config" },
