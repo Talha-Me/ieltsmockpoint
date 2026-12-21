@@ -4253,6 +4253,258 @@ router.get("/admin/live-analytics", requireAdminAuth, async (req, res) => {
 const webpush = require("web-push");
 const nodemailer = require("nodemailer");
 const PushSubscription = require("../models/PushSubscription");
+const PushLog = require("../models/PushLog");
+const Course = require("../models/Course");
+
+// ============================================================
+// PREPARATION COURSES CATALOG & ADMIN MANAGER
+// ============================================================
+let _coursesSeededCheck = false;
+async function ensureCoursesSeeded() {
+  if (_coursesSeededCheck) return;
+  try {
+    const existingCount = await Course.countDocuments({});
+    if (existingCount === 0) {
+      const seedPath = require("path").join(__dirname, "..", "data", "seedCourses.json");
+      if (require("fs").existsSync(seedPath)) {
+        const seedData = JSON.parse(require("fs").readFileSync(seedPath, "utf8"));
+        if (Array.isArray(seedData) && seedData.length) {
+          await Course.insertMany(seedData, { ordered: false });
+          console.log(`Seeded ${seedData.length} preparation courses into MongoDB.`);
+        }
+      }
+    }
+    _coursesSeededCheck = true;
+  } catch (err) {
+    console.error("Course auto-seed warning:", err.message);
+  }
+}
+
+router.get("/courses", async (req, res) => {
+  try {
+    await ensureCoursesSeeded();
+    const courses = await Course.find({ isActive: true })
+      .sort({ featured: -1, sortOrder: 1, createdAt: -1 })
+      .lean();
+    return res.json({ success: true, courses });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post("/courses/:slug/click", async (req, res) => {
+  try {
+    const slug = String(req.params.slug || "").trim();
+    if (!slug) return res.status(400).json({ success: false });
+    await Course.updateOne({ slug }, { $inc: { clicks: 1 } });
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ success: false });
+  }
+});
+
+router.get("/admin/courses", requireAdminAuth, async (req, res) => {
+  try {
+    await ensureCoursesSeeded();
+    const courses = await Course.find({})
+      .sort({ featured: -1, sortOrder: 1, createdAt: -1 })
+      .lean();
+    return res.json({ success: true, courses });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post("/admin/courses", requireAdminAuth, async (req, res) => {
+  try {
+    const b = req.body || {};
+    const title = String(b.title || "").trim();
+    if (!title) return res.status(400).json({ success: false, message: "Course title is required." });
+
+    const baseSlug = String(b.slug || title)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 60) || ("course-" + Date.now());
+    const exists = await Course.findOne({ slug: baseSlug }).lean();
+    const slug = exists ? `${baseSlug}-${Date.now().toString(36)}` : baseSlug;
+
+    const rawLessons = Array.isArray(b.lessons) ? b.lessons : [];
+    const doc = await Course.create({
+      slug,
+      title,
+      instructor: String(b.instructor || "IELTS Mockpoint").trim(),
+      desc: String(b.desc || "").trim(),
+      skill: String(b.skill || "Full Course").trim(),
+      lang: String(b.lang || "English").trim(),
+      level: String(b.level || "All Levels").trim(),
+      type: b.type === "paid" ? "paid" : "free",
+      badge: String(b.badge || (b.type === "paid" ? "BEST VALUE" : "FREE")).trim(),
+      grad: String(b.grad || "g-navy").trim(),
+      priceLabel: String(b.priceLabel || (b.type === "paid" ? "Low Cost" : "Free")).trim(),
+      priceSub: String(b.priceSub || "").trim(),
+      url: String(b.url || "").trim(),
+      thumbnail: String(b.thumbnail || "").trim(),
+      ytEmbed: String(b.ytEmbed || "").trim(),
+      lessonCountLabel: String(b.lessonCountLabel || (rawLessons.length ? `${rawLessons.length} Video Lessons` : "")).trim(),
+      featured: Boolean(b.featured),
+      inTheater: Boolean(b.inTheater && rawLessons.length > 0),
+      isActive: b.isActive !== false,
+      sortOrder: Number.isFinite(Number(b.sortOrder)) ? Number(b.sortOrder) : 100,
+      lessons: rawLessons
+    });
+    return res.json({ success: true, course: doc });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.put("/admin/courses/:id", requireAdminAuth, async (req, res) => {
+  try {
+    const b = req.body || {};
+    const update = {};
+    const strFields = ["title", "instructor", "desc", "skill", "lang", "level", "badge", "grad", "priceLabel", "priceSub", "url", "thumbnail", "ytEmbed", "lessonCountLabel"];
+    for (const f of strFields) {
+      if (b[f] !== undefined) update[f] = String(b[f] || "").trim();
+    }
+    if (b.type !== undefined) update.type = b.type === "paid" ? "paid" : "free";
+    if (b.featured !== undefined) update.featured = Boolean(b.featured);
+    if (b.isActive !== undefined) update.isActive = Boolean(b.isActive);
+    if (b.inTheater !== undefined) update.inTheater = Boolean(b.inTheater);
+    if (b.sortOrder !== undefined && Number.isFinite(Number(b.sortOrder))) update.sortOrder = Number(b.sortOrder);
+    if (Array.isArray(b.lessons)) update.lessons = b.lessons;
+
+    const updated = await Course.findByIdAndUpdate(req.params.id, { $set: update }, { new: true }).lean();
+    if (!updated) return res.status(404).json({ success: false, message: "Course not found." });
+    return res.json({ success: true, course: updated });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.delete("/admin/courses/:id", requireAdminAuth, async (req, res) => {
+  try {
+    const deleted = await Course.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ success: false, message: "Course not found." });
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// 1-Click YouTube Playlist Auto-Importer (No API key required)
+router.post("/admin/courses/import-youtube-playlist", requireAdminAuth, async (req, res) => {
+  try {
+    const rawUrl = String(req.body?.url || "").trim();
+    const skill = String(req.body?.skill || "Full Course").trim();
+    const lang = String(req.body?.lang || "English").trim();
+    const reverse = Boolean(req.body?.reverse);
+
+    const plMatch = rawUrl.match(/[?&]list=([a-zA-Z0-9_-]{10,})/);
+    const vidMatch = rawUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+
+    if (!plMatch && !vidMatch) {
+      return res.status(400).json({ success: false, message: "Please paste a valid YouTube playlist or video URL." });
+    }
+
+    let ids = [];
+    let playlistTitle = "";
+
+    if (plMatch) {
+      const plId = plMatch[1];
+      const pageRes = await fetch(`https://www.youtube.com/playlist?list=${encodeURIComponent(plId)}`, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+          "Accept-Language": "en-US,en;q=0.9"
+        }
+      });
+      const html = await pageRes.text();
+      const titleMatch = html.match(/<title>(.*?)<\/title>/i);
+      if (titleMatch) playlistTitle = titleMatch[1].replace(/\s*-\s*YouTube\s*$/i, "").trim();
+      const m = html.match(/var ytInitialData = (\{.*?\});<\/script>/s);
+      if (m) {
+        ids = [...new Set([...m[1].matchAll(/"videoId":"([a-zA-Z0-9_-]{11})"/g)].map((x) => x[1]))];
+      }
+      if (!ids.length) {
+        return res.status(400).json({ success: false, message: "Could not read videos from this playlist. Make sure it is Public or Unlisted." });
+      }
+    } else if (vidMatch) {
+      ids = [vidMatch[1]];
+    }
+
+    if (reverse) ids = ids.reverse();
+
+    const practiceMap = {
+      Listening: { url: "/cambridge-listening", label: "Practice Listening →" },
+      Reading: { url: "/cambridge-reading", label: "Practice Reading →" },
+      Writing: { url: "/cambridge-writing", label: "Practice Writing →" },
+      Speaking: { url: "/speaking", label: "Try AI Speaking Test →" }
+    };
+
+    const prefix = "imp-" + Date.now().toString(36) + "-";
+    const lessons = [];
+    let detectedAuthor = "";
+
+    // Fetch titles in small batches so we stay fast & gentle
+    for (let i = 0; i < ids.length; i += 8) {
+      const batch = ids.slice(i, i + 8);
+      const batchRes = await Promise.all(
+        batch.map(async (id, bIdx) => {
+          const idx = i + bIdx;
+          let title = `Lesson ${idx + 1}`;
+          let author = "";
+          try {
+            const oRes = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${id}&format=json`);
+            if (oRes.ok) {
+              const o = await oRes.json();
+              title = String(o.title || title).trim();
+              author = String(o.author_name || "").trim();
+              if (!detectedAuthor && author) detectedAuthor = author;
+            }
+          } catch (e) {}
+
+          const tl = title.toLowerCase();
+          let lessonSkill = skill;
+          if (skill === "Full Course") {
+            if (tl.includes("listening")) lessonSkill = "Listening";
+            else if (tl.includes("reading")) lessonSkill = "Reading";
+            else if (tl.includes("writing") || tl.includes("essay")) lessonSkill = "Writing";
+            else if (tl.includes("speaking") || tl.includes("cue card")) lessonSkill = "Speaking";
+          }
+          const pm = practiceMap[lessonSkill] || { url: "/mocks", label: "Take Full Mock Test →" };
+
+          return {
+            id: `${prefix}${idx + 1}`,
+            title,
+            skill: lessonSkill,
+            lang,
+            duration: `Lesson ${idx + 1}`,
+            instructor: author || "YouTube",
+            summary: `Lesson ${idx + 1} — watch directly inside IELTS Mockpoint and practice right away.`,
+            tips: ["Pause to take quick notes.", "Mark complete when finished to track progress."],
+            practiceUrl: pm.url,
+            practiceLabel: pm.label,
+            ytUrl: `https://www.youtube.com/watch?v=${id}`
+          };
+        })
+      );
+      lessons.push(...batchRes);
+    }
+
+    const firstThumb = ids.length ? `https://i.ytimg.com/vi/${ids[0]}/hqdefault.jpg` : "";
+    return res.json({
+      success: true,
+      count: lessons.length,
+      playlistTitle,
+      author: detectedAuthor,
+      thumbnail: firstThumb,
+      lessons
+    });
+  } catch (err) {
+    console.error("YouTube playlist import error:", err);
+    return res.status(500).json({ success: false, message: err.message || "Import failed." });
+  }
+});
 
 if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
   webpush.setVapidDetails(
@@ -4294,10 +4546,89 @@ router.post("/push/subscribe", async (req, res) => {
   }
 });
 
+function getBdDayStartUtc(date = new Date()) {
+  const bdOffsetMs = 6 * 60 * 60 * 1000;
+  const bdNow = new Date(date.getTime() + bdOffsetMs);
+  const bdMidnight = Date.UTC(bdNow.getUTCFullYear(), bdNow.getUTCMonth(), bdNow.getUTCDate());
+  return new Date(bdMidnight - bdOffsetMs);
+}
+
 router.get("/admin/push/stats", requireAdminAuth, async (req, res) => {
   try {
-    const count = await PushSubscription.countDocuments({});
-    return res.json({ success: true, count });
+    const bdOffsetMs = 6 * 60 * 60 * 1000;
+    const todayStart = getBdDayStartUtc(new Date());
+    const yesterdayStart = new Date(todayStart.getTime() - 24 * 60 * 60 * 1000);
+    const last7dStart = new Date(todayStart.getTime() - 6 * 24 * 60 * 60 * 1000);
+
+    const range = String(req.query.range || "7d").toLowerCase();
+    let filterStart = null;
+    let filterEnd = null;
+
+    if (range === "today") {
+      filterStart = todayStart;
+      filterEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
+    } else if (range === "yesterday") {
+      filterStart = yesterdayStart;
+      filterEnd = todayStart;
+    } else if (range === "7d") {
+      filterStart = last7dStart;
+      filterEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
+    } else if (range === "30d") {
+      filterStart = new Date(todayStart.getTime() - 29 * 24 * 60 * 60 * 1000);
+      filterEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
+    } else if (range === "custom") {
+      const fromStr = String(req.query.from || "").trim();
+      const toStr = String(req.query.to || "").trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(fromStr)) {
+        const [y, m, d] = fromStr.split("-").map(Number);
+        filterStart = new Date(Date.UTC(y, m - 1, d) - bdOffsetMs);
+      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(toStr)) {
+        const [y, m, d] = toStr.split("-").map(Number);
+        filterEnd = new Date(Date.UTC(y, m - 1, d + 1) - bdOffsetMs);
+      }
+    }
+
+    const dateQuery = {};
+    if (filterStart && filterEnd) dateQuery.createdAt = { $gte: filterStart, $lt: filterEnd };
+    else if (filterStart) dateQuery.createdAt = { $gte: filterStart };
+    else if (filterEnd) dateQuery.createdAt = { $lt: filterEnd };
+
+    const [
+      count,
+      todayCount,
+      yesterdayCount,
+      last7dCount,
+      rangeSubscribers,
+      logs
+    ] = await Promise.all([
+      PushSubscription.countDocuments({}),
+      PushSubscription.countDocuments({ createdAt: { $gte: todayStart } }),
+      PushSubscription.countDocuments({ createdAt: { $gte: yesterdayStart, $lt: todayStart } }),
+      PushSubscription.countDocuments({ createdAt: { $gte: last7dStart } }),
+      PushSubscription.countDocuments(dateQuery),
+      PushLog.find(dateQuery).sort({ createdAt: -1 }).limit(100).lean()
+    ]);
+
+    const rangeAlertsSent = logs.length;
+    const rangeDelivered = logs.reduce((acc, l) => acc + (Number(l.sent) || 0), 0);
+    const rangeFailed = logs.reduce((acc, l) => acc + (Number(l.failed) || 0), 0);
+    const rangeRemoved = logs.reduce((acc, l) => acc + (Number(l.removed) || 0), 0);
+
+    return res.json({
+      success: true,
+      count,
+      todayCount,
+      yesterdayCount,
+      last7dCount,
+      range,
+      rangeSubscribers,
+      rangeAlertsSent,
+      rangeDelivered,
+      rangeFailed,
+      rangeRemoved,
+      logs
+    });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }
@@ -4347,6 +4678,21 @@ router.post("/admin/push/send", requireAdminAuth, async (req, res) => {
 
     if (staleEndpoints.length) {
       await PushSubscription.deleteMany({ endpoint: { $in: staleEndpoints } });
+    }
+
+    try {
+      await PushLog.create({
+        title,
+        body,
+        url,
+        total: subs.length,
+        sent,
+        failed,
+        removed,
+        source: "manual"
+      });
+    } catch (logErr) {
+      console.error("PushLog save warning:", logErr.message);
     }
 
     return res.json({ success: true, total: subs.length, sent, removed, failed });

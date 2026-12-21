@@ -713,6 +713,7 @@ h1, h2, h3, h4, .brand-font {
   <a href="#builders" data-sec="builders" onclick="return switchAdminSection('builders')" class="sidebar-link"><i class="fa fa-toolbox"></i> <span>Content &amp; Builders</span></a>
   <a href="#candidates" data-sec="candidates" onclick="return switchAdminSection('candidates')" class="sidebar-link"><i class="fa fa-users-gear"></i> <span>Candidate Accounts</span></a>
   <a href="#notifications" data-sec="notifications" onclick="return switchAdminSection('notifications')" class="sidebar-link"><i class="fa fa-bell"></i> <span>Push &amp; Email Broadcast</span></a>
+  <a href="#courses" data-sec="courses" onclick="return switchAdminSection('courses')" class="sidebar-link"><i class="fa fa-graduation-cap"></i> <span>Preparation Courses</span></a>
 
   <div class="nav-group-title">Monitoring</div>
   <a href="/admin/live-oversight" class="sidebar-link"><i class="fa fa-tower-broadcast"></i> <span>Live Website Oversight</span></a>
@@ -1204,6 +1205,81 @@ h1, h2, h3, h4, .brand-font {
         </div>
       </div>
       <div id="pushResultBox" class="mt-2 small"></div>
+
+      <!-- Push Analytics & Delivery History -->
+      <div class="mt-3 pt-3 border-top">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+          <div class="d-flex flex-wrap gap-2">
+            <span class="badge bg-light text-dark border px-3 py-2">Total: <strong id="pushStatTotal">--</strong></span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">Today: <strong id="pushStatToday">--</strong></span>
+            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-3 py-2">Yesterday: <strong id="pushStatYesterday">--</strong></span>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">Last 7d: <strong id="pushStat7d">--</strong></span>
+          </div>
+          <div class="d-flex align-items-center flex-wrap gap-1">
+            <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2 push-range-btn" data-range="today" onclick="setPushRange('today')">Today</button>
+            <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2 push-range-btn" data-range="yesterday" onclick="setPushRange('yesterday')">Yesterday</button>
+            <button type="button" class="btn btn-primary btn-sm py-1 px-2 push-range-btn active" data-range="7d" onclick="setPushRange('7d')">7 Days</button>
+            <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2 push-range-btn" data-range="30d" onclick="setPushRange('30d')">30 Days</button>
+            <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2 push-range-btn" data-range="all" onclick="setPushRange('all')">All</button>
+            <button type="button" class="btn btn-outline-primary btn-sm py-1 px-2 push-range-btn" data-range="custom" onclick="togglePushCustomRange()">Custom</button>
+          </div>
+        </div>
+
+        <div id="pushCustomRangeWrap" class="d-none mb-3 p-2 bg-light border rounded-3">
+          <div class="d-flex align-items-center flex-wrap gap-2">
+            <label class="small fw-bold mb-0">From:</label>
+            <input type="date" id="pushFromDate" class="form-control form-control-sm" style="width:auto;">
+            <label class="small fw-bold mb-0">To:</label>
+            <input type="date" id="pushToDate" class="form-control form-control-sm" style="width:auto;">
+            <button type="button" class="btn btn-primary btn-sm px-3" onclick="applyPushCustomRange()">Apply</button>
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-3">
+            <div class="p-2 px-3 rounded-3 bg-light border">
+              <div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">New Allowed</div>
+              <div class="fs-5 fw-bold" style="color:var(--navy);" id="pushRangeSubs">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="p-2 px-3 rounded-3 bg-light border">
+              <div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Alerts Sent</div>
+              <div class="fs-5 fw-bold text-primary" id="pushRangeCampaigns">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="p-2 px-3 rounded-3 bg-light border">
+              <div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Delivered</div>
+              <div class="fs-5 fw-bold text-success" id="pushRangeDelivered">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="p-2 px-3 rounded-3 bg-light border">
+              <div class="text-muted" style="font-size:11px;font-weight:700;text-transform:uppercase;">Failed / Expired</div>
+              <div class="fs-5 fw-bold text-danger" id="pushRangeFailed">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive" style="max-height:240px;overflow:auto;">
+          <table class="table table-sm table-hover align-middle mb-0" style="font-size:0.83rem;">
+            <thead class="table-light sticky-top">
+              <tr>
+                <th>Date &amp; Time (BD)</th>
+                <th>Title &amp; Message</th>
+                <th>URL</th>
+                <th class="text-center">Delivered</th>
+                <th class="text-center">Failed</th>
+                <th class="text-center">Removed</th>
+              </tr>
+            </thead>
+            <tbody id="pushLogsTbody">
+              <tr><td colspan="6" class="text-center text-muted py-3">Loading push history...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <!-- Bottom: Smart Email Campaign Studio (Composer + Live Gmail Preview) -->
@@ -1366,18 +1442,257 @@ h1, h2, h3, h4, .brand-font {
       </div>
     </div>
   </section>
+
+  <!-- SECTION 6: PREPARATION COURSES MANAGER -->
+  <section id="sec-courses" class="admin-sec d-none">
+    <div class="cand-shell mb-4">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-3 border-bottom">
+        <div class="d-flex align-items-center gap-2">
+          <div class="cand-hero-icon" style="width:42px;height:42px;font-size:1rem;background:linear-gradient(135deg,#0b2b52,#1565c9);"><i class="fa fa-graduation-cap"></i></div>
+          <div>
+            <h5 class="fw-bold mb-0" style="color:var(--navy);">Preparation Courses Manager</h5>
+            <small class="text-muted">Add/edit free playlists, authorized courses, or affiliate links shown on <code>/courses</code></small>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="/courses" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill px-3"><i class="fa fa-arrow-up-right-from-square me-1"></i> Preview /courses</a>
+          <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold" onclick="resetCourseForm()"><i class="fa fa-plus me-1"></i> New Course</button>
+        </div>
+      </div>
+
+      <!-- Add / Edit Form -->
+      <form id="adminCourseForm" onsubmit="saveAdminCourse(event)" class="p-3 rounded-3 bg-light border mb-4">
+        <input type="hidden" id="cEditId" value="">
+        <div class="row g-2">
+          <div class="col-md-5">
+            <label class="form-label small fw-bold mb-1">Course Title *</label>
+            <input type="text" id="cTitle" class="form-control form-control-sm" required placeholder="e.g. IELTS Writing Task 2 Masterclass">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold mb-1">Instructor / Channel</label>
+            <input type="text" id="cInstructor" class="form-control form-control-sm" placeholder="e.g. Udemy / IELTS Liz">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold mb-1">Skill</label>
+            <select id="cSkill" class="form-select form-select-sm">
+              <option>Full Course</option>
+              <option>Listening</option>
+              <option>Reading</option>
+              <option>Writing</option>
+              <option>Speaking</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold mb-1">Language</label>
+            <select id="cLang" class="form-select form-select-sm">
+              <option>English</option>
+              <option>Bangla</option>
+              <option>Hindi / Urdu</option>
+            </select>
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label small fw-bold mb-1">Type</label>
+            <select id="cType" class="form-select form-select-sm">
+              <option value="free">Free</option>
+              <option value="paid">Paid / Affiliate</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold mb-1">Price Label</label>
+            <input type="text" id="cPriceLabel" class="form-control form-control-sm" placeholder="Free or $9.99 / ৳499">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold mb-1">Price Subtext</label>
+            <input type="text" id="cPriceSub" class="form-control form-control-sm" placeholder="e.g. Lifetime access">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold mb-1">Level</label>
+            <input type="text" id="cLevel" class="form-control form-control-sm" placeholder="Band 5.5 → 8.0">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold mb-1">Badge Text</label>
+            <input type="text" id="cBadge" class="form-control form-control-sm" placeholder="TOP PICK / FREE">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold mb-1">Card Theme</label>
+            <select id="cGrad" class="form-select form-select-sm">
+              <option value="g-navy">Navy Blue</option>
+              <option value="g-red">Red Glow</option>
+              <option value="g-emerald">Emerald Green</option>
+              <option value="g-indigo">Indigo</option>
+              <option value="g-teal">Teal</option>
+              <option value="g-amber">Amber Gold</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small fw-bold mb-1">Course / Affiliate / YouTube URL *</label>
+            <div class="input-group input-group-sm">
+              <input type="url" id="cUrl" class="form-control" placeholder="https://www.youtube.com/playlist?list=... or Udemy link">
+              <button type="button" class="btn btn-outline-danger fw-bold" id="btnImportYt" onclick="importYouTubePlaylist()">
+                <i class="fa-brands fa-youtube me-1"></i> Import Videos
+              </button>
+            </div>
+            <div class="d-flex align-items-center justify-content-between mt-1">
+              <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="cReverseImport">
+                <label class="form-check-label text-muted" style="font-size:11px;" for="cReverseImport">Reverse order (if newest lesson is first)</label>
+              </div>
+              <span class="small fw-bold text-success" id="cLessonsBadge"></span>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold mb-1">Thumbnail Image URL (R2 or auto YouTube)</label>
+            <input type="url" id="cThumb" class="form-control form-control-sm" placeholder="https://pub-...r2.dev/course-thumb.jpg (auto-filled on YT import)">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold mb-1">Short Description</label>
+            <input type="text" id="cDesc" class="form-control form-control-sm" placeholder="Brief summary shown on the course card">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold mb-1">Sort Order</label>
+            <input type="number" id="cSort" class="form-control form-control-sm" value="10">
+          </div>
+
+          <div class="col-12 d-flex align-items-center justify-content-between flex-wrap gap-2 mt-2">
+            <div class="d-flex gap-3">
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="cFeatured">
+                <label class="form-check-label small fw-bold" for="cFeatured">Featured (Top Pick)</label>
+              </div>
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="cActive" checked>
+                <label class="form-check-label small fw-bold" for="cActive">Visible on /courses</label>
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm px-3" onclick="resetCourseForm()">Clear</button>
+              <button type="submit" class="btn btn-success btn-sm px-4 fw-bold" id="btnSaveCourse"><i class="fa fa-floppy-disk me-1"></i> Save Course</button>
+            </div>
+          </div>
+        </div>
+        <div id="courseFormMsg" class="small mt-2"></div>
+      </form>
+
+      <!-- Admin Courses Table -->
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0" style="font-size:0.84rem;">
+          <thead class="table-light">
+            <tr>
+              <th>Title &amp; Instructor</th>
+              <th>Skill / Lang</th>
+              <th>Price</th>
+              <th class="text-center">Clicks</th>
+              <th class="text-center">Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminCoursesTbody">
+            <tr><td colspan="6" class="text-center text-muted py-4">Click to load courses from database...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="small text-muted mt-2">
+        <i class="fa fa-circle-info me-1 text-primary"></i> All courses (including English 40, Bangla 25, Hindi 35 playlists) are stored in MongoDB — you can <strong>Add, Edit, Hide, Feature, Delete</strong> and track <strong>Clicks</strong> right here.
+      </div>
+    </div>
+  </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 // --- Server-Side Session Authentication Logic ---
+let _pushRange = '7d';
+let _pushFrom = '';
+let _pushTo = '';
+
+function updatePushRangeButtons(active) {
+  document.querySelectorAll('.push-range-btn').forEach(btn => {
+    const isAct = btn.dataset.range === active;
+    btn.classList.toggle('btn-primary', isAct);
+    btn.classList.toggle('active', isAct);
+    btn.classList.toggle('btn-outline-primary', !isAct);
+  });
+}
+
+function setPushRange(range) {
+  _pushRange = range;
+  const cw = document.getElementById('pushCustomRangeWrap');
+  if (cw) cw.classList.toggle('d-none', range !== 'custom');
+  updatePushRangeButtons(range);
+  loadPushStats();
+}
+
+function togglePushCustomRange() {
+  const cw = document.getElementById('pushCustomRangeWrap');
+  if (!cw) return;
+  cw.classList.toggle('d-none');
+  if (!cw.classList.contains('d-none')) {
+    const todayStr = new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10);
+    const f = document.getElementById('pushFromDate');
+    const t = document.getElementById('pushToDate');
+    if (f && !f.value) f.value = _pushFrom || todayStr;
+    if (t && !t.value) t.value = _pushTo || todayStr;
+    updatePushRangeButtons('custom');
+  }
+}
+
+function applyPushCustomRange() {
+  _pushFrom = document.getElementById('pushFromDate')?.value || '';
+  _pushTo = document.getElementById('pushToDate')?.value || '';
+  _pushRange = 'custom';
+  updatePushRangeButtons('custom');
+  loadPushStats();
+}
+
+function escPushHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 async function loadPushStats() {
   try {
-    const res = await fetch('/api/admin/push/stats', { credentials: 'same-origin' });
+    let url = `/api/admin/push/stats?range=${encodeURIComponent(_pushRange)}`;
+    if (_pushRange === 'custom') {
+      if (_pushFrom) url += `&from=${encodeURIComponent(_pushFrom)}`;
+      if (_pushTo) url += `&to=${encodeURIComponent(_pushTo)}`;
+    }
+    const res = await fetch(url, { credentials: 'same-origin' });
     const d = await res.json();
     if (d && d.success) {
       const el = document.getElementById('pushSubCount');
       if (el) el.textContent = (d.count || 0) + ' Subscribers';
+      const setTxt = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
+      setTxt('pushStatTotal', d.count || 0);
+      setTxt('pushStatToday', '+' + (d.todayCount || 0));
+      setTxt('pushStatYesterday', '+' + (d.yesterdayCount || 0));
+      setTxt('pushStat7d', '+' + (d.last7dCount || 0));
+      setTxt('pushRangeSubs', d.rangeSubscribers || 0);
+      setTxt('pushRangeCampaigns', d.rangeAlertsSent || 0);
+      setTxt('pushRangeDelivered', d.rangeDelivered || 0);
+      setTxt('pushRangeFailed', `${d.rangeFailed || 0} / ${d.rangeRemoved || 0}`);
+
+      const tbody = document.getElementById('pushLogsTbody');
+      if (tbody) {
+        const logs = Array.isArray(d.logs) ? d.logs : [];
+        if (!logs.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">No push alerts sent in this date range yet.</td></tr>';
+        } else {
+          tbody.innerHTML = logs.map(l => {
+            const dt = l.createdAt
+              ? new Date(l.createdAt).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+              : '-';
+            return `<tr>
+              <td class="text-nowrap text-muted">${escPushHtml(dt)}</td>
+              <td><div class="fw-bold" style="color:var(--navy);">${escPushHtml(l.title)}</div><div class="text-muted small">${escPushHtml(l.body)}</div></td>
+              <td class="text-nowrap"><code class="small">${escPushHtml(l.url || '/daily-exams')}</code></td>
+              <td class="text-center"><span class="badge bg-success-subtle text-success">${Number(l.sent) || 0} / ${Number(l.total) || 0}</span></td>
+              <td class="text-center">${Number(l.failed) || 0}</td>
+              <td class="text-center text-muted">${Number(l.removed) || 0}</td>
+            </tr>`;
+          }).join('');
+        }
+      }
     }
   } catch (e) {}
 }
@@ -2018,15 +2333,228 @@ async function saveSystemSettings() {
 }
 
 function switchAdminSection(sec) {
-  const valid = ['overview', 'access', 'builders', 'candidates', 'notifications'];
+  const valid = ['overview', 'access', 'builders', 'candidates', 'notifications', 'courses'];
   const target = valid.includes(sec) ? sec : 'overview';
   document.querySelectorAll('.admin-sec').forEach(el => el.classList.add('d-none'));
   const activeEl = document.getElementById('sec-' + target);
   if (activeEl) activeEl.classList.remove('d-none');
   document.querySelectorAll('.sidebar-link[data-sec]').forEach(a => a.classList.toggle('active', a.getAttribute('data-sec') === target));
   if (target === 'notifications') { loadPushStats(); loadBroadcastAudiences(); updateBcPreview(); }
+  if (target === 'courses') { loadAdminCourses(); }
   try { history.replaceState(null, '', '#' + target); } catch (e) {}
   return false;
+}
+
+// ===== Admin Preparation Courses Manager =====
+let _adminCoursesCache = [];
+let _cPendingLessons = [];
+
+function updateLessonsBadge() {
+  const b = document.getElementById('cLessonsBadge');
+  if (!b) return;
+  b.textContent = _cPendingLessons.length ? `✓ ${_cPendingLessons.length} videos ready (Theater Player)` : '';
+}
+
+async function importYouTubePlaylist() {
+  const url = document.getElementById('cUrl').value.trim();
+  const msg = document.getElementById('courseFormMsg');
+  const btn = document.getElementById('btnImportYt');
+  if (!url) {
+    msg.innerHTML = '<div class="alert alert-warning py-1 mb-0">Paste a YouTube playlist or video URL first.</div>';
+    return;
+  }
+  btn.disabled = true;
+  const oldHtml = btn.innerHTML;
+  btn.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i> Importing...';
+  msg.innerHTML = '<div class="text-muted">Fetching all video titles from YouTube... (takes 3–10 seconds)</div>';
+  try {
+    const res = await fetch('/api/admin/courses/import-youtube-playlist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        url,
+        skill: document.getElementById('cSkill').value,
+        lang: document.getElementById('cLang').value,
+        reverse: document.getElementById('cReverseImport').checked
+      })
+    });
+    const d = await res.json();
+    if (d && d.success && Array.isArray(d.lessons) && d.lessons.length) {
+      _cPendingLessons = d.lessons;
+      updateLessonsBadge();
+      if (!document.getElementById('cTitle').value.trim() && d.playlistTitle) {
+        document.getElementById('cTitle').value = d.playlistTitle;
+      }
+      if (!document.getElementById('cInstructor').value.trim() && d.author) {
+        document.getElementById('cInstructor').value = d.author;
+      }
+      if (!document.getElementById('cThumb').value.trim() && d.thumbnail) {
+        document.getElementById('cThumb').value = d.thumbnail;
+      }
+      document.getElementById('cType').value = 'free';
+      if (!document.getElementById('cPriceLabel').value.trim()) document.getElementById('cPriceLabel').value = 'Free';
+      document.getElementById('cPriceSub').value = `${d.count} lessons in player`;
+      if (!document.getElementById('cBadge').value.trim()) document.getElementById('cBadge').value = `${d.count} VIDEOS · FREE`;
+      msg.innerHTML = `<div class="alert alert-success py-1 mb-0">Imported <strong>${d.count} videos</strong>! Now click <strong>Save Course</strong> to publish all of them into the Theater Player.</div>`;
+    } else {
+      msg.innerHTML = `<div class="alert alert-danger py-1 mb-0">${escCourseHtml(d.message || 'Could not import playlist.')}</div>`;
+    }
+  } catch (err) {
+    msg.innerHTML = `<div class="alert alert-danger py-1 mb-0">${escCourseHtml(err.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = oldHtml;
+  }
+}
+
+function escCourseHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function resetCourseForm() {
+  document.getElementById('cEditId').value = '';
+  document.getElementById('cTitle').value = '';
+  document.getElementById('cInstructor').value = '';
+  document.getElementById('cSkill').value = 'Full Course';
+  document.getElementById('cLang').value = 'English';
+  document.getElementById('cType').value = 'paid';
+  document.getElementById('cPriceLabel').value = '';
+  document.getElementById('cPriceSub').value = '';
+  document.getElementById('cLevel').value = '';
+  document.getElementById('cBadge').value = '';
+  document.getElementById('cGrad').value = 'g-navy';
+  document.getElementById('cUrl').value = '';
+  document.getElementById('cThumb').value = '';
+  document.getElementById('cDesc').value = '';
+  document.getElementById('cSort').value = '10';
+  document.getElementById('cFeatured').checked = false;
+  document.getElementById('cActive').checked = true;
+  document.getElementById('cReverseImport').checked = false;
+  _cPendingLessons = [];
+  updateLessonsBadge();
+  document.getElementById('btnSaveCourse').innerHTML = '<i class="fa fa-floppy-disk me-1"></i> Save Course';
+  document.getElementById('courseFormMsg').innerHTML = '';
+}
+
+async function loadAdminCourses() {
+  const tbody = document.getElementById('adminCoursesTbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Loading courses...</td></tr>';
+  try {
+    const res = await fetch('/api/admin/courses', { credentials: 'same-origin' });
+    const d = await res.json();
+    _adminCoursesCache = (d && d.success && Array.isArray(d.courses)) ? d.courses : [];
+    if (!_adminCoursesCache.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No custom courses added yet. Use the form above to add Udemy / affiliate / authorized courses!</td></tr>';
+      return;
+    }
+    tbody.innerHTML = _adminCoursesCache.map(c => `
+      <tr>
+        <td>
+          <div class="fw-bold" style="color:var(--navy);">${escCourseHtml(c.title)} ${c.featured ? '<span class="badge bg-danger ms-1">Featured</span>' : ''}</div>
+          <div class="text-muted small">${escCourseHtml(c.instructor)}</div>
+        </td>
+        <td><span class="badge bg-primary-subtle text-primary">${escCourseHtml(c.skill)}</span> <span class="badge bg-light text-dark border">${escCourseHtml(c.lang)}</span></td>
+        <td><strong>${escCourseHtml(c.priceLabel || (c.type === 'paid' ? 'Paid' : 'Free'))}</strong></td>
+        <td class="text-center"><span class="badge bg-info-subtle text-info-emphasis px-2">${Number(c.clicks) || 0}</span></td>
+        <td class="text-center">${c.isActive ? '<span class="badge bg-success-subtle text-success">Live</span>' : '<span class="badge bg-secondary-subtle text-secondary">Hidden</span>'}</td>
+        <td class="text-end text-nowrap">
+          <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" onclick="editAdminCourse('${escCourseHtml(c._id)}')">Edit</button>
+          <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 ms-1" onclick="deleteAdminCourse('${escCourseHtml(c._id)}')">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger py-3">Failed to load courses.</td></tr>';
+  }
+}
+
+function editAdminCourse(id) {
+  const c = _adminCoursesCache.find(x => String(x._id) === String(id));
+  if (!c) return;
+  document.getElementById('cEditId').value = c._id;
+  document.getElementById('cTitle').value = c.title || '';
+  document.getElementById('cInstructor').value = c.instructor || '';
+  document.getElementById('cSkill').value = c.skill || 'Full Course';
+  document.getElementById('cLang').value = c.lang || 'English';
+  document.getElementById('cType').value = c.type || 'free';
+  document.getElementById('cPriceLabel').value = c.priceLabel || '';
+  document.getElementById('cPriceSub').value = c.priceSub || '';
+  document.getElementById('cLevel').value = c.level || '';
+  document.getElementById('cBadge').value = c.badge || '';
+  document.getElementById('cGrad').value = c.grad || 'g-navy';
+  document.getElementById('cUrl').value = c.url || '';
+  document.getElementById('cThumb').value = c.thumbnail || '';
+  document.getElementById('cDesc').value = c.desc || '';
+  document.getElementById('cSort').value = c.sortOrder ?? 10;
+  document.getElementById('cFeatured').checked = Boolean(c.featured);
+  document.getElementById('cActive').checked = c.isActive !== false;
+  _cPendingLessons = Array.isArray(c.lessons) ? c.lessons : [];
+  updateLessonsBadge();
+  document.getElementById('btnSaveCourse').innerHTML = '<i class="fa fa-check me-1"></i> Update Course';
+  document.getElementById('adminCourseForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function saveAdminCourse(e) {
+  e.preventDefault();
+  const id = document.getElementById('cEditId').value;
+  const msg = document.getElementById('courseFormMsg');
+  const btn = document.getElementById('btnSaveCourse');
+  const payload = {
+    title: document.getElementById('cTitle').value.trim(),
+    instructor: document.getElementById('cInstructor').value.trim(),
+    skill: document.getElementById('cSkill').value,
+    lang: document.getElementById('cLang').value,
+    type: document.getElementById('cType').value,
+    priceLabel: document.getElementById('cPriceLabel').value.trim(),
+    priceSub: document.getElementById('cPriceSub').value.trim(),
+    level: document.getElementById('cLevel').value.trim(),
+    badge: document.getElementById('cBadge').value.trim(),
+    grad: document.getElementById('cGrad').value,
+    url: document.getElementById('cUrl').value.trim(),
+    thumbnail: document.getElementById('cThumb').value.trim(),
+    desc: document.getElementById('cDesc').value.trim(),
+    sortOrder: Number(document.getElementById('cSort').value || 10),
+    featured: document.getElementById('cFeatured').checked,
+    isActive: document.getElementById('cActive').checked,
+    inTheater: _cPendingLessons.length > 0,
+    lessonCountLabel: _cPendingLessons.length ? `${_cPendingLessons.length} Video Lessons` : '',
+    lessons: _cPendingLessons
+  };
+  btn.disabled = true;
+  try {
+    const res = await fetch(id ? '/api/admin/courses/' + encodeURIComponent(id) : '/api/admin/courses', {
+      method: id ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(payload)
+    });
+    const d = await res.json();
+    if (d && d.success) {
+      resetCourseForm();
+      msg.innerHTML = '<div class="alert alert-success py-1 mb-0">Course saved and live on /courses!</div>';
+      loadAdminCourses();
+    } else {
+      msg.innerHTML = `<div class="alert alert-danger py-1 mb-0">${escCourseHtml(d.message || 'Could not save course.')}</div>`;
+    }
+  } catch (err) {
+    msg.innerHTML = `<div class="alert alert-danger py-1 mb-0">${escCourseHtml(err.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function deleteAdminCourse(id) {
+  if (!confirm('Delete this course from /courses?')) return;
+  try {
+    const res = await fetch('/api/admin/courses/' + encodeURIComponent(id), {
+      method: 'DELETE',
+      credentials: 'same-origin'
+    });
+    const d = await res.json();
+    if (d && d.success) loadAdminCourses();
+  } catch (e) {}
 }
 
 document.addEventListener('DOMContentLoaded', () => {

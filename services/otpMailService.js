@@ -112,8 +112,9 @@ async function sendOtpEmail(toEmail, name = "", otp, purpose = "register") {
     return { success: true, devMode: true };
   }
 
+  const fromAddress = process.env.EMAIL_FROM || process.env.EMAIL_USER;
   await transporter.sendMail({
-    from: `"IELTS Mockpoint" <${process.env.EMAIL_USER}>`,
+    from: `"IELTS Mockpoint" <${fromAddress}>`,
     to: toEmail,
     subject,
     text,

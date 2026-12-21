@@ -617,7 +617,7 @@ footer {
     <section class="show">
       <div class="kicker">Account help</div>
       <h1>Forgot your <span>password?</span> No problem.</h1>
-      <p class="lead">Enter your email and we will send you a secure link to choose a new password and get back to your practice.</p>
+      <p class="lead">Enter your email and we will send you a 6-digit verification code to choose a new password and get back to your practice.</p>
       <div class="floaters" aria-hidden="true">
         <div class="ring r1"></div><div class="ring r2"></div>
         <div class="core"><img src="Brandlogo.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><b>IM</b></div>
@@ -716,7 +716,7 @@ footer {
       </form>
 
       <div class="card-foot">Remembered it? <a href="login.html">Back to Login</a></div>
-      <div class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Reset links expire in 30 minutes</div>
+      <div class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Reset codes expire in 15 minutes</div>
     </div>
   </div>
 </main>
@@ -830,19 +830,194 @@ if(token){
   $('sub').textContent='Choose a new password for your account.';
 }
 
-/* ============ Step 1: reset link pathano ============ */
-$('forgotForm').addEventListener('submit',async(e)=>{
-  e.preventDefault();hideMsg();
-  const email=$('email').value.trim();
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showMsg("Please enter a valid email address.");return;}
-  const btn=$('forgotBtn'),label=btn.innerHTML;
-  btn.disabled=true;btn.innerHTML='<span class="spin"></span>Sending...';
-  try{
-    const {ok,data}=await postJSON('/auth/forgot',{email});
-    if(ok){showMsg(data.message||"Reset link sent. Please check your email.",true);}
-    else{showMsg(data.message||"Something went wrong. Please try again.");}
-  }catch(err){showMsg("Server connection failed. Please try again.");}
-  btn.disabled=false;btn.innerHTML=label;
+/* ============ Step 1: 6-digit reset OTP pathano ============ */
+let forgotEmail = '';
+let forgotTimerId = null;
+
+const otpDigits = Array.from(document.querySelectorAll('.f-otp'));
+
+function getForgotOtp() {
+  return otpDigits.map(el => el.value.trim()).join('');
+}
+
+function clearForgotOtp() {
+  otpDigits.forEach(el => {
+    el.value = '';
+    el.classList.remove('filled', 'shake');
+  });
+}
+
+function startForgotTimer(seconds = 60) {
+  if (forgotTimerId) clearInterval(forgotTimerId);
+  let remaining = seconds;
+  const wrap = $('forgotTimerWrap');
+  const val = $('forgotTimerVal');
+  const resendBtn = $('resendForgotOtpBtn');
+  wrap.style.display = '';
+  resendBtn.style.display = 'none';
+  const render = () => {
+    const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+    const s = String(remaining % 60).padStart(2, '0');
+    val.textContent = `${m}:${s}`;
+  };
+  render();
+  forgotTimerId = setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      clearInterval(forgotTimerId);
+      forgotTimerId = null;
+      wrap.style.display = 'none';
+      resendBtn.style.display = '';
+      return;
+    }
+    render();
+  }, 1000);
+}
+
+function showForgotStep1() {
+  if (forgotTimerId) { clearInterval(forgotTimerId); forgotTimerId = null; }
+  $('otpResetForm').style.display = 'none';
+  $('forgotForm').style.display = '';
+  $('ttl').textContent = 'Forgot Password?';
+  $('sub').textContent = "Enter your email and we'll send you a 6-digit code to reset your password.";
+  hideMsg();
+}
+
+function showForgotStep2(email) {
+  forgotEmail = email;
+  $('otpDisplayEmail').textContent = email;
+  $('forgotForm').style.display = 'none';
+  $('otpResetForm').style.display = '';
+  $('ttl').textContent = 'Verify Code & Reset';
+  $('sub').textContent = 'Enter the 6-digit code from your email and choose a new password.';
+  clearForgotOtp();
+  startForgotTimer(60);
+  setTimeout(() => otpDigits[0] && otpDigits[0].focus(), 100);
+}
+
+// OTP digit auto-advance, backspace & paste
+otpDigits.forEach((input, idx) => {
+  input.addEventListener('input', () => {
+    const clean = input.value.replace(/\D/g, '');
+    if (clean.length > 1) {
+      clean.slice(0, 6).split('').forEach((ch, i) => {
+        if (otpDigits[i]) {
+          otpDigits[i].value = ch;
+          otpDigits[i].classList.add('filled');
+        }
+      });
+      const focusIdx = Math.min(clean.length, otpDigits.length - 1);
+      otpDigits[focusIdx].focus();
+      return;
+    }
+    input.value = clean;
+    input.classList.toggle('filled', !!clean);
+    if (clean && idx < otpDigits.length - 1) otpDigits[idx + 1].focus();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Backspace' && !input.value && idx > 0) {
+      otpDigits[idx - 1].focus();
+    }
+  });
+  input.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+    if (!pasted) return;
+    pasted.split('').forEach((ch, i) => {
+      if (otpDigits[i]) {
+        otpDigits[i].value = ch;
+        otpDigits[i].classList.add('filled');
+      }
+    });
+    const focusIdx = Math.min(pasted.length, otpDigits.length - 1);
+    otpDigits[focusIdx].focus();
+  });
+});
+
+// Toggle OTP new password visibility
+$('toggleOtpPass').addEventListener('click', () => {
+  const p = $('otpNewPass'), p2 = $('otpNewPass2'), show = p.type === 'password';
+  p.type = show ? 'text' : 'password';
+  p2.type = show ? 'text' : 'password';
+  $('otpEyeOn').style.display = show ? 'none' : '';
+  $('otpEyeOff').style.display = show ? '' : 'none';
+});
+
+$('changeForgotEmailBtn').addEventListener('click', showForgotStep1);
+$('backToForgotBtn').addEventListener('click', showForgotStep1);
+
+$('forgotForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); hideMsg();
+  const email = $('email').value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showMsg("Please enter a valid email address.");
+    return;
+  }
+  const btn = $('forgotBtn'), label = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Sending...';
+  try {
+    const { ok, data } = await postJSON('/auth/forgot', { email });
+    if (ok) {
+      showForgotStep2(email);
+      showMsg(data.message || "A 6-digit reset code has been sent to your email.", true);
+    } else {
+      showMsg(data.message || "Something went wrong. Please try again.");
+    }
+  } catch (err) {
+    showMsg("Server connection failed. Please try again.");
+  }
+  btn.disabled = false; btn.innerHTML = label;
+});
+
+// Resend OTP
+$('resendForgotOtpBtn').addEventListener('click', async () => {
+  hideMsg();
+  const btn = $('resendForgotOtpBtn');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  try {
+    const { ok, data } = await postJSON('/auth/forgot', { email: forgotEmail });
+    if (ok) {
+      clearForgotOtp();
+      startForgotTimer(60);
+      showMsg(data.message || "A new 6-digit code has been sent.", true);
+    } else {
+      showMsg(data.message || "Could not resend code. Please wait a moment.");
+    }
+  } catch (err) {
+    showMsg("Server connection failed. Please try again.");
+  }
+  btn.disabled = false; btn.textContent = 'Resend Code';
+});
+
+/* ============ Step 2A: 6-digit OTP diye password reset ============ */
+$('otpResetForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); hideMsg();
+  const otp = getForgotOtp();
+  const p1 = $('otpNewPass').value;
+  const p2 = $('otpNewPass2').value;
+  if (!/^\d{6}$/.test(otp)) {
+    otpDigits.forEach(el => { if (!el.value) el.classList.add('shake'); });
+    setTimeout(() => otpDigits.forEach(el => el.classList.remove('shake')), 400);
+    showMsg("Please enter the complete 6-digit reset code.");
+    return;
+  }
+  if (p1.length < 4) { showMsg("Password must be at least 4 characters."); return; }
+  if (p1 !== p2) { showMsg("Passwords do not match."); return; }
+
+  const btn = $('verifyForgotOtpBtn'), label = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Resetting...';
+  try {
+    const { ok, data } = await postJSON('/auth/forgot/verify-otp', { email: forgotEmail, otp, password: p1 });
+    if (ok) {
+      showMsg(data.message || "Password updated! Redirecting to login...", true);
+      setTimeout(() => { window.location.href = '/login'; }, 1500);
+      return;
+    }
+    showMsg(data.message || "Invalid or expired reset code.");
+  } catch (err) {
+    showMsg("Server connection failed. Please try again.");
+  }
+  btn.disabled = false; btn.innerHTML = label;
 });
 
 /* ============ Step 2: notun password set kora ============ */

@@ -3371,6 +3371,10 @@ app.get(["/pricing", "/pricing.html"], (req, res) => {
   res.sendFile(path.join(__dirname, "FrontPage", "Frontend", "pricing.html"));
 });
 
+app.get(["/courses", "/courses.html", "/preparation", "/preparation.html"], (req, res) => {
+  res.sendFile(path.join(__dirname, "FrontPage", "Frontend", "courses.html"));
+});
+
 app.get(["/dashboard", "/student-dashboard", "/candidate-dashboard"], (req, res) => {
   res.sendFile(path.join(__dirname, "FrontPage", "Frontend", "dashboard.html"));
 });
@@ -3474,6 +3478,7 @@ app.get('/sitemap.xml', async (req, res) => {
       { url: '/recent-writing-tests', priority: '0.95', changefreq: 'daily', lastmod: today },
       { url: '/speaking', priority: '0.98', changefreq: 'daily', lastmod: today },
       { url: '/practice-hub', priority: '0.95', changefreq: 'daily', lastmod: today },
+      { url: '/courses', priority: '0.96', changefreq: 'daily', lastmod: today },
       { url: '/daily-exams', priority: '0.95', changefreq: 'daily', lastmod: today },
       { url: '/band-calculator', priority: '0.90', changefreq: 'weekly', lastmod: today },
       { url: '/listening-spelling-game', priority: '0.90', changefreq: 'weekly', lastmod: today },
