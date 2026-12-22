@@ -3236,8 +3236,8 @@ function renderCourses() {
     return true;
   });
 
-  const featured = filtered.filter(c => c.featured);
-  const regular = filtered.filter(c => !c.featured);
+  const featured = filtered.filter(c => c.type === 'paid');
+  const regular = filtered.filter(c => c.type !== 'paid');
 
   document.getElementById('resultCount').textContent = `Showing ${filtered.length} resource${filtered.length === 1 ? '' : 's'}`;
 
