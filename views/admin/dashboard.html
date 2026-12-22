@@ -1545,7 +1545,14 @@ h1, h2, h3, h4, .brand-font {
           </div>
           <div class="col-md-6">
             <label class="form-label small fw-bold mb-1">Thumbnail Image URL (R2 or auto YouTube)</label>
-            <input type="url" id="cThumb" class="form-control form-control-sm" placeholder="https://pub-...r2.dev/course-thumb.jpg (auto-filled on YT import)">
+            <div class="input-group input-group-sm">
+              <input type="url" id="cThumb" class="form-control" placeholder="https://pub-...r2.dev/course-thumb.jpg (auto-filled on upload)">
+              <label class="btn btn-outline-primary mb-0 fw-bold" style="cursor:pointer;">
+                <i class="fa fa-upload me-1"></i> Upload
+                <input type="file" id="cThumbFile" accept="image/*" class="d-none" onchange="uploadCourseThumbToR2(this)">
+              </label>
+            </div>
+            <div class="small text-muted" id="cThumbUploadStatus"></div>
           </div>
           <div class="col-md-4">
             <label class="form-label small fw-bold mb-1">Short Description</label>
@@ -1554,6 +1561,29 @@ h1, h2, h3, h4, .brand-font {
           <div class="col-md-2">
             <label class="form-label small fw-bold mb-1">Sort Order</label>
             <input type="number" id="cSort" class="form-control form-control-sm" value="10">
+          </div>
+
+          <!-- Direct R2 Video Uploader & Lesson Builder -->
+          <div class="col-12 mt-2">
+            <div class="p-3 rounded-3 bg-white border">
+              <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                <div>
+                  <h6 class="fw-bold mb-0 small" style="color:var(--navy);"><i class="fa fa-cloud-arrow-up text-primary me-1"></i> Direct R2 Video Uploader &amp; Lesson Manager</h6>
+                  <small class="text-muted">Upload your own/licensed MP4 videos straight to Cloudflare R2 — zero Oracle server load, auto-attached to this course with expiring signed playback.</small>
+                </div>
+                <label class="btn btn-primary btn-sm rounded-pill px-3 fw-bold mb-0" style="cursor:pointer;">
+                  <i class="fa fa-film me-1"></i> Upload Video(s) to R2
+                  <input type="file" id="cVideoFiles" accept="video/mp4,video/webm,video/quicktime" multiple class="d-none" onchange="uploadCourseVideosToR2(this)">
+                </label>
+              </div>
+              <div id="cVideoUploadProgress" class="d-none mb-2">
+                <div class="small fw-bold text-primary mb-1" id="cVideoUploadLabel">Uploading...</div>
+                <div class="progress" style="height:8px;">
+                  <div class="progress-bar progress-bar-striped progress-bar-animated" id="cVideoUploadBar" style="width:0%;"></div>
+                </div>
+              </div>
+              <div id="cLessonsListWrap" class="mt-2" style="max-height:240px;overflow:auto;"></div>
+            </div>
           </div>
 
           <div class="col-12 d-flex align-items-center justify-content-between flex-wrap gap-2 mt-2">
@@ -2599,8 +2629,174 @@ let _cPendingLessons = [];
 
 function updateLessonsBadge() {
   const b = document.getElementById('cLessonsBadge');
-  if (!b) return;
-  b.textContent = _cPendingLessons.length ? `✓ ${_cPendingLessons.length} videos ready (Theater Player)` : '';
+  if (b) {
+    b.textContent = _cPendingLessons.length ? `✓ ${_cPendingLessons.length} videos ready (Theater Player)` : '';
+  }
+  renderPendingLessonsEditor();
+}
+
+function renderPendingLessonsEditor() {
+  const wrap = document.getElementById('cLessonsListWrap');
+  if (!wrap) return;
+  if (!_cPendingLessons.length) {
+    wrap.innerHTML = '<div class="small text-muted py-2">No lessons attached yet. Upload MP4 videos to R2 above or use YouTube Import.</div>';
+    return;
+  }
+  wrap.innerHTML = _cPendingLessons.map((l, idx) => {
+    const srcBadge = l.r2Key
+      ? '<span class="badge bg-success-subtle text-success me-1">R2 Secure</span>'
+      : '<span class="badge bg-danger-subtle text-danger me-1">YouTube</span>';
+    return `<div class="d-flex align-items-center gap-2 py-1 border-bottom" style="font-size:0.8rem;">
+      <span class="fw-bold text-muted" style="min-width:24px;">${idx + 1}.</span>
+      ${srcBadge}
+      <input type="text" class="form-control form-control-sm py-0" value="${escCourseHtml(l.title)}" onchange="_cPendingLessons[${idx}].title=this.value.trim();" placeholder="Lesson title">
+      <select class="form-select form-select-sm py-0" style="width:120px;" onchange="_cPendingLessons[${idx}].skill=this.value;">
+        ${['Full Course','Listening','Reading','Writing','Speaking'].map(sk => `<option ${l.skill===sk?'selected':''}>${sk}</option>`).join('')}
+      </select>
+      <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1" onclick="movePendingLesson(${idx},-1)" title="Move up">↑</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1" onclick="movePendingLesson(${idx},1)" title="Move down">↓</button>
+      <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" onclick="removePendingLesson(${idx})" title="Remove">×</button>
+    </div>`;
+  }).join('');
+}
+
+function movePendingLesson(idx, dir) {
+  const next = idx + dir;
+  if (next < 0 || next >= _cPendingLessons.length) return;
+  const tmp = _cPendingLessons[idx];
+  _cPendingLessons[idx] = _cPendingLessons[next];
+  _cPendingLessons[next] = tmp;
+  updateLessonsBadge();
+}
+
+function removePendingLesson(idx) {
+  _cPendingLessons.splice(idx, 1);
+  updateLessonsBadge();
+}
+
+async function uploadCourseThumbToR2(input) {
+  const file = input && input.files && input.files[0];
+  if (!file) return;
+  const st = document.getElementById('cThumbUploadStatus');
+  st.textContent = 'Uploading thumbnail to R2...';
+  try {
+    const folder = (document.getElementById('cTitle').value || 'general').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'general';
+    const preRes = await fetch('/api/admin/r2/presign-upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ filename: file.name, kind: 'thumb', folder })
+    });
+    const pre = await preRes.json();
+    if (!pre || !pre.success) throw new Error(pre?.message || 'Presign failed');
+
+    const putRes = await fetch(pre.uploadUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': file.type || 'image/jpeg' },
+      body: file
+    });
+    if (!putRes.ok) throw new Error(`R2 upload failed (${putRes.status}). Check R2 bucket CORS settings.`);
+    if (pre.publicUrl) {
+      document.getElementById('cThumb').value = pre.publicUrl;
+      st.textContent = '✓ Thumbnail uploaded to R2!';
+    } else {
+      st.textContent = '✓ Uploaded (set R2_PUBLIC_URL in .env to auto-fill public link).';
+    }
+  } catch (err) {
+    st.textContent = '✗ ' + err.message;
+  } finally {
+    input.value = '';
+  }
+}
+
+async function uploadCourseVideosToR2(input) {
+  const files = Array.from((input && input.files) || []);
+  if (!files.length) return;
+  const progWrap = document.getElementById('cVideoUploadProgress');
+  const progLabel = document.getElementById('cVideoUploadLabel');
+  const progBar = document.getElementById('cVideoUploadBar');
+  progWrap.classList.remove('d-none');
+
+  const folder = (document.getElementById('cTitle').value || 'course-' + Date.now()).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'general';
+  const defaultSkill = document.getElementById('cSkill').value || 'Full Course';
+  const defaultLang = document.getElementById('cLang').value || 'English';
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const cleanTitle = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+    progLabel.textContent = `Uploading ${i + 1}/${files.length}: ${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)...`;
+    progBar.style.width = '5%';
+
+    try {
+      const preRes = await fetch('/api/admin/r2/presign-upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ filename: file.name, kind: 'video', folder })
+      });
+      const pre = await preRes.json();
+      if (!pre || !pre.success) throw new Error(pre?.message || 'Could not get upload URL');
+
+      await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', pre.uploadUrl, true);
+        xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable) {
+            const pct = Math.round((ev.loaded / ev.total) * 100);
+            progBar.style.width = pct + '%';
+            progLabel.textContent = `Uploading ${i + 1}/${files.length}: ${file.name} — ${pct}%`;
+          }
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) resolve();
+          else reject(new Error(`R2 rejected upload (${xhr.status}). Ensure CORS allows PUT from this origin.`));
+        };
+        xhr.onerror = () => reject(new Error('Network/CORS error uploading to R2. Add CORS rule to your R2 bucket.'));
+        xhr.send(file);
+      });
+
+      const tl = cleanTitle.toLowerCase();
+      let skill = defaultSkill;
+      if (tl.includes('listening')) skill = 'Listening';
+      else if (tl.includes('reading')) skill = 'Reading';
+      else if (tl.includes('writing')) skill = 'Writing';
+      else if (tl.includes('speaking')) skill = 'Speaking';
+
+      const practiceMap = {
+        Listening: { url: '/cambridge-listening', label: 'Practice Listening →' },
+        Reading: { url: '/cambridge-reading', label: 'Practice Reading →' },
+        Writing: { url: '/cambridge-writing', label: 'Practice Writing →' },
+        Speaking: { url: '/speaking', label: 'Try AI Speaking Test →' }
+      };
+      const pm = practiceMap[skill] || { url: '/mocks', label: 'Take Full Mock Test →' };
+
+      _cPendingLessons.push({
+        id: 'r2-' + Date.now().toString(36) + '-' + (i + 1),
+        title: cleanTitle,
+        skill,
+        lang: defaultLang,
+        duration: `Lesson ${_cPendingLessons.length + 1}`,
+        instructor: document.getElementById('cInstructor').value.trim() || 'IELTS Mockpoint',
+        summary: `${cleanTitle} — hosted securely on IELTS Mockpoint.`,
+        tips: ['Watch carefully and practice right after.', 'Mark complete when done to track your progress.'],
+        practiceUrl: pm.url,
+        practiceLabel: pm.label,
+        r2Key: pre.r2Key
+      });
+      updateLessonsBadge();
+    } catch (err) {
+      progLabel.textContent = `✗ Error on ${file.name}: ${err.message}`;
+      progBar.classList.add('bg-danger');
+      input.value = '';
+      return;
+    }
+  }
+
+  progBar.classList.remove('bg-danger');
+  progBar.style.width = '100%';
+  progLabel.textContent = `✓ Uploaded ${files.length} video(s) to R2! Now click Save Course.`;
+  input.value = '';
 }
 
 async function importYouTubePlaylist() {

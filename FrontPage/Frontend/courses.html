@@ -268,6 +268,14 @@
       box-shadow:0 18px 40px rgba(11,43,82,.26);
     }
     .player-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+    .player-frame video{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain;}
+    .wm-overlay{
+      position:absolute;pointer-events:none;z-index:5;user-select:none;-webkit-user-select:none;
+      font-family:'Sora',monospace;font-size:.76rem;font-weight:700;letter-spacing:.03em;
+      color:rgba(255,255,255,.32);text-shadow:0 1px 4px rgba(0,0,0,.65);
+      transition:top 3s ease,left 3s ease;padding:4px 8px;border-radius:6px;
+      background:rgba(0,0,0,.14);
+    }
     .player-placeholder{
       position:absolute;inset:0;padding:28px;
       display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;
@@ -1677,29 +1685,69 @@ function switchLessonTab(tab) {
   document.querySelectorAll('.lpanel').forEach(p => p.classList.toggle('active', p.id === `lpanel-${tab}`));
 }
 
+let _wmTimer = null;
+function startWatermarkDrift() {
+  if (_wmTimer) clearInterval(_wmTimer);
+  const move = () => {
+    const el = document.getElementById('r2Watermark');
+    if (!el) return;
+    el.style.top = (12 + Math.floor(Math.random() * 68)) + '%';
+    el.style.left = (6 + Math.floor(Math.random() * 58)) + '%';
+  };
+  move();
+  _wmTimer = setInterval(move, 6000);
+}
+
+async function loadR2Stream(courseSlug, lesson, frame) {
+  frame.innerHTML = '<div class="player-placeholder"><h3>Loading secure video stream...</h3><p>Verifying access and generating expiring link.</p></div>';
+  try {
+    const res = await fetch(`/api/courses/${encodeURIComponent(courseSlug)}/lessons/${encodeURIComponent(lesson.id)}/stream-url`, {
+      credentials: 'same-origin'
+    });
+    const d = await res.json();
+    if (!d || !d.success || !d.streamUrl) {
+      frame.innerHTML = `<div class="player-placeholder"><h3>${esc(d?.message || 'Access denied')}</h3><p>Please sign in or unlock this course to watch.</p></div>`;
+      return;
+    }
+    const wmText = esc(d.watermarkEmail || 'IELTS Mockpoint');
+    frame.innerHTML = `
+      <video src="${esc(d.streamUrl)}" controls controlsList="nodownload noplaybackrate" disablePictureInPicture playsinline oncontextmenu="return false;" autoplay></video>
+      <div class="wm-overlay" id="r2Watermark">${wmText}</div>
+    `;
+    startWatermarkDrift();
+  } catch (err) {
+    frame.innerHTML = '<div class="player-placeholder"><h3>Stream failed to load</h3><p>Please refresh and try again.</p></div>';
+  }
+}
+
 function renderTheater() {
   const lessons = getActiveLessons();
   const lesson = lessons[activeLessonIdx] || lessons[0];
   if (!lesson) return;
-  const embedUrl = getYouTubeEmbedUrl(lesson.ytUrl);
   const frame = document.getElementById('theaterPlayerFrame');
+  if (_wmTimer) { clearInterval(_wmTimer); _wmTimer = null; }
 
-  if (embedUrl) {
-    frame.innerHTML = `<iframe src="${embedUrl}" title="${esc(lesson.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+  if (lesson.hasR2 || lesson.r2Key) {
+    loadR2Stream(activeCourseId, lesson, frame);
   } else {
-    frame.innerHTML = `
-      <div class="player-placeholder">
-        <a href="${esc(lesson.ytUrl)}" target="_blank" rel="noopener noreferrer" class="pp-play" aria-label="Open video playlist on YouTube">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-        </a>
-        <h3>${esc(lesson.title)}</h3>
-        <p>${esc(lesson.summary)}</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-          <a href="${esc(lesson.ytUrl)}" target="_blank" rel="noopener noreferrer" class="pbtn red">Watch Playlist on YouTube ↗</a>
-          <a href="${esc(lesson.practiceUrl)}" class="pbtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4);">${esc(lesson.practiceLabel)}</a>
+    const embedUrl = getYouTubeEmbedUrl(lesson.ytUrl);
+    if (embedUrl) {
+      frame.innerHTML = `<iframe src="${embedUrl}" title="${esc(lesson.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    } else {
+      frame.innerHTML = `
+        <div class="player-placeholder">
+          <a href="${esc(lesson.ytUrl)}" target="_blank" rel="noopener noreferrer" class="pp-play" aria-label="Open video playlist on YouTube">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </a>
+          <h3>${esc(lesson.title)}</h3>
+          <p>${esc(lesson.summary)}</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <a href="${esc(lesson.ytUrl)}" target="_blank" rel="noopener noreferrer" class="pbtn red">Watch Playlist on YouTube ↗</a>
+            <a href="${esc(lesson.practiceUrl)}" class="pbtn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4);">${esc(lesson.practiceLabel)}</a>
+          </div>
         </div>
-      </div>
-    `;
+      `;
+    }
   }
 
   document.getElementById('theaterTitle').textContent = lesson.title;

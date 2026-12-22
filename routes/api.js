@@ -4257,6 +4257,7 @@ const PushLog = require("../models/PushLog");
 const Course = require("../models/Course");
 const CourseOrder = require("../models/CourseOrder");
 const PaymentSettings = require("../models/PaymentSettings");
+const { createR2PresignedUrl } = require("../utils/r2Presign");
 
 // ============================================================
 // PREPARATION COURSES CATALOG & ADMIN MANAGER
@@ -4328,12 +4329,112 @@ router.get("/courses", async (req, res) => {
           }))
         };
       }
-      return { ...c, unlocked: true, pendingOrder };
+      return {
+        ...c,
+        unlocked: true,
+        pendingOrder,
+        lessons: (Array.isArray(c.lessons) ? c.lessons : []).map((l) => ({
+          ...l,
+          hasR2: Boolean(l.r2Key)
+        }))
+      };
     });
 
     return res.json({ success: true, courses: sanitized, loggedIn: Boolean(uid) });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ============================================================
+// DIRECT ADMIN R2 VIDEO / THUMBNAIL UPLOAD & SIGNED STREAMING
+// ============================================================
+router.post("/admin/r2/presign-upload", requireAdminAuth, async (req, res) => {
+  try {
+    const rawName = String(req.body?.filename || "file.mp4").replace(/[^a-zA-Z0-9._-]/g, "_");
+    const kind = String(req.body?.kind || "video").toLowerCase(); // "video" | "thumb"
+    const courseFolder = String(req.body?.folder || "general")
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, "-")
+      .replace(/^-|-$/g, "") || "general";
+
+    const isThumb = kind === "thumb";
+    const bucket = isThumb
+      ? process.env.R2_BUCKET
+      : (process.env.R2_PRIVATE_BUCKET || process.env.R2_BUCKET);
+    if (!bucket) {
+      return res.status(500).json({ success: false, message: "R2_BUCKET not configured in .env" });
+    }
+
+    const prefix = isThumb ? `course-thumbs/${courseFolder}` : `courses/${courseFolder}`;
+    const r2Key = `${prefix}/${Date.now()}-${rawName}`;
+    const uploadUrl = createR2PresignedUrl({
+      method: "PUT",
+      bucket,
+      key: r2Key,
+      expiresSeconds: 1800 // 30 minutes for large video uploads
+    });
+
+    const publicBase = (process.env.R2_PUBLIC_URL || "").replace(/\/+$/, "");
+    const publicUrl = isThumb && publicBase ? `${publicBase}/${r2Key}` : "";
+
+    return res.json({
+      success: true,
+      uploadUrl,
+      r2Key,
+      publicUrl,
+      bucket
+    });
+  } catch (err) {
+    console.error("R2 presign upload error:", err);
+    return res.status(500).json({ success: false, message: err.message || "Could not prepare upload URL." });
+  }
+});
+
+router.get("/courses/:slug/lessons/:lessonId/stream-url", async (req, res) => {
+  try {
+    const slug = String(req.params.slug || "").trim();
+    const lessonId = String(req.params.lessonId || "").trim();
+    const course = await Course.findOne({ slug, isActive: true }).lean();
+    if (!course) return res.status(404).json({ success: false, message: "Course not found." });
+
+    const lesson = (Array.isArray(course.lessons) ? course.lessons : []).find((l) => l.id === lessonId);
+    if (!lesson || !lesson.r2Key) {
+      return res.status(404).json({ success: false, message: "Video not found." });
+    }
+
+    const isAdminSession = Boolean(req.session && req.session.isAdmin);
+    const sessUser = req.session && req.session.user;
+    const uid = sessUser && (sessUser.id || sessUser._id);
+    let watermarkEmail = isAdminSession ? "ADMIN PREVIEW" : (sessUser && sessUser.email) || "";
+
+    if (course.type === "paid" && !isAdminSession) {
+      if (!uid) {
+        return res.status(401).json({ success: false, message: "Please sign in to watch this course." });
+      }
+      const acc = await Account.findById(uid).select("email purchasedCourses").lean();
+      if (!acc || !Array.isArray(acc.purchasedCourses) || !acc.purchasedCourses.includes(course.slug)) {
+        return res.status(403).json({ success: false, message: "Course is locked. Please unlock it first." });
+      }
+      watermarkEmail = acc.email || watermarkEmail;
+    }
+
+    const streamUrl = createR2PresignedUrl({
+      method: "GET",
+      bucket: process.env.R2_PRIVATE_BUCKET || process.env.R2_BUCKET,
+      key: lesson.r2Key,
+      expiresSeconds: 600 // 10 minutes expiring playback link
+    });
+
+    return res.json({
+      success: true,
+      streamUrl,
+      watermarkEmail,
+      expiresIn: 600
+    });
+  } catch (err) {
+    console.error("R2 stream sign error:", err);
+    return res.status(500).json({ success: false, message: "Could not generate secure video stream." });
   }
 });
 
