@@ -4632,13 +4632,30 @@ router.put("/admin/payment-settings", requireAdminAuth, async (req, res) => {
 router.get("/admin/course-orders", requireAdminAuth, async (req, res) => {
   try {
     const status = String(req.query.status || "all").toLowerCase();
-    const filter = ["pending", "approved", "rejected"].includes(status) ? { status } : {};
-    const [orders, pendingCount, approvedCount] = await Promise.all([
+    const q = String(req.query.q || "").trim();
+    const filter = {};
+    if (["pending", "approved", "rejected", "revoked"].includes(status)) {
+      filter.status = status;
+    }
+    if (q) {
+      const safeQ = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const rx = new RegExp(safeQ, "i");
+      filter.$or = [
+        { userEmail: rx },
+        { userName: rx },
+        { courseTitle: rx },
+        { courseSlug: rx },
+        { senderPhone: rx },
+        { trxId: rx }
+      ];
+    }
+    const [orders, pendingCount, approvedCount, revokedCount] = await Promise.all([
       CourseOrder.find(filter).sort({ createdAt: -1 }).limit(200).lean(),
       CourseOrder.countDocuments({ status: "pending" }),
-      CourseOrder.countDocuments({ status: "approved" })
+      CourseOrder.countDocuments({ status: "approved" }),
+      CourseOrder.countDocuments({ status: "revoked" })
     ]);
-    return res.json({ success: true, orders, pendingCount, approvedCount });
+    return res.json({ success: true, orders, pendingCount, approvedCount, revokedCount });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }
@@ -4676,6 +4693,26 @@ router.post("/admin/course-orders/:id/reject", requireAdminAuth, async (req, res
     order.adminNote = String(req.body?.note || "TrxID could not be verified").trim();
     await order.save();
     return res.json({ success: true, message: "Order marked as rejected." });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post("/admin/course-orders/:id/revoke", requireAdminAuth, async (req, res) => {
+  try {
+    const order = await CourseOrder.findById(req.params.id);
+    if (!order) return res.status(404).json({ success: false, message: "Order not found." });
+    order.status = "revoked";
+    order.reviewedAt = new Date();
+    order.adminNote = String(req.body?.note || "Access revoked by admin").trim();
+    await order.save();
+
+    await Account.updateOne(
+      { _id: order.accountId },
+      { $pull: { purchasedCourses: order.courseSlug } }
+    );
+
+    return res.json({ success: true, message: `Course access revoked for ${order.userEmail}` });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }

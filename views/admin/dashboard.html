@@ -1700,15 +1700,19 @@ h1, h2, h3, h4, .brand-font {
         <div id="muMsg" class="small mt-2"></div>
       </form>
 
-      <!-- Orders Filter & Table -->
+      <!-- Orders Filter, Search & Table -->
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
         <div class="btn-group btn-group-sm" role="group">
           <button type="button" class="btn btn-primary pay-filter-btn" data-st="pending" onclick="loadCourseOrders('pending')">Pending</button>
           <button type="button" class="btn btn-outline-primary pay-filter-btn" data-st="approved" onclick="loadCourseOrders('approved')">Approved</button>
+          <button type="button" class="btn btn-outline-primary pay-filter-btn" data-st="revoked" onclick="loadCourseOrders('revoked')">Revoked</button>
           <button type="button" class="btn btn-outline-primary pay-filter-btn" data-st="rejected" onclick="loadCourseOrders('rejected')">Rejected</button>
           <button type="button" class="btn btn-outline-primary pay-filter-btn" data-st="all" onclick="loadCourseOrders('all')">All</button>
         </div>
-        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="loadCourseOrders()"><i class="fa fa-rotate me-1"></i> Refresh</button>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <input type="search" id="paySearchInput" class="form-control form-control-sm" style="min-width:240px;" placeholder="Search email, TrxID, phone, course..." oninput="debouncedLoadCourseOrders()">
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="loadCourseOrders()"><i class="fa fa-rotate me-1"></i> Refresh</button>
+        </div>
       </div>
 
       <div class="table-responsive">
@@ -2528,6 +2532,12 @@ async function savePaymentSettings(e) {
   }
 }
 
+let _paySearchTimer = null;
+function debouncedLoadCourseOrders() {
+  clearTimeout(_paySearchTimer);
+  _paySearchTimer = setTimeout(() => loadCourseOrders(), 280);
+}
+
 async function loadCourseOrders(status) {
   if (status) _payFilter = status;
   document.querySelectorAll('.pay-filter-btn').forEach(b => {
@@ -2537,40 +2547,51 @@ async function loadCourseOrders(status) {
   });
   const tbody = document.getElementById('courseOrdersTbody');
   if (!tbody) return;
+  const q = (document.getElementById('paySearchInput')?.value || '').trim();
   tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">Loading...</td></tr>';
   try {
-    const res = await fetch('/api/admin/course-orders?status=' + encodeURIComponent(_payFilter), { credentials: 'same-origin' });
+    let url = '/api/admin/course-orders?status=' + encodeURIComponent(_payFilter);
+    if (q) url += '&q=' + encodeURIComponent(q);
+    const res = await fetch(url, { credentials: 'same-origin' });
     const d = await res.json();
     if (!d || !d.success) throw new Error(d?.message || 'Failed');
     document.getElementById('payPendingBadge').textContent = d.pendingCount || 0;
     document.getElementById('payApprovedBadge').textContent = d.approvedCount || 0;
     const orders = Array.isArray(d.orders) ? d.orders : [];
     if (!orders.length) {
-      tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">No ${_payFilter} payment requests.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">No matching ${_payFilter} payment requests${q ? ' for "' + escCourseHtml(q) + '"' : ''}.</td></tr>`;
       return;
     }
     tbody.innerHTML = orders.map(o => {
       const dt = o.createdAt ? new Date(o.createdAt).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
       const stBadge = o.status === 'approved'
         ? '<span class="badge bg-success-subtle text-success">Approved</span>'
-        : o.status === 'rejected'
-          ? '<span class="badge bg-danger-subtle text-danger">Rejected</span>'
-          : '<span class="badge bg-warning-subtle text-warning-emphasis">Pending</span>';
+        : o.status === 'revoked'
+          ? '<span class="badge bg-dark-subtle text-dark">Revoked</span>'
+          : o.status === 'rejected'
+            ? '<span class="badge bg-danger-subtle text-danger">Rejected</span>'
+            : '<span class="badge bg-warning-subtle text-warning-emphasis">Pending</span>';
       const methodBadge = o.method === 'bkash'
         ? '<span class="badge" style="background:#e2136e;color:#fff;">bKash</span>'
         : o.method === 'nagad'
           ? '<span class="badge" style="background:#f97316;color:#fff;">Nagad</span>'
           : '<span class="badge bg-secondary">Manual</span>';
-      const actions = o.status === 'pending'
-        ? `<button type="button" class="btn btn-success btn-sm py-0 px-2" onclick="approveOrder('${escCourseHtml(o._id)}')">Approve &amp; Unlock</button>
-           <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 ms-1" onclick="rejectOrder('${escCourseHtml(o._id)}')">Reject</button>`
-        : '<span class="text-muted small">Done</span>';
+      let actions = '';
+      if (o.status === 'pending') {
+        actions = `<button type="button" class="btn btn-success btn-sm py-0 px-2" onclick="approveOrder('${escCourseHtml(o._id)}')">Approve &amp; Unlock</button>
+                   <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 ms-1" onclick="rejectOrder('${escCourseHtml(o._id)}')">Reject</button>`;
+      } else if (o.status === 'approved') {
+        actions = `<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="revokeOrder('${escCourseHtml(o._id)}','${escCourseHtml(o.userEmail)}')">Revoke Access</button>`;
+      } else if (o.status === 'revoked' || o.status === 'rejected') {
+        actions = `<button type="button" class="btn btn-outline-success btn-sm py-0 px-2" onclick="approveOrder('${escCourseHtml(o._id)}')">Re-Approve</button>`;
+      }
+      const noteHtml = o.adminNote ? `<div class="text-muted" style="font-size:11px;">${escCourseHtml(o.adminNote)}</div>` : '';
       return `<tr>
         <td><div class="fw-bold">${escCourseHtml(o.userEmail)}</div><div class="text-muted small">${escCourseHtml(o.userName)}</div></td>
         <td><div class="fw-semibold">${escCourseHtml(o.courseTitle)}</div><div class="text-muted small">${escCourseHtml(o.amountLabel)}</div></td>
         <td>${methodBadge}<div class="small mt-1">${escCourseHtml(o.senderPhone)}</div></td>
         <td><code class="fw-bold">${escCourseHtml(o.trxId)}</code></td>
-        <td>${stBadge}</td>
+        <td>${stBadge}${noteHtml}</td>
         <td class="text-nowrap text-muted small">${escCourseHtml(dt)}</td>
         <td class="text-end text-nowrap">${actions}</td>
       </tr>`;
@@ -2578,6 +2599,20 @@ async function loadCourseOrders(status) {
   } catch (err) {
     tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-3">Failed to load orders.</td></tr>';
   }
+}
+
+async function revokeOrder(id, email) {
+  const note = prompt(`Revoke course access for ${email}?\nOptional reason:`, 'Access revoked by admin');
+  if (note === null) return;
+  const res = await fetch('/api/admin/course-orders/' + encodeURIComponent(id) + '/revoke', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify({ note })
+  });
+  const d = await res.json();
+  if (d && d.success) loadCourseOrders();
+  else alert(d.message || 'Could not revoke access.');
 }
 
 async function approveOrder(id) {

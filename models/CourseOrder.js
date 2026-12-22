@@ -11,7 +11,7 @@ const courseOrderSchema = new mongoose.Schema(
     method: { type: String, enum: ["bkash", "nagad", "manual"], required: true },
     senderPhone: { type: String, default: "", trim: true },
     trxId: { type: String, required: true, uppercase: true, trim: true, unique: true },
-    status: { type: String, enum: ["pending", "approved", "rejected"], default: "pending", index: true },
+    status: { type: String, enum: ["pending", "approved", "rejected", "revoked"], default: "pending", index: true },
     adminNote: { type: String, default: "", trim: true },
     reviewedAt: { type: Date, default: null }
   },
