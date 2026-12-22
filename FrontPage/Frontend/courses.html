@@ -649,9 +649,10 @@
       display:inline-flex;align-items:center;justify-content:center;gap:3px;
       font-family:'Sora',sans-serif;font-size:.72rem;font-weight:800;letter-spacing:-.01em;
     }
-    .pm-brand-ico.bk{background:linear-gradient(135deg,#e2136e,#c2185b);color:#fff;box-shadow:0 4px 10px rgba(226,19,110,.28);}
-    .pm-brand-ico.ng{background:linear-gradient(135deg,#f7941d,#ef4444);color:#fff;box-shadow:0 4px 10px rgba(249,115,22,.28);}
-    .pm-brand-ico.cd{background:linear-gradient(135deg,#0b2b52,#1565c9);color:#fff;box-shadow:0 4px 10px rgba(21,101,201,.26);}
+    .pm-brand-img{
+      height:30px;width:auto;max-width:78px;object-fit:contain;display:block;
+    }
+    .pm-brand-ico.cd{background:linear-gradient(135deg,#0b2b52,#1565c9);color:#fff;box-shadow:0 4px 10px rgba(21,101,201,.26);height:30px;}
     .pm-tab.bkash.active{border-color:#e2136e;background:#fdf2f8;color:#c2185b;box-shadow:0 8px 20px rgba(226,19,110,.15);}
     .pm-tab.nagad.active{border-color:#f97316;background:#fff7ed;color:#c2410c;box-shadow:0 8px 20px rgba(249,115,22,.15);}
     .pm-tab.card.active{border-color:var(--blue);background:var(--blue-light);color:var(--blue);box-shadow:0 8px 20px rgba(21,101,201,.16);}
@@ -1015,12 +1016,12 @@
       <p id="pmInstructions" style="font-size:.81rem;color:var(--muted);line-height:1.5;text-align:center;"></p>
       <div class="pm-methods">
         <button type="button" class="pm-tab bkash active" data-pm="bkash" onclick="selectPayMethod('bkash')">
-          <span class="pm-brand-ico bk">bKash</span>
-          <span>Send Money</span>
+          <img src="/images/payments/bkash-logo.png" alt="bKash" class="pm-brand-img">
+          <span>bKash</span>
         </button>
         <button type="button" class="pm-tab nagad" data-pm="nagad" onclick="selectPayMethod('nagad')">
-          <span class="pm-brand-ico ng">Nagad</span>
-          <span>Send Money</span>
+          <img src="/images/payments/nagad-logo.png" alt="Nagad" class="pm-brand-img">
+          <span>Nagad</span>
         </button>
         <button type="button" class="pm-tab card" data-pm="card" onclick="selectPayMethod('card')">
           <span class="pm-brand-ico cd">
