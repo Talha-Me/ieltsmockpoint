@@ -4255,6 +4255,8 @@ const nodemailer = require("nodemailer");
 const PushSubscription = require("../models/PushSubscription");
 const PushLog = require("../models/PushLog");
 const Course = require("../models/Course");
+const CourseOrder = require("../models/CourseOrder");
+const PaymentSettings = require("../models/PaymentSettings");
 
 // ============================================================
 // PREPARATION COURSES CATALOG & ADMIN MANAGER
@@ -4286,7 +4288,278 @@ router.get("/courses", async (req, res) => {
     const courses = await Course.find({ isActive: true })
       .sort({ featured: -1, sortOrder: 1, createdAt: -1 })
       .lean();
-    return res.json({ success: true, courses });
+
+    // Determine which paid courses this session has unlocked (strictly server-side)
+    const isAdminSession = Boolean(req.session && req.session.isAdmin);
+    let unlockedSet = new Set();
+    let pendingSet = new Set();
+    const uid = req.session && req.session.user && (req.session.user.id || req.session.user._id);
+
+    if (uid) {
+      const [acc, pendingOrders] = await Promise.all([
+        Account.findById(uid).select("purchasedCourses").lean(),
+        CourseOrder.find({ accountId: uid, status: "pending" }).select("courseSlug").lean()
+      ]);
+      if (acc && Array.isArray(acc.purchasedCourses)) {
+        unlockedSet = new Set(acc.purchasedCourses);
+      }
+      pendingOrders.forEach((o) => pendingSet.add(o.courseSlug));
+    }
+
+    const sanitized = courses.map((c) => {
+      const isPaidTheater = c.type === "paid" && c.inTheater;
+      const unlocked = !isPaidTheater || isAdminSession || unlockedSet.has(c.slug);
+      const pendingOrder = pendingSet.has(c.slug);
+
+      if (isPaidTheater && !unlocked) {
+        return {
+          ...c,
+          unlocked: false,
+          pendingOrder,
+          lessons: (Array.isArray(c.lessons) ? c.lessons : []).map((l, idx) => ({
+            id: l.id,
+            title: l.title,
+            skill: l.skill,
+            lang: l.lang,
+            duration: l.duration || `Lesson ${idx + 1}`,
+            locked: true
+          }))
+        };
+      }
+      return { ...c, unlocked: true, pendingOrder };
+    });
+
+    return res.json({ success: true, courses: sanitized, loggedIn: Boolean(uid) });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ============================================================
+// MANUAL bKash / Nagad COURSE PAYMENT & ADMIN APPROVAL
+// ============================================================
+async function getOrCreatePaymentSettings() {
+  let s = await PaymentSettings.findOne({ key: "default" }).lean();
+  if (!s) {
+    const created = await PaymentSettings.create({ key: "default" });
+    s = created.toObject();
+  }
+  return s;
+}
+
+router.get("/payment-info", async (req, res) => {
+  try {
+    const s = await getOrCreatePaymentSettings();
+    return res.json({
+      success: true,
+      bkashNumber: s.bkashNumber || "",
+      bkashQrUrl: s.bkashQrUrl || "",
+      nagadNumber: s.nagadNumber || "",
+      nagadQrUrl: s.nagadQrUrl || "",
+      instructions: s.instructions || "",
+      globalPayUrl: s.globalPayUrl || ""
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post("/course-orders", async (req, res) => {
+  try {
+    const sessUser = req.session && req.session.user;
+    const uid = sessUser && (sessUser.id || sessUser._id);
+    if (!uid) {
+      return res.status(401).json({ success: false, code: "AUTH_REQUIRED", message: "Please sign in first to purchase and unlock a course." });
+    }
+
+    const account = await Account.findById(uid).select("name email purchasedCourses").lean();
+    if (!account) {
+      return res.status(401).json({ success: false, code: "AUTH_REQUIRED", message: "Account not found. Please sign in again." });
+    }
+
+    const courseSlug = String(req.body?.courseSlug || "").trim();
+    const method = String(req.body?.method || "").trim().toLowerCase();
+    const senderPhone = String(req.body?.senderPhone || "").replace(/[^0-9+]/g, "").trim();
+    const trxId = String(req.body?.trxId || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+
+    if (!courseSlug) return res.status(400).json({ success: false, message: "Invalid course selected." });
+    if (method !== "bkash" && method !== "nagad") {
+      return res.status(400).json({ success: false, message: "Only bKash and Nagad payments are supported right now." });
+    }
+    if (!/^(?:\+?880|0)?1[3-9]\d{8}$/.test(senderPhone)) {
+      return res.status(400).json({ success: false, message: "Please enter a valid 11-digit bKash/Nagad phone number (e.g. 01XXXXXXXXX)." });
+    }
+    if (trxId.length < 6 || trxId.length > 30) {
+      return res.status(400).json({ success: false, message: "Please enter a valid Transaction ID (TrxID)." });
+    }
+
+    const course = await Course.findOne({ slug: courseSlug, isActive: true }).lean();
+    if (!course) return res.status(404).json({ success: false, message: "Course not found." });
+
+    if (Array.isArray(account.purchasedCourses) && account.purchasedCourses.includes(courseSlug)) {
+      return res.status(400).json({ success: false, message: "You already have access to this course!" });
+    }
+
+    const existingPending = await CourseOrder.findOne({ accountId: uid, courseSlug, status: "pending" }).lean();
+    if (existingPending) {
+      return res.status(409).json({
+        success: false,
+        message: "You already have a pending payment for this course. Please allow up to 5 minutes for verification."
+      });
+    }
+
+    const dupTrx = await CourseOrder.findOne({ trxId }).lean();
+    if (dupTrx) {
+      return res.status(409).json({
+        success: false,
+        message: "This Transaction ID (TrxID) has already been submitted. Please check your TrxID and try again."
+      });
+    }
+
+    const order = await CourseOrder.create({
+      accountId: account._id,
+      userEmail: account.email,
+      userName: account.name || "",
+      courseSlug: course.slug,
+      courseTitle: course.title,
+      amountLabel: course.priceLabel || "",
+      method,
+      senderPhone,
+      trxId,
+      status: "pending"
+    });
+
+    return res.json({
+      success: true,
+      orderId: order._id,
+      message: "Payment submitted! Your course will be verified and unlocked within 5 minutes."
+    });
+  } catch (err) {
+    if (err && err.code === 11000) {
+      return res.status(409).json({ success: false, message: "This Transaction ID (TrxID) has already been used." });
+    }
+    console.error("Course order submit error:", err);
+    return res.status(500).json({ success: false, message: "Could not submit payment. Please try again." });
+  }
+});
+
+router.get("/admin/payment-settings", requireAdminAuth, async (req, res) => {
+  try {
+    const settings = await getOrCreatePaymentSettings();
+    return res.json({ success: true, settings });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.put("/admin/payment-settings", requireAdminAuth, async (req, res) => {
+  try {
+    const b = req.body || {};
+    const update = {
+      bkashNumber: String(b.bkashNumber || "").trim(),
+      bkashQrUrl: String(b.bkashQrUrl || "").trim(),
+      nagadNumber: String(b.nagadNumber || "").trim(),
+      nagadQrUrl: String(b.nagadQrUrl || "").trim(),
+      instructions: String(b.instructions || "").trim(),
+      globalPayUrl: String(b.globalPayUrl || "").trim()
+    };
+    const settings = await PaymentSettings.findOneAndUpdate(
+      { key: "default" },
+      { $set: update },
+      { new: true, upsert: true }
+    ).lean();
+    return res.json({ success: true, settings });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.get("/admin/course-orders", requireAdminAuth, async (req, res) => {
+  try {
+    const status = String(req.query.status || "all").toLowerCase();
+    const filter = ["pending", "approved", "rejected"].includes(status) ? { status } : {};
+    const [orders, pendingCount, approvedCount] = await Promise.all([
+      CourseOrder.find(filter).sort({ createdAt: -1 }).limit(200).lean(),
+      CourseOrder.countDocuments({ status: "pending" }),
+      CourseOrder.countDocuments({ status: "approved" })
+    ]);
+    return res.json({ success: true, orders, pendingCount, approvedCount });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post("/admin/course-orders/:id/approve", requireAdminAuth, async (req, res) => {
+  try {
+    const order = await CourseOrder.findById(req.params.id);
+    if (!order) return res.status(404).json({ success: false, message: "Order not found." });
+    if (order.status === "approved") {
+      return res.json({ success: true, message: "Order already approved." });
+    }
+    order.status = "approved";
+    order.reviewedAt = new Date();
+    order.adminNote = String(req.body?.note || "Approved by admin").trim();
+    await order.save();
+
+    await Account.updateOne(
+      { _id: order.accountId },
+      { $addToSet: { purchasedCourses: order.courseSlug } }
+    );
+
+    return res.json({ success: true, message: `Course unlocked for ${order.userEmail}` });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post("/admin/course-orders/:id/reject", requireAdminAuth, async (req, res) => {
+  try {
+    const order = await CourseOrder.findById(req.params.id);
+    if (!order) return res.status(404).json({ success: false, message: "Order not found." });
+    order.status = "rejected";
+    order.reviewedAt = new Date();
+    order.adminNote = String(req.body?.note || "TrxID could not be verified").trim();
+    await order.save();
+    return res.json({ success: true, message: "Order marked as rejected." });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+router.post("/admin/courses/manual-unlock", requireAdminAuth, async (req, res) => {
+  try {
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    const courseSlug = String(req.body?.courseSlug || "").trim();
+    if (!email || !courseSlug) {
+      return res.status(400).json({ success: false, message: "Student email and course slug are required." });
+    }
+    const acc = await Account.findOne({ email });
+    if (!acc) return res.status(404).json({ success: false, message: `No registered account found for ${email}` });
+
+    await Account.updateOne(
+      { _id: acc._id },
+      { $addToSet: { purchasedCourses: courseSlug } }
+    );
+
+    // Log a manual audit record
+    try {
+      await CourseOrder.create({
+        accountId: acc._id,
+        userEmail: acc.email,
+        userName: acc.name || "",
+        courseSlug,
+        courseTitle: courseSlug,
+        amountLabel: "Manual",
+        method: "manual",
+        senderPhone: "Admin",
+        trxId: `MANUAL-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+        status: "approved",
+        adminNote: "Manually unlocked by Admin",
+        reviewedAt: new Date()
+      });
+    } catch (_) {}
+
+    return res.json({ success: true, message: `Unlocked "${courseSlug}" for ${email}` });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }

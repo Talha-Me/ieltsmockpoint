@@ -19,6 +19,8 @@ const accountSchema = new mongoose.Schema(
     premiumExpiresAt: { type: Date, default: null },
     paymentProvider: { type: String, default: null },
     lastTransactionId: { type: String, default: null },
+    // Unlocked paid preparation courses (slug list, verified server-side)
+    purchasedCourses: { type: [String], default: [] },
     // Single-Device Active Session Lock
     activeSessionToken: { type: String, default: null, index: true },
     activeSessionAt: { type: Date, default: null },

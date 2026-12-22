@@ -12,7 +12,8 @@ const lessonSchema = new mongoose.Schema(
     tips: { type: [String], default: [] },
     practiceUrl: { type: String, default: "/mocks", trim: true },
     practiceLabel: { type: String, default: "Practice Now →", trim: true },
-    ytUrl: { type: String, default: "", trim: true }
+    ytUrl: { type: String, default: "", trim: true },
+    r2Key: { type: String, default: "", trim: true }
   },
   { _id: false }
 );

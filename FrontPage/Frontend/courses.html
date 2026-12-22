@@ -546,6 +546,42 @@
       font-size:.8rem;color:var(--muted);line-height:1.6;
     }
 
+    /* ===== bKash / Nagad Checkout Modal ===== */
+    .pmodal{
+      position:fixed;inset:0;z-index:160;display:none;align-items:center;justify-content:center;padding:18px;
+      background:rgba(11,43,82,.72);backdrop-filter:blur(8px);
+    }
+    .pmodal.open{display:flex;}
+    .pmodal-box{
+      width:min(480px,100%);max-height:92vh;overflow-y:auto;background:#fff;border-radius:22px;padding:24px;
+      box-shadow:0 30px 80px rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.8);
+      animation:fadeUp .25s ease both;
+    }
+    .pm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;}
+    .pm-close{width:34px;height:34px;border-radius:50%;border:none;background:var(--surface);color:var(--navy);font-size:1.25rem;cursor:pointer;}
+    .pm-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;}
+    .pm-tab{
+      padding:11px;border-radius:12px;border:2px solid var(--line);background:#fff;
+      font-family:inherit;font-weight:800;font-size:.92rem;cursor:pointer;transition:all .18s;color:var(--navy);
+    }
+    .pm-tab.bkash.active{border-color:#e2136e;background:#fdf2f8;color:#e2136e;}
+    .pm-tab.nagad.active{border-color:#f97316;background:#fff7ed;color:#ea580c;}
+    .pm-paybox{
+      background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px;text-align:center;margin-bottom:14px;
+    }
+    .pm-num{font-family:'Sora',monospace;font-size:1.2rem;font-weight:800;color:var(--navy);letter-spacing:.5px;}
+    .pm-qr{width:170px;height:170px;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#fff;padding:6px;margin:10px auto 0;display:block;}
+    .pm-field{margin-bottom:11px;}
+    .pm-field label{display:block;font-size:.78rem;font-weight:700;color:var(--navy);margin-bottom:5px;}
+    .pm-field input{
+      width:100%;padding:11px 13px;border-radius:10px;border:1.5px solid var(--line);font-family:inherit;font-size:.92rem;
+    }
+    .pm-field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,101,201,.14);}
+    .pm-msg{font-size:.83rem;font-weight:600;margin:8px 0;padding:9px 12px;border-radius:10px;display:none;}
+    .pm-msg.show{display:block;}
+    .pm-msg.err{background:#fee2e2;color:#b91c1c;}
+    .pm-msg.ok{background:#dcfce7;color:#166534;}
+
     /* ===== Video Modal ===== */
     .vmodal{
       position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:20px;
@@ -834,6 +870,47 @@
     </p>
   </div>
 </main>
+
+<!-- bKash / Nagad SECURE CHECKOUT MODAL -->
+<div class="pmodal" id="payModal" role="dialog" aria-modal="true" aria-labelledby="pmCourseTitle">
+  <div class="pmodal-box">
+    <div class="pm-head">
+      <div>
+        <span style="font-size:.72rem;font-weight:800;text-transform:uppercase;color:var(--red);letter-spacing:.05em;">Secure Course Unlock</span>
+        <h3 id="pmCourseTitle" style="font-size:1.15rem;margin-top:2px;">Course Title</h3>
+        <div id="pmPrice" style="font-size:.9rem;font-weight:700;color:var(--blue);margin-top:2px;"></div>
+      </div>
+      <button type="button" class="pm-close" onclick="closePayModal()" aria-label="Close">&times;</button>
+    </div>
+    <p id="pmInstructions" style="font-size:.82rem;color:var(--muted);line-height:1.5;"></p>
+    <div class="pm-methods">
+      <button type="button" class="pm-tab bkash active" data-pm="bkash" onclick="selectPayMethod('bkash')">bKash</button>
+      <button type="button" class="pm-tab nagad" data-pm="nagad" onclick="selectPayMethod('nagad')">Nagad</button>
+    </div>
+    <div class="pm-paybox">
+      <div style="font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;" id="pmMethodLabel">bKash Send Money Number</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;">
+        <span class="pm-num" id="pmNumber">Not configured yet</span>
+        <button type="button" class="pbtn" style="padding:4px 10px;font-size:.74rem;" onclick="copyPayNumber()">Copy</button>
+      </div>
+      <img id="pmQrImg" class="pm-qr" src="" alt="Payment QR Code" style="display:none;">
+    </div>
+    <form id="payOrderForm" onsubmit="submitCourseOrder(event)">
+      <div class="pm-field">
+        <label for="pmSenderPhone">Your bKash / Nagad Phone Number *</label>
+        <input type="tel" id="pmSenderPhone" required placeholder="01XXXXXXXXX">
+      </div>
+      <div class="pm-field">
+        <label for="pmTrxId">Transaction ID (TrxID) *</label>
+        <input type="text" id="pmTrxId" required placeholder="e.g. BL74K92XYZ" style="text-transform:uppercase;">
+      </div>
+      <div class="pm-msg" id="pmMsg"></div>
+      <button type="submit" class="cbtn cbtn-red" id="pmSubmitBtn" style="width:100%;justify-content:center;padding:12px;">Submit Payment for Verification →</button>
+      <a id="pmGlobalBtn" href="#" target="_blank" rel="noopener noreferrer" class="pbtn primary" style="display:none;width:100%;justify-content:center;margin-top:8px;">Pay with Visa / Mastercard →</a>
+    </form>
+    <p style="font-size:.74rem;color:var(--muted);text-align:center;margin-top:10px;">Verified manually within <strong>5 minutes</strong>. Duplicate or fake TrxIDs are automatically blocked.</p>
+  </div>
+</div>
 
 <!-- VIDEO MODAL -->
 <div class="vmodal" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="vmTitle">
@@ -3046,11 +3123,16 @@ function cardHTML(c) {
   const thumbMedia = thumbUrl
     ? `<img src="${esc(thumbUrl)}" alt="${esc(c.title)}" class="cthumb-img" loading="lazy"><div class="cthumb-scrim"></div>`
     : '';
-  const actionBtn = c.inTheater
-    ? `<button type="button" class="cbtn cbtn-primary" onclick="trackCourseClick('${cid}');openCourseTheater('${cid}')">Start Watching →</button>`
-    : (c.ytEmbed
-      ? `<button type="button" class="cbtn cbtn-primary" onclick="trackCourseClick('${cid}');openVideo('${esc(c.title)}','${esc(c.ytEmbed)}')">Watch Free →</button>`
-      : `<a href="${esc(c.url)}" target="_blank" rel="sponsored nofollow noopener" onclick="trackCourseClick('${cid}')" class="cbtn ${c.type === 'paid' ? 'cbtn-red' : 'cbtn-primary'}">${c.type === 'paid' ? 'Enroll Now →' : 'Open Playlist →'}</a>`);
+  const isLockedPaid = (c.type === 'paid' && c.inTheater && !c.unlocked);
+  const actionBtn = isLockedPaid
+    ? (c.pendingOrder
+      ? `<span class="cbtn" style="background:#fef3c7;color:#92400e;cursor:default;">⏳ Pending (5m)</span>`
+      : `<button type="button" class="cbtn cbtn-red" onclick="trackCourseClick('${cid}');openPayModal('${cid}')">🔒 Unlock Course →</button>`)
+    : (c.inTheater
+      ? `<button type="button" class="cbtn cbtn-primary" onclick="trackCourseClick('${cid}');openCourseTheater('${cid}')">Start Watching →</button>`
+      : (c.ytEmbed
+        ? `<button type="button" class="cbtn cbtn-primary" onclick="trackCourseClick('${cid}');openVideo('${esc(c.title)}','${esc(c.ytEmbed)}')">Watch Free →</button>`
+        : `<a href="${esc(c.url)}" target="_blank" rel="sponsored nofollow noopener" onclick="trackCourseClick('${cid}')" class="cbtn ${c.type === 'paid' ? 'cbtn-red' : 'cbtn-primary'}">${c.type === 'paid' ? 'Enroll Now →' : 'Open Playlist →'}</a>`));
   return `
     <article class="ccard ${c.featured ? 'featured' : ''}">
       <div class="cthumb ${c.grad} ${thumbUrl ? 'has-img' : ''}">
@@ -3167,11 +3249,121 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 renderCourses();
 
+/* ============ bKash / Nagad Checkout Modal ============ */
+let _payInfo = null;
+let _payCourse = null;
+let _payMethod = 'bkash';
+let _isLoggedIn = false;
+
+async function ensurePayInfo() {
+  if (_payInfo) return _payInfo;
+  try {
+    const r = await fetch('/api/payment-info');
+    const d = await r.json();
+    if (d && d.success) _payInfo = d;
+  } catch (e) {}
+  return _payInfo || {};
+}
+
+function selectPayMethod(m) {
+  _payMethod = m;
+  document.querySelectorAll('.pm-tab').forEach(t => t.classList.toggle('active', t.dataset.pm === m));
+  const info = _payInfo || {};
+  document.getElementById('pmMethodLabel').textContent = m === 'bkash' ? 'bKash Send Money Number' : 'Nagad Send Money Number';
+  const num = m === 'bkash' ? info.bkashNumber : info.nagadNumber;
+  document.getElementById('pmNumber').textContent = num || 'Not configured yet (contact support)';
+  const qr = m === 'bkash' ? info.bkashQrUrl : info.nagadQrUrl;
+  const img = document.getElementById('pmQrImg');
+  if (qr && /^https?:\/\//i.test(qr)) { img.src = qr; img.style.display = 'block'; }
+  else { img.style.display = 'none'; img.src = ''; }
+}
+
+function copyPayNumber() {
+  const num = document.getElementById('pmNumber').textContent.trim();
+  if (!num || num.includes('Not configured')) return;
+  navigator.clipboard?.writeText(num).then(() => alert('Copied: ' + num)).catch(() => {});
+}
+
+async function openPayModal(courseId) {
+  if (!_isLoggedIn) {
+    if (confirm('Please sign in first so we can securely unlock this course on your account. Go to Login page now?')) {
+      window.location.href = '/login?next=' + encodeURIComponent('/courses');
+    }
+    return;
+  }
+  const c = COURSES.find(x => (x.id || x.slug) === courseId);
+  if (!c) return;
+  _payCourse = c;
+  await ensurePayInfo();
+  document.getElementById('pmCourseTitle').textContent = c.title;
+  document.getElementById('pmPrice').textContent = `${c.priceLabel || 'Paid'} ${c.priceSub ? '· ' + c.priceSub : ''}`;
+  document.getElementById('pmInstructions').textContent = (_payInfo && _payInfo.instructions) || 'Send Money to our bKash or Nagad number, then submit your Sender Phone Number and TrxID.';
+  const msg = document.getElementById('pmMsg');
+  msg.className = 'pm-msg'; msg.textContent = '';
+  document.getElementById('pmSenderPhone').value = '';
+  document.getElementById('pmTrxId').value = '';
+  const gBtn = document.getElementById('pmGlobalBtn');
+  if (_payInfo && _payInfo.globalPayUrl && /^https?:\/\//i.test(_payInfo.globalPayUrl)) {
+    gBtn.href = _payInfo.globalPayUrl;
+    gBtn.style.display = 'inline-flex';
+  } else {
+    gBtn.style.display = 'none';
+  }
+  selectPayMethod('bkash');
+  document.getElementById('payModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePayModal() {
+  document.getElementById('payModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+async function submitCourseOrder(e) {
+  e.preventDefault();
+  if (!_payCourse) return;
+  const msg = document.getElementById('pmMsg');
+  const btn = document.getElementById('pmSubmitBtn');
+  btn.disabled = true;
+  msg.className = 'pm-msg';
+  try {
+    const res = await fetch('/api/course-orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        courseSlug: _payCourse.slug || _payCourse.id,
+        method: _payMethod,
+        senderPhone: document.getElementById('pmSenderPhone').value.trim(),
+        trxId: document.getElementById('pmTrxId').value.trim()
+      })
+    });
+    const d = await res.json();
+    if (d && d.success) {
+      msg.className = 'pm-msg show ok';
+      msg.textContent = d.message || 'Payment submitted! Your course will be unlocked within 5 minutes.';
+      _payCourse.pendingOrder = true;
+      renderCourses();
+    } else {
+      msg.className = 'pm-msg show err';
+      msg.textContent = d.message || 'Could not submit payment.';
+    }
+  } catch (err) {
+    msg.className = 'pm-msg show err';
+    msg.textContent = 'Connection error. Please try again.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.getElementById('payModal').addEventListener('click', e => { if (e.target.id === 'payModal') closePayModal(); });
+
 // Load authoritative course list from MongoDB (supports Edit, Hide, Delete & Add from /admin#courses)
-fetch('/api/courses')
+fetch('/api/courses', { credentials: 'same-origin' })
   .then(r => r.json())
   .then(d => {
     if (d && d.success && Array.isArray(d.courses)) {
+      _isLoggedIn = Boolean(d.loggedIn);
       const dbCourses = d.courses.map(c => ({ ...c, id: c.slug || c._id }));
       COURSES.splice(0, COURSES.length, ...dbCourses);
       renderCourses();

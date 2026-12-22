@@ -714,6 +714,7 @@ h1, h2, h3, h4, .brand-font {
   <a href="#candidates" data-sec="candidates" onclick="return switchAdminSection('candidates')" class="sidebar-link"><i class="fa fa-users-gear"></i> <span>Candidate Accounts</span></a>
   <a href="#notifications" data-sec="notifications" onclick="return switchAdminSection('notifications')" class="sidebar-link"><i class="fa fa-bell"></i> <span>Push &amp; Email Broadcast</span></a>
   <a href="#courses" data-sec="courses" onclick="return switchAdminSection('courses')" class="sidebar-link"><i class="fa fa-graduation-cap"></i> <span>Preparation Courses</span></a>
+  <a href="#payments" data-sec="payments" onclick="return switchAdminSection('payments')" class="sidebar-link"><i class="fa fa-money-check-dollar"></i> <span>Course Payments</span></a>
 
   <div class="nav-group-title">Monitoring</div>
   <a href="/admin/live-oversight" class="sidebar-link"><i class="fa fa-tower-broadcast"></i> <span>Live Website Oversight</span></a>
@@ -1598,6 +1599,108 @@ h1, h2, h3, h4, .brand-font {
       </div>
     </div>
   </section>
+
+  <!-- SECTION 7: MANUAL bKash / Nagad COURSE PAYMENTS & APPROVAL -->
+  <section id="sec-payments" class="admin-sec d-none">
+    <div class="cand-shell mb-4">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-3 border-bottom">
+        <div class="d-flex align-items-center gap-2">
+          <div class="cand-hero-icon" style="width:42px;height:42px;font-size:1rem;background:linear-gradient(135deg,#e2136e,#f97316);"><i class="fa fa-money-check-dollar"></i></div>
+          <div>
+            <h5 class="fw-bold mb-0" style="color:var(--navy);">Course Payments &amp; Access Unlock</h5>
+            <small class="text-muted">Verify bKash / Nagad TrxID submissions and unlock paid courses in 1 click</small>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <span class="badge bg-warning-subtle text-warning-emphasis px-3 py-2 rounded-pill">Pending: <strong id="payPendingBadge">0</strong></span>
+          <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">Approved: <strong id="payApprovedBadge">0</strong></span>
+        </div>
+      </div>
+
+      <!-- Payment Settings Form -->
+      <form onsubmit="savePaymentSettings(event)" class="p-3 rounded-3 bg-light border mb-4">
+        <h6 class="fw-bold mb-2" style="color:var(--navy);"><i class="fa fa-qrcode me-1 text-danger"></i> bKash, Nagad &amp; QR Settings</h6>
+        <div class="row g-2">
+          <div class="col-md-3">
+            <label class="form-label small fw-bold mb-1">bKash Number</label>
+            <input type="text" id="psBkashNum" class="form-control form-control-sm" placeholder="01XXXXXXXXX">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold mb-1">bKash QR Image URL</label>
+            <input type="url" id="psBkashQr" class="form-control form-control-sm" placeholder="https://pub-...r2.dev/bkash-qr.png">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold mb-1">Nagad Number</label>
+            <input type="text" id="psNagadNum" class="form-control form-control-sm" placeholder="01XXXXXXXXX">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold mb-1">Nagad QR Image URL</label>
+            <input type="url" id="psNagadQr" class="form-control form-control-sm" placeholder="https://pub-...r2.dev/nagad-qr.png">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold mb-1">Payment Instructions</label>
+            <input type="text" id="psInstructions" class="form-control form-control-sm" placeholder="Send Money and submit your TrxID...">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold mb-1">Global Card URL (Optional: Lemon Squeezy / Paddle)</label>
+            <input type="url" id="psGlobalUrl" class="form-control form-control-sm" placeholder="https://... (leave empty to show bKash/Nagad only)">
+          </div>
+          <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold" id="btnSavePaySettings"><i class="fa fa-floppy-disk me-1"></i> Save</button>
+          </div>
+        </div>
+        <div id="paySettingsMsg" class="small mt-2"></div>
+      </form>
+
+      <!-- Manual Unlock Shortcut -->
+      <form onsubmit="manualUnlockCourse(event)" class="p-3 rounded-3 border bg-white mb-4">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-5">
+            <label class="form-label small fw-bold mb-1"><i class="fa fa-unlock-keyhole me-1 text-success"></i> Manual Unlock — Student Email</label>
+            <input type="email" id="muEmail" class="form-control form-control-sm" required placeholder="student@gmail.com">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold mb-1">Course Slug</label>
+            <input type="text" id="muSlug" class="form-control form-control-sm" required placeholder="e.g. my-paid-ielts-course">
+          </div>
+          <div class="col-md-3">
+            <button type="submit" class="btn btn-success btn-sm w-100 fw-bold"><i class="fa fa-key me-1"></i> Unlock Course</button>
+          </div>
+        </div>
+        <div id="muMsg" class="small mt-2"></div>
+      </form>
+
+      <!-- Orders Filter & Table -->
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+        <div class="btn-group btn-group-sm" role="group">
+          <button type="button" class="btn btn-primary pay-filter-btn" data-st="pending" onclick="loadCourseOrders('pending')">Pending</button>
+          <button type="button" class="btn btn-outline-primary pay-filter-btn" data-st="approved" onclick="loadCourseOrders('approved')">Approved</button>
+          <button type="button" class="btn btn-outline-primary pay-filter-btn" data-st="rejected" onclick="loadCourseOrders('rejected')">Rejected</button>
+          <button type="button" class="btn btn-outline-primary pay-filter-btn" data-st="all" onclick="loadCourseOrders('all')">All</button>
+        </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="loadCourseOrders()"><i class="fa fa-rotate me-1"></i> Refresh</button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0" style="font-size:0.83rem;">
+          <thead class="table-light">
+            <tr>
+              <th>Student</th>
+              <th>Course</th>
+              <th>Method / Phone</th>
+              <th>TrxID</th>
+              <th>Status</th>
+              <th>Time (BD)</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody id="courseOrdersTbody">
+            <tr><td colspan="7" class="text-center text-muted py-4">Loading payment requests...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -2333,7 +2436,7 @@ async function saveSystemSettings() {
 }
 
 function switchAdminSection(sec) {
-  const valid = ['overview', 'access', 'builders', 'candidates', 'notifications', 'courses'];
+  const valid = ['overview', 'access', 'builders', 'candidates', 'notifications', 'courses', 'payments'];
   const target = valid.includes(sec) ? sec : 'overview';
   document.querySelectorAll('.admin-sec').forEach(el => el.classList.add('d-none'));
   const activeEl = document.getElementById('sec-' + target);
@@ -2341,8 +2444,153 @@ function switchAdminSection(sec) {
   document.querySelectorAll('.sidebar-link[data-sec]').forEach(a => a.classList.toggle('active', a.getAttribute('data-sec') === target));
   if (target === 'notifications') { loadPushStats(); loadBroadcastAudiences(); updateBcPreview(); }
   if (target === 'courses') { loadAdminCourses(); }
+  if (target === 'payments') { loadPaymentSettings(); loadCourseOrders(_payFilter); }
   try { history.replaceState(null, '', '#' + target); } catch (e) {}
   return false;
+}
+
+// ===== Admin Course Payments (bKash / Nagad) =====
+let _payFilter = 'pending';
+
+async function loadPaymentSettings() {
+  try {
+    const res = await fetch('/api/admin/payment-settings', { credentials: 'same-origin' });
+    const d = await res.json();
+    if (d && d.success && d.settings) {
+      const s = d.settings;
+      document.getElementById('psBkashNum').value = s.bkashNumber || '';
+      document.getElementById('psBkashQr').value = s.bkashQrUrl || '';
+      document.getElementById('psNagadNum').value = s.nagadNumber || '';
+      document.getElementById('psNagadQr').value = s.nagadQrUrl || '';
+      document.getElementById('psInstructions').value = s.instructions || '';
+      document.getElementById('psGlobalUrl').value = s.globalPayUrl || '';
+    }
+  } catch (e) {}
+}
+
+async function savePaymentSettings(e) {
+  e.preventDefault();
+  const msg = document.getElementById('paySettingsMsg');
+  const btn = document.getElementById('btnSavePaySettings');
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/admin/payment-settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        bkashNumber: document.getElementById('psBkashNum').value.trim(),
+        bkashQrUrl: document.getElementById('psBkashQr').value.trim(),
+        nagadNumber: document.getElementById('psNagadNum').value.trim(),
+        nagadQrUrl: document.getElementById('psNagadQr').value.trim(),
+        instructions: document.getElementById('psInstructions').value.trim(),
+        globalPayUrl: document.getElementById('psGlobalUrl').value.trim()
+      })
+    });
+    const d = await res.json();
+    msg.innerHTML = d && d.success
+      ? '<div class="alert alert-success py-1 mb-0">Payment settings saved! Live on /courses checkout modal.</div>'
+      : `<div class="alert alert-danger py-1 mb-0">${escCourseHtml(d.message || 'Save failed')}</div>`;
+  } catch (err) {
+    msg.innerHTML = `<div class="alert alert-danger py-1 mb-0">${escCourseHtml(err.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadCourseOrders(status) {
+  if (status) _payFilter = status;
+  document.querySelectorAll('.pay-filter-btn').forEach(b => {
+    const act = b.dataset.st === _payFilter;
+    b.classList.toggle('btn-primary', act);
+    b.classList.toggle('btn-outline-primary', !act);
+  });
+  const tbody = document.getElementById('courseOrdersTbody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">Loading...</td></tr>';
+  try {
+    const res = await fetch('/api/admin/course-orders?status=' + encodeURIComponent(_payFilter), { credentials: 'same-origin' });
+    const d = await res.json();
+    if (!d || !d.success) throw new Error(d?.message || 'Failed');
+    document.getElementById('payPendingBadge').textContent = d.pendingCount || 0;
+    document.getElementById('payApprovedBadge').textContent = d.approvedCount || 0;
+    const orders = Array.isArray(d.orders) ? d.orders : [];
+    if (!orders.length) {
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">No ${_payFilter} payment requests.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = orders.map(o => {
+      const dt = o.createdAt ? new Date(o.createdAt).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
+      const stBadge = o.status === 'approved'
+        ? '<span class="badge bg-success-subtle text-success">Approved</span>'
+        : o.status === 'rejected'
+          ? '<span class="badge bg-danger-subtle text-danger">Rejected</span>'
+          : '<span class="badge bg-warning-subtle text-warning-emphasis">Pending</span>';
+      const methodBadge = o.method === 'bkash'
+        ? '<span class="badge" style="background:#e2136e;color:#fff;">bKash</span>'
+        : o.method === 'nagad'
+          ? '<span class="badge" style="background:#f97316;color:#fff;">Nagad</span>'
+          : '<span class="badge bg-secondary">Manual</span>';
+      const actions = o.status === 'pending'
+        ? `<button type="button" class="btn btn-success btn-sm py-0 px-2" onclick="approveOrder('${escCourseHtml(o._id)}')">Approve &amp; Unlock</button>
+           <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 ms-1" onclick="rejectOrder('${escCourseHtml(o._id)}')">Reject</button>`
+        : '<span class="text-muted small">Done</span>';
+      return `<tr>
+        <td><div class="fw-bold">${escCourseHtml(o.userEmail)}</div><div class="text-muted small">${escCourseHtml(o.userName)}</div></td>
+        <td><div class="fw-semibold">${escCourseHtml(o.courseTitle)}</div><div class="text-muted small">${escCourseHtml(o.amountLabel)}</div></td>
+        <td>${methodBadge}<div class="small mt-1">${escCourseHtml(o.senderPhone)}</div></td>
+        <td><code class="fw-bold">${escCourseHtml(o.trxId)}</code></td>
+        <td>${stBadge}</td>
+        <td class="text-nowrap text-muted small">${escCourseHtml(dt)}</td>
+        <td class="text-end text-nowrap">${actions}</td>
+      </tr>`;
+    }).join('');
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-3">Failed to load orders.</td></tr>';
+  }
+}
+
+async function approveOrder(id) {
+  if (!confirm('Verify TrxID matched and unlock this course for the student?')) return;
+  const res = await fetch('/api/admin/course-orders/' + encodeURIComponent(id) + '/approve', { method: 'POST', credentials: 'same-origin' });
+  const d = await res.json();
+  if (d && d.success) loadCourseOrders();
+  else alert(d.message || 'Could not approve.');
+}
+
+async function rejectOrder(id) {
+  const note = prompt('Optional reason for rejection:', 'Transaction ID could not be verified');
+  if (note === null) return;
+  const res = await fetch('/api/admin/course-orders/' + encodeURIComponent(id) + '/reject', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify({ note })
+  });
+  const d = await res.json();
+  if (d && d.success) loadCourseOrders();
+  else alert(d.message || 'Could not reject.');
+}
+
+async function manualUnlockCourse(e) {
+  e.preventDefault();
+  const msg = document.getElementById('muMsg');
+  const email = document.getElementById('muEmail').value.trim();
+  const courseSlug = document.getElementById('muSlug').value.trim();
+  const res = await fetch('/api/admin/courses/manual-unlock', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify({ email, courseSlug })
+  });
+  const d = await res.json();
+  msg.innerHTML = d && d.success
+    ? `<div class="alert alert-success py-1 mb-0">${escCourseHtml(d.message)}</div>`
+    : `<div class="alert alert-danger py-1 mb-0">${escCourseHtml(d.message || 'Failed')}</div>`;
+  if (d && d.success) {
+    document.getElementById('muEmail').value = '';
+    loadCourseOrders();
+  }
 }
 
 // ===== Admin Preparation Courses Manager =====
