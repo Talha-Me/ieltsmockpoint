@@ -637,6 +637,21 @@
     }
     .pm-close:hover{background:var(--red);border-color:var(--red);}
     .pm-body{padding:18px 24px 22px;}
+    .pm-includes{
+      background:linear-gradient(155deg,#f8fbff,#eef5ff);
+      border:1px solid rgba(21,101,201,.18);border-radius:14px;
+      padding:12px 14px;margin-bottom:14px;
+    }
+    .pm-includes-title{
+      font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;
+      color:var(--blue);margin-bottom:6px;display:flex;align-items:center;gap:6px;
+    }
+    .pm-includes-desc{font-size:.8rem;color:var(--muted);line-height:1.45;margin-bottom:8px;}
+    .pm-includes-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;}
+    .pm-inc-item{
+      display:flex;align-items:center;gap:6px;font-size:.77rem;font-weight:600;color:var(--navy);
+    }
+    .pm-inc-item svg{flex-shrink:0;color:#16a34a;}
     .pm-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 16px;}
     .pm-tab{
       padding:11px 6px;border-radius:14px;border:2px solid var(--line);background:#f8fafc;
@@ -1013,6 +1028,14 @@
       </div>
     </div>
     <div class="pm-body">
+      <div class="pm-includes" id="pmIncludesBox">
+        <div class="pm-includes-title">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          What You'll Get After Payment
+        </div>
+        <div class="pm-includes-desc" id="pmIncludesDesc"></div>
+        <div class="pm-includes-grid" id="pmIncludesGrid"></div>
+      </div>
       <p id="pmInstructions" style="font-size:.81rem;color:var(--muted);line-height:1.5;text-align:center;"></p>
       <div class="pm-methods">
         <button type="button" class="pm-tab bkash active" data-pm="bkash" onclick="selectPayMethod('bkash')">
@@ -3563,6 +3586,23 @@ async function openPayModal(courseId) {
   await ensurePayInfo();
   document.getElementById('pmCourseTitle').textContent = c.title;
   document.getElementById('pmPrice').textContent = `${formatGeoPrice(c)} ${c.priceSub ? '· ' + c.priceSub : ''}`;
+  // Populate dynamic "What You'll Get" summary
+  const incDesc = document.getElementById('pmIncludesDesc');
+  const incGrid = document.getElementById('pmIncludesGrid');
+  if (incDesc) incDesc.textContent = c.desc || 'Complete structured video preparation course hosted on IELTS Mockpoint.';
+  if (incGrid) {
+    const lessonCount = Array.isArray(c.lessons) && c.lessons.length ? `${c.lessons.length} Video Lessons` : (c.lessonCountLabel || 'Full Video Access');
+    const chk = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+    const items = [
+      lessonCount,
+      `${c.skill || 'All 4 Skills'}`,
+      `Language: ${c.lang || 'English'}`,
+      `Level: ${c.level || 'All Levels'}`,
+      'Protected HD Streaming',
+      'Progress Tracker Saved'
+    ];
+    incGrid.innerHTML = items.map(it => `<div class="pm-inc-item">${chk}<span>${esc(it)}</span></div>`).join('');
+  }
   document.getElementById('pmInstructions').textContent = (_payInfo && _payInfo.instructions) || 'Send Money to our bKash or Nagad number, then submit your Sender Phone Number and TrxID.';
   const msg = document.getElementById('pmMsg');
   msg.className = 'pm-msg'; msg.textContent = '';
