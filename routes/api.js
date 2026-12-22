@@ -4453,8 +4453,10 @@ async function getOrCreatePaymentSettings() {
 router.get("/payment-info", async (req, res) => {
   try {
     const s = await getOrCreatePaymentSettings();
+    const cfCountry = String(req.headers["cf-ipcountry"] || "").trim().toUpperCase();
     return res.json({
       success: true,
+      country: cfCountry || "",
       bkashNumber: s.bkashNumber || "",
       bkashQrUrl: s.bkashQrUrl || "",
       nagadNumber: s.nagadNumber || "",

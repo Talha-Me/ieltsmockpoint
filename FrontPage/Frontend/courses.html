@@ -567,13 +567,14 @@
     }
     .pm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;}
     .pm-close{width:34px;height:34px;border-radius:50%;border:none;background:var(--surface);color:var(--navy);font-size:1.25rem;cursor:pointer;}
-    .pm-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;}
+    .pm-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0;}
     .pm-tab{
-      padding:11px;border-radius:12px;border:2px solid var(--line);background:#fff;
-      font-family:inherit;font-weight:800;font-size:.92rem;cursor:pointer;transition:all .18s;color:var(--navy);
+      padding:10px 6px;border-radius:12px;border:2px solid var(--line);background:#fff;
+      font-family:inherit;font-weight:800;font-size:.82rem;cursor:pointer;transition:all .18s;color:var(--navy);
     }
     .pm-tab.bkash.active{border-color:#e2136e;background:#fdf2f8;color:#e2136e;}
     .pm-tab.nagad.active{border-color:#f97316;background:#fff7ed;color:#ea580c;}
+    .pm-tab.card.active{border-color:var(--blue);background:var(--blue-light);color:var(--blue);}
     .pm-paybox{
       background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px;text-align:center;margin-bottom:14px;
     }
@@ -894,29 +895,40 @@
     <div class="pm-methods">
       <button type="button" class="pm-tab bkash active" data-pm="bkash" onclick="selectPayMethod('bkash')">bKash</button>
       <button type="button" class="pm-tab nagad" data-pm="nagad" onclick="selectPayMethod('nagad')">Nagad</button>
+      <button type="button" class="pm-tab card" data-pm="card" onclick="selectPayMethod('card')">Visa / Card</button>
     </div>
-    <div class="pm-paybox">
-      <div style="font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;" id="pmMethodLabel">bKash Send Money Number</div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;">
-        <span class="pm-num" id="pmNumber">Not configured yet</span>
-        <button type="button" class="pbtn" style="padding:4px 10px;font-size:.74rem;" onclick="copyPayNumber()">Copy</button>
+    <div id="pmLocalSection">
+      <div class="pm-paybox">
+        <div style="font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;" id="pmMethodLabel">bKash Send Money Number</div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;">
+          <span class="pm-num" id="pmNumber">Not configured yet</span>
+          <button type="button" class="pbtn" style="padding:4px 10px;font-size:.74rem;" onclick="copyPayNumber()">Copy</button>
+        </div>
+        <img id="pmQrImg" class="pm-qr" src="" alt="Payment QR Code" style="display:none;">
       </div>
-      <img id="pmQrImg" class="pm-qr" src="" alt="Payment QR Code" style="display:none;">
+      <form id="payOrderForm" onsubmit="submitCourseOrder(event)">
+        <div class="pm-field">
+          <label for="pmSenderPhone">Your bKash / Nagad Phone Number *</label>
+          <input type="tel" id="pmSenderPhone" required placeholder="01XXXXXXXXX">
+        </div>
+        <div class="pm-field">
+          <label for="pmTrxId">Transaction ID (TrxID) *</label>
+          <input type="text" id="pmTrxId" required placeholder="e.g. BL74K92XYZ" style="text-transform:uppercase;">
+        </div>
+        <div class="pm-msg" id="pmMsg"></div>
+        <button type="submit" class="cbtn cbtn-red" id="pmSubmitBtn" style="width:100%;justify-content:center;padding:12px;">Submit Payment for Verification →</button>
+      </form>
+      <p style="font-size:.74rem;color:var(--muted);text-align:center;margin-top:10px;">Verified manually within <strong>5 minutes</strong>. Duplicate or fake TrxIDs are automatically blocked.</p>
     </div>
-    <form id="payOrderForm" onsubmit="submitCourseOrder(event)">
-      <div class="pm-field">
-        <label for="pmSenderPhone">Your bKash / Nagad Phone Number *</label>
-        <input type="tel" id="pmSenderPhone" required placeholder="01XXXXXXXXX">
+    <div id="pmCardSection" style="display:none;">
+      <div class="pm-paybox" style="text-align:center;padding:20px 16px;">
+        <div style="font-size:.74rem;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">International Card Checkout</div>
+        <div style="font-size:1.15rem;font-weight:800;color:var(--navy);margin-bottom:6px;">Visa · Mastercard · Apple Pay · Google Pay</div>
+        <p style="font-size:.82rem;color:var(--muted);line-height:1.5;margin-bottom:14px;">Instant, secure global checkout powered by our payment partner. After payment, your course is unlocked on this account.</p>
+        <a id="pmGlobalBtn" href="#" target="_blank" rel="noopener noreferrer" class="cbtn cbtn-primary" style="display:none;width:100%;justify-content:center;padding:12px;">Proceed to Card Payment →</a>
+        <div id="pmCardComingSoon" style="display:none;padding:11px;border-radius:10px;background:#fef3c7;color:#92400e;font-size:.82rem;font-weight:700;">International Visa/Mastercard checkout is being activated soon!</div>
       </div>
-      <div class="pm-field">
-        <label for="pmTrxId">Transaction ID (TrxID) *</label>
-        <input type="text" id="pmTrxId" required placeholder="e.g. BL74K92XYZ" style="text-transform:uppercase;">
-      </div>
-      <div class="pm-msg" id="pmMsg"></div>
-      <button type="submit" class="cbtn cbtn-red" id="pmSubmitBtn" style="width:100%;justify-content:center;padding:12px;">Submit Payment for Verification →</button>
-      <a id="pmGlobalBtn" href="#" target="_blank" rel="noopener noreferrer" class="pbtn primary" style="display:none;width:100%;justify-content:center;margin-top:8px;">Pay with Visa / Mastercard →</a>
-    </form>
-    <p style="font-size:.74rem;color:var(--muted);text-align:center;margin-top:10px;">Verified manually within <strong>5 minutes</strong>. Duplicate or fake TrxIDs are automatically blocked.</p>
+    </div>
   </div>
 </div>
 
@@ -3213,7 +3225,7 @@ function cardHTML(c) {
         </div>
         <div class="cfoot">
           <div class="cprice ${c.type === 'free' ? 'free-txt' : ''}">
-            ${esc(c.priceLabel)}
+            ${esc(formatGeoPrice(c))}
             <small>${esc(c.priceSub)}</small>
           </div>
           ${actionBtn}
@@ -3301,18 +3313,35 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 renderCourses();
 
-/* ============ bKash / Nagad Checkout Modal ============ */
+/* ============ Geo-IP Detection + bKash / Nagad / Card Checkout Modal ============ */
 let _payInfo = null;
 let _payCourse = null;
 let _payMethod = 'bkash';
 let _isLoggedIn = false;
+let _visitorIsBD = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase() === 'asia/dhaka';
+
+function formatGeoPrice(c) {
+  if (!c || c.type === 'free') return c?.priceLabel || 'Free';
+  const raw = String(c.priceLabel || 'Paid').replace(/\)+$/, '').trim();
+  if (raw.includes('/')) {
+    const parts = raw.split('/').map(s => s.replace(/[()]/g, '').trim()).filter(Boolean);
+    const bdt = parts.find(p => p.includes('৳') || /bdt|tk/i.test(p));
+    const usd = parts.find(p => p.includes('$') || /usd/i.test(p));
+    if (_visitorIsBD && bdt) return bdt;
+    if (!_visitorIsBD && usd) return usd;
+  }
+  return raw;
+}
 
 async function ensurePayInfo() {
   if (_payInfo) return _payInfo;
   try {
     const r = await fetch('/api/payment-info');
     const d = await r.json();
-    if (d && d.success) _payInfo = d;
+    if (d && d.success) {
+      _payInfo = d;
+      if (d.country) _visitorIsBD = d.country === 'BD';
+    }
   } catch (e) {}
   return _payInfo || {};
 }
@@ -3320,7 +3349,28 @@ async function ensurePayInfo() {
 function selectPayMethod(m) {
   _payMethod = m;
   document.querySelectorAll('.pm-tab').forEach(t => t.classList.toggle('active', t.dataset.pm === m));
+  const localSec = document.getElementById('pmLocalSection');
+  const cardSec = document.getElementById('pmCardSection');
   const info = _payInfo || {};
+
+  if (m === 'card') {
+    localSec.style.display = 'none';
+    cardSec.style.display = 'block';
+    const gBtn = document.getElementById('pmGlobalBtn');
+    const soon = document.getElementById('pmCardComingSoon');
+    if (info.globalPayUrl && /^https?:\/\//i.test(info.globalPayUrl)) {
+      gBtn.href = info.globalPayUrl;
+      gBtn.style.display = 'inline-flex';
+      soon.style.display = 'none';
+    } else {
+      gBtn.style.display = 'none';
+      soon.style.display = 'block';
+    }
+    return;
+  }
+
+  localSec.style.display = 'block';
+  cardSec.style.display = 'none';
   document.getElementById('pmMethodLabel').textContent = m === 'bkash' ? 'bKash Send Money Number' : 'Nagad Send Money Number';
   const num = m === 'bkash' ? info.bkashNumber : info.nagadNumber;
   document.getElementById('pmNumber').textContent = num || 'Not configured yet (contact support)';
@@ -3348,20 +3398,14 @@ async function openPayModal(courseId) {
   _payCourse = c;
   await ensurePayInfo();
   document.getElementById('pmCourseTitle').textContent = c.title;
-  document.getElementById('pmPrice').textContent = `${c.priceLabel || 'Paid'} ${c.priceSub ? '· ' + c.priceSub : ''}`;
+  document.getElementById('pmPrice').textContent = `${formatGeoPrice(c)} ${c.priceSub ? '· ' + c.priceSub : ''}`;
   document.getElementById('pmInstructions').textContent = (_payInfo && _payInfo.instructions) || 'Send Money to our bKash or Nagad number, then submit your Sender Phone Number and TrxID.';
   const msg = document.getElementById('pmMsg');
   msg.className = 'pm-msg'; msg.textContent = '';
   document.getElementById('pmSenderPhone').value = '';
   document.getElementById('pmTrxId').value = '';
-  const gBtn = document.getElementById('pmGlobalBtn');
-  if (_payInfo && _payInfo.globalPayUrl && /^https?:\/\//i.test(_payInfo.globalPayUrl)) {
-    gBtn.href = _payInfo.globalPayUrl;
-    gBtn.style.display = 'inline-flex';
-  } else {
-    gBtn.style.display = 'none';
-  }
-  selectPayMethod('bkash');
+  // Auto-select bKash for Bangladesh visitors, Visa/Card for international visitors
+  selectPayMethod(_visitorIsBD ? 'bkash' : 'card');
   document.getElementById('payModal').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
