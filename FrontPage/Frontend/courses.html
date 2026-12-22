@@ -735,7 +735,7 @@
     </div>
     <div class="theater-shell">
       <div class="theater-left">
-        <div class="player-frame" id="theaterPlayerFrame"></div>
+        <div class="player-frame" id="theaterPlayerFrame" oncontextmenu="return false;" style="user-select:none;-webkit-user-select:none;"></div>
         <div class="player-meta">
           <div>
             <h2 id="theaterTitle">Select a lesson to start learning</h2>
@@ -1625,10 +1625,14 @@ function getActiveLessons() {
 }
 
 function openCourseTheater(courseId, startIdx = 0) {
+  const c = COURSES.find(x => x.id === courseId);
+  if (c && c.type === 'paid' && c.inTheater && !c.unlocked) {
+    openPayModal(courseId);
+    return;
+  }
   activeCourseId = courseId;
   activeLessonIdx = startIdx;
   const sec = document.getElementById('courseTheater');
-  const c = COURSES.find(x => x.id === courseId);
   if (c) {
     document.getElementById('theaterCourseTitle').textContent = c.title;
     document.getElementById('theaterCourseSub').textContent = `${c.instructor} · ${c.lessonCountLabel || 'Full Course'}`;

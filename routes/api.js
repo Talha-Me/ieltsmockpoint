@@ -4314,6 +4314,8 @@ router.get("/courses", async (req, res) => {
       if (isPaidTheater && !unlocked) {
         return {
           ...c,
+          url: "",
+          ytEmbed: "",
           unlocked: false,
           pendingOrder,
           lessons: (Array.isArray(c.lessons) ? c.lessons : []).map((l, idx) => ({
