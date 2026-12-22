@@ -26,8 +26,40 @@ function recordAiEvalLog(payload) {
   } catch (_) {}
 }
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+const groqKeys = [
+  process.env.GROQ_API_KEY,
+  process.env.GROQ_API_KEY_2,
+  process.env.GROQ_API_KEY_3
+].map(k => String(k || "").trim()).filter(Boolean);
+const groqClients = groqKeys.length
+  ? groqKeys.map(apiKey => new Groq({ apiKey }))
+  : [new Groq({ apiKey: "" })];
+const groq = groqClients[0];
+
+const geminiKeys = [
+  process.env.GEMINI_API_KEY,
+  process.env.GEMINI_API_KEY_2
+].map(k => String(k || "").trim()).filter(Boolean);
+const geminiClients = geminiKeys.length
+  ? geminiKeys.map(apiKey => new GoogleGenerativeAI(apiKey))
+  : [new GoogleGenerativeAI("")];
+const genAI = geminiClients[0];
+
+// In-memory 429 cooldown map to skip rate-limited key+model combos immediately
+const modelCooldownUntil = new Map();
+function isOnCooldown(key) {
+  const until = modelCooldownUntil.get(key) || 0;
+  if (until && Date.now() < until) return true;
+  if (until) modelCooldownUntil.delete(key);
+  return false;
+}
+function markCooldown(key, errMsg) {
+  const msg = String(errMsg || "").toLowerCase();
+  const isDailyLimit = msg.includes("tpd") || msg.includes("tokens per day") || msg.includes("rate_limit_exceeded");
+  const is429 = msg.includes("429") || msg.includes("rate limit") || msg.includes("quota");
+  const ms = isDailyLimit ? 15 * 60 * 1000 : (is429 ? 2 * 60 * 1000 : 0);
+  if (ms > 0) modelCooldownUntil.set(key, Date.now() + ms);
+}
 
 function parseCookieHeader(cookieHeader) {
   const list = {};
@@ -430,57 +462,67 @@ async function evaluateSingleEssay(topic, essay, explicitTaskType) {
   const evalStart = Date.now();
   const attemptErrors = [];
 
-  // 1. Primary Groq Engine (low temperature for consistent examiner calibration)
+  // 1. Primary Groq Engine (multi-key + smart 429 cooldown for fast failover)
   const groqModels = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
   for (const modelName of groqModels) {
-    try {
-      const completion = await withTimeout(
-        groq.chat.completions.create({
-          model: modelName,
-          temperature: 0.2,
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            { role: "user", content: prompt }
-          ],
-          response_format: { type: "json_object" }
-        }),
-        25000,
-        `Groq Writing (${modelName})`
-      );
-      const parsed = JSON.parse(completion.choices[0].message.content);
-      const normalized = normalizeEvaluation(parsed);
-      normalized._meta = { provider: "groq", model: modelName, durationMs: Date.now() - evalStart, fallback: false };
-      return normalized;
-    } catch (groqErr) {
-      attemptErrors.push(`Groq(${modelName}): ${groqErr.message}`);
-      console.warn(`Groq (${modelName}) failed:`, groqErr.message);
+    for (let kIdx = 0; kIdx < groqClients.length; kIdx++) {
+      const coolKey = `groq:${kIdx}:${modelName}`;
+      if (isOnCooldown(coolKey)) continue;
+      try {
+        const completion = await withTimeout(
+          groqClients[kIdx].chat.completions.create({
+            model: modelName,
+            temperature: 0.2,
+            messages: [
+              { role: "system", content: SYSTEM_PROMPT },
+              { role: "user", content: prompt }
+            ],
+            response_format: { type: "json_object" }
+          }),
+          14000,
+          `Groq Writing (${modelName})`
+        );
+        const parsed = JSON.parse(completion.choices[0].message.content);
+        const normalized = normalizeEvaluation(parsed);
+        normalized._meta = { provider: "groq", model: modelName, durationMs: Date.now() - evalStart, fallback: false };
+        return normalized;
+      } catch (groqErr) {
+        markCooldown(coolKey, groqErr.message);
+        attemptErrors.push(`Groq(${modelName}#${kIdx + 1}): ${groqErr.message}`);
+        console.warn(`Groq (${modelName}#${kIdx + 1}) failed:`, groqErr.message);
+      }
     }
   }
 
-  // 2. Fallback Engine: Verified Gemini Models
+  // 2. Fallback Engine: Verified Gemini Models (multi-key + smart 429 cooldown)
   const geminiModels = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
   for (const gemModel of geminiModels) {
-    try {
-      const model = genAI.getGenerativeModel({
-        model: gemModel,
-        systemInstruction: SYSTEM_PROMPT,
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: "application/json"
-        }
-      });
-      const result = await withTimeout(
-        model.generateContent(prompt),
-        25000,
-        `Gemini Writing (${gemModel})`
-      );
-      const text = result.response.text();
-      const normalized = normalizeEvaluation(JSON.parse(text));
-      normalized._meta = { provider: "gemini", model: gemModel, durationMs: Date.now() - evalStart, fallback: false };
-      return normalized;
-    } catch (gemErr) {
-      attemptErrors.push(`Gemini(${gemModel}): ${gemErr.message}`);
-      console.warn(`Gemini (${gemModel}) Writing fallback failed:`, gemErr.message);
+    for (let gIdx = 0; gIdx < geminiClients.length; gIdx++) {
+      const coolKey = `gemini:${gIdx}:${gemModel}`;
+      if (isOnCooldown(coolKey)) continue;
+      try {
+        const model = geminiClients[gIdx].getGenerativeModel({
+          model: gemModel,
+          systemInstruction: SYSTEM_PROMPT,
+          generationConfig: {
+            temperature: 0.2,
+            responseMimeType: "application/json"
+          }
+        });
+        const result = await withTimeout(
+          model.generateContent(prompt),
+          14000,
+          `Gemini Writing (${gemModel})`
+        );
+        const text = result.response.text();
+        const normalized = normalizeEvaluation(JSON.parse(text));
+        normalized._meta = { provider: "gemini", model: gemModel, durationMs: Date.now() - evalStart, fallback: false };
+        return normalized;
+      } catch (gemErr) {
+        markCooldown(coolKey, gemErr.message);
+        attemptErrors.push(`Gemini(${gemModel}#${gIdx + 1}): ${gemErr.message}`);
+        console.warn(`Gemini (${gemModel}#${gIdx + 1}) Writing fallback failed:`, gemErr.message);
+      }
     }
   }
 
@@ -857,57 +899,67 @@ async function evaluateSpeakingInterview(speakingData) {
   const evalStart = Date.now();
   const attemptErrors = [];
 
-  // 1. Primary Engine: Groq
+  // 1. Primary Engine: Groq (multi-key + smart 429 cooldown)
   const groqModels = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
   for (const modelName of groqModels) {
-    try {
-      const completion = await withTimeout(
-        groq.chat.completions.create({
-          model: modelName,
-          temperature: 0.25,
-          messages: [
-            { role: "system", content: SPEAKING_SYSTEM_PROMPT },
-            { role: "user", content: fullPrompt }
-          ],
-          response_format: { type: "json_object" }
-        }),
-        25000,
-        `Groq Speaking (${modelName})`
-      );
-      const parsed = parseSafeJson(completion.choices[0].message.content);
-      const normalized = normalizeSpeakingEvaluation(parsed);
-      normalized._meta = { provider: "groq", model: modelName, durationMs: Date.now() - evalStart, fallback: false };
-      return normalized;
-    } catch (groqErr) {
-      attemptErrors.push(`Groq(${modelName}): ${groqErr.message}`);
-      console.warn(`Groq Speaking (${modelName}) failed:`, groqErr.message);
+    for (let kIdx = 0; kIdx < groqClients.length; kIdx++) {
+      const coolKey = `groq:${kIdx}:${modelName}`;
+      if (isOnCooldown(coolKey)) continue;
+      try {
+        const completion = await withTimeout(
+          groqClients[kIdx].chat.completions.create({
+            model: modelName,
+            temperature: 0.25,
+            messages: [
+              { role: "system", content: SPEAKING_SYSTEM_PROMPT },
+              { role: "user", content: fullPrompt }
+            ],
+            response_format: { type: "json_object" }
+          }),
+          14000,
+          `Groq Speaking (${modelName})`
+        );
+        const parsed = parseSafeJson(completion.choices[0].message.content);
+        const normalized = normalizeSpeakingEvaluation(parsed);
+        normalized._meta = { provider: "groq", model: modelName, durationMs: Date.now() - evalStart, fallback: false };
+        return normalized;
+      } catch (groqErr) {
+        markCooldown(coolKey, groqErr.message);
+        attemptErrors.push(`Groq(${modelName}#${kIdx + 1}): ${groqErr.message}`);
+        console.warn(`Groq Speaking (${modelName}#${kIdx + 1}) failed:`, groqErr.message);
+      }
     }
   }
 
-  // 2. Fallback Engine: Verified Gemini Models
+  // 2. Fallback Engine: Verified Gemini Models (multi-key + smart 429 cooldown)
   const geminiModels = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
   for (const gemModel of geminiModels) {
-    try {
-      const model = genAI.getGenerativeModel({
-        model: gemModel,
-        systemInstruction: SPEAKING_SYSTEM_PROMPT,
-        generationConfig: {
-          temperature: 0.25,
-          responseMimeType: "application/json"
-        }
-      });
-      const result = await withTimeout(
-        model.generateContent(fullPrompt),
-        25000,
-        `Gemini Speaking (${gemModel})`
-      );
-      const text = result.response.text();
-      const normalized = normalizeSpeakingEvaluation(parseSafeJson(text));
-      normalized._meta = { provider: "gemini", model: gemModel, durationMs: Date.now() - evalStart, fallback: false };
-      return normalized;
-    } catch (gemErr) {
-      attemptErrors.push(`Gemini(${gemModel}): ${gemErr.message}`);
-      console.warn(`Gemini (${gemModel}) Speaking fallback failed:`, gemErr.message);
+    for (let gIdx = 0; gIdx < geminiClients.length; gIdx++) {
+      const coolKey = `gemini:${gIdx}:${gemModel}`;
+      if (isOnCooldown(coolKey)) continue;
+      try {
+        const model = geminiClients[gIdx].getGenerativeModel({
+          model: gemModel,
+          systemInstruction: SPEAKING_SYSTEM_PROMPT,
+          generationConfig: {
+            temperature: 0.25,
+            responseMimeType: "application/json"
+          }
+        });
+        const result = await withTimeout(
+          model.generateContent(fullPrompt),
+          14000,
+          `Gemini Speaking (${gemModel})`
+        );
+        const text = result.response.text();
+        const normalized = normalizeSpeakingEvaluation(parseSafeJson(text));
+        normalized._meta = { provider: "gemini", model: gemModel, durationMs: Date.now() - evalStart, fallback: false };
+        return normalized;
+      } catch (gemErr) {
+        markCooldown(coolKey, gemErr.message);
+        attemptErrors.push(`Gemini(${gemModel}#${gIdx + 1}): ${gemErr.message}`);
+        console.warn(`Gemini (${gemModel}#${gIdx + 1}) Speaking fallback failed:`, gemErr.message);
+      }
     }
   }
 
