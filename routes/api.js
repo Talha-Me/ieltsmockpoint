@@ -4534,6 +4534,56 @@ router.post("/course-orders", async (req, res) => {
       status: "pending"
     });
 
+    // Fire-and-forget instant phone notifications (Telegram Bot + Email Alert)
+    (async () => {
+      const textMsg = [
+        "🔔 NEW COURSE PAYMENT (IELTS Mockpoint)",
+        `Student: ${account.email}`,
+        `Course: ${course.title}`,
+        `Amount: ${course.priceLabel || "Paid"}`,
+        `Method: ${method.toUpperCase()}`,
+        `Phone: ${senderPhone}`,
+        `TrxID: ${trxId}`,
+        "Approve: https://ieltsmockpoint.com/admin#payments"
+      ].join("\n");
+
+      // 1. Instant Telegram alert to Admin phone (if configured in .env)
+      const tgToken = process.env.TELEGRAM_BOT_TOKEN;
+      const tgChat = process.env.TELEGRAM_CHAT_ID;
+      if (tgToken && tgChat) {
+        try {
+          await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: tgChat, text: textMsg })
+          });
+        } catch (tgErr) {
+          console.error("Telegram payment alert failed:", tgErr.message);
+        }
+      }
+
+      // 2. Instant Email alert to Admin Gmail via Resend/SMTP (uses existing EMAIL_* config)
+      const alertTo = process.env.ADMIN_ALERT_EMAIL || process.env.BROADCAST_FROM_EMAIL;
+      if (alertTo && process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+        try {
+          const mailTx = nodemailer.createTransport({
+            host: process.env.EMAIL_HOST || "smtp.gmail.com",
+            port: Number(process.env.EMAIL_PORT || 465),
+            secure: String(process.env.EMAIL_PORT || 465) === "465",
+            auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS }
+          });
+          await mailTx.sendMail({
+            from: `"IELTS Mockpoint" <${process.env.EMAIL_FROM || process.env.EMAIL_USER}>`,
+            to: alertTo,
+            subject: `[Payment] ${method.toUpperCase()} ${trxId} — ${course.title}`,
+            text: textMsg
+          });
+        } catch (mailErr) {
+          console.error("Email payment alert failed:", mailErr.message);
+        }
+      }
+    })();
+
     return res.json({
       success: true,
       orderId: order._id,
