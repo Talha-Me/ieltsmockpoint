@@ -725,6 +725,27 @@
     .pm-paybox.theme-bkash{border-color:rgba(226,19,110,.36);background:linear-gradient(160deg,#fdf2f8 0%,#ffffff 72%);}
     .pm-paybox.theme-nagad{border-color:rgba(249,115,22,.4);background:linear-gradient(160deg,#fff7ed 0%,#ffffff 72%);}
     .pm-paybox.theme-card{border-color:rgba(21,101,201,.32);background:linear-gradient(160deg,#eaf2fd 0%,#ffffff 72%);}
+    .pm-amount-highlight{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      padding:7px 16px;border-radius:999px;margin:8px auto 10px;
+      background:#fff;border:1.5px solid rgba(11,43,82,.14);
+      box-shadow:0 6px 16px rgba(11,43,82,.08);
+      font-size:.8rem;font-weight:700;color:var(--muted);
+    }
+    .pm-amount-highlight strong{
+      font-family:'Sora',sans-serif;font-size:1.18rem;font-weight:800;color:var(--navy);
+    }
+    .pm-paybox.theme-bkash .pm-amount-highlight strong{color:#e2136e;}
+    .pm-paybox.theme-nagad .pm-amount-highlight strong{color:#ea580c;}
+    .pm-qr-row{
+      display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:10px;
+    }
+    .pm-qr-meta{text-align:left;max-width:170px;}
+    .pm-qr-meta .lbl{font-size:.7rem;font-weight:800;text-transform:uppercase;color:var(--muted);letter-spacing:.05em;}
+    .pm-qr-meta .amt{font-family:'Sora',sans-serif;font-size:1.35rem;font-weight:800;color:var(--navy);margin:2px 0 4px;}
+    .pm-paybox.theme-bkash .pm-qr-meta .amt{color:#e2136e;}
+    .pm-paybox.theme-nagad .pm-qr-meta .amt{color:#ea580c;}
+    .pm-qr-meta .tip{font-size:.74rem;color:var(--muted);line-height:1.4;}
     .pm-num-row{
       display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
       background:#fff;border:1.5px dashed rgba(11,43,82,.2);border-radius:12px;padding:8px 14px;margin-top:8px;
@@ -1149,11 +1170,19 @@
         <div id="pmLocalSection">
           <div class="pm-paybox theme-bkash" id="pmPayBox">
             <div style="font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;" id="pmMethodLabel">bKash Send Money Number</div>
+            <div class="pm-amount-highlight">Amount to Send: <strong id="pmAmountExact">৳499</strong></div>
             <div class="pm-num-row">
               <span class="pm-num" id="pmNumber">Not configured yet</span>
               <button type="button" class="pm-copy-btn" id="pmCopyBtn" onclick="copyPayNumber()">Copy</button>
             </div>
-            <img id="pmQrImg" class="pm-qr" src="" alt="Payment QR Code" style="display:none;">
+            <div class="pm-qr-row" id="pmQrRow" style="display:none;">
+              <img id="pmQrImg" class="pm-qr" src="" alt="Payment QR Code" style="margin:0;">
+              <div class="pm-qr-meta">
+                <div class="lbl">Scan &amp; Send Exactly</div>
+                <div class="amt" id="pmQrAmount">৳499</div>
+                <div class="tip">After scanning QR, enter this exact amount and copy your <strong>TrxID</strong> below.</div>
+              </div>
+            </div>
           </div>
           <form id="payOrderForm" onsubmit="submitCourseOrder(event)">
             <div class="pm-field">
@@ -3717,8 +3746,16 @@ function selectPayMethod(m) {
   document.getElementById('pmNumber').textContent = num || 'Not configured yet (contact support)';
   const qr = m === 'bkash' ? info.bkashQrUrl : info.nagadQrUrl;
   const img = document.getElementById('pmQrImg');
-  if (qr && /^https?:\/\//i.test(qr)) { img.src = qr; img.style.display = 'block'; }
-  else { img.style.display = 'none'; img.src = ''; }
+  const qrRow = document.getElementById('pmQrRow');
+  if (qr && /^https?:\/\//i.test(qr)) {
+    img.src = qr;
+    img.style.display = 'block';
+    if (qrRow) qrRow.style.display = 'flex';
+  } else {
+    img.style.display = 'none';
+    img.src = '';
+    if (qrRow) qrRow.style.display = 'none';
+  }
 }
 
 function copyPayNumber() {
@@ -3767,7 +3804,12 @@ async function openPayModal(courseId) {
   _payCourse = c;
   await ensurePayInfo();
   document.getElementById('pmCourseTitle').textContent = c.title;
-  document.getElementById('pmPrice').textContent = `${formatGeoPrice(c)} ${c.priceSub ? '· ' + c.priceSub : ''}`;
+  const exactPrice = formatGeoPrice(c);
+  document.getElementById('pmPrice').textContent = `${exactPrice} ${c.priceSub ? '· ' + c.priceSub : ''}`;
+  const amtTop = document.getElementById('pmAmountExact');
+  const amtQr = document.getElementById('pmQrAmount');
+  if (amtTop) amtTop.textContent = exactPrice;
+  if (amtQr) amtQr.textContent = exactPrice;
   // Populate dynamic "What You'll Get" summary
   const incDesc = document.getElementById('pmIncludesDesc');
   const incGrid = document.getElementById('pmIncludesGrid');
