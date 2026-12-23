@@ -1956,6 +1956,7 @@ function getActiveLessons() {
 }
 
 function openCourseTheater(courseId, startIdx = 0) {
+  trackCourseEvent('preview');
   const c = COURSES.find(x => x.id === courseId);
   activeCourseId = courseId;
   activeLessonIdx = (c && c.type === 'paid' && !c.unlocked) ? 0 : startIdx;
@@ -3531,6 +3532,17 @@ function esc(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 }
 
+function trackCourseEvent(ev) {
+  try {
+    fetch('/api/courses/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event: ev }),
+      keepalive: true
+    }).catch(() => {});
+  } catch (e) {}
+}
+
 function trackCourseClick(id) {
   try {
     fetch('/api/courses/' + encodeURIComponent(id) + '/click', { method: 'POST', keepalive: true }).catch(() => {});
@@ -3795,6 +3807,7 @@ addEventListener('keydown', e => {
 });
 
 async function openPayModal(courseId) {
+  trackCourseEvent('checkout');
   const c = COURSES.find(x => (x.id || x.slug) === courseId);
   if (!_isLoggedIn) {
     openAuthPrompt(c && c.title);
@@ -3892,6 +3905,9 @@ async function submitCourseOrder(e) {
 }
 
 document.getElementById('payModal').addEventListener('click', e => { if (e.target.id === 'payModal') closePayModal(); });
+
+// Track /courses page visit (fire-and-forget)
+trackCourseEvent('view');
 
 // Load authoritative course list from MongoDB (supports Edit, Hide, Delete & Add from /admin#courses)
 fetch('/api/courses', { credentials: 'same-origin' })

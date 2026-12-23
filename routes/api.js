@@ -4257,7 +4257,13 @@ const PushLog = require("../models/PushLog");
 const Course = require("../models/Course");
 const CourseOrder = require("../models/CourseOrder");
 const PaymentSettings = require("../models/PaymentSettings");
+const CourseVisit = require("../models/CourseVisit");
 const { createR2PresignedUrl } = require("../utils/r2Presign");
+
+function getBdDateKey(offsetDays = 0) {
+  const bdMs = Date.now() + 6 * 60 * 60 * 1000 + offsetDays * 24 * 60 * 60 * 1000;
+  return new Date(bdMs).toISOString().slice(0, 10);
+}
 
 // ============================================================
 // PREPARATION COURSES CATALOG & ADMIN MANAGER
@@ -4797,11 +4803,85 @@ router.post("/admin/courses/manual-unlock", requireAdminAuth, async (req, res) =
   }
 });
 
+router.post("/courses/track", async (req, res) => {
+  try {
+    const ev = String(req.body?.event || "").trim().toLowerCase();
+    const fieldMap = {
+      view: "pageViews",
+      click: "courseClicks",
+      preview: "previewPlays",
+      checkout: "checkoutOpens"
+    };
+    const field = fieldMap[ev];
+    if (!field) return res.status(400).json({ success: false });
+    const dateKey = getBdDateKey(0);
+    await CourseVisit.updateOne({ dateKey }, { $inc: { [field]: 1 } }, { upsert: true });
+    return res.json({ success: true });
+  } catch (err) {
+    return res.status(500).json({ success: false });
+  }
+});
+
+router.get("/admin/course-analytics", requireAdminAuth, async (req, res) => {
+  try {
+    const range = String(req.query.range || "7d").toLowerCase();
+    const todayKey = getBdDateKey(0);
+    const yesterdayKey = getBdDateKey(-1);
+    const last7dKey = getBdDateKey(-6);
+    const last30dKey = getBdDateKey(-29);
+
+    const allDays = await CourseVisit.find({}).sort({ dateKey: -1 }).lean();
+    const sumRows = (rows) => rows.reduce(
+      (acc, r) => ({
+        pageViews: acc.pageViews + (Number(r.pageViews) || 0),
+        courseClicks: acc.courseClicks + (Number(r.courseClicks) || 0),
+        previewPlays: acc.previewPlays + (Number(r.previewPlays) || 0),
+        checkoutOpens: acc.checkoutOpens + (Number(r.checkoutOpens) || 0)
+      }),
+      { pageViews: 0, courseClicks: 0, previewPlays: 0, checkoutOpens: 0 }
+    );
+
+    const todayRow = allDays.find((d) => d.dateKey === todayKey);
+    const yesterdayRow = allDays.find((d) => d.dateKey === yesterdayKey);
+    const last7dRows = allDays.filter((d) => d.dateKey >= last7dKey);
+
+    let filteredRows = allDays;
+    if (range === "today") filteredRows = todayRow ? [todayRow] : [];
+    else if (range === "yesterday") filteredRows = yesterdayRow ? [yesterdayRow] : [];
+    else if (range === "7d") filteredRows = last7dRows;
+    else if (range === "30d") filteredRows = allDays.filter((d) => d.dateKey >= last30dKey);
+
+    const [ordersCount, approvedOrders] = await Promise.all([
+      CourseOrder.countDocuments({}),
+      CourseOrder.countDocuments({ status: "approved" })
+    ]);
+
+    return res.json({
+      success: true,
+      range,
+      todayViews: todayRow ? (todayRow.pageViews || 0) : 0,
+      yesterdayViews: yesterdayRow ? (yesterdayRow.pageViews || 0) : 0,
+      last7dViews: sumRows(last7dRows).pageViews,
+      totalViews: sumRows(allDays).pageViews,
+      summary: sumRows(filteredRows),
+      ordersCount,
+      approvedOrders,
+      days: filteredRows.slice(0, 14)
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 router.post("/courses/:slug/click", async (req, res) => {
   try {
     const slug = String(req.params.slug || "").trim();
     if (!slug) return res.status(400).json({ success: false });
-    await Course.updateOne({ slug }, { $inc: { clicks: 1 } });
+    const dateKey = getBdDateKey(0);
+    await Promise.all([
+      Course.updateOne({ slug }, { $inc: { clicks: 1 } }),
+      CourseVisit.updateOne({ dateKey }, { $inc: { courseClicks: 1 } }, { upsert: true })
+    ]);
     return res.json({ success: true });
   } catch (err) {
     return res.status(500).json({ success: false });
