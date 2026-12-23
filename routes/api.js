@@ -4328,7 +4328,7 @@ router.get("/courses", async (req, res) => {
                 title: l.title,
                 skill: l.skill,
                 lang: l.lang,
-                duration: l.duration || "Lesson 1",
+                duration: `Lecture ${idx + 1}`,
                 instructor: l.instructor || c.instructor || "",
                 summary: l.summary || c.desc || "",
                 tips: Array.isArray(l.tips) ? l.tips : [],
@@ -4345,7 +4345,7 @@ router.get("/courses", async (req, res) => {
               title: l.title,
               skill: l.skill,
               lang: l.lang,
-              duration: l.duration || `Lesson ${idx + 1}`,
+              duration: `Lecture ${idx + 1}`,
               locked: true
             };
           })

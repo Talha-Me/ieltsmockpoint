@@ -368,9 +368,9 @@
     .pl-title{font-size:.86rem;font-weight:700;color:var(--navy);line-height:1.3;margin-bottom:3px;}
     .pl-meta{font-size:.73rem;color:var(--muted);font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
     .pl-dur{font-size:.72rem;font-weight:700;color:var(--muted);white-space:nowrap;padding-top:3px;}
-    .pl-item.locked{position:relative;overflow:hidden;opacity:.92;}
-    .pl-item.locked .pl-info{filter:blur(2.4px);user-select:none;-webkit-user-select:none;transition:filter .2s;}
-    .pl-item.locked:hover .pl-info{filter:blur(1.2px);}
+    .pl-item.locked{position:relative;overflow:hidden;opacity:.94;}
+    .pl-item.locked .pl-info{filter:blur(0.7px);opacity:.82;user-select:none;-webkit-user-select:none;transition:filter .2s,opacity .2s;}
+    .pl-item.locked:hover .pl-info{filter:blur(0px);opacity:1;}
     .pl-item.locked .pl-num{background:rgba(11,43,82,.12);color:var(--navy);}
     .pl-lock-tag{
       display:inline-flex;align-items:center;gap:3px;font-size:.66rem;font-weight:800;
@@ -2023,7 +2023,7 @@ function renderTheater() {
   document.getElementById('theaterMeta').innerHTML = `
     <span class="mtag">${esc(lesson.skill)}</span>
     <span class="mtag lang">${esc(lesson.lang)}</span>
-    <span>by ${esc(lesson.instructor)} · ${esc(lesson.duration)}</span>
+    <span>by ${esc(lesson.instructor)} · Lecture ${activeLessonIdx + 1}</span>
   `;
 
   const isDone = doneSet.has(lesson.id);
@@ -2047,13 +2047,14 @@ function renderTheater() {
   pl.innerHTML = lessons.map((l, idx) => {
     const active = idx === activeLessonIdx;
     const done = doneSet.has(l.id);
+    const lectureLabel = `Lecture ${idx + 1}`;
     if (l.locked) {
       return `
-        <button type="button" class="pl-item locked" onclick="openPayModal('${esc(activeCourseId)}')" title="Unlock full course to watch this lesson">
+        <button type="button" class="pl-item locked" onclick="openPayModal('${esc(activeCourseId)}')" title="Unlock full course to watch this lecture">
           <span class="pl-num">${lockMiniSvg}</span>
           <span class="pl-info">
             <div class="pl-title">${esc(l.title)}</div>
-            <div class="pl-meta"><span>${esc(l.skill || '')}</span>·<span>${esc(l.duration || '')}</span></div>
+            <div class="pl-meta"><span>${esc(l.skill || '')}</span>·<span>${lectureLabel}</span></div>
           </span>
           <span class="pl-lock-tag">${lockMiniSvg} Locked</span>
         </button>
@@ -2066,7 +2067,7 @@ function renderTheater() {
           <div class="pl-title">${esc(l.title)}</div>
           <div class="pl-meta"><span>${esc(l.skill)}</span>·<span>${l.preview ? 'Free Preview' : esc(l.lang)}</span></div>
         </span>
-        <span class="pl-dur">${l.preview ? 'PREVIEW' : esc(l.duration)}</span>
+        <span class="pl-dur">${l.preview ? 'PREVIEW' : lectureLabel}</span>
       </button>
     `;
   }).join('');
@@ -2108,7 +2109,12 @@ function toggleCurrentDone() {
 
 function playNextLesson() {
   const lessons = getActiveLessons();
-  activeLessonIdx = (activeLessonIdx + 1) % lessons.length;
+  const nextIdx = (activeLessonIdx + 1) % lessons.length;
+  if (lessons[nextIdx] && lessons[nextIdx].locked) {
+    openPayModal(activeCourseId);
+    return;
+  }
+  activeLessonIdx = nextIdx;
   renderTheater();
 }
 

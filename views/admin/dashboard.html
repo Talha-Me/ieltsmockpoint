@@ -2695,17 +2695,25 @@ function renderPendingLessonsEditor() {
   }).join('');
 }
 
+function renumberPendingLessons() {
+  _cPendingLessons.forEach((l, i) => {
+    l.duration = `Lecture ${i + 1}`;
+  });
+}
+
 function movePendingLesson(idx, dir) {
   const next = idx + dir;
   if (next < 0 || next >= _cPendingLessons.length) return;
   const tmp = _cPendingLessons[idx];
   _cPendingLessons[idx] = _cPendingLessons[next];
   _cPendingLessons[next] = tmp;
+  renumberPendingLessons();
   updateLessonsBadge();
 }
 
 function removePendingLesson(idx) {
   _cPendingLessons.splice(idx, 1);
+  renumberPendingLessons();
   updateLessonsBadge();
 }
 
@@ -2811,7 +2819,7 @@ async function uploadCourseVideosToR2(input) {
         title: cleanTitle,
         skill,
         lang: defaultLang,
-        duration: `Lesson ${_cPendingLessons.length + 1}`,
+        duration: `Lecture ${_cPendingLessons.length + 1}`,
         instructor: document.getElementById('cInstructor').value.trim() || 'IELTS Mockpoint',
         summary: `${cleanTitle} — hosted securely on IELTS Mockpoint.`,
         tips: ['Watch carefully and practice right after.', 'Mark complete when done to track your progress.'],
@@ -2998,8 +3006,8 @@ async function saveAdminCourse(e) {
     featured: document.getElementById('cFeatured').checked,
     isActive: document.getElementById('cActive').checked,
     inTheater: _cPendingLessons.length > 0,
-    lessonCountLabel: _cPendingLessons.length ? `${_cPendingLessons.length} Video Lessons` : '',
-    lessons: _cPendingLessons
+    lessonCountLabel: _cPendingLessons.length ? `${_cPendingLessons.length} Video Lectures` : '',
+    lessons: _cPendingLessons.map((l, i) => ({ ...l, duration: `Lecture ${i + 1}` }))
   };
   btn.disabled = true;
   try {
