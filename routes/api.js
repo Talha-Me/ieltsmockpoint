@@ -4313,20 +4313,42 @@ router.get("/courses", async (req, res) => {
       const pendingOrder = pendingSet.has(c.slug);
 
       if (isPaidTheater && !unlocked) {
+        const rawLessons = Array.isArray(c.lessons) ? c.lessons : [];
         return {
           ...c,
           url: "",
           ytEmbed: "",
           unlocked: false,
           pendingOrder,
-          lessons: (Array.isArray(c.lessons) ? c.lessons : []).map((l, idx) => ({
-            id: l.id,
-            title: l.title,
-            skill: l.skill,
-            lang: l.lang,
-            duration: l.duration || `Lesson ${idx + 1}`,
-            locked: true
-          }))
+          lessons: rawLessons.map((l, idx) => {
+            if (idx === 0) {
+              // Lesson 1 is a free preview (still never expose raw r2Key)
+              return {
+                id: l.id,
+                title: l.title,
+                skill: l.skill,
+                lang: l.lang,
+                duration: l.duration || "Lesson 1",
+                instructor: l.instructor || c.instructor || "",
+                summary: l.summary || c.desc || "",
+                tips: Array.isArray(l.tips) ? l.tips : [],
+                practiceUrl: l.practiceUrl || "/mocks",
+                practiceLabel: l.practiceLabel || "Practice Now →",
+                ytUrl: l.ytUrl || "",
+                hasR2: Boolean(l.r2Key),
+                preview: true,
+                locked: false
+              };
+            }
+            return {
+              id: l.id,
+              title: l.title,
+              skill: l.skill,
+              lang: l.lang,
+              duration: l.duration || `Lesson ${idx + 1}`,
+              locked: true
+            };
+          })
         };
       }
       return {
@@ -4398,39 +4420,57 @@ router.get("/courses/:slug/lessons/:lessonId/stream-url", async (req, res) => {
     const course = await Course.findOne({ slug, isActive: true }).lean();
     if (!course) return res.status(404).json({ success: false, message: "Course not found." });
 
-    const lesson = (Array.isArray(course.lessons) ? course.lessons : []).find((l) => l.id === lessonId);
+    const lessonsArr = Array.isArray(course.lessons) ? course.lessons : [];
+    const lessonIdx = lessonsArr.findIndex((l) => l.id === lessonId);
+    const lesson = lessonIdx >= 0 ? lessonsArr[lessonIdx] : null;
     if (!lesson || !lesson.r2Key) {
       return res.status(404).json({ success: false, message: "Video not found." });
     }
 
+    const isFirstPreview = lessonIdx === 0;
     const isAdminSession = Boolean(req.session && req.session.isAdmin);
     const sessUser = req.session && req.session.user;
     const uid = sessUser && (sessUser.id || sessUser._id);
-    let watermarkEmail = isAdminSession ? "ADMIN PREVIEW" : (sessUser && sessUser.email) || "";
+    let watermarkEmail = isAdminSession ? "ADMIN PREVIEW" : (sessUser && sessUser.email) || (isFirstPreview ? "FREE PREVIEW" : "");
+    let isPreview = false;
 
     if (course.type === "paid" && !isAdminSession) {
-      if (!uid) {
-        return res.status(401).json({ success: false, message: "Please sign in to watch this course." });
+      let hasAccess = false;
+      if (uid) {
+        const acc = await Account.findById(uid).select("email purchasedCourses").lean();
+        if (acc) {
+          watermarkEmail = acc.email || watermarkEmail;
+          if (Array.isArray(acc.purchasedCourses) && acc.purchasedCourses.includes(course.slug)) {
+            hasAccess = true;
+          }
+        }
       }
-      const acc = await Account.findById(uid).select("email purchasedCourses").lean();
-      if (!acc || !Array.isArray(acc.purchasedCourses) || !acc.purchasedCourses.includes(course.slug)) {
-        return res.status(403).json({ success: false, message: "Course is locked. Please unlock it first." });
+      if (!hasAccess) {
+        if (isFirstPreview) {
+          isPreview = true;
+        } else {
+          return res.status(uid ? 403 : 401).json({
+            success: false,
+            message: uid ? "Course is locked. Please unlock it first." : "Please sign in and unlock this course to watch."
+          });
+        }
       }
-      watermarkEmail = acc.email || watermarkEmail;
     }
 
     const streamUrl = createR2PresignedUrl({
       method: "GET",
       bucket: process.env.R2_PRIVATE_BUCKET || process.env.R2_BUCKET,
       key: lesson.r2Key,
-      expiresSeconds: 600 // 10 minutes expiring playback link
+      expiresSeconds: isPreview ? 180 : 600
     });
 
     return res.json({
       success: true,
       streamUrl,
       watermarkEmail,
-      expiresIn: 600
+      isPreview,
+      previewSeconds: isPreview ? 60 : 0,
+      expiresIn: isPreview ? 180 : 600
     });
   } catch (err) {
     console.error("R2 stream sign error:", err);
