@@ -1709,6 +1709,144 @@ footer {
   </div>
 </section>
 
+<section id="home-courses" aria-labelledby="hc-h" style="position:relative;overflow:hidden;background:radial-gradient(760px 420px at 8% 10%,rgba(21,101,201,.09),transparent 62%),radial-gradient(640px 380px at 94% 90%,rgba(224,32,45,.07),transparent 60%),linear-gradient(180deg,#f8fbff 0%,#ffffff 100%);">
+  <style>
+    .hc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:26px;}
+    @media(max-width:1080px){.hc-grid{grid-template-columns:repeat(2,1fr);}}
+    @media(max-width:600px){.hc-grid{grid-template-columns:1fr;}}
+    .hc-card{
+      position:relative;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;
+      background:rgba(255,255,255,.86);backdrop-filter:blur(14px);
+      border:1px solid var(--line);
+      box-shadow:0 14px 34px rgba(11,43,82,.07);
+      text-decoration:none;color:inherit;
+      transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease;
+    }
+    .hc-card:hover{
+      transform:translateY(-5px);
+      border-color:rgba(21,101,201,.32);
+      box-shadow:0 22px 48px rgba(21,101,201,.15),0 0 22px rgba(21,101,201,.1);
+    }
+    .hc-card.hc-paid{
+      border-color:rgba(224,32,45,.28);
+      box-shadow:0 16px 38px rgba(224,32,45,.1),0 0 0 1px rgba(224,32,45,.12);
+    }
+    .hc-thumb{
+      position:relative;height:142px;overflow:hidden;
+      background:linear-gradient(135deg,#0b2b52,#1565c9);
+    }
+    .hc-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease;}
+    .hc-card:hover .hc-thumb img{transform:scale(1.06);}
+    .hc-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,27,52,.5) 0%,rgba(7,27,52,.1) 50%,rgba(7,27,52,.72) 100%);}
+    .hc-badge{
+      position:absolute;top:10px;left:10px;z-index:2;
+      font-size:.66rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+      padding:4px 9px;border-radius:999px;color:#fff;background:var(--red);
+      box-shadow:0 4px 12px rgba(224,32,45,.32);
+    }
+    .hc-badge.free{background:#059669;box-shadow:0 4px 12px rgba(5,150,105,.3);}
+    .hc-lang{
+      position:absolute;top:10px;right:10px;z-index:2;
+      font-size:.66rem;font-weight:700;padding:4px 8px;border-radius:999px;
+      color:#fff;background:rgba(11,43,82,.68);backdrop-filter:blur(6px);
+    }
+    .hc-body{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1;}
+    .hc-meta{font-size:.72rem;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.03em;margin-bottom:5px;}
+    .hc-card h3{font-size:.96rem;line-height:1.32;color:var(--navy);margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+    .hc-inst{font-size:.78rem;color:var(--muted);margin-bottom:12px;flex:1;}
+    .hc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--line);}
+    .hc-price{font-family:'Sora',sans-serif;font-weight:800;font-size:.95rem;color:var(--navy);}
+    .hc-price.free{color:#059669;}
+    .hc-cta{font-size:.78rem;font-weight:800;color:var(--blue);white-space:nowrap;}
+    .hc-card.hc-paid .hc-cta{color:var(--red);}
+    .hc-all-wrap{display:flex;justify-content:center;margin-top:28px;}
+  </style>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="kicker">Video Preparation Courses &bull; All 4 Skills</div>
+      <h2 id="hc-h">Learn step-by-step with IELTS video courses &amp; free study playlists</h2>
+      <p>Preview our complete Band 7+ crash course or watch 100+ free structured lectures in English, Bangla, and Hindi/Urdu — right inside IELTS Mockpoint.</p>
+    </div>
+    <div class="hc-grid" id="homeCoursesGrid">
+      <div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px;font-size:.9rem;">Loading featured courses...</div>
+    </div>
+    <div class="hc-all-wrap reveal">
+      <a href="/courses" class="btn btn-red" style="padding:13px 28px;font-size:.96rem;">Explore All Courses &amp; Playlists →</a>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var grid = document.getElementById('homeCoursesGrid');
+      if (!grid) return;
+      var isBD = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase() === 'asia/dhaka';
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function fmtPrice(c) {
+        if (!c || c.type !== 'paid') return 'Free';
+        var raw = String(c.priceLabel || 'Paid').replace(/\)+$/, '').trim();
+        if (raw.indexOf('/') >= 0) {
+          var parts = raw.split('/').map(function (s) { return s.replace(/[()]/g, '').trim(); }).filter(Boolean);
+          var bdt = parts.find(function (p) { return p.indexOf('৳') >= 0 || /bdt|tk/i.test(p); });
+          var usd = parts.find(function (p) { return p.indexOf('$') >= 0 || /usd/i.test(p); });
+          if (isBD && bdt) return bdt;
+          if (!isBD && usd) return usd;
+        }
+        return raw;
+      }
+      function resolveThumb(c) {
+        if (c.thumbnail && /^https?:\/\//i.test(c.thumbnail)) return c.thumbnail;
+        var cand = (Array.isArray(c.lessons) && c.lessons[0] && c.lessons[0].ytUrl) || c.ytEmbed || c.url || '';
+        var m = String(cand).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        return m ? ('https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg') : '';
+      }
+      fetch('/api/payment-info')
+        .then(function (r) { return r.json(); })
+        .then(function (pi) { if (pi && pi.country) isBD = (pi.country === 'BD'); })
+        .catch(function () {})
+        .finally(function () {
+          fetch('/api/courses')
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (!d || !d.success || !Array.isArray(d.courses) || !d.courses.length) {
+                grid.innerHTML = '';
+                return;
+              }
+              // Paid courses strictly first, then free playlists (show up to 4 cleanly)
+              var sorted = d.courses.slice().sort(function (a, b) {
+                return (b.type === 'paid' ? 1 : 0) - (a.type === 'paid' ? 1 : 0);
+              }).slice(0, 4);
+              grid.innerHTML = sorted.map(function (c) {
+                var paid = c.type === 'paid';
+                var thumb = resolveThumb(c);
+                var countTxt = Array.isArray(c.lessons) && c.lessons.length ? (c.lessons.length + ' Lectures') : (c.skill || 'Course');
+                return '<a href="/courses" class="hc-card' + (paid ? ' hc-paid' : '') + '">' +
+                  '<div class="hc-thumb">' +
+                    (thumb ? '<img src="' + esc(thumb) + '" alt="' + esc(c.title) + '" loading="lazy">' : '') +
+                    '<div class="hc-scrim"></div>' +
+                    '<span class="hc-badge' + (paid ? '' : ' free') + '">' + (paid ? 'PREVIEW + PRO' : 'FREE') + '</span>' +
+                    '<span class="hc-lang">' + esc(c.lang || 'English') + '</span>' +
+                  '</div>' +
+                  '<div class="hc-body">' +
+                    '<div class="hc-meta">' + esc(c.skill || 'Full Course') + ' · ' + esc(countTxt) + '</div>' +
+                    '<h3>' + esc(c.title) + '</h3>' +
+                    '<div class="hc-inst">' + esc(c.instructor || 'IELTS Mockpoint') + '</div>' +
+                    '<div class="hc-foot">' +
+                      '<span class="hc-price' + (paid ? '' : ' free') + '">' + esc(fmtPrice(c)) + '</span>' +
+                      '<span class="hc-cta">' + (paid ? 'Preview Course →' : 'Watch Free →') + '</span>' +
+                    '</div>' +
+                  '</div>' +
+                '</a>';
+              }).join('');
+            })
+            .catch(function () { grid.innerHTML = ''; });
+        });
+    })();
+  </script>
+</section>
+
 <section id="skills" aria-labelledby="skills-h">
   <div class="wrap">
     <div class="section-head reveal"><div class="kicker">Free Cambridge IELTS tests &bull; Academic</div><h2 id="skills-h">Pick a skill. Start a free Cambridge IELTS Academic practice test in one click.</h2><p>Want to practise just one section? Every skill has its own free Cambridge IELTS Academic practice test, so you can try your first one with no payment.</p></div>
