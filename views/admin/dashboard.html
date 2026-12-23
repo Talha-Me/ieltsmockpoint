@@ -756,26 +756,84 @@ h1, h2, h3, h4, .brand-font {
 
     <!-- SECTION 1: OVERVIEW & LIVE METRICS -->
   <section id="sec-overview" class="admin-sec">
-    <div class="row g-3 mb-4">
-      <div class="col-md-3 col-6">
-        <div class="stat-card"><div><span class="text-muted small fw-bold text-uppercase">Published Blogs</span><h3 class="fw-extrabold mb-0 mt-1" id="statBlogs">--</h3></div><div class="stat-icon bg-primary-subtle text-primary"><i class="fa fa-newspaper"></i></div></div>
-      </div>
-      <div class="col-md-3 col-6">
-        <div class="stat-card"><div><span class="text-muted small fw-bold text-uppercase">Active Lessons</span><h3 class="fw-extrabold mb-0 mt-1" id="statLessons">--</h3></div><div class="stat-icon bg-success-subtle text-success"><i class="fa fa-graduation-cap"></i></div></div>
-      </div>
-      <div class="col-md-3 col-6">
-        <div class="stat-card"><div><span class="text-muted small fw-bold text-uppercase">Candidates</span><h3 class="fw-extrabold mb-0 mt-1" id="statCandidates">--</h3></div><div class="stat-icon bg-warning-subtle text-warning"><i class="fa fa-users"></i></div></div>
-      </div>
-      <div class="col-md-3 col-6">
-        <div class="stat-card"><div><span class="text-muted small fw-bold text-uppercase">Active Phase</span><h3 class="fw-extrabold mb-0 mt-1 text-primary" id="statPhase">--</h3></div><div class="stat-icon bg-danger-subtle text-danger"><i class="fa fa-sliders"></i></div></div>
+    <!-- Executive Hero Banner -->
+    <div class="rounded-4 p-4 mb-4 text-white position-relative overflow-hidden" style="background:linear-gradient(125deg,#0b2b52 0%,#1565c9 72%,#0e7490 100%);box-shadow:0 18px 42px rgba(11,43,82,.2);">
+      <div style="position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(224,32,45,.42),transparent 70%);pointer-events:none;"></div>
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 position-relative">
+        <div>
+          <span class="badge rounded-pill px-3 py-1 mb-2" style="background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);font-size:.7rem;letter-spacing:.05em;">
+            <i class="fa fa-circle text-success me-1" style="font-size:.5rem;"></i> LIVE COMMAND CENTER · BD TIME (UTC+6)
+          </span>
+          <h3 class="fw-extrabold mb-1" style="letter-spacing:-.02em;">IELTS Mockpoint Overview</h3>
+          <p class="mb-0" style="color:#dbeafe;font-size:.9rem;">Monitor courses, payments, push subscribers, candidates &amp; AI health in one glance.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-light btn-sm rounded-pill px-3 fw-bold" onclick="switchAdminSection('payments')"><i class="fa fa-money-check-dollar text-danger me-1"></i> Review Payments</button>
+          <button type="button" class="btn btn-sm rounded-pill px-3 fw-bold text-white" style="background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);" onclick="switchAdminSection('notifications')"><i class="fa fa-bell me-1"></i> Send Push</button>
+          <a href="/courses" target="_blank" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold"><i class="fa fa-arrow-up-right-from-square me-1"></i> Open /courses</a>
+        </div>
       </div>
     </div>
+
+    <!-- Primary Platform KPIs -->
+    <div class="row g-3 mb-3">
+      <div class="col-md-3 col-6">
+        <div class="stat-card border-top border-3 border-primary h-100"><div><span class="text-muted small fw-bold text-uppercase">Published Blogs</span><h3 class="fw-extrabold mb-0 mt-1" id="statBlogs">--</h3><small class="text-muted">SEO articles</small></div><div class="stat-icon bg-primary-subtle text-primary"><i class="fa fa-newspaper"></i></div></div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card border-top border-3 border-success h-100"><div><span class="text-muted small fw-bold text-uppercase">Active Lessons</span><h3 class="fw-extrabold mb-0 mt-1" id="statLessons">--</h3><small class="text-muted">Free guides</small></div><div class="stat-icon bg-success-subtle text-success"><i class="fa fa-graduation-cap"></i></div></div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card border-top border-3 border-warning h-100"><div><span class="text-muted small fw-bold text-uppercase">Candidates</span><h3 class="fw-extrabold mb-0 mt-1" id="statCandidates">--</h3><small class="text-muted">Registered users</small></div><div class="stat-icon bg-warning-subtle text-warning"><i class="fa fa-users"></i></div></div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card border-top border-3 border-danger h-100"><div><span class="text-muted small fw-bold text-uppercase">Active Phase</span><h3 class="fw-extrabold mb-0 mt-1 text-primary" id="statPhase">--</h3><small class="text-muted">Access mode</small></div><div class="stat-icon bg-danger-subtle text-danger"><i class="fa fa-sliders"></i></div></div>
+      </div>
+    </div>
+
+    <!-- Live Revenue, Courses & Push Pulse -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3 col-6">
+        <div class="stat-card h-100" style="cursor:pointer;" onclick="switchAdminSection('courses')">
+          <div><span class="text-muted small fw-bold text-uppercase">/courses Views</span><h3 class="fw-extrabold mb-0 mt-1" style="color:var(--navy);" id="ovCourseViews">--</h3><small class="text-success fw-semibold" id="ovCourseViewsSub">Today: --</small></div>
+          <div class="stat-icon" style="background:#e0f2fe;color:#0284c7;"><i class="fa fa-eye"></i></div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card h-100" style="cursor:pointer;" onclick="switchAdminSection('payments')">
+          <div><span class="text-muted small fw-bold text-uppercase">Pending Payments</span><h3 class="fw-extrabold mb-0 mt-1 text-danger" id="ovPendingPay">--</h3><small class="text-muted">bKash / Nagad</small></div>
+          <div class="stat-icon" style="background:#fdf2f8;color:#e2136e;"><i class="fa fa-clock"></i></div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card h-100" style="cursor:pointer;" onclick="switchAdminSection('payments')">
+          <div><span class="text-muted small fw-bold text-uppercase">Approved Sales</span><h3 class="fw-extrabold mb-0 mt-1 text-success" id="ovApprovedPay">--</h3><small class="text-muted">Unlocked courses</small></div>
+          <div class="stat-icon bg-success-subtle text-success"><i class="fa fa-circle-check"></i></div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-card h-100" style="cursor:pointer;" onclick="switchAdminSection('notifications')">
+          <div><span class="text-muted small fw-bold text-uppercase">Push Subscribers</span><h3 class="fw-extrabold mb-0 mt-1 text-primary" id="ovPushSubs">--</h3><small class="text-success fw-semibold" id="ovPushSubSub">Today: --</small></div>
+          <div class="stat-icon bg-primary-subtle text-primary"><i class="fa fa-bell"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Command Center Modules Grid -->
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <h6 class="fw-bold text-uppercase text-muted mb-0" style="font-size:.76rem;letter-spacing:.06em;">Command Modules</h6>
+      <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 rounded-pill" onclick="loadOverviewPulse()"><i class="fa fa-rotate me-1"></i> Refresh Stats</button>
+    </div>
     <div class="row g-3">
-      <div class="col-md-6 col-xl-4"><div class="builder-card h-100"><div class="builder-icon text-white" style="background:linear-gradient(135deg,#0b2b52,#1565c9);"><i class="fa fa-tower-broadcast"></i></div><h5>Live Website Oversight</h5><p class="small">Track Today, 7D, 30D, All-Time &amp; Custom Date tests (Full Mocks, Cambridge AC/GT, Recent, Daily &amp; AI).</p><a href="/admin/live-oversight" class="btn btn-primary btn-sm rounded-pill fw-bold mt-auto">Open Live Oversight &rarr;</a></div></div>
-      <div class="col-md-6 col-xl-4"><div class="builder-card h-100"><div class="builder-icon bg-primary text-white"><i class="fa fa-sliders"></i></div><h5>Access &amp; Quotas</h5><p class="small">Switch Phase 1–3 &amp; guest trial limits.</p><button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-bold mt-auto" onclick="switchAdminSection('access')">Open Section &rarr;</button></div></div>
-      <div class="col-md-6 col-xl-4"><div class="builder-card h-100"><div class="builder-icon bg-success text-white"><i class="fa fa-toolbox"></i></div><h5>Content &amp; Builders</h5><p class="small">Publish blogs, lessons &amp; exam sets.</p><button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-bold mt-auto" onclick="switchAdminSection('builders')">Open Section &rarr;</button></div></div>
-      <div class="col-md-6 col-xl-6"><div class="builder-card h-100"><div class="builder-icon bg-warning text-dark"><i class="fa fa-users-gear"></i></div><h5>Candidate Accounts</h5><p class="small">Manage users &amp; manual Premium passes.</p><button type="button" class="btn btn-outline-dark btn-sm rounded-pill fw-bold mt-auto" onclick="switchAdminSection('candidates')">Open Section &rarr;</button></div></div>
-      <div class="col-md-6 col-xl-6"><div class="builder-card h-100"><div class="builder-icon bg-danger text-white"><i class="fa fa-shield-halved"></i></div><h5>System QA Monitor</h5><p class="small">1-click check for 32 mocks, routes &amp; SEO.</p><a href="/admin/qa-monitor" class="btn btn-danger btn-sm rounded-pill fw-bold mt-auto">Open QA Monitor &rarr;</a></div></div>
+      <div class="col-md-6 col-xl-4"><div class="builder-card h-100"><div class="builder-icon text-white" style="background:linear-gradient(135deg,#0b2b52,#1565c9);"><i class="fa fa-graduation-cap"></i></div><h5>Preparation Courses</h5><p class="small">Manage R2 videos, YouTube playlists, thumbnails, clicks &amp; /courses traffic.</p><button type="button" class="btn btn-primary btn-sm rounded-pill fw-bold mt-auto" onclick="switchAdminSection('courses')">Open Courses &rarr;</button></div></div>
+      <div class="col-md-6 col-xl-4"><div class="builder-card h-100"><div class="builder-icon text-white" style="background:linear-gradient(135deg,#e2136e,#f97316);"><i class="fa fa-money-check-dollar"></i></div><h5>Course Payments</h5><p class="small">Verify bKash/Nagad TrxID, approve, revoke &amp; search orders.</p><button type="button" class="btn btn-danger btn-sm rounded-pill fw-bold mt-auto" onclick="switchAdminSection('payments')">Open Payments &rarr;</button></div></div>
+      <div class="col-md-6 col-xl-4"><div class="builder-card h-100"><div class="builder-icon text-white" style="background:linear-gradient(135deg,#0284c7,#0ea5e9);"><i class="fa fa-tower-broadcast"></i></div><h5>Live Website Oversight</h5><p class="small">Track Today, 7D, 30D &amp; Custom Date tests across all modules.</p><a href="/admin/live-oversight" class="btn btn-outline-primary btn-sm rounded-pill fw-bold mt-auto">Open Oversight &rarr;</a></div></div>
+      <div class="col-md-6 col-xl-4"><div class="builder-card h-100"><div class="builder-icon bg-primary text-white"><i class="fa fa-bell"></i></div><h5>Push &amp; Email Broadcast</h5><p class="small">Send Chrome push alerts, view history &amp; email campaigns.</p><button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-bold mt-auto" onclick="switchAdminSection('notifications')">Open Broadcast &rarr;</button></div></div>
+      <div class="col-md-6 col-xl-4"><div class="builder-card h-100"><div class="builder-icon bg-warning text-dark"><i class="fa fa-users-gear"></i></div><h5>Candidate Accounts</h5><p class="small">Manage registered users &amp; manual Premium passes.</p><button type="button" class="btn btn-outline-dark btn-sm rounded-pill fw-bold mt-auto" onclick="switchAdminSection('candidates')">Open Accounts &rarr;</button></div></div>
+      <div class="col-md-6 col-xl-4"><div class="builder-card h-100"><div class="builder-icon text-white" style="background:linear-gradient(135deg,#7c3aed,#2563eb);"><i class="fa fa-robot"></i></div><h5>Writing &amp; Speaking AI</h5><p class="small">Monitor Groq/Gemini latency, 429 rate limits &amp; drop-offs.</p><a href="/admin/ai-monitor" class="btn btn-outline-dark btn-sm rounded-pill fw-bold mt-auto">Open AI Monitor &rarr;</a></div></div>
+      <div class="col-md-6 col-xl-4"><div class="builder-card h-100"><div class="builder-icon bg-primary text-white"><i class="fa fa-sliders"></i></div><h5>Access &amp; Quotas</h5><p class="small">Switch Phase 1–3 &amp; guest trial limits.</p><button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-bold mt-auto" onclick="switchAdminSection('access')">Open Quotas &rarr;</button></div></div>
+      <div class="col-md-6 col-xl-4"><div class="builder-card h-100"><div class="builder-icon bg-success text-white"><i class="fa fa-toolbox"></i></div><h5>Content &amp; Builders</h5><p class="small">Publish blogs, lessons, reading &amp; listening exam sets.</p><button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-bold mt-auto" onclick="switchAdminSection('builders')">Open Builders &rarr;</button></div></div>
+      <div class="col-md-6 col-xl-4"><div class="builder-card h-100"><div class="builder-icon bg-danger text-white"><i class="fa fa-shield-halved"></i></div><h5>System QA Monitor</h5><p class="small">1-click check for 32 mocks, routes &amp; SEO health.</p><a href="/admin/qa-monitor" class="btn btn-outline-danger btn-sm rounded-pill fw-bold mt-auto">Open QA Monitor &rarr;</a></div></div>
     </div>
   </section>
 
@@ -2527,6 +2585,35 @@ async function saveSystemSettings() {
   }
 }
 
+async function loadOverviewPulse() {
+  const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  try {
+    const r = await fetch('/api/admin/course-analytics?range=7d', { credentials: 'same-origin' });
+    const d = await r.json();
+    if (d && d.success) {
+      setT('ovCourseViews', d.totalViews || 0);
+      setT('ovCourseViewsSub', `Today: +${d.todayViews || 0} · 7d: ${d.last7dViews || 0}`);
+      setT('ovApprovedPay', d.approvedOrders || 0);
+    }
+  } catch (e) {}
+  try {
+    const r = await fetch('/api/admin/course-orders?status=pending', { credentials: 'same-origin' });
+    const d = await r.json();
+    if (d && d.success) {
+      setT('ovPendingPay', d.pendingCount || 0);
+      setT('ovApprovedPay', d.approvedCount || 0);
+    }
+  } catch (e) {}
+  try {
+    const r = await fetch('/api/admin/push/stats?range=7d', { credentials: 'same-origin' });
+    const d = await r.json();
+    if (d && d.success) {
+      setT('ovPushSubs', d.count || 0);
+      setT('ovPushSubSub', `Today: +${d.todayCount || 0} · 7d: +${d.last7dCount || 0}`);
+    }
+  } catch (e) {}
+}
+
 function switchAdminSection(sec) {
   const valid = ['overview', 'access', 'builders', 'candidates', 'notifications', 'courses', 'payments'];
   const target = valid.includes(sec) ? sec : 'overview';
@@ -2534,6 +2621,7 @@ function switchAdminSection(sec) {
   const activeEl = document.getElementById('sec-' + target);
   if (activeEl) activeEl.classList.remove('d-none');
   document.querySelectorAll('.sidebar-link[data-sec]').forEach(a => a.classList.toggle('active', a.getAttribute('data-sec') === target));
+  if (target === 'overview') { loadOverviewPulse(); }
   if (target === 'notifications') { loadPushStats(); loadBroadcastAudiences(); updateBcPreview(); }
   if (target === 'courses') { loadAdminCourses(); loadCourseAnalytics(_caRange); }
   if (target === 'payments') { loadPaymentSettings(); loadCourseOrders(_payFilter); }
@@ -3130,6 +3218,7 @@ async function deleteAdminCourse(id) {
 document.addEventListener('DOMContentLoaded', () => {
   const hashSec = (location.hash || '').replace('#', '').trim();
   if (hashSec) switchAdminSection(hashSec);
+  else loadOverviewPulse();
   checkAuthStatus();
   document.getElementById('accSearchInput')?.addEventListener('input', () => {
     clearTimeout(window.__accSearchTimer);
