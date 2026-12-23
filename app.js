@@ -3375,6 +3375,10 @@ app.get(["/courses", "/courses.html", "/preparation", "/preparation.html"], (req
   res.sendFile(path.join(__dirname, "FrontPage", "Frontend", "courses.html"));
 });
 
+app.get(["/refund-policy", "/refund-policy.html"], (req, res) => {
+  res.sendFile(path.join(__dirname, "FrontPage", "Frontend", "refund-policy.html"));
+});
+
 app.get(["/dashboard", "/student-dashboard", "/candidate-dashboard"], (req, res) => {
   res.sendFile(path.join(__dirname, "FrontPage", "Frontend", "dashboard.html"));
 });
@@ -3496,6 +3500,7 @@ app.get('/sitemap.xml', async (req, res) => {
       { url: '/faq', priority: '0.80', changefreq: 'monthly', lastmod: today },
       { url: '/privacy-policy', priority: '0.60', changefreq: 'monthly', lastmod: today },
       { url: '/terms-of-service', priority: '0.60', changefreq: 'monthly', lastmod: today },
+      { url: '/refund-policy', priority: '0.65', changefreq: 'monthly', lastmod: today },
       { url: '/disclaimer', priority: '0.60', changefreq: 'monthly', lastmod: today },
       { url: '/cookie-policy', priority: '0.60', changefreq: 'monthly', lastmod: today }
     ];
