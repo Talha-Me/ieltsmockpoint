@@ -4291,6 +4291,7 @@ async function ensureCoursesSeeded() {
 
 router.get("/courses", async (req, res) => {
   try {
+    res.set("Cache-Control", "no-store, private");
     await ensureCoursesSeeded();
     const courses = await Course.find({ isActive: true })
       .sort({ featured: -1, sortOrder: 1, createdAt: -1 })
@@ -4361,10 +4362,13 @@ router.get("/courses", async (req, res) => {
         ...c,
         unlocked: true,
         pendingOrder,
-        lessons: (Array.isArray(c.lessons) ? c.lessons : []).map((l) => ({
-          ...l,
-          hasR2: Boolean(l.r2Key)
-        }))
+        lessons: (Array.isArray(c.lessons) ? c.lessons : []).map((l) => {
+          const { r2Key, ...safeLesson } = l;
+          return {
+            ...safeLesson,
+            hasR2: Boolean(r2Key)
+          };
+        })
       };
     });
 
@@ -4395,7 +4399,8 @@ router.post("/admin/r2/presign-upload", requireAdminAuth, async (req, res) => {
     }
 
     const prefix = isThumb ? `course-thumbs/${courseFolder}` : `courses/${courseFolder}`;
-    const r2Key = `${prefix}/${Date.now()}-${rawName}`;
+    const randHex = require("crypto").randomBytes(6).toString("hex");
+    const r2Key = `${prefix}/${Date.now()}-${randHex}-${rawName}`;
     const uploadUrl = createR2PresignedUrl({
       method: "PUT",
       bucket,
@@ -4421,6 +4426,7 @@ router.post("/admin/r2/presign-upload", requireAdminAuth, async (req, res) => {
 
 router.get("/courses/:slug/lessons/:lessonId/stream-url", async (req, res) => {
   try {
+    res.set("Cache-Control", "no-store, private");
     const slug = String(req.params.slug || "").trim();
     const lessonId = String(req.params.lessonId || "").trim();
     const course = await Course.findOne({ slug, isActive: true }).lean();
