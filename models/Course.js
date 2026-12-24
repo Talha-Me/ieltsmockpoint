@@ -33,6 +33,7 @@ const courseSchema = new mongoose.Schema(
     priceLabel: { type: String, default: "Free", trim: true },
     priceSub: { type: String, default: "", trim: true },
     url: { type: String, default: "", trim: true },
+    globalPayUrl: { type: String, default: "", trim: true },
     thumbnail: { type: String, default: "", trim: true },
     ytEmbed: { type: String, default: "", trim: true },
     lessonCountLabel: { type: String, default: "", trim: true },

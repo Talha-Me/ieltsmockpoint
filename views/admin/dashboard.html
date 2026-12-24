@@ -1674,6 +1674,10 @@ h1, h2, h3, h4, .brand-font {
             <label class="form-label small fw-bold mb-1">Short Description</label>
             <input type="text" id="cDesc" class="form-control form-control-sm" placeholder="Brief summary shown on the course card">
           </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold mb-1">Course Card Checkout URL (Optional Lemon Squeezy)</label>
+            <input type="url" id="cGlobalPayUrl" class="form-control form-control-sm" placeholder="https://...lemonsqueezy.com/buy/... (overrides global)">
+          </div>
           <div class="col-md-2">
             <label class="form-label small fw-bold mb-1">Sort Order</label>
             <input type="number" id="cSort" class="form-control form-control-sm" value="10">
@@ -3083,6 +3087,7 @@ function resetCourseForm() {
   document.getElementById('cBadge').value = '';
   document.getElementById('cGrad').value = 'g-navy';
   document.getElementById('cUrl').value = '';
+  document.getElementById('cGlobalPayUrl').value = '';
   document.getElementById('cThumb').value = '';
   document.getElementById('cDesc').value = '';
   document.getElementById('cSort').value = '10';
@@ -3143,6 +3148,7 @@ function editAdminCourse(id) {
   document.getElementById('cBadge').value = c.badge || '';
   document.getElementById('cGrad').value = c.grad || 'g-navy';
   document.getElementById('cUrl').value = c.url || '';
+  document.getElementById('cGlobalPayUrl').value = c.globalPayUrl || '';
   document.getElementById('cThumb').value = c.thumbnail || '';
   document.getElementById('cDesc').value = c.desc || '';
   document.getElementById('cSort').value = c.sortOrder ?? 10;
@@ -3171,6 +3177,7 @@ async function saveAdminCourse(e) {
     badge: document.getElementById('cBadge').value.trim(),
     grad: document.getElementById('cGrad').value,
     url: document.getElementById('cUrl').value.trim(),
+    globalPayUrl: document.getElementById('cGlobalPayUrl').value.trim(),
     thumbnail: document.getElementById('cThumb').value.trim(),
     desc: document.getElementById('cDesc').value.trim(),
     sortOrder: Number(document.getElementById('cSort').value || 10),

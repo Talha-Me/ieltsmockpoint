@@ -4256,6 +4256,7 @@ const PushSubscription = require("../models/PushSubscription");
 const PushLog = require("../models/PushLog");
 const Course = require("../models/Course");
 const CourseOrder = require("../models/CourseOrder");
+const { sendCourseUnlockedEmail } = require("../services/otpMailService");
 const PaymentSettings = require("../models/PaymentSettings");
 const CourseVisit = require("../models/CourseVisit");
 const { createR2PresignedUrl } = require("../utils/r2Presign");
@@ -4731,6 +4732,13 @@ router.post("/admin/course-orders/:id/approve", requireAdminAuth, async (req, re
       { $addToSet: { purchasedCourses: order.courseSlug } }
     );
 
+    sendCourseUnlockedEmail(
+      order.userEmail,
+      order.userName,
+      order.courseTitle || order.courseSlug,
+      order.courseSlug
+    ).catch((err) => console.error("Course unlock email failed:", err.message));
+
     return res.json({ success: true, message: `Course unlocked for ${order.userEmail}` });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
@@ -4786,6 +4794,9 @@ router.post("/admin/courses/manual-unlock", requireAdminAuth, async (req, res) =
       { $addToSet: { purchasedCourses: courseSlug } }
     );
 
+    const courseDoc = await Course.findOne({ slug: courseSlug }).select("title").lean().catch(() => null);
+    const resolvedTitle = (courseDoc && courseDoc.title) ? courseDoc.title : courseSlug;
+
     // Log a manual audit record
     try {
       await CourseOrder.create({
@@ -4793,7 +4804,7 @@ router.post("/admin/courses/manual-unlock", requireAdminAuth, async (req, res) =
         userEmail: acc.email,
         userName: acc.name || "",
         courseSlug,
-        courseTitle: courseSlug,
+        courseTitle: resolvedTitle,
         amountLabel: "Manual",
         method: "manual",
         senderPhone: "Admin",
@@ -4803,6 +4814,9 @@ router.post("/admin/courses/manual-unlock", requireAdminAuth, async (req, res) =
         reviewedAt: new Date()
       });
     } catch (_) {}
+
+    sendCourseUnlockedEmail(acc.email, acc.name, resolvedTitle, courseSlug)
+      .catch((err) => console.error("Manual unlock email failed:", err.message));
 
     return res.json({ success: true, message: `Unlocked "${courseSlug}" for ${email}` });
   } catch (err) {
@@ -4936,6 +4950,7 @@ router.post("/admin/courses", requireAdminAuth, async (req, res) => {
       priceLabel: String(b.priceLabel || (b.type === "paid" ? "Low Cost" : "Free")).trim(),
       priceSub: String(b.priceSub || "").trim(),
       url: String(b.url || "").trim(),
+      globalPayUrl: String(b.globalPayUrl || "").trim(),
       thumbnail: String(b.thumbnail || "").trim(),
       ytEmbed: String(b.ytEmbed || "").trim(),
       lessonCountLabel: String(b.lessonCountLabel || (rawLessons.length ? `${rawLessons.length} Video Lessons` : "")).trim(),
@@ -4955,7 +4970,7 @@ router.put("/admin/courses/:id", requireAdminAuth, async (req, res) => {
   try {
     const b = req.body || {};
     const update = {};
-    const strFields = ["title", "instructor", "desc", "skill", "lang", "level", "badge", "grad", "priceLabel", "priceSub", "url", "thumbnail", "ytEmbed", "lessonCountLabel"];
+    const strFields = ["title", "instructor", "desc", "skill", "lang", "level", "badge", "grad", "priceLabel", "priceSub", "url", "globalPayUrl", "thumbnail", "ytEmbed", "lessonCountLabel"];
     for (const f of strFields) {
       if (b[f] !== undefined) update[f] = String(b[f] || "").trim();
     }
