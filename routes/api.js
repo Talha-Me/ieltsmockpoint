@@ -4374,7 +4374,12 @@ router.get("/courses", async (req, res) => {
       };
     });
 
-    return res.json({ success: true, courses: sanitized, loggedIn: Boolean(uid) });
+    return res.json({
+      success: true,
+      courses: sanitized,
+      loggedIn: Boolean(uid),
+      userEmail: (req.session && req.session.user && req.session.user.email) ? String(req.session.user.email) : ""
+    });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
   }
@@ -4820,6 +4825,119 @@ router.post("/admin/courses/manual-unlock", requireAdminAuth, async (req, res) =
 
     return res.json({ success: true, message: `Unlocked "${courseSlug}" for ${email}` });
   } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ============================================================
+// GUMROAD PING / WEBHOOK AUTO-UNLOCK (INTERNATIONAL CARD/PAYPAL)
+// ============================================================
+router.post("/webhooks/gumroad", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const expectedSecret = String(process.env.GUMROAD_WEBHOOK_SECRET || "").trim();
+    const expectedSeller = String(process.env.GUMROAD_SELLER_ID || "").trim();
+    if (!expectedSecret && !expectedSeller) {
+      return res.status(503).json({ success: false, message: "Gumroad webhook not configured on server." });
+    }
+    if (expectedSecret) {
+      const gotSecret = String(req.query.secret || req.headers["x-gumroad-secret"] || "").trim();
+      if (gotSecret !== expectedSecret) {
+        return res.status(403).json({ success: false, message: "Invalid webhook secret." });
+      }
+    }
+    if (expectedSeller && String(body.seller_id || "").trim() !== expectedSeller) {
+      return res.status(403).json({ success: false, message: "Seller ID mismatch." });
+    }
+
+    const email = String(body.email || "").trim().toLowerCase();
+    const saleId = String(body.sale_id || body.order_number || "").trim();
+    const buyerName = String(body.full_name || body.purchaser_name || "").trim();
+    const permalink = String(body.product_permalink || body.short_product_id || "").trim();
+    const productName = String(body.product_name || "").trim();
+    const courseParam = String((body.url_params && body.url_params.course) || "").trim();
+    const isRevoke = String(body.refunded || "").toLowerCase() === "true" || String(body.disputed || "").toLowerCase() === "true";
+
+    if (!email || !saleId) {
+      return res.status(400).json({ success: false, message: "Missing email or sale_id." });
+    }
+
+    // Match course by explicit slug param, globalPayUrl containing permalink, or title
+    let course = null;
+    if (courseParam) {
+      course = await Course.findOne({ slug: courseParam }).lean();
+    }
+    if (!course && permalink) {
+      const escaped = permalink.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      course = await Course.findOne({ globalPayUrl: { $regex: escaped, $options: "i" } }).lean();
+    }
+    if (!course && productName) {
+      const escapedTitle = productName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      course = await Course.findOne({ title: { $regex: `^${escapedTitle}$`, $options: "i" } }).lean();
+    }
+    if (!course) {
+      console.warn("[Gumroad Webhook] Could not match course:", { permalink, productName, courseParam });
+      return res.status(200).json({ success: false, message: "Course not matched" });
+    }
+
+    const acc = await Account.findOne({ email });
+    if (!acc) {
+      console.warn("[Gumroad Webhook] Account not found for buyer email:", email);
+      return res.status(200).json({ success: false, message: "Account not found for email" });
+    }
+
+    const trxId = `GUMROAD-${saleId}`.toUpperCase();
+    if (isRevoke) {
+      await Account.updateOne({ _id: acc._id }, { $pull: { purchasedCourses: course.slug } });
+      await CourseOrder.updateOne(
+        { trxId },
+        { $set: { status: "revoked", reviewedAt: new Date(), adminNote: "Gumroad refund/dispute" } }
+      );
+      return res.json({ success: true, revoked: true });
+    }
+
+    const existing = await CourseOrder.findOne({ trxId }).lean();
+    if (existing) {
+      return res.json({ success: true, duplicate: true });
+    }
+
+    await Account.updateOne({ _id: acc._id }, { $addToSet: { purchasedCourses: course.slug } });
+
+    const priceCents = Number(body.price || 0);
+    const amountLabel = priceCents > 0 ? `$${(priceCents / 100).toFixed(2)}` : (course.priceLabel || "$5.00");
+
+    await CourseOrder.create({
+      accountId: acc._id,
+      userEmail: acc.email,
+      userName: acc.name || buyerName,
+      courseSlug: course.slug,
+      courseTitle: course.title,
+      amountLabel,
+      method: "gumroad",
+      senderPhone: "Gumroad",
+      trxId,
+      status: "approved",
+      adminNote: "Auto-unlocked via Gumroad Ping",
+      reviewedAt: new Date()
+    });
+
+    sendCourseUnlockedEmail(acc.email, acc.name || buyerName, course.title, course.slug)
+      .catch((err) => console.error("Gumroad unlock email failed:", err.message));
+
+    const tgToken = process.env.TELEGRAM_BOT_TOKEN;
+    const tgChat = process.env.TELEGRAM_CHAT_ID;
+    if (tgToken && tgChat) {
+      const text = `💳 *Gumroad Auto-Unlocked!*\n• Course: ${course.title}\n• Student: ${acc.email}\n• Amount: ${amountLabel}\n• Sale ID: ${saleId}`;
+      fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: tgChat, text, parse_mode: "Markdown" })
+      }).catch(() => {});
+    }
+
+    return res.json({ success: true, unlocked: course.slug, email: acc.email });
+  } catch (err) {
+    console.error("[Gumroad Webhook] Error:", err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });

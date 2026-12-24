@@ -3778,6 +3778,7 @@ let _payInfo = null;
 let _payCourse = null;
 let _payMethod = 'bkash';
 let _isLoggedIn = false;
+let _userEmail = '';
 let _visitorIsBD = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase() === 'asia/dhaka';
 
 function formatGeoPrice(c) {
@@ -3820,7 +3821,13 @@ function selectPayMethod(m) {
     const soon = document.getElementById('pmCardComingSoon');
     const cardUrl = (_payCourse && _payCourse.globalPayUrl) || info.globalPayUrl;
     if (cardUrl && /^https?:\/\//i.test(cardUrl)) {
-      gBtn.href = cardUrl;
+      let finalUrl = cardUrl;
+      if (/gumroad\.com/i.test(cardUrl) && _userEmail) {
+        const sep = cardUrl.includes('?') ? '&' : '?';
+        const slug = encodeURIComponent((_payCourse && (_payCourse.slug || _payCourse.id)) || '');
+        finalUrl = `${cardUrl}${sep}email=${encodeURIComponent(_userEmail)}&wanted=true${slug ? `&course=${slug}` : ''}`;
+      }
+      gBtn.href = finalUrl;
       gBtn.style.display = 'inline-flex';
       soon.style.display = 'none';
     } else {
@@ -3996,6 +4003,7 @@ fetch('/api/courses', { credentials: 'same-origin' })
   .then(d => {
     if (d && d.success && Array.isArray(d.courses)) {
       _isLoggedIn = Boolean(d.loggedIn);
+      _userEmail = d.userEmail || '';
       const dbCourses = d.courses.map(c => ({ ...c, id: c.slug || c._id }));
       COURSES.splice(0, COURSES.length, ...dbCourses);
       renderCourses();
