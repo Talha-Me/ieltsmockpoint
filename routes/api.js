@@ -4298,10 +4298,11 @@ router.get("/courses", async (req, res) => {
       .lean();
 
     // Determine which paid courses this session has unlocked (strictly server-side)
-    const isAdminSession = Boolean(req.session && req.session.isAdmin);
+    // If a student account is signed in, enforce their real access unless ?adminPreview=1 is passed
+    const uid = req.session && req.session.user && (req.session.user.id || req.session.user._id);
+    const isAdminSession = Boolean(req.session && req.session.isAdmin && (req.query.adminPreview === "1" || !uid));
     let unlockedSet = new Set();
     let pendingSet = new Set();
-    const uid = req.session && req.session.user && (req.session.user.id || req.session.user._id);
 
     if (uid) {
       const [acc, pendingOrders] = await Promise.all([
@@ -4440,9 +4441,9 @@ router.get("/courses/:slug/lessons/:lessonId/stream-url", async (req, res) => {
     }
 
     const isFirstPreview = lessonIdx === 0;
-    const isAdminSession = Boolean(req.session && req.session.isAdmin);
     const sessUser = req.session && req.session.user;
     const uid = sessUser && (sessUser.id || sessUser._id);
+    const isAdminSession = Boolean(req.session && req.session.isAdmin && (req.query.adminPreview === "1" || !uid));
     let watermarkEmail = isAdminSession ? "ADMIN PREVIEW" : (sessUser && sessUser.email) || (isFirstPreview ? "FREE PREVIEW" : "");
     let isPreview = false;
 
