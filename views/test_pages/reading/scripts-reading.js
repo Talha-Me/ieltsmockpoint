@@ -1203,14 +1203,15 @@ let part1IDS = [];
 let part2IDS = [];
 let part3IDS = [];
 questions.forEach((part)=>{
+  const flatIds = Array.isArray(part.id) ? part.id.flat(Infinity) : [part.id];
   if(part.part == 1){
-    part1IDS.push(part.id);
+    part1IDS.push(...flatIds);
   }
   if(part.part == 2){
-    part2IDS.push(part.id);
+    part2IDS.push(...flatIds);
   }
   if(part.part == 3){
-    part3IDS.push(part.id);
+    part3IDS.push(...flatIds);
   }
 })
 console.log(findHighest(part1IDS));
