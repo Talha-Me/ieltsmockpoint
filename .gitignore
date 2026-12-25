@@ -46,3 +46,9 @@ FrontPage/Frontend/call-icon.png
 FrontPage/Frontend/reading-icon.png
 FrontPage/Frontend/writing-icon.png
 mocks/ChatGPT Image*.png
+
+# Course Videos (Hosted on Cloudflare R2)
+Grammer course videos/
+*.mp4
+*.mov
+*.mkv
