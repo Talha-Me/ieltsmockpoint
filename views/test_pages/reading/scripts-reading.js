@@ -2335,7 +2335,7 @@ questions.forEach((question)=>{
 
   if(question.type === "summary-with-list-of-words"){
     function renderTextWithInput(text){
-      const htmlString = text.replaceAll("[blank]", `<input spellcheck="false" type="text" class="blank-input">`);
+      const htmlString = text.replaceAll("[blank]", `<input spellcheck="false" type="text" class="blank-input" placeholder="Drop or type">`);
       const result  = `<p>${htmlString}</p>`
       return result; 
     }
@@ -2343,13 +2343,33 @@ questions.forEach((question)=>{
 
     const wordBankCard = document.createElement("div");
     wordBankCard.className = "v2-word-bank-card";
-    wordBankCard.innerHTML = `<div class="v2-word-bank-title">Word Bank</div><ul class="v2-word-chips-grid"></ul>`;
+    wordBankCard.innerHTML = `<div class="v2-word-bank-title">Word Bank (Drag or click to fill)</div><ul class="v2-word-chips-grid"></ul>`;
     const wordList = wordBankCard.querySelector(".v2-word-chips-grid");
 
+    let selectedChipWord = null;
+    const chipEls = [];
     (question["word-list"] || []).forEach((word)=>{
+        const cleanVal = String(word || "").replace(/^[A-Z][\.\)]\s+/, "").trim();
         const li = document.createElement("li");
         li.className = "v2-word-chip";
         li.textContent = word;
+        li.draggable = true;
+        li.style.cursor = "grab";
+        li.dataset.word = cleanVal;
+        li.addEventListener("dragstart", (ev) => {
+          ev.dataTransfer.setData("text/plain", cleanVal);
+          selectedChipWord = cleanVal;
+        });
+        li.addEventListener("click", () => {
+          chipEls.forEach(c => c.classList.remove("selected"));
+          if (selectedChipWord === cleanVal) {
+            selectedChipWord = null;
+          } else {
+            selectedChipWord = cleanVal;
+            li.classList.add("selected");
+          }
+        });
+        chipEls.push(li);
         wordList.appendChild(li);
     });
     summaryContainer.appendChild(wordBankCard);
@@ -2371,6 +2391,41 @@ questions.forEach((question)=>{
     summaryContainer.appendChild(noteCard);
 
     v2UpgradeInlineInputs(summaryContainer, question.id);
+
+    // Enable drag-and-drop & click-to-place onto every summary blank input
+    summaryContainer.querySelectorAll("input.blank-input, input[type='text']").forEach((inp) => {
+      inp.addEventListener("dragover", (ev) => {
+        ev.preventDefault();
+        inp.style.borderColor = "#1565c9";
+        inp.style.background = "#eaf2fd";
+      });
+      inp.addEventListener("dragleave", () => {
+        inp.style.borderColor = "";
+        inp.style.background = "";
+      });
+      inp.addEventListener("drop", (ev) => {
+        ev.preventDefault();
+        inp.style.borderColor = "";
+        inp.style.background = "";
+        const val = ev.dataTransfer.getData("text/plain") || selectedChipWord;
+        if (val) {
+          inp.value = val;
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
+          selectedChipWord = null;
+          chipEls.forEach(c => c.classList.remove("selected"));
+        }
+      });
+      inp.addEventListener("click", () => {
+        if (selectedChipWord) {
+          inp.value = selectedChipWord;
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
+          selectedChipWord = null;
+          chipEls.forEach(c => c.classList.remove("selected"));
+        }
+      });
+    });
   }
 
   if(question.type === "table-completion"){
