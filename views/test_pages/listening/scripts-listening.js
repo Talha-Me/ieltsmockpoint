@@ -953,24 +953,23 @@ function renderExam(pData) {
       });
     }
 
-    // ---------- MCQ Two Choice updated ----------
+    // ---------- MCQ Two/Multi Choice updated ----------
     if (q.type == "mcq-two-choice-updated") {
       const mcqTwoChoiceContainer = groupDiv.querySelector(".mcq-container-two-choice");
       q.questions.forEach((question, qIdx) => {
-        const idA = q.id[qIdx][0];
-        const idB = q.id[qIdx][1];
+        const idGroup = Array.isArray(q.id[qIdx]) ? q.id[qIdx] : [q.id[qIdx]];
+        const idA = idGroup[0];
+        const dataQidAttr = idGroup.join(" ");
+        const pillsHtml = idGroup.map(id => `<span class="v2-num-pill">${escapeHtml(String(id))}</span>`).join("");
         const optsHtml = (q.options[qIdx] || []).map((option, idx) => {
           const letter = String.fromCharCode(65 + idx);
-          return `<label class="v2-option-label"><input type="checkbox" name="q${escapeHtml(String(idA))}" data-question-id="${escapeHtml(String(idA))} ${escapeHtml(String(idB))}" value="${idx + 1}"><span class="v2-opt-letter">${letter}.</span><span class="v2-opt-text">${option}</span></label>`;
+          return `<label class="v2-option-label"><input type="checkbox" name="q${escapeHtml(String(idA))}" data-question-id="${escapeHtml(dataQidAttr)}" value="${idx + 1}"><span class="v2-opt-letter">${letter}.</span><span class="v2-opt-text">${option}</span></label>`;
         }).join("");
 
         mcqTwoChoiceContainer.innerHTML += `
           <div class="v2-q-item">
             <div class="v2-two-choice-header">
-              <span class="v2-num-pills">
-                <span class="v2-num-pill">${escapeHtml(String(idA))}</span>
-                <span class="v2-num-pill">${escapeHtml(String(idB))}</span>
-              </span>
+              <span class="v2-num-pills">${pillsHtml}</span>
               <div class="v2-q-text">${question[0]}</div>
             </div>
             <div class="v2-options-col">${optsHtml}</div>
@@ -1219,29 +1218,31 @@ function renderExam(pData) {
   openListeningPopup();
 }
 
-// Two-choice (checkbox) এ সর্বোচ্চ ২টা select + name rename logic
+// Multi-choice (checkbox) এ সর্বোচ্চ idPair.length টা select + name rename logic
 function bindTwoChoice(idPair) {
-  if (!idPair) return;
+  if (!idPair || !idPair.length) return;
   const baseName = `q${idPair[0]}`;
-  const boxes = Array.from(document.querySelectorAll(`input[type="checkbox"][data-question-id="${idPair[0]} ${idPair[1]}"], input[type="checkbox"][name="${baseName}"]`));
+  const dataQidAttr = idPair.join(" ");
+  const maxPick = idPair.length;
+  const boxes = Array.from(document.querySelectorAll(`input[type="checkbox"][data-question-id="${dataQidAttr}"], input[type="checkbox"][name="${baseName}"]`));
   boxes.forEach((box) => {
     box.addEventListener("change", () => {
       const checked = boxes.filter((cb) => cb.checked);
-      if (checked.length > 2) {
+      if (checked.length > maxPick) {
         box.checked = false;
         return;
       }
       boxes.forEach((cb) => cb.setAttribute("name", baseName));
       delete answerArrayUpdated[baseName];
-      delete answerArrayUpdated[String(idPair[0])];
-      delete answerArrayUpdated[String(idPair[1])];
+      idPair.forEach((qid) => {
+        delete answerArrayUpdated[String(qid)];
+      });
       checked.forEach((cb, idx) => {
         const qKey = String(idPair[idx]);
         cb.setAttribute("name", qKey);
         answerArrayUpdated[qKey] = [cb.value.trim()];
       });
-      updateQNavState(String(idPair[0]));
-      updateQNavState(String(idPair[1]));
+      idPair.forEach((qid) => updateQNavState(String(qid)));
     });
   });
 }
