@@ -1560,6 +1560,32 @@ h1, h2, h3, h4, .brand-font {
           </div>
         </div>
       </div>
+
+      <!-- Country Breakdown (Visitors & Checkout Opens by Country) -->
+      <div class="mt-3 pt-3 border-top">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+          <div class="small fw-bold" style="color:var(--navy);">
+            <i class="fa fa-earth-asia text-primary me-1"></i> Country-wise /courses Visits &amp; Checkout Opens
+          </div>
+          <small class="text-muted" id="caCountryRangeHint">Detected via Cloudflare Geo-IP (selected range)</small>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle mb-0" style="font-size:12.5px;">
+            <thead class="table-light">
+              <tr>
+                <th>Country</th>
+                <th class="text-end">Course Page Visits</th>
+                <th class="text-end">Course Clicks</th>
+                <th class="text-end">Preview Plays</th>
+                <th class="text-end">Checkout Opens</th>
+              </tr>
+            </thead>
+            <tbody id="caCountryTbody">
+              <tr><td colspan="5" class="text-center text-muted py-2">Loading country stats...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <div class="cand-shell mb-4">
@@ -2851,6 +2877,38 @@ async function loadCourseAnalytics(range) {
     setT('caRangeClicks', s.courseClicks || 0);
     setT('caRangePreviews', s.previewPlays || 0);
     setT('caRangeCheckouts', `${s.checkoutOpens || 0} / ${d.approvedOrders || 0}`);
+
+    const cBody = document.getElementById('caCountryTbody');
+    if (cBody) {
+      const list = Array.isArray(d.countries) ? d.countries : [];
+      if (!list.length) {
+        cBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-2">No country-level visits recorded in this range yet (tracks automatically after deploy).</td></tr>';
+      } else {
+        const regionNames = (typeof Intl !== 'undefined' && Intl.DisplayNames)
+          ? new Intl.DisplayNames(['en'], { type: 'region' })
+          : null;
+        const flagOf = (cc) => {
+          if (!cc || cc.length !== 2 || cc === 'OTHER') return '🌐';
+          return cc.toUpperCase().replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+        };
+        const nameOf = (cc) => {
+          if (!cc || cc === 'OTHER') return 'Direct / Unknown';
+          try { return (regionNames && regionNames.of(cc)) || cc; } catch (_) { return cc; }
+        };
+        cBody.innerHTML = list.map(c => `
+          <tr>
+            <td class="fw-bold" style="color:var(--navy);">
+              <span class="me-1">${flagOf(c.code)}</span>${escCourseHtml(nameOf(c.code))}
+              <span class="badge bg-light text-muted border ms-1">${escCourseHtml(c.code)}</span>
+            </td>
+            <td class="text-end fw-bold">${c.pageViews || 0}</td>
+            <td class="text-end text-primary fw-semibold">${c.courseClicks || 0}</td>
+            <td class="text-end text-info fw-semibold">${c.previewPlays || 0}</td>
+            <td class="text-end text-danger fw-bold">${c.checkoutOpens || 0}</td>
+          </tr>
+        `).join('');
+      }
+    }
   } catch (e) {}
 }
 

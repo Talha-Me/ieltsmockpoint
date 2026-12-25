@@ -4959,8 +4959,19 @@ router.post("/courses/track", async (req, res) => {
     };
     const field = fieldMap[ev];
     if (!field) return res.status(400).json({ success: false });
+    const rawCountry = String(req.headers["cf-ipcountry"] || "").trim().toUpperCase();
+    const country = (/^[A-Z]{2}$/.test(rawCountry) && rawCountry !== "XX" && rawCountry !== "T1") ? rawCountry : "OTHER";
     const dateKey = getBdDateKey(0);
-    await CourseVisit.updateOne({ dateKey }, { $inc: { [field]: 1 } }, { upsert: true });
+    await CourseVisit.updateOne(
+      { dateKey },
+      {
+        $inc: {
+          [field]: 1,
+          [`countries.${country}.${field}`]: 1
+        }
+      },
+      { upsert: true }
+    );
     return res.json({ success: true });
   } catch (err) {
     return res.status(500).json({ success: false });
@@ -5001,6 +5012,24 @@ router.get("/admin/course-analytics", requireAdminAuth, async (req, res) => {
       CourseOrder.countDocuments({ status: "approved" })
     ]);
 
+    const countryTotals = {};
+    for (const r of filteredRows) {
+      const cmap = r && r.countries && typeof r.countries === "object" ? r.countries : {};
+      for (const [code, stats] of Object.entries(cmap)) {
+        if (!stats || typeof stats !== "object") continue;
+        if (!countryTotals[code]) {
+          countryTotals[code] = { code, pageViews: 0, courseClicks: 0, previewPlays: 0, checkoutOpens: 0 };
+        }
+        countryTotals[code].pageViews += Number(stats.pageViews) || 0;
+        countryTotals[code].courseClicks += Number(stats.courseClicks) || 0;
+        countryTotals[code].previewPlays += Number(stats.previewPlays) || 0;
+        countryTotals[code].checkoutOpens += Number(stats.checkoutOpens) || 0;
+      }
+    }
+    const countries = Object.values(countryTotals).sort(
+      (a, b) => (b.pageViews - a.pageViews) || (b.checkoutOpens - a.checkoutOpens)
+    );
+
     return res.json({
       success: true,
       range,
@@ -5009,6 +5038,7 @@ router.get("/admin/course-analytics", requireAdminAuth, async (req, res) => {
       last7dViews: sumRows(last7dRows).pageViews,
       totalViews: sumRows(allDays).pageViews,
       summary: sumRows(filteredRows),
+      countries,
       ordersCount,
       approvedOrders,
       days: filteredRows.slice(0, 14)

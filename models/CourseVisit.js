@@ -6,7 +6,8 @@ const courseVisitSchema = new mongoose.Schema(
     pageViews: { type: Number, default: 0 },
     courseClicks: { type: Number, default: 0 },
     previewPlays: { type: Number, default: 0 },
-    checkoutOpens: { type: Number, default: 0 }
+    checkoutOpens: { type: Number, default: 0 },
+    countries: { type: mongoose.Schema.Types.Mixed, default: {} }
   },
   { timestamps: true }
 );
