@@ -1714,13 +1714,16 @@ h1, h2, h3, h4, .brand-font {
             <div class="p-3 rounded-3 bg-white border">
               <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                 <div>
-                  <h6 class="fw-bold mb-0 small" style="color:var(--navy);"><i class="fa fa-cloud-arrow-up text-primary me-1"></i> Direct R2 Video Uploader &amp; Lesson Manager</h6>
-                  <small class="text-muted">Upload your own/licensed MP4 videos straight to Cloudflare R2 — zero Oracle server load, auto-attached to this course with expiring signed playback.</small>
+                  <h6 class="fw-bold mb-0 small" style="color:var(--navy);"><i class="fa fa-cloud-arrow-up text-primary me-1"></i> Direct R2 Video &amp; Class Material Uploader</h6>
+                  <small class="text-muted">Group videos into Classes/Modules (e.g. Class 01: Grammar — 1 to 3 videos per class) &amp; attach PDF notes per lecture.</small>
                 </div>
-                <label class="btn btn-primary btn-sm rounded-pill px-3 fw-bold mb-0" style="cursor:pointer;">
-                  <i class="fa fa-film me-1"></i> Upload Video(s) to R2
-                  <input type="file" id="cVideoFiles" accept="video/mp4,video/webm,video/quicktime" multiple class="d-none" onchange="uploadCourseVideosToR2(this)">
-                </label>
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                  <input type="text" id="cTargetModule" class="form-control form-control-sm" style="width:220px;" placeholder="Class / Module (e.g. Class 01)">
+                  <label class="btn btn-primary btn-sm rounded-pill px-3 fw-bold mb-0" style="cursor:pointer;">
+                    <i class="fa fa-film me-1"></i> Upload Video(s) to R2
+                    <input type="file" id="cVideoFiles" accept="video/mp4,video/webm,video/quicktime" multiple class="d-none" onchange="uploadCourseVideosToR2(this)">
+                  </label>
+                </div>
               </div>
               <div id="cVideoUploadProgress" class="d-none mb-2">
                 <div class="small fw-bold text-primary mb-1" id="cVideoUploadLabel">Uploading...</div>
@@ -2933,18 +2936,33 @@ function renderPendingLessonsEditor() {
   }
   wrap.innerHTML = _cPendingLessons.map((l, idx) => {
     const srcBadge = l.r2Key
-      ? '<span class="badge bg-success-subtle text-success me-1">R2 Secure</span>'
-      : '<span class="badge bg-danger-subtle text-danger me-1">YouTube</span>';
-    return `<div class="d-flex align-items-center gap-2 py-1 border-bottom" style="font-size:0.8rem;">
-      <span class="fw-bold text-muted" style="min-width:24px;">${idx + 1}.</span>
-      ${srcBadge}
-      <input type="text" class="form-control form-control-sm py-0" value="${escCourseHtml(l.title)}" onchange="_cPendingLessons[${idx}].title=this.value.trim();" placeholder="Lesson title">
-      <select class="form-select form-select-sm py-0" style="width:120px;" onchange="_cPendingLessons[${idx}].skill=this.value;">
-        ${['Full Course','Listening','Reading','Writing','Speaking'].map(sk => `<option ${l.skill===sk?'selected':''}>${sk}</option>`).join('')}
-      </select>
-      <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1" onclick="movePendingLesson(${idx},-1)" title="Move up">↑</button>
-      <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1" onclick="movePendingLesson(${idx},1)" title="Move down">↓</button>
-      <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" onclick="removePendingLesson(${idx})" title="Remove">×</button>
+      ? '<span class="badge bg-success-subtle text-success me-1">R2</span>'
+      : '<span class="badge bg-danger-subtle text-danger me-1">YT</span>';
+    const mats = Array.isArray(l.materials) ? l.materials : [];
+    const matsHtml = mats.length
+      ? `<div class="d-flex flex-wrap gap-1 mt-1 ms-4">${mats.map((m, mi) => `
+          <span class="badge bg-info-subtle text-dark border d-inline-flex align-items-center gap-1" style="font-size:0.72rem;">
+            <i class="fa fa-file-pdf text-danger"></i> ${escCourseHtml(m.title)}
+            <button type="button" class="btn-close" style="font-size:0.55rem;" onclick="removeLessonMaterial(${idx},${mi})" aria-label="Remove"></button>
+          </span>`).join('')}</div>`
+      : '';
+    return `<div class="py-1 border-bottom" style="font-size:0.8rem;">
+      <div class="d-flex align-items-center gap-1 flex-wrap flex-md-nowrap">
+        <span class="fw-bold text-muted" style="min-width:22px;">${idx + 1}.</span>
+        ${srcBadge}
+        <input type="text" class="form-control form-control-sm py-0" style="max-width:165px;" value="${escCourseHtml(l.moduleTitle || '')}" onchange="_cPendingLessons[${idx}].moduleTitle=this.value.trim();" placeholder="Class / Module">
+        <input type="text" class="form-control form-control-sm py-0" value="${escCourseHtml(l.title)}" onchange="_cPendingLessons[${idx}].title=this.value.trim();" placeholder="Video / Lesson title">
+        <select class="form-select form-select-sm py-0" style="width:110px;" onchange="_cPendingLessons[${idx}].skill=this.value;">
+          ${['Full Course','Listening','Reading','Writing','Speaking'].map(sk => `<option ${l.skill===sk?'selected':''}>${sk}</option>`).join('')}
+        </select>
+        <label class="btn btn-outline-primary btn-sm py-0 px-2 mb-0 text-nowrap" style="cursor:pointer;" title="Attach PDF / Notes to this lecture">
+          + PDF <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,image/*" multiple class="d-none" onchange="uploadLessonMaterialToR2(${idx}, this)">
+        </label>
+        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1" onclick="movePendingLesson(${idx},-1)" title="Move up">↑</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1" onclick="movePendingLesson(${idx},1)" title="Move down">↓</button>
+        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" onclick="removePendingLesson(${idx})" title="Remove">×</button>
+      </div>
+      ${matsHtml}
     </div>`;
   }).join('');
 }
@@ -2969,6 +2987,60 @@ function removePendingLesson(idx) {
   _cPendingLessons.splice(idx, 1);
   renumberPendingLessons();
   updateLessonsBadge();
+}
+
+function removeLessonMaterial(lessonIdx, matIdx) {
+  const l = _cPendingLessons[lessonIdx];
+  if (!l || !Array.isArray(l.materials)) return;
+  l.materials.splice(matIdx, 1);
+  renderPendingLessonsEditor();
+}
+
+async function uploadLessonMaterialToR2(lessonIdx, input) {
+  const files = Array.from((input && input.files) || []);
+  const lesson = _cPendingLessons[lessonIdx];
+  if (!files.length || !lesson) return;
+  const progWrap = document.getElementById('cVideoUploadProgress');
+  const progLabel = document.getElementById('cVideoUploadLabel');
+  const progBar = document.getElementById('cVideoUploadBar');
+  progWrap?.classList.remove('d-none');
+
+  const folder = (document.getElementById('cTitle').value || 'course').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'general';
+  if (!Array.isArray(lesson.materials)) lesson.materials = [];
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    if (progLabel) progLabel.textContent = `Uploading material ${i + 1}/${files.length}: ${file.name}...`;
+    if (progBar) progBar.style.width = '20%';
+    try {
+      const preRes = await fetch('/api/admin/r2/presign-upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ filename: file.name, kind: 'material', folder })
+      });
+      const pre = await preRes.json();
+      if (!pre || !pre.success) throw new Error(pre?.message || 'Presign failed');
+
+      const putRes = await fetch(pre.uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type || 'application/pdf' },
+        body: file
+      });
+      if (!putRes.ok) throw new Error(`R2 upload failed (${putRes.status})`);
+      lesson.materials.push({
+        title: file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || file.name,
+        r2Key: pre.r2Key,
+        url: ''
+      });
+      if (progBar) progBar.style.width = '100%';
+    } catch (err) {
+      if (progLabel) progLabel.textContent = '✗ ' + err.message;
+    }
+  }
+  if (progLabel) progLabel.textContent = `✓ Attached ${files.length} material(s) to "${lesson.title}"`;
+  renderPendingLessonsEditor();
+  input.value = '';
 }
 
 async function uploadCourseThumbToR2(input) {
@@ -3068,9 +3140,11 @@ async function uploadCourseVideosToR2(input) {
       };
       const pm = practiceMap[skill] || { url: '/mocks', label: 'Take Full Mock Test →' };
 
+      const modTitle = (document.getElementById('cTargetModule')?.value || '').trim();
       _cPendingLessons.push({
         id: 'r2-' + Date.now().toString(36) + '-' + (i + 1),
         title: cleanTitle,
+        moduleTitle: modTitle,
         skill,
         lang: defaultLang,
         duration: `Lecture ${_cPendingLessons.length + 1}`,

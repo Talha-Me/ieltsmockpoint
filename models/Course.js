@@ -4,6 +4,7 @@ const lessonSchema = new mongoose.Schema(
   {
     id: { type: String, required: true },
     title: { type: String, required: true, trim: true },
+    moduleTitle: { type: String, default: "", trim: true },
     skill: { type: String, default: "Full Course", trim: true },
     lang: { type: String, default: "English", trim: true },
     duration: { type: String, default: "Lesson", trim: true },
@@ -13,7 +14,17 @@ const lessonSchema = new mongoose.Schema(
     practiceUrl: { type: String, default: "/mocks", trim: true },
     practiceLabel: { type: String, default: "Practice Now →", trim: true },
     ytUrl: { type: String, default: "", trim: true },
-    r2Key: { type: String, default: "", trim: true }
+    r2Key: { type: String, default: "", trim: true },
+    materials: {
+      type: [
+        {
+          title: { type: String, required: true, trim: true },
+          r2Key: { type: String, default: "", trim: true },
+          url: { type: String, default: "", trim: true }
+        }
+      ],
+      default: []
+    }
   },
   { _id: false }
 );

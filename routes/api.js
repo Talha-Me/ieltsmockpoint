@@ -4335,6 +4335,7 @@ router.get("/courses", async (req, res) => {
               return {
                 id: l.id,
                 title: l.title,
+                moduleTitle: l.moduleTitle || "",
                 skill: l.skill,
                 lang: l.lang,
                 duration: `Lecture ${idx + 1}`,
@@ -4345,6 +4346,11 @@ router.get("/courses", async (req, res) => {
                 practiceLabel: l.practiceLabel || "Practice Now →",
                 ytUrl: l.ytUrl || "",
                 hasR2: Boolean(l.r2Key),
+                materials: (Array.isArray(l.materials) ? l.materials : []).map(m => ({
+                  title: m.title || "Study Material",
+                  hasFile: Boolean(m.r2Key || m.url),
+                  url: m.url || ""
+                })),
                 preview: true,
                 locked: false
               };
@@ -4352,9 +4358,11 @@ router.get("/courses", async (req, res) => {
             return {
               id: l.id,
               title: l.title,
+              moduleTitle: l.moduleTitle || "",
               skill: l.skill,
               lang: l.lang,
               duration: `Lecture ${idx + 1}`,
+              materialsCount: Array.isArray(l.materials) ? l.materials.length : 0,
               locked: true
             };
           })
@@ -4368,7 +4376,13 @@ router.get("/courses", async (req, res) => {
           const { r2Key, ...safeLesson } = l;
           return {
             ...safeLesson,
-            hasR2: Boolean(r2Key)
+            moduleTitle: l.moduleTitle || "",
+            hasR2: Boolean(r2Key),
+            materials: (Array.isArray(l.materials) ? l.materials : []).map(m => ({
+              title: m.title || "Study Material",
+              hasFile: Boolean(m.r2Key || m.url),
+              url: m.url || ""
+            }))
           };
         })
       };
@@ -4398,6 +4412,7 @@ router.post("/admin/r2/presign-upload", requireAdminAuth, async (req, res) => {
       .replace(/^-|-$/g, "") || "general";
 
     const isThumb = kind === "thumb";
+    const isMaterial = kind === "material";
     const bucket = isThumb
       ? process.env.R2_BUCKET
       : (process.env.R2_PRIVATE_BUCKET || process.env.R2_BUCKET);
@@ -4405,7 +4420,9 @@ router.post("/admin/r2/presign-upload", requireAdminAuth, async (req, res) => {
       return res.status(500).json({ success: false, message: "R2_BUCKET not configured in .env" });
     }
 
-    const prefix = isThumb ? `course-thumbs/${courseFolder}` : `courses/${courseFolder}`;
+    const prefix = isThumb
+      ? `course-thumbs/${courseFolder}`
+      : (isMaterial ? `course-materials/${courseFolder}` : `courses/${courseFolder}`);
     const randHex = require("crypto").randomBytes(6).toString("hex");
     const r2Key = `${prefix}/${Date.now()}-${randHex}-${rawName}`;
     const uploadUrl = createR2PresignedUrl({
@@ -4494,6 +4511,58 @@ router.get("/courses/:slug/lessons/:lessonId/stream-url", async (req, res) => {
   } catch (err) {
     console.error("R2 stream sign error:", err);
     return res.status(500).json({ success: false, message: "Could not generate secure video stream." });
+  }
+});
+
+router.get("/courses/:slug/lessons/:lessonId/material/:matIdx", async (req, res) => {
+  try {
+    res.set("Cache-Control", "no-store, private");
+    const slug = String(req.params.slug || "").trim();
+    const lessonId = String(req.params.lessonId || "").trim();
+    const matIdx = Number(req.params.matIdx);
+    const course = await Course.findOne({ slug, isActive: true }).lean();
+    if (!course) return res.status(404).json({ success: false, message: "Course not found." });
+
+    const lessonsArr = Array.isArray(course.lessons) ? course.lessons : [];
+    const lessonIdx = lessonsArr.findIndex((l) => l.id === lessonId);
+    const lesson = lessonIdx >= 0 ? lessonsArr[lessonIdx] : null;
+    const mat = lesson && Array.isArray(lesson.materials) ? lesson.materials[matIdx] : null;
+    if (!mat) return res.status(404).json({ success: false, message: "Material not found." });
+
+    const sessUser = req.session && req.session.user;
+    const uid = sessUser && (sessUser.id || sessUser._id);
+    const isAdminSession = Boolean(req.session && req.session.isAdmin && (req.query.adminPreview === "1" || !uid));
+    if (course.type === "paid" && !isAdminSession && lessonIdx !== 0) {
+      let hasAccess = false;
+      if (uid) {
+        const acc = await Account.findById(uid).select("purchasedCourses").lean();
+        if (acc && Array.isArray(acc.purchasedCourses) && acc.purchasedCourses.includes(course.slug)) {
+          hasAccess = true;
+        }
+      }
+      if (!hasAccess) {
+        return res.status(uid ? 403 : 401).json({
+          success: false,
+          message: uid ? "Course is locked. Please unlock it first." : "Please sign in and unlock this course to download materials."
+        });
+      }
+    }
+
+    if (mat.r2Key) {
+      const downloadUrl = createR2PresignedUrl({
+        method: "GET",
+        bucket: process.env.R2_PRIVATE_BUCKET || process.env.R2_BUCKET,
+        key: mat.r2Key,
+        expiresSeconds: 600
+      });
+      return res.json({ success: true, downloadUrl, title: mat.title || "Study Material" });
+    }
+    if (mat.url) {
+      return res.json({ success: true, downloadUrl: mat.url, title: mat.title || "Study Material" });
+    }
+    return res.status(404).json({ success: false, message: "File URL not available." });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: "Could not open material." });
   }
 });
 
