@@ -503,7 +503,7 @@
 
     /* ===== Glass Glow Course Cards ===== */
     .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
-    .cgrid.four-cards{grid-template-columns:repeat(2,1fr);}
+    .cgrid.two-cards,.cgrid.four-cards{grid-template-columns:repeat(2,1fr);}
     .cgrid.single-feat{grid-template-columns:1fr;}
     .cgrid.single-feat .ccard{display:grid;grid-template-columns:1.05fr 1.25fr;}
     .cgrid.single-feat .cthumb{height:100%;min-height:245px;}
@@ -515,7 +515,7 @@
       .cgrid.single-feat .cthumb{min-height:190px;height:190px;}
       .cgrid.single-feat .cbody{padding:18px 20px 20px;}
     }
-    @media(max-width:640px){.cgrid,.cgrid.four-cards{grid-template-columns:1fr;}}
+    @media(max-width:640px){.cgrid,.cgrid.two-cards,.cgrid.four-cards{grid-template-columns:1fr;}}
 
     .ccard{
       position:relative;
@@ -561,16 +561,35 @@
       background:radial-gradient(circle, rgba(255,255,255,.26), transparent 70%);
       pointer-events:none;
     }
-    .cthumb.has-img{padding:10px 12px;}
+    .cthumb.has-img{aspect-ratio:16/9;height:auto;padding:0;background:#0b2b52;}
+    .cthumb.has-img::after{display:none;}
     .cthumb-img{
       position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;
       transition:transform .35s ease;
     }
-    .ccard:hover .cthumb-img{transform:scale(1.05);}
-    .cthumb-scrim{
-      position:absolute;inset:0;z-index:0;pointer-events:none;
-      background:linear-gradient(180deg, rgba(7,27,52,.72) 0%, rgba(7,27,52,.12) 48%, rgba(7,27,52,.78) 100%);
+    .ccard:hover .cthumb-img{transform:scale(1.03);}
+    .yt-dur-pill{
+      position:absolute;right:10px;bottom:10px;z-index:2;
+      display:inline-flex;align-items:center;gap:5px;
+      padding:4px 9px;border-radius:7px;
+      background:rgba(10,16,28,.84);backdrop-filter:blur(6px);
+      color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.03em;
+      box-shadow:0 4px 12px rgba(0,0,0,.28);
     }
+    .yt-dur-pill.locked{background:rgba(11,43,82,.88);border:1px solid rgba(255,255,255,.25);}
+    .yt-dur-pill.pending{background:rgba(146,64,14,.92);color:#fef3c7;}
+    .yt-hover-play{
+      position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);z-index:2;
+      width:52px;height:52px;border-radius:50%;
+      background:rgba(11,43,82,.8);border:2px solid rgba(255,255,255,.85);color:#fff;
+      display:inline-flex;align-items:center;justify-content:center;
+      opacity:0;transition:opacity .22s ease, transform .22s ease, background .2s ease;
+      pointer-events:none;box-shadow:0 10px 26px rgba(0,0,0,.35);
+    }
+    .ccard:hover .yt-hover-play{opacity:1;transform:translate(-50%,-50%) scale(1);}
+    .mtag.lock{background:#fee2e2;color:#b91c1c;}
+    .mtag.pend{background:#fef3c7;color:#92400e;}
+    .mtag.free{background:#dcfce7;color:#166534;}
     .cthumb-top{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;z-index:1;}
     .cbadge{
       font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;
@@ -3755,7 +3774,7 @@ function resolveCourseThumb(c) {
   if (c.thumbnail && /^https?:\/\//i.test(c.thumbnail)) return c.thumbnail;
   const candidate = (Array.isArray(c.lessons) && c.lessons[0] && c.lessons[0].ytUrl) || c.ytEmbed || c.url || '';
   const m = String(candidate).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-  if (m) return `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`;
+  if (m) return `https://i.ytimg.com/vi/${m[1]}/mqdefault.jpg`;
   return '';
 }
 
@@ -3763,14 +3782,13 @@ function cardHTML(c) {
   const badgeClass = c.type === 'free' ? 'free' : 'hot';
   const cid = esc(c.id || c.slug);
   const thumbUrl = resolveCourseThumb(c);
-  const thumbMedia = thumbUrl
-    ? `<img src="${esc(thumbUrl)}" alt="${esc(c.title)}" class="cthumb-img" loading="lazy"><div class="cthumb-scrim"></div>`
-    : '';
   const isLockedPaid = (c.type === 'paid' && c.inTheater && !c.unlocked);
   const isPendingPaid = isLockedPaid && Boolean(c.pendingOrder);
   const lockSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
   const clockSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
   const arrowSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`;
+  const playSvg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+  const lessonCount = Array.isArray(c.lessons) && c.lessons.length ? `${c.lessons.length} Videos` : (c.lessonCountLabel || c.badge);
   const actionBtn = isPendingPaid
     ? `<button type="button" class="cbtn cbtn-pending" onclick="trackCourseClick('${cid}');openCourseTheater('${cid}')" title="Payment submitted — verifying within 5 minutes">${clockSvg} <span>Pending Verification</span></button>`
     : (isLockedPaid
@@ -3780,28 +3798,35 @@ function cardHTML(c) {
         : (c.ytEmbed
           ? `<button type="button" class="cbtn cbtn-primary" onclick="trackCourseClick('${cid}');openVideo('${esc(c.title)}','${esc(c.ytEmbed)}')">Watch Free →</button>`
           : `<a href="${esc(c.url)}" target="_blank" rel="sponsored nofollow noopener" onclick="trackCourseClick('${cid}')" class="cbtn ${c.type === 'paid' ? 'cbtn-red' : 'cbtn-primary'}">${c.type === 'paid' ? 'Enroll Now →' : 'Open Playlist →'}</a>`)));
+  const thumbBlock = thumbUrl
+    ? `<div class="cthumb has-img" onclick="trackCourseClick('${cid}');${c.inTheater ? `openCourseTheater('${cid}')` : `window.open('${esc(c.url)}','_blank')`}" style="cursor:pointer;">
+         <img src="${esc(thumbUrl)}" alt="${esc(c.title)}" class="cthumb-img" loading="lazy">
+         <span class="yt-hover-play" aria-hidden="true">${isLockedPaid ? lockSvg : playSvg}</span>
+         <span class="yt-dur-pill ${isPendingPaid ? 'pending' : (isLockedPaid ? 'locked' : '')}">${isPendingPaid ? '⏳ Pending' : (isLockedPaid ? `${lockSvg} ${esc(lessonCount)}` : esc(lessonCount))}</span>
+       </div>`
+    : `<div class="cthumb ${c.grad}">
+         <div class="cthumb-top">
+           ${isPendingPaid
+             ? `<span class="lock-pill" style="background:rgba(146,64,14,.88);border-color:#fcd34d;color:#fef3c7;">${clockSvg} Pending</span>`
+             : (isLockedPaid ? `<span class="lock-pill">${lockSvg} Locked</span>` : `<span class="cbadge ${badgeClass}">${esc(c.badge)}</span>`)}
+           <span class="cbadge">${esc(c.lang)}</span>
+         </div>
+         <div class="cthumb-title">
+           <span class="${isLockedPaid ? 'lock-orb' : 'play-orb'}" aria-hidden="true">${isLockedPaid ? lockSvg : playSvg}</span>
+           <span>${esc(c.skill)}</span>
+         </div>
+       </div>`;
+  const statusTag = isPendingPaid
+    ? `<span class="mtag pend">Pending</span>`
+    : (isLockedPaid ? `<span class="mtag lock">Locked</span>` : (c.type === 'free' ? `<span class="mtag free">Free</span>` : ''));
   return `
     <article class="ccard ${c.featured ? 'featured' : ''}">
-      <div class="cthumb ${c.grad} ${thumbUrl ? 'has-img' : ''}">
-        ${thumbMedia}
-        <div class="cthumb-top">
-          ${isPendingPaid
-            ? `<span class="lock-pill" style="background:rgba(146,64,14,.88);border-color:#fcd34d;color:#fef3c7;">${clockSvg} Pending</span>`
-            : (isLockedPaid ? `<span class="lock-pill">${lockSvg} Locked</span>` : `<span class="cbadge ${badgeClass}">${esc(c.badge)}</span>`)}
-          <span class="cbadge">${esc(c.lang)}</span>
-        </div>
-        <div class="cthumb-title">
-          <span class="${isLockedPaid ? 'lock-orb' : 'play-orb'}" aria-hidden="true">
-            ${isLockedPaid
-              ? lockSvg
-              : `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`}
-          </span>
-          ${thumbUrl ? '' : `<span>${esc(c.skill)}</span>`}
-        </div>
-      </div>
+      ${thumbBlock}
       <div class="cbody">
         <div class="cmeta">
+          ${statusTag}
           <span class="mtag">${esc(c.skill)}</span>
+          <span class="mtag lang">${esc(c.lang)}</span>
           <span class="mtag lvl">${esc(c.level)}</span>
         </div>
         <h3>${esc(c.title)}</h3>
@@ -3845,12 +3870,14 @@ function renderCourses() {
   if (featured.length) {
     featSec.style.display = '';
     featGrid.classList.toggle('single-feat', featured.length === 1);
+    featGrid.classList.toggle('two-cards', featured.length === 2);
     featGrid.innerHTML = featured.map(cardHTML).join('');
   } else {
     featSec.style.display = 'none';
   }
 
   const allGrid = document.getElementById('allCoursesGrid');
+  allGrid.classList.toggle('two-cards', regular.length === 2);
   allGrid.classList.toggle('four-cards', regular.length === 4);
   if (regular.length) {
     allGrid.innerHTML = regular.map(cardHTML).join('');
