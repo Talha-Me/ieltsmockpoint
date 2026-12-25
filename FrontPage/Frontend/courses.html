@@ -800,7 +800,23 @@
     }
     .pm-copy-btn:hover{background:var(--blue);}
     .pm-copy-btn.copied{background:#16a34a;}
-    .pm-qr{width:230px;height:230px;max-width:100%;object-fit:contain;border-radius:16px;border:2px solid rgba(11,43,82,.1);box-shadow:0 12px 28px rgba(11,43,82,.14);background:#fff;padding:8px;margin:0 auto;display:block;}
+    .pm-qr{width:100%;max-width:300px;height:auto;max-height:320px;object-fit:contain;border-radius:16px;border:1.5px solid rgba(11,43,82,.12);box-shadow:0 12px 28px rgba(11,43,82,.14);background:#fff;padding:0;margin:0 auto;display:block;cursor:zoom-in;image-rendering:-webkit-optimize-contrast;}
+    .pm-qr-actions{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;}
+    .pm-qr-act-btn{
+      border:1px solid var(--line);background:#fff;color:var(--navy);font-family:inherit;font-size:.74rem;font-weight:700;
+      padding:5px 11px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:all .16s;
+    }
+    .pm-qr-act-btn:hover{border-color:var(--blue);color:var(--blue);background:#f8fafc;}
+    .qr-zoom-modal{
+      position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;padding:20px;
+      background:rgba(7,23,44,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    }
+    .qr-zoom-modal.open{display:flex;}
+    .qr-zoom-card{
+      position:relative;background:#fff;border-radius:22px;padding:22px;max-width:440px;width:100%;text-align:center;
+      box-shadow:0 24px 60px rgba(0,0,0,.35);
+    }
+    .qr-zoom-card img{width:100%;max-width:380px;height:auto;display:block;margin:0 auto 12px;border-radius:12px;}
     .card-logos{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 12px;}
     .c-badge-visa{
       display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 12px;border-radius:7px;
@@ -1219,11 +1235,15 @@
               <button type="button" class="pm-copy-btn" id="pmCopyBtn" onclick="copyPayNumber()">Copy</button>
             </div>
             <div class="pm-qr-row" id="pmQrRow" style="display:none;">
-              <img id="pmQrImg" class="pm-qr" src="" alt="Payment QR Code" style="margin:0;">
+              <img id="pmQrImg" class="pm-qr" src="" alt="Payment QR Code" onclick="openQrZoom()" title="Click to enlarge QR code">
+              <div class="pm-qr-actions">
+                <button type="button" class="pm-qr-act-btn" onclick="openQrZoom()">🔍 Zoom QR</button>
+                <a id="pmQrDownload" href="#" download="payment-qr.png" target="_blank" rel="noopener" class="pm-qr-act-btn">⬇ Save QR</a>
+              </div>
               <div class="pm-qr-meta">
                 <div class="lbl">Scan &amp; Send Exactly</div>
                 <div class="amt" id="pmQrAmount">৳499</div>
-                <div class="tip">After scanning QR, enter this exact amount and copy your <strong>TrxID</strong> below.</div>
+                <div class="tip">Tap <strong>Zoom QR</strong> to scan easily, or <strong>Save QR</strong> to upload in your bKash app.</div>
               </div>
             </div>
           </div>
@@ -1266,6 +1286,17 @@
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- QR ZOOM MODAL -->
+<div class="qr-zoom-modal" id="qrZoomModal" onclick="if(event.target===this)closeQrZoom()" role="dialog" aria-modal="true" aria-label="Enlarged Payment QR Code">
+  <div class="qr-zoom-card">
+    <button type="button" onclick="closeQrZoom()" aria-label="Close" style="position:absolute;top:12px;right:14px;border:none;background:#f1f5f9;width:32px;height:32px;border-radius:50%;font-size:18px;font-weight:700;cursor:pointer;color:#0b2b52;">&times;</button>
+    <div style="font-weight:800;color:#0b2b52;font-size:1rem;margin-bottom:4px;">Scan QR to Pay</div>
+    <div style="font-size:.82rem;color:#64748b;margin-bottom:12px;" id="qrZoomAmtHint">Send the exact course amount &amp; enter your TrxID</div>
+    <img id="qrZoomImg" src="" alt="Enlarged QR Code">
+    <button type="button" class="pbtn primary" onclick="closeQrZoom()" style="width:100%;justify-content:center;">Done Scanning</button>
   </div>
 </div>
 
@@ -3847,15 +3878,32 @@ function selectPayMethod(m) {
   const qr = m === 'bkash' ? info.bkashQrUrl : info.nagadQrUrl;
   const img = document.getElementById('pmQrImg');
   const qrRow = document.getElementById('pmQrRow');
+  const qrDl = document.getElementById('pmQrDownload');
   if (qr && /^https?:\/\//i.test(qr)) {
     img.src = qr;
     img.style.display = 'block';
+    if (qrDl) qrDl.href = qr;
     if (qrRow) qrRow.style.display = 'flex';
   } else {
     img.style.display = 'none';
     img.src = '';
+    if (qrDl) qrDl.href = '#';
     if (qrRow) qrRow.style.display = 'none';
   }
+}
+
+function openQrZoom() {
+  const src = document.getElementById('pmQrImg')?.src;
+  if (!src) return;
+  const zImg = document.getElementById('qrZoomImg');
+  const zHint = document.getElementById('qrZoomAmtHint');
+  const amt = document.getElementById('pmQrAmount')?.textContent || '';
+  if (zImg) zImg.src = src;
+  if (zHint && amt) zHint.textContent = `Scan & Send Exactly ${amt}, then copy your TrxID`;
+  document.getElementById('qrZoomModal')?.classList.add('open');
+}
+function closeQrZoom() {
+  document.getElementById('qrZoomModal')?.classList.remove('open');
 }
 
 function copyPayNumber() {
