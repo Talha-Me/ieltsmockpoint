@@ -4581,10 +4581,10 @@ async function getOrCreatePaymentSettings() {
 router.get("/payment-info", async (req, res) => {
   try {
     const s = await getOrCreatePaymentSettings();
-    const cfCountry = String(req.headers["cf-ipcountry"] || "").trim().toUpperCase();
+    const detected = await resolveVisitorCountry(req);
     return res.json({
       success: true,
-      country: cfCountry || "",
+      country: detected === "OTHER" ? "" : detected,
       bkashNumber: s.bkashNumber || "",
       bkashQrUrl: s.bkashQrUrl || "",
       nagadNumber: s.nagadNumber || "",
@@ -5017,6 +5017,43 @@ router.post("/webhooks/gumroad", async (req, res) => {
   }
 });
 
+const _ipCountryCache = new Map();
+async function resolveVisitorCountry(req) {
+  const cf = String(req.headers["cf-ipcountry"] || "").trim().toUpperCase();
+  if (/^[A-Z]{2}$/.test(cf) && cf !== "XX" && cf !== "T1") return cf;
+
+  const rawIp = String(
+    req.headers["cf-connecting-ip"] ||
+    req.headers["x-real-ip"] ||
+    (req.headers["x-forwarded-for"] || "").split(",")[0] ||
+    req.ip || ""
+  ).trim().replace(/^::ffff:/, "");
+
+  if (rawIp && rawIp !== "127.0.0.1" && rawIp !== "::1" && !rawIp.startsWith("10.") && !rawIp.startsWith("192.168.")) {
+    const cached = _ipCountryCache.get(rawIp);
+    if (cached && Date.now() - cached.ts < 86400000) return cached.code;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 1200);
+      const r = await fetch(`http://ip-api.com/json/${encodeURIComponent(rawIp)}?fields=countryCode`, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (r.ok) {
+        const d = await r.json();
+        const cc = String(d?.countryCode || "").trim().toUpperCase();
+        if (/^[A-Z]{2}$/.test(cc)) {
+          if (_ipCountryCache.size > 5000) _ipCountryCache.clear();
+          _ipCountryCache.set(rawIp, { code: cc, ts: Date.now() });
+          return cc;
+        }
+      }
+    } catch (_) {}
+  }
+
+  const tz = String(req.body?.tz || "").toLowerCase();
+  if (tz === "asia/dhaka") return "BD";
+  return "OTHER";
+}
+
 router.post("/courses/track", async (req, res) => {
   try {
     const ev = String(req.body?.event || "").trim().toLowerCase();
@@ -5028,8 +5065,7 @@ router.post("/courses/track", async (req, res) => {
     };
     const field = fieldMap[ev];
     if (!field) return res.status(400).json({ success: false });
-    const rawCountry = String(req.headers["cf-ipcountry"] || "").trim().toUpperCase();
-    const country = (/^[A-Z]{2}$/.test(rawCountry) && rawCountry !== "XX" && rawCountry !== "T1") ? rawCountry : "OTHER";
+    const country = await resolveVisitorCountry(req);
     const dateKey = getBdDateKey(0);
     await CourseVisit.updateOne(
       { dateKey },
@@ -5121,10 +5157,15 @@ router.post("/courses/:slug/click", async (req, res) => {
   try {
     const slug = String(req.params.slug || "").trim();
     if (!slug) return res.status(400).json({ success: false });
+    const country = await resolveVisitorCountry(req);
     const dateKey = getBdDateKey(0);
     await Promise.all([
       Course.updateOne({ slug }, { $inc: { clicks: 1 } }),
-      CourseVisit.updateOne({ dateKey }, { $inc: { courseClicks: 1 } }, { upsert: true })
+      CourseVisit.updateOne(
+        { dateKey },
+        { $inc: { courseClicks: 1, [`countries.${country}.courseClicks`]: 1 } },
+        { upsert: true }
+      )
     ]);
     return res.json({ success: true });
   } catch (err) {

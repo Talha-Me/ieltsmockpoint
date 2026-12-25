@@ -3758,7 +3758,7 @@ function trackCourseEvent(ev) {
     fetch('/api/courses/track', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event: ev }),
+      body: JSON.stringify({ event: ev, tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || '') }),
       keepalive: true
     }).catch(() => {});
   } catch (e) {}
