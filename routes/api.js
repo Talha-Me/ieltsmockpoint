@@ -4520,6 +4520,9 @@ router.get("/payment-info", async (req, res) => {
       bkashQrUrl: s.bkashQrUrl || "",
       nagadNumber: s.nagadNumber || "",
       nagadQrUrl: s.nagadQrUrl || "",
+      enableBkash: s.enableBkash !== false,
+      enableNagad: Boolean(s.enableNagad),
+      enableCard: s.enableCard !== false,
       instructions: s.instructions || "",
       globalPayUrl: s.globalPayUrl || ""
     });
@@ -4674,6 +4677,9 @@ router.put("/admin/payment-settings", requireAdminAuth, async (req, res) => {
       bkashQrUrl: String(b.bkashQrUrl || "").trim(),
       nagadNumber: String(b.nagadNumber || "").trim(),
       nagadQrUrl: String(b.nagadQrUrl || "").trim(),
+      enableBkash: b.enableBkash !== false,
+      enableNagad: Boolean(b.enableNagad),
+      enableCard: b.enableCard !== false,
       instructions: String(b.instructions || "").trim(),
       globalPayUrl: String(b.globalPayUrl || "").trim()
     };

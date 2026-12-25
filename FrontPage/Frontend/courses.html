@@ -740,7 +740,7 @@
       display:flex;align-items:center;gap:6px;font-size:.77rem;font-weight:600;color:var(--navy);
     }
     .pm-inc-item svg{flex-shrink:0;color:#16a34a;}
-    .pm-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 16px;}
+    .pm-methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin:14px 0 16px;}
     .pm-tab{
       padding:11px 6px;border-radius:14px;border:2px solid var(--line);background:#f8fafc;
       font-family:inherit;font-weight:800;font-size:.78rem;cursor:pointer;transition:all .2s ease;color:var(--navy);
@@ -781,9 +781,9 @@
     .pm-paybox.theme-bkash .pm-amount-highlight strong{color:#e2136e;}
     .pm-paybox.theme-nagad .pm-amount-highlight strong{color:#ea580c;}
     .pm-qr-row{
-      display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:10px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin-top:14px;
     }
-    .pm-qr-meta{text-align:left;max-width:170px;}
+    .pm-qr-meta{text-align:center;max-width:290px;}
     .pm-qr-meta .lbl{font-size:.7rem;font-weight:800;text-transform:uppercase;color:var(--muted);letter-spacing:.05em;}
     .pm-qr-meta .amt{font-family:'Sora',sans-serif;font-size:1.35rem;font-weight:800;color:var(--navy);margin:2px 0 4px;}
     .pm-paybox.theme-bkash .pm-qr-meta .amt{color:#e2136e;}
@@ -800,7 +800,7 @@
     }
     .pm-copy-btn:hover{background:var(--blue);}
     .pm-copy-btn.copied{background:#16a34a;}
-    .pm-qr{width:168px;height:168px;object-fit:contain;border-radius:14px;border:2px solid #fff;box-shadow:0 10px 24px rgba(11,43,82,.12);background:#fff;padding:6px;margin:12px auto 0;display:block;}
+    .pm-qr{width:230px;height:230px;max-width:100%;object-fit:contain;border-radius:16px;border:2px solid rgba(11,43,82,.1);box-shadow:0 12px 28px rgba(11,43,82,.14);background:#fff;padding:8px;margin:0 auto;display:block;}
     .card-logos{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 12px;}
     .c-badge-visa{
       display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 12px;border-radius:7px;
@@ -3944,8 +3944,32 @@ async function openPayModal(courseId) {
   msg.className = 'pm-msg'; msg.textContent = '';
   document.getElementById('pmSenderPhone').value = '';
   document.getElementById('pmTrxId').value = '';
-  // Auto-select bKash for Bangladesh visitors, Visa/Card for international visitors
-  selectPayMethod(_visitorIsBD ? 'bkash' : 'card');
+  // Toggle payment method tabs dynamically from admin settings
+  const pInfo = _payInfo || {};
+  const showBkash = pInfo.enableBkash !== false;
+  const showNagad = Boolean(pInfo.enableNagad);
+  const showCard = pInfo.enableCard !== false;
+  const tabBkash = document.querySelector('.pm-tab[data-pm="bkash"]');
+  const tabNagad = document.querySelector('.pm-tab[data-pm="nagad"]');
+  const tabCard = document.querySelector('.pm-tab[data-pm="card"]');
+  if (tabBkash) tabBkash.style.display = showBkash ? '' : 'none';
+  if (tabNagad) tabNagad.style.display = showNagad ? '' : 'none';
+  if (tabCard) tabCard.style.display = showCard ? '' : 'none';
+
+  const phoneLbl = document.querySelector('label[for="pmSenderPhone"]');
+  if (phoneLbl) {
+    if (showBkash && !showNagad) phoneLbl.textContent = 'Your bKash Phone Number *';
+    else if (showNagad && !showBkash) phoneLbl.textContent = 'Your Nagad Phone Number *';
+    else phoneLbl.textContent = 'Your bKash / Nagad Phone Number *';
+  }
+
+  let defaultMethod = 'bkash';
+  if (_visitorIsBD) {
+    defaultMethod = showBkash ? 'bkash' : (showNagad ? 'nagad' : 'card');
+  } else {
+    defaultMethod = showCard ? 'card' : (showBkash ? 'bkash' : 'nagad');
+  }
+  selectPayMethod(defaultMethod);
   document.getElementById('payModal').classList.add('open');
   document.body.style.overflow = 'hidden';
 }

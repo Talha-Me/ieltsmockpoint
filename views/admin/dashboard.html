@@ -1798,6 +1798,21 @@ h1, h2, h3, h4, .brand-font {
           <div class="col-md-2 d-flex align-items-end">
             <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold" id="btnSavePaySettings"><i class="fa fa-floppy-disk me-1"></i> Save</button>
           </div>
+          <div class="col-12 d-flex flex-wrap align-items-center gap-4 pt-2 border-top mt-2">
+            <span class="small fw-bold text-muted">Active Payment Options on /courses:</span>
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" id="psEnableBkash" checked>
+              <label class="form-check-label small fw-bold" for="psEnableBkash">Show bKash</label>
+            </div>
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" id="psEnableNagad">
+              <label class="form-check-label small fw-bold" for="psEnableNagad">Show Nagad</label>
+            </div>
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" id="psEnableCard" checked>
+              <label class="form-check-label small fw-bold" for="psEnableCard">Show Visa / Card</label>
+            </div>
+          </div>
         </div>
         <div id="paySettingsMsg" class="small mt-2"></div>
       </form>
@@ -2646,6 +2661,9 @@ async function loadPaymentSettings() {
       document.getElementById('psBkashQr').value = s.bkashQrUrl || '';
       document.getElementById('psNagadNum').value = s.nagadNumber || '';
       document.getElementById('psNagadQr').value = s.nagadQrUrl || '';
+      document.getElementById('psEnableBkash').checked = s.enableBkash !== false;
+      document.getElementById('psEnableNagad').checked = Boolean(s.enableNagad);
+      document.getElementById('psEnableCard').checked = s.enableCard !== false;
       document.getElementById('psInstructions').value = s.instructions || '';
       document.getElementById('psGlobalUrl').value = s.globalPayUrl || '';
     }
@@ -2667,6 +2685,9 @@ async function savePaymentSettings(e) {
         bkashQrUrl: document.getElementById('psBkashQr').value.trim(),
         nagadNumber: document.getElementById('psNagadNum').value.trim(),
         nagadQrUrl: document.getElementById('psNagadQr').value.trim(),
+        enableBkash: document.getElementById('psEnableBkash').checked,
+        enableNagad: document.getElementById('psEnableNagad').checked,
+        enableCard: document.getElementById('psEnableCard').checked,
         instructions: document.getElementById('psInstructions').value.trim(),
         globalPayUrl: document.getElementById('psGlobalUrl').value.trim()
       })
